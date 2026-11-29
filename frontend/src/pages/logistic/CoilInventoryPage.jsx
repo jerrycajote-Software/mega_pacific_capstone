@@ -998,7 +998,7 @@ const CoilInventoryPage = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder="ORD-084"
+                  placeholder="ex. ORD-0084"
                   value={orderRef}
                   onChange={(e) => setOrderRef(e.target.value)}
                   style={{

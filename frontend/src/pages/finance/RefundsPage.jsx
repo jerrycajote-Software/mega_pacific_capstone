@@ -238,16 +238,6 @@ const RefundsPage = () => {
             position: 'relative',
             overflow: 'hidden',
             transition: 'all 0.25s ease',
-            '&::before': {
-              content: '""',
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: '3px',
-              background: 'linear-gradient(90deg, #f59e0b 0%, transparent 100%)',
-              opacity: 0.9
-            },
             '&:hover': {
               transform: 'translateY(-3px)',
               boxShadow: '0 12px 28px -6px rgba(245, 158, 11, 0.22)',
@@ -301,16 +291,6 @@ const RefundsPage = () => {
             position: 'relative',
             overflow: 'hidden',
             transition: 'all 0.25s ease',
-            '&::before': {
-              content: '""',
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: '3px',
-              background: 'linear-gradient(90deg, #10b981 0%, transparent 100%)',
-              opacity: 0.9
-            },
             '&:hover': {
               transform: 'translateY(-3px)',
               boxShadow: '0 12px 28px -6px rgba(16, 185, 129, 0.22)',
@@ -364,16 +344,6 @@ const RefundsPage = () => {
             position: 'relative',
             overflow: 'hidden',
             transition: 'all 0.25s ease',
-            '&::before': {
-              content: '""',
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: '3px',
-              background: 'linear-gradient(90deg, #3b82f6 0%, transparent 100%)',
-              opacity: 0.9
-            },
             '&:hover': {
               transform: 'translateY(-3px)',
               boxShadow: '0 12px 28px -6px rgba(59, 130, 246, 0.22)',
@@ -954,7 +924,7 @@ const RefundsPage = () => {
                   {formatCurrency(selectedRefund.amount)}
                 </Typography>
                 <Typography variant="caption" sx={{ color: 'var(--text-muted)' }}>
-                  Disbursed on {new Date(selectedRefund.refundedAt || selectedRefund.createdAt).toLocaleString()}
+                  Sent on {new Date(selectedRefund.refundedAt || selectedRefund.createdAt).toLocaleString()}
                 </Typography>
               </Box>
 

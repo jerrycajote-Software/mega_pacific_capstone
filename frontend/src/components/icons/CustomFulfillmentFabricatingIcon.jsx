@@ -16,7 +16,7 @@ const CustomFulfillmentFabricatingIcon = ({ size = 28, className = '', ...props 
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       role="img"
-      aria-label="Fabricating & Staging - Metal & Steel Hardware"
+      aria-label="In Production - Metal & Steel Hardware"
       {...props}
     >
       <defs>

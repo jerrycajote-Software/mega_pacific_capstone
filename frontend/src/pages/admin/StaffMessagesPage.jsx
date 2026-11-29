@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { io } from 'socket.io-client';
+import { createAppSocket } from '../../utils/socketClient';
 import { useAuth } from '../../context/AuthContext';
 import StaffThreadListSidebar from '../../components/staffSupport/StaffThreadListSidebar';
 import StaffChatConversationPanel from '../../components/staffSupport/StaffChatConversationPanel';
@@ -113,8 +113,7 @@ const StaffMessagesPage = () => {
   // Listen to live staff support events inside the Admin room
   useEffect(() => {
     if (!user?.id) return undefined;
-    const API_URL = import.meta.env.VITE_API_URL || '';
-    const socket = io(API_URL, { auth: { user } });
+    const socket = createAppSocket(user);
     socketRef.current = socket;
 
     socket.emit('join_room', 'admin');

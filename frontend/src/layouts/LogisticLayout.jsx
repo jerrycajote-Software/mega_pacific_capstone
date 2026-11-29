@@ -56,7 +56,7 @@ const LogisticLayout = () => {
     });
   };
 
-  // Remind Logistics staff about Finance-approved orders waiting for dispatch and low coil inventory
+  // Remind Logistics staff about Finance-approved orders waiting for preparation and low coil inventory
   const fetchLogisticReminders = useCallback(async () => {
     const token = localStorage.getItem('appToken');
     if (!token) return null;
@@ -81,7 +81,7 @@ const LogisticLayout = () => {
     const lowCoilCount = (coilSummary.criticalCount || 0) + (coilSummary.lowCount || 0);
 
     const parts = [];
-    if (readyToPrepare > 0) parts.push(`${readyToPrepare} approved order(s) waiting for dispatch`);
+    if (readyToPrepare > 0) parts.push(`${readyToPrepare} approved order(s) waiting for preparation`);
     if (inTransit > 0) parts.push(`${inTransit} active delivery(ies) on the road`);
     if (pickupReady > 0) parts.push(`${pickupReady} order(s) waiting for store pick-up`);
     if (lowCoilCount > 0) parts.push(`${lowCoilCount} coil item(s) low or out of stock`);
@@ -315,7 +315,7 @@ const LogisticLayout = () => {
           <NotificationPermissionBanner
             bannerKey="megapacific_logistic_banner_dismissed"
             sx={{ mx: { xs: 2, md: 5 }, mt: 2, mb: 0 }}
-            title="Turn On Live Delivery & Dispatch Alerts"
+            title="Turn On Live Delivery & Pick-up Alerts"
             description="Allow browser alerts in Chrome, Edge, or Safari to get notified right away when Finance approves a new order, delivery status updates, or coil stock runs low."
             deniedDescription="To receive live delivery pop-ups in Chrome, Edge, or Safari, allow notifications for this website in your browser address bar settings."
             sampleNotification={{

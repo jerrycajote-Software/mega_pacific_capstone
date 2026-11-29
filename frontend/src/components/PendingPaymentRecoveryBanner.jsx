@@ -8,6 +8,7 @@ import {
   clearPendingPaymentRecovery,
   isNetworkDisconnectError
 } from '../utils/pendingPaymentRecovery';
+import { formatOrderNumber } from '../utils/orderNumberFormatter';
 
 // Automatically detects and recovers a paid PayMongo session if internet dropped or the tab was closed
 const PendingPaymentRecoveryBanner = () => {
@@ -167,7 +168,7 @@ const PendingPaymentRecoveryBanner = () => {
         }
       >
         <Typography variant="body2" fontWeight={700}>
-          Payment recovered! Your GCash payment was verified and Order #ORD-{String(recoveredOrderId).padStart(3, '0')} has been saved.
+          Payment recovered! Your GCash payment was verified and Order {formatOrderNumber(recoveredOrderId)} has been saved.
         </Typography>
       </Alert>
     );

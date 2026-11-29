@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { io } from 'socket.io-client';
+import { createAppSocket } from '../../utils/socketClient';
 import {
   Box,
   Typography,
@@ -127,8 +127,7 @@ const ErrorReportsPage = () => {
 
   useEffect(() => {
     if (!user) return;
-    const API_URL = import.meta.env.VITE_API_URL || '';
-    const socket = io(API_URL, { auth: { user } });
+    const socket = createAppSocket(user);
     socket.emit('join_room', 'admin');
 
     const handleRealtimeRefresh = () => {

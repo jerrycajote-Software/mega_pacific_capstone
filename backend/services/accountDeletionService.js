@@ -1,5 +1,6 @@
 const bcrypt = require("bcryptjs");
 const prisma = require("../config/db");
+const { formatOrderNumber, formatRefundNumber } = require("../utils/orderNumberFormatter");
 
 const TERMINAL_ORDER_STATUSES = ["completed", "delivered", "cancelled", "rejected"];
 
@@ -14,9 +15,7 @@ const ORDER_STATUS_LABELS = {
   ready_for_pickup: "Ready for Store Pick-up"
 };
 
-// Format numeric order and refund IDs consistently across Customer and Admin views
-const formatOrderNumber = (orderId) => `#ORD-${String(orderId || "").padStart(4, "0")}`;
-const formatRefundNumber = (refundId) => `#REF-${String(refundId || "").padStart(4, "0")}`;
+// Shared order and refund number formatters imported from utils/orderNumberFormatter.js
 
 // Strip the internal archival prefix from soft-deleted emails for clean display
 const stripDeletedEmailPrefix = (email) => {

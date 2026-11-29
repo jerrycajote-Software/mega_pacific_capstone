@@ -5,10 +5,12 @@ const { getFinanceOrders, verifyPayment } = require('../controllers/finance/orde
 
 const { getDashboardData, getFinancialReports, getExpenses, createExpense, getDeliverySettings, updateDeliverySettings } = require('../controllers/finance/financeController');
 const { getRefunds, getRefundStats, processRefund } = require('../controllers/finance/refundController');
+const { getProfitAndProductSalesBreakdown } = require('../controllers/shared/profitBreakdownController');
 
 router.get('/dashboard', verifyFinance, getDashboardData);
 
 router.get('/reports', verifyFinance, getFinancialReports);
+router.get('/profit-breakdown', verifyFinance, getProfitAndProductSalesBreakdown);
 
 router.get('/orders', verifyFinance, getFinanceOrders);
 router.patch('/orders/:id/verify', verifyFinance, verifyPayment);

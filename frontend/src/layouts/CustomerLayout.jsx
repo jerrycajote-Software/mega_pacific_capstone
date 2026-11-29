@@ -16,7 +16,7 @@ import {
   Snackbar,
   Alert
 } from '@mui/material';
-import { io } from 'socket.io-client';
+import { createAppSocket } from '../utils/socketClient';
 
 const CustomerLayoutContent = () => {
   usePreventBackToLogin();
@@ -29,10 +29,7 @@ const CustomerLayoutContent = () => {
 
   React.useEffect(() => {
     if (!user?.id) return;
-    const API_URL = import.meta.env.VITE_API_URL || '';
-    const socket = io(API_URL, {
-      auth: { user }
-    });
+    const socket = createAppSocket(user);
 
     socket.emit('join_room', `user_${user.id}`);
 
@@ -244,7 +241,7 @@ const CustomerLayoutContent = () => {
           <div>
             <strong>Payment Refunded Successfully!</strong>
             <div style={{ fontSize: '0.8rem', opacity: 0.95, marginTop: 2 }}>
-              {refundNotification?.message || 'Your refund has been disbursed by our Finance department.'}
+              {refundNotification?.message || 'Your refund has been sent by our Finance department.'}
             </div>
             {refundNotification?.transactionReference && (
               <div style={{ fontSize: '0.72rem', opacity: 0.85, marginTop: 2 }}>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { io } from 'socket.io-client';
+import { createAppSocket } from '../utils/socketClient';
 import { sendBrowserNotification } from '../utils/notificationManager';
 
 /**
@@ -48,10 +48,7 @@ export const usePortalNotificationManager = ({
   useEffect(() => {
     if (!user?.id) return undefined;
 
-    const API_URL = import.meta.env.VITE_API_URL || '';
-    const socket = io(API_URL, {
-      auth: { user }
-    });
+    const socket = createAppSocket(user);
 
     socket.emit('join_room', `user_${user.id}`);
     rooms.filter(Boolean).forEach((room) => {

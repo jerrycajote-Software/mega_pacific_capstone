@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { CustomCloseIcon as CloseIcon } from './icons';
 
 // Compress mobile camera photos before upload to keep transfers fast on mobile data
@@ -40,6 +40,7 @@ const LogisticsPaymentProofModal = ({
   open,
   order,
   targetStatus = 'completed',
+  isRetroactiveProof = false,
   onClose,
   onConfirmPaymentCompletion,
   isSubmitting = false
@@ -49,12 +50,80 @@ const LogisticsPaymentProofModal = ({
   const [compressing, setCompressing] = useState(false);
   const fileInputRef = useRef(null);
 
+  // Reset selected preview and errors whenever the modal closes or switches orders
+  useEffect(() => {
+    setPreviewDataUrl('');
+    setFileError('');
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }, [open, order?.rawId, order?.id]);
+
   if (!open || !order) return null;
 
   const isPickup = order.fulfillmentType === 'Pickup';
+  const isPending50 = Boolean(
+    order?.isPending50Payment ||
+      order?.paymentSummary?.isPending50Payment ||
+      (order?.paymentStatus || '').toLowerCase().includes('50%')
+  );
   const totalAmount = Number(order.totalAmount ?? order.total ?? 0);
   const collectedAmount = Number(order.collectedAmount ?? Math.round(totalAmount * 0.5 * 100) / 100);
   const pendingBalanceAmount = Number(order.pendingBalanceAmount ?? Math.max(0, totalAmount - collectedAmount));
+
+  let modalTitle = `Confirm 50% Final Payment & Proof — ${order.id}`;
+  let modalSubtitle = isPickup
+    ? 'Store Pick-up Handover & Balance Settlement'
+    : 'Truck Delivery Handover & Balance Settlement';
+  let uploadLabel = 'Attach Photo Proof of Payment & Handover (Required)';
+  let uploadHelperText = isPickup
+    ? 'Take a photo of the customer picking up the order along with the signed receipt or remaining 50% payment.'
+    : 'Take a photo of the signed delivery receipt, delivered items, or remaining 50% cash handover.';
+  let missingFileErrorText = 'Please attach a photo showing proof of full payment and handover before confirming.';
+  let submitButtonLabel = 'Confirm Full Payment & Complete Order';
+  let submittingButtonLabel = 'Uploading Proof & Confirming...';
+
+  if (!isPending50 && !isRetroactiveProof) {
+    modalTitle = isPickup
+      ? `Attach Proof of Store Pick-up — ${order.id}`
+      : `Attach Proof of Delivery — ${order.id}`;
+    modalSubtitle = isPickup
+      ? 'Paid in Full — Store Pick-up Confirmation'
+      : 'Paid in Full — Truck Delivery Receipt Confirmation';
+    uploadLabel = isPickup
+      ? 'Attach Photo Proof of Pick-up (Required)'
+      : 'Attach Delivery Receipt or Photo Proof (Required)';
+    uploadHelperText = isPickup
+      ? 'Take a clear photo proving the customer has picked up their order at the store, or upload a photo from your device.'
+      : 'Take a clear photo of the signed delivery receipt or delivered order at the customer location, or upload a photo from your device.';
+    missingFileErrorText = isPickup
+      ? 'Please attach a photo proving the customer picked up this order before completing.'
+      : 'Please attach a delivery receipt or photo proof of delivery before completing.';
+    submitButtonLabel = isPickup
+      ? 'Upload Proof & Complete Pick-up'
+      : 'Upload Proof & Complete Delivery';
+    submittingButtonLabel = 'Uploading Proof & Completing...';
+  } else if (!isPending50 && isRetroactiveProof) {
+    modalTitle = isPickup
+      ? `Upload Missing Pick-up Proof — ${order.id}`
+      : `Upload Missing Delivery Proof — ${order.id}`;
+    modalSubtitle = isPickup
+      ? 'Completed Order — Add Store Pick-up Photo Record'
+      : 'Completed Order — Add Delivery Receipt Photo Record';
+    uploadLabel = isPickup
+      ? 'Attach Photo Proof of Pick-up (Required)'
+      : 'Attach Delivery Receipt or Photo Proof (Required)';
+    uploadHelperText = isPickup
+      ? 'Take a clear photo proving the customer picked up this order at the store, or upload a photo from your device.'
+      : 'Take a clear photo of the signed delivery receipt or delivered order at the customer location, or upload a photo from your device.';
+    missingFileErrorText = isPickup
+      ? 'Please attach a photo proving the customer picked up this order before saving.'
+      : 'Please attach a delivery receipt or photo proof of delivery before saving.';
+    submitButtonLabel = isPickup
+      ? 'Save Pick-up Proof Photo'
+      : 'Save Delivery Proof Photo';
+    submittingButtonLabel = 'Uploading Proof Photo...';
+  }
 
   const handleSelectProofFile = async (e) => {
     const file = e.target.files?.[0];
@@ -87,7 +156,7 @@ const LogisticsPaymentProofModal = ({
 
   const handleConfirmOrderAndPayment = () => {
     if (!previewDataUrl) {
-      setFileError('Please attach a photo showing proof of full payment before confirming.');
+      setFileError(missingFileErrorText);
       return;
     }
     if (onConfirmPaymentCompletion && !isSubmitting) {
@@ -142,17 +211,17 @@ const LogisticsPaymentProofModal = ({
               id="logistics-proof-modal-title"
               style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800, color: 'var(--text-primary)' }}
             >
-              Confirm 50% Final Payment — {order.id}
+              {modalTitle}
             </h3>
             <p style={{ margin: '3px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              {isPickup ? 'Store Pick-up Balance Settlement' : 'Cash on Delivery Balance Settlement'}
+              {modalSubtitle}
             </p>
           </div>
           <button
             type="button"
             disabled={isSubmitting}
             onClick={onClose}
-            aria-label="Close payment confirmation dialog"
+            aria-label="Close proof upload dialog"
             style={{
               background: 'transparent',
               border: 'none',
@@ -169,51 +238,94 @@ const LogisticsPaymentProofModal = ({
         </div>
 
         <div style={{ padding: '1.25rem 1.35rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div
-            style={{
-              backgroundColor: 'rgba(245, 158, 11, 0.08)',
-              border: '1px solid rgba(245, 158, 11, 0.35)',
-              borderRadius: '12px',
-              padding: '0.9rem 1rem',
-              fontSize: '0.84rem',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '6px'
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
-              <span>Customer:</span>
-              <strong style={{ color: 'var(--text-primary)' }}>{order.customerName}</strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
-              <span>Total Order Amount:</span>
-              <strong style={{ color: 'var(--text-primary)' }}>₱{totalAmount.toLocaleString()}</strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', color: '#16a34a' }}>
-              <span>50% Downpayment Paid:</span>
-              <strong>₱{collectedAmount.toLocaleString()}</strong>
-            </div>
+          {isPending50 ? (
             <div
               style={{
+                backgroundColor: 'rgba(245, 158, 11, 0.08)',
+                border: '1px solid rgba(245, 158, 11, 0.35)',
+                borderRadius: '12px',
+                padding: '0.9rem 1rem',
+                fontSize: '0.84rem',
                 display: 'flex',
-                justifyContent: 'space-between',
-                paddingTop: '6px',
-                borderTop: '1px dashed rgba(245, 158, 11, 0.45)',
-                color: '#d97706',
-                fontSize: '0.94rem'
+                flexDirection: 'column',
+                gap: '6px'
               }}
             >
-              <strong>Remaining 50% to Collect:</strong>
-              <strong>₱{pendingBalanceAmount.toLocaleString()}</strong>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+                <span>Customer:</span>
+                <strong style={{ color: 'var(--text-primary)' }}>{order.customerName}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+                <span>Total Order Amount:</span>
+                <strong style={{ color: 'var(--text-primary)' }}>₱{totalAmount.toLocaleString()}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#16a34a' }}>
+                <span>50% Downpayment Paid:</span>
+                <strong>₱{collectedAmount.toLocaleString()}</strong>
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  paddingTop: '6px',
+                  borderTop: '1px dashed rgba(245, 158, 11, 0.45)',
+                  color: '#d97706',
+                  fontSize: '0.94rem'
+                }}
+              >
+                <strong>Remaining 50% to Collect:</strong>
+                <strong>₱{pendingBalanceAmount.toLocaleString()}</strong>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div
+              style={{
+                backgroundColor: 'rgba(22, 163, 74, 0.08)',
+                border: '1px solid rgba(22, 163, 74, 0.3)',
+                borderRadius: '12px',
+                padding: '0.9rem 1rem',
+                fontSize: '0.84rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '6px'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+                <span>Customer:</span>
+                <strong style={{ color: 'var(--text-primary)' }}>{order.customerName}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+                <span>Total Order Amount:</span>
+                <strong style={{ color: 'var(--text-primary)' }}>₱{totalAmount.toLocaleString()}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+                <span>{isRetroactiveProof ? 'Order Status:' : 'Method:'}</span>
+                <strong style={{ color: 'var(--text-primary)' }}>
+                  {isRetroactiveProof ? 'Completed' : (isPickup ? 'Store Pick-up' : 'Truck Delivery')}
+                </strong>
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  paddingTop: '6px',
+                  borderTop: '1px dashed rgba(22, 163, 74, 0.35)',
+                  color: '#16a34a',
+                  fontSize: '0.9rem'
+                }}
+              >
+                <strong>Payment Status:</strong>
+                <strong>Paid in Full</strong>
+              </div>
+            </div>
+          )}
 
           <div>
             <p style={{ margin: '0 0 0.5rem', fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-              Attach Photo Proof of Customer Payment (Required)
+              {uploadLabel}
             </p>
             <p style={{ margin: '0 0 0.85rem', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
-              Take a photo of the cash handover, signed receipt, or payment confirmation using your camera or upload from your device.
+              {uploadHelperText}
             </p>
 
             <input
@@ -246,7 +358,9 @@ const LogisticsPaymentProofModal = ({
                   textAlign: 'center'
                 }}
               >
-                {compressing ? 'Preparing photo preview...' : 'Tap Here to Take Photo or Upload Payment Proof'}
+                {compressing
+                  ? 'Preparing photo preview...'
+                  : (isPickup ? 'Tap Here to Take Photo or Upload Pick-up Proof' : 'Tap Here to Take Photo or Upload Delivery Proof')}
                 <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 500, marginTop: '4px' }}>
                   Works on Chrome, Edge, and Safari mobile cameras
                 </span>
@@ -255,7 +369,7 @@ const LogisticsPaymentProofModal = ({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                 <img
                   src={previewDataUrl}
-                  alt="Selected payment proof preview"
+                  alt="Selected proof preview"
                   style={{
                     width: '100%',
                     maxHeight: '240px',
@@ -329,9 +443,7 @@ const LogisticsPaymentProofModal = ({
               cursor: !previewDataUrl || isSubmitting || compressing ? 'not-allowed' : 'pointer'
             }}
           >
-            {isSubmitting
-              ? 'Uploading Photo Proof & Confirming...'
-              : 'Confirm Full Payment & Complete Order'}
+            {isSubmitting ? submittingButtonLabel : submitButtonLabel}
           </button>
         </div>
       </div>

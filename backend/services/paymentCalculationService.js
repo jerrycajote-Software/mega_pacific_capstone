@@ -79,6 +79,8 @@ const buildOrderPaymentSummary = (order) => {
   const isPending50Payment = isPartial50Order(order);
   const isFullyPaid = isFullyPaidOrder(order);
   const pStatus = String(order?.paymentStatus || "").trim().toLowerCase();
+  const pMode = String(order?.paymentMode || "").trim().toLowerCase();
+  const isPartial50Method = pMode.includes("50%") || pMode.includes("cash on delivery");
 
   let statusKey = "pending";
   let shortLabel = "Pending Payment";
@@ -95,7 +97,7 @@ const buildOrderPaymentSummary = (order) => {
   } else if (isFullyPaid) {
     statusKey = "paid";
     shortLabel = "Paid (Full Payment)";
-    detailedLabel = order?.balanceConfirmedAt
+    detailedLabel = (order?.balanceConfirmedAt && isPartial50Method)
       ? "Full payment confirmed with Logistics proof"
       : "Full payment verified";
   } else if (isPending50Payment) {

@@ -27,14 +27,10 @@ app.use(express.urlencoded({ limit: "100mb", extended: true }));
 app.use(requestMonitorMiddleware);
 
 const authRoutes = require("./routes/authRoutes");
-const productRoutes = require("./routes/admin/productRoutes");
 const dashboardRoutes = require("./routes/admin/dashboardRoutes");
-const orderRoutes = require("./routes/admin/orderRoutes");
 const userRoutes = require("./routes/admin/userRoutes");
-const productTypeRoutes = require("./routes/admin/productTypeRoutes");
 const accountRoutes = require("./routes/admin/accountRoutes");
 const adminSettingRoutes = require("./routes/admin/settingRoutes");
-const adminReviewRoutes = require("./routes/admin/reviewRoutes");
 const salesDashboardRoutes = require("./routes/sales/dashboardRoutes");
 const salesReviewRoutes = require("./routes/sales/reviewRoutes");
 const salesOrderRoutes = require("./routes/sales/orderRoutes");
@@ -59,16 +55,12 @@ const staffSupportRoutes = require("./routes/staffSupportRoutes");
 
 app.use("/api/auth", authRoutes);
 app.use("/api/owner", ownerRoutes);
-app.use("/api/admin/products", productRoutes);
 app.use("/api/admin/dashboard", dashboardRoutes);
-app.use("/api/admin/orders", orderRoutes);
 app.use("/api/admin/users", userRoutes);
-app.use("/api/admin/product-types", productTypeRoutes);
 app.use("/api/admin/accounts", accountRoutes);
 app.use("/api/admin/sales", accountRoutes);
 app.use("/api/admin/saless", accountRoutes);
 app.use("/api/admin/settings", adminSettingRoutes);
-app.use("/api/admin/reviews", adminReviewRoutes);
 app.use("/api/sales/dashboard", salesDashboardRoutes);
 app.use("/api/sales/reviews", salesReviewRoutes);
 app.use("/api/sales/orders", salesOrderRoutes);
@@ -99,19 +91,40 @@ app.get("/", (req, res) => {
 app.use(globalErrorMiddleware);
 
 const socketTrackingService = require("./services/socketTrackingService");
+const { authenticateSocketConnection, authorizeSocketRoomJoin } = require("./services/socketAuthService");
+
+io.use(authenticateSocketConnection);
 
 io.on("connection", (socket) => {
   console.log("Client connected:", socket.id);
-  
-  const user = socket.handshake.auth?.user;
-  if (user && user.id) {
-    socketTrackingService.addUser(socket.id, user);
+
+  if (socket.authUser?.id) {
+    socketTrackingService.addUser(socket.id, socket.authUser);
     io.to("superadmin").emit("active_users_update", socketTrackingService.getActiveUsers());
   }
 
-  socket.on("join_room", (room) => {
-    socket.join(room);
-    console.log(`Socket ${socket.id} joined room ${room}`);
+  socket.on("join_room", async (room) => {
+    try {
+      const decision = await authorizeSocketRoomJoin(socket.authUser, room);
+      if (!decision.allowed) {
+        console.warn(`Rejected join_room "${room}" from socket ${socket.id}: ${decision.reason}`);
+        socket.emit("room_join_denied", {
+          room,
+          message: decision.reason || "Unauthorized room access."
+        });
+        return;
+      }
+
+      const normalizedRoom = room.trim();
+      socket.join(normalizedRoom);
+      console.log(`Socket ${socket.id} joined room ${normalizedRoom}`);
+    } catch (error) {
+      console.error(`Socket join_room error for ${socket.id}:`, error);
+      socket.emit("room_join_denied", {
+        room,
+        message: "Unable to authorize room access."
+      });
+    }
   });
 
   socket.on("disconnect", () => {

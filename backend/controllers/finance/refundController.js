@@ -3,6 +3,7 @@ const { createPaymongoRefund, extractPaymongoIdFromPaymentMethod } = require("..
 const { createPaypalRefund, extractPaypalCaptureIdFromPaymentMethod } = require("../../services/paypalService");
 const { notifyPaymentRefunded } = require("../../services/notificationManagerService");
 const { roundCurrency } = require("../../services/paymentCalculationService");
+const { formatOrderNumber, formatRefundNumber } = require("../../utils/orderNumberFormatter");
 
 
 const getRefunds = async (req, res) => {
@@ -49,8 +50,8 @@ const getRefunds = async (req, res) => {
 
     const formattedRefunds = refunds
       .map(r => {
-        const orderNum = `#ORD-${String(r.orderId).padStart(3, "0")}`;
-        const refundNum = `#REF-${String(r.id).padStart(3, "0")}`;
+        const orderNum = formatOrderNumber(r.orderId);
+        const refundNum = formatRefundNumber(r.id);
         const customerName = r.order?.customerName || r.order?.shippingName || r.user?.customerProfile?.name || "Customer";
         const customerEmail = r.order?.customerEmail || r.user?.email || "N/A";
         const contactNumber = r.order?.shippingContactNumber || r.user?.customerProfile?.contactNumber || "N/A";
@@ -238,7 +239,7 @@ const processRefund = async (req, res) => {
         const paypalRefundResult = await createPaypalRefund({
           paymentMethodStr: finalMethod,
           amountPhp: finalAmount,
-          noteToPayer: notes || `Refund for Order #ORD-${String(refund.orderId).padStart(3, "0")}`,
+          noteToPayer: notes || `Refund for Order ${formatOrderNumber(refund.orderId)}`,
           requestId: `mp-refund-${refund.id}-${paypalCaptureId}`
         });
         if (paypalRefundResult?.refundId) {
@@ -267,7 +268,7 @@ const processRefund = async (req, res) => {
           paymentMethodStr: finalMethod,
           amountPhp: finalAmount,
           reason: "requested_by_customer",
-          notes: notes || `Refund for Order #ORD-${String(refund.orderId).padStart(3, "0")}`
+          notes: notes || `Refund for Order ${formatOrderNumber(refund.orderId)}`
         });
         if (paymongoRefundResult?.refundId) {
           refNo = paymongoRefundResult.refundId;
@@ -283,7 +284,7 @@ const processRefund = async (req, res) => {
           console.info(`[PAYMONGO QRPH PAYOUT FALLBACK]: QR Ph payment (${paymongoLinked.id}) processed via Direct GCash Payout fallback.`);
           refNo = `GCASH-REF-${paymongoLinked.id.replace(/^(pay_|pi_)/, "").slice(0, 8).toUpperCase()}-${Date.now().toString(36).slice(-4).toUpperCase()}`;
           if (!finalNotes || finalNotes.includes("Automated GCash reversal via PayMongo Refund API")) {
-            finalNotes = `Direct GCash Refund Disbursed for PayMongo QR Ph (${paymongoLinked.id})`;
+            finalNotes = `Direct GCash Refund Sent for PayMongo QR Ph (${paymongoLinked.id})`;
           }
         } else {
           // Release the processing lock so Finance can retry after resolving the PayMongo error
@@ -331,14 +332,14 @@ const processRefund = async (req, res) => {
         create: {
           reference: expenseRef,
           category: "Refund",
-          description: `Customer refund for order #ORD-${String(refund.orderId).padStart(3, "0")} via ${finalMethod}`,
+          description: `Customer refund for order ${formatOrderNumber(refund.orderId)} via ${finalMethod}`,
           amount: finalAmount,
           status: "Approved",
           date: processedAt
         },
         update: {
           amount: finalAmount,
-          description: `Customer refund for order #ORD-${String(refund.orderId).padStart(3, "0")} via ${finalMethod}`,
+          description: `Customer refund for order ${formatOrderNumber(refund.orderId)} via ${finalMethod}`,
           date: processedAt
         }
       });
@@ -349,7 +350,7 @@ const processRefund = async (req, res) => {
     lockClaimed = false;
 
     const io = req.app.get("io");
-    const orderNumStr = `#ORD-${String(refund.orderId).padStart(3, "0")}`;
+    const orderNumStr = formatOrderNumber(refund.orderId);
     const refundMsg = `Your payment refund of ₱${finalAmount.toLocaleString("en-PH", { minimumFractionDigits: 2 })} for ${orderNumStr} has been successfully completed via ${finalMethod}.`;
 
     if (io) {

@@ -2,11 +2,14 @@ const prisma = require("../../config/db");
 const { getCollectedRevenueAmount } = require("../../services/paymentCalculationService");
 const {
   roundCurrency,
+  splitOperatingAndRefundExpenses,
+  computeOrderGatewayFee,
   resolveFinancialPeriodRange,
   computeProfitSummary
 } = require("../../services/financialSummaryService");
+const { loadOrderGatewayFeeMap } = require("../../services/orderIdempotencyService");
 
-// Return read-only company expenses, category breakdown, and true net profit for the Owner
+// Return read-only company operating expenses, PayPal fee deductions, and true net profit for the Owner
 const getOwnerExpenses = async (req, res) => {
   try {
     const { period: rawPeriod = "all", category: rawCategory = "All", search: rawSearch = "" } = req.query;
@@ -31,7 +34,7 @@ const getOwnerExpenses = async (req, res) => {
     const [validOrders, periodExpenses] = await Promise.all([
       prisma.order.findMany({
         where: orderWhere,
-        select: { total: true, status: true, paymentStatus: true, paymentMode: true }
+        select: { id: true, total: true, status: true, paymentStatus: true, paymentMode: true }
       }),
       prisma.expense.findMany({
         where: expenseWhere,
@@ -39,16 +42,27 @@ const getOwnerExpenses = async (req, res) => {
       })
     ]);
 
-    const totalRevenue = validOrders.reduce((sum, order) => sum + getCollectedRevenueAmount(order), 0);
+    const gatewayFeeMap = await loadOrderGatewayFeeMap(validOrders.map((o) => o.id));
+    const totalRevenue = roundCurrency(
+      validOrders.reduce((sum, order) => sum + getCollectedRevenueAmount(order), 0)
+    );
+    const totalGatewayFees = roundCurrency(
+      validOrders.reduce((sum, order) => sum + computeOrderGatewayFee(order, gatewayFeeMap).gatewayFee, 0)
+    );
+
+    const { operatingExpenses, refundAuditExpenses, refundAuditTotal, refundAuditCount } =
+      splitOperatingAndRefundExpenses(periodExpenses);
+
     const profitSummary = computeProfitSummary({
       totalRevenue,
+      totalGatewayFees,
       expenses: periodExpenses
     });
 
     const normalizedCategory = String(rawCategory || "All").trim();
     const normalizedSearch = String(rawSearch || "").trim().toLowerCase();
 
-    const filteredExpenses = periodExpenses.filter((expense) => {
+    const filteredExpenses = operatingExpenses.filter((expense) => {
       const matchesCategory =
         !normalizedCategory ||
         normalizedCategory.toLowerCase() === "all" ||
@@ -67,7 +81,7 @@ const getOwnerExpenses = async (req, res) => {
       filteredExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
     );
 
-    const formattedExpenses = filteredExpenses.map((expense) => ({
+    const formatExpenseRow = (expense) => ({
       id: expense.id,
       reference: expense.reference || `EXP-${expense.id}`,
       category: expense.category || "Operations",
@@ -76,7 +90,10 @@ const getOwnerExpenses = async (req, res) => {
       status: expense.status || "Approved",
       date: expense.date || expense.createdAt,
       createdAt: expense.createdAt
-    }));
+    });
+
+    const formattedExpenses = filteredExpenses.map(formatExpenseRow);
+    const formattedRefundAudit = refundAuditExpenses.map(formatExpenseRow);
 
     return res.status(200).json({
       success: true,
@@ -85,18 +102,28 @@ const getOwnerExpenses = async (req, res) => {
         periodLabel,
         summary: {
           totalRevenue: profitSummary.totalRevenue,
+          totalGatewayFees: profitSummary.totalGatewayFees,
+          netRevenueAfterGatewayFees: profitSummary.netRevenueAfterGatewayFees,
           totalExpenses: profitSummary.totalExpenses,
           netProfit: profitSummary.netProfit,
           profitMargin: profitSummary.profitMargin,
           expenseRatio: profitSummary.expenseRatio,
+          gatewayFeeRatio: profitSummary.gatewayFeeRatio,
           expensesCount: profitSummary.expensesCount,
           expenseCategoriesCount: profitSummary.expenseCategoriesCount,
+          refundAuditTotal,
+          refundAuditCount,
           filteredCount: formattedExpenses.length,
           filteredTotalAmount
         },
         categories: profitSummary.categoryBreakdown.map((item) => item.name),
         categoryBreakdown: profitSummary.categoryBreakdown,
-        expenses: formattedExpenses
+        expenses: formattedExpenses,
+        refundAudit: {
+          total: refundAuditTotal,
+          count: refundAuditCount,
+          entries: formattedRefundAudit
+        }
       }
     });
   } catch (error) {

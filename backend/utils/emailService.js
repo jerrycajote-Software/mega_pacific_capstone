@@ -1,4 +1,5 @@
 const nodemailer = require("nodemailer");
+const { formatOrderNumber, formatRefundNumber } = require("./orderNumberFormatter");
 
 const smtpPort = parseInt(process.env.SMTP_PORT) || 587;
 const transporter = nodemailer.createTransport({
@@ -366,7 +367,7 @@ const sendOrderReceiptEmail = async (email, order) => {
   }
 
   const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
-  const orderNum = order.id ? `#ORD-${String(order.id).padStart(4, '0')}` : 'N/A';
+  const orderNum = formatOrderNumber(order.id);
   const orderDate = formatPhilippineDateTime(order.createdAt);
 
   const customerName = order.customerName || order.shippingName || (order.user?.customerProfile?.name) || (order.user?.name) || 'Valued Customer';
@@ -642,7 +643,7 @@ const sendReadyForPickupEmail = async (email, order) => {
     return { success: false, message: "No email specified" };
   }
 
-  const orderNum = order.id ? `#ORD-${String(order.id).padStart(4, '0')}` : 'N/A';
+  const orderNum = formatOrderNumber(order.id);
   const customerName = order.customerName || order.shippingName || (order.user?.name) || 'Valued Customer';
   const items = order.items || [];
 
@@ -676,7 +677,7 @@ const sendReadyForPickupEmail = async (email, order) => {
   const mailOptions = {
     from: `"Mega Pacific Logistics" <${process.env.SMTP_FROM || 'noreply@megapacific.com'}>`,
     to: email,
-    subject: `[Ready for Pick-up] Order ${orderNum} is Staged at Mega Pacific Plant`,
+    subject: `[Ready for Pick-up] Order ${orderNum} is Ready at Mega Pacific Plant`,
     text: `Good news ${customerName}! Your order ${orderNum} is now ready for pick-up at Mega Pacific Roofing Plant (Imus, Cavite). Operating hours: Monday to Saturday, 8:00 AM - 5:00 PM. Please bring your Order Receipt.`,
     html: `
       <!DOCTYPE html>
@@ -691,7 +692,7 @@ const sendReadyForPickupEmail = async (email, order) => {
           
           <div style="background: linear-gradient(135deg, #166534 0%, #15803d 100%); padding: 28px 24px; text-align: center;">
             <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: 0.5px;">MEGA PACIFIC METAL & STEEL</h1>
-            <p style="color: #bbf7d0; margin: 4px 0 0 0; font-size: 13px; font-weight: 600;">LOGISTICS & WAREHOUSE DISPATCH SIGNAL</p>
+            <p style="color: #bbf7d0; margin: 4px 0 0 0; font-size: 13px; font-weight: 600;">LOGISTICS & WAREHOUSE PICK-UP UPDATE</p>
           </div>
 
           <div style="padding: 28px 24px;">
@@ -701,7 +702,7 @@ const sendReadyForPickupEmail = async (email, order) => {
 
             <h2 style="color: #0f172a; margin: 0 0 10px 0; font-size: 20px;">Your Order is Ready for Pick-up!</h2>
             <p style="color: #475569; font-size: 14px; line-height: 1.6; margin: 0 0 20px 0;">
-              Hello <strong>${customerName}</strong>, our logistics and staging crew has prepared your roofing order. All sheets and materials have been inspected, banded, and placed at the plant loading bay awaiting your retrieval.
+              Hello <strong>${customerName}</strong>, our logistics and warehouse crew has prepared your roofing order. All sheets and materials have been inspected, packed, and placed at the plant pick-up area awaiting your pick-up.
             </p>
 
             <div style="background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px; margin-bottom: 20px;">
@@ -719,13 +720,13 @@ const sendReadyForPickupEmail = async (email, order) => {
                 <span style="font-size: 13px; font-weight: 600; color: #0f172a;">Monday – Saturday: 8:00 AM – 5:00 PM</span>
               </div>
               <div>
-                <span style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 2px;">Plant Dispatch Hotline</span>
+                <span style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 2px;">Plant Pick-up Hotline</span>
                 <span style="font-size: 13px; font-weight: 600; color: #0284c7;">(046) 471-2345 / 0917-123-4567</span>
               </div>
             </div>
 
             <div style="margin-bottom: 24px;">
-              <h3 style="font-size: 14px; color: #0f172a; margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: 0.5px;">Items Ready at Dock:</h3>
+              <h3 style="font-size: 14px; color: #0f172a; margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: 0.5px;">Items Ready for Pick-up:</h3>
               <ul style="margin: 0; padding-left: 20px;">
                 ${itemsListHtml}
               </ul>
@@ -734,19 +735,19 @@ const sendReadyForPickupEmail = async (email, order) => {
             <div style="background-color: #fefce8; border-left: 4px solid #ca8a04; padding: 14px 16px; border-radius: 4px; margin-bottom: 24px;">
               <h4 style="margin: 0 0 4px 0; color: #854d0e; font-size: 13px;">What to Bring for Retrieval:</h4>
               <p style="margin: 0; font-size: 12px; color: #713f12; line-height: 1.5;">
-                1. <strong>Valid Government ID</strong> (or authorization letter if dispatching a driver/truck)<br>
-                2. <strong>Order ID (${orderNum})</strong> to present to the Plant Dispatch Officer
+                1. <strong>Valid Government ID</strong> (or authorization letter if sending a driver/truck)<br>
+                2. <strong>Order ID (${orderNum})</strong> to present to the Plant Pick-up Officer
               </p>
             </div>
 
             <div style="text-align: center; margin: 28px 0;">
-              <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}/order/${order.id}" style="background-color: #15803d; color: #ffffff; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block;">View Pick-up Pass (#ORD-${String(order.id).padStart(4, '0')})</a>
+              <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}/order/${order.id}" style="background-color: #15803d; color: #ffffff; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block;">View Pick-up Pass (${orderNum})</a>
             </div>
 
             <hr style="border: 0; border-top: 1px solid #f1f5f9; margin: 24px 0;" />
             <div style="text-align: center; color: #94a3b8; font-size: 11px; line-height: 1.6;">
               <p style="margin: 0 0 4px 0;">Mega Pacific Metal and Steel Corp &copy; 2026. All rights reserved.</p>
-              <p style="margin: 0;">Industrial Roofing & Prime Steel Fabricators</p>
+              <p style="margin: 0;">Industrial Roofing & Prime Steel Supplier</p>
             </div>
           </div>
         </div>
@@ -771,8 +772,8 @@ const sendRefundNotificationEmail = async (email, { order, refund, transactionRe
     return { success: false, message: "No email specified" };
   }
 
-  const orderNum = order?.id ? `#ORD-${String(order.id).padStart(4, '0')}` : `#ORD-${String(refund?.orderId || '').padStart(4, '0')}`;
-  const refundNum = refund?.id ? `#REF-${String(refund.id).padStart(4, '0')}` : 'N/A';
+  const orderNum = formatOrderNumber(order?.id || refund?.orderId);
+  const refundNum = formatRefundNumber(refund?.id);
   const name = customerName || order?.customerName || order?.shippingName || 'Valued Customer';
   const refundAmount = Number(refund?.amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const paymentMethod = refund?.paymentMethod || order?.paymentMode || 'Original Payment Method';
@@ -812,7 +813,7 @@ const sendRefundNotificationEmail = async (email, { order, refund, transactionRe
           
           <div style="background: linear-gradient(135deg, #047857 0%, #065f46 100%); padding: 28px 24px; text-align: center;">
             <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: 0.5px;">MEGA PACIFIC METAL & STEEL</h1>
-            <p style="color: #a7f3d0; margin: 4px 0 0 0; font-size: 13px; font-weight: 600;">FINANCE & DISBURSEMENT DEPARTMENT</p>
+            <p style="color: #a7f3d0; margin: 4px 0 0 0; font-size: 13px; font-weight: 600;">FINANCE DEPARTMENT</p>
           </div>
 
           <div style="padding: 28px 24px;">
@@ -893,14 +894,14 @@ const sendRefundNotificationEmail = async (email, { order, refund, transactionRe
   }
 };
 
-// Send an email alert when a customer order is dispatched and out for delivery
+// Send an email alert when a customer order is out for delivery
 const sendOutForDeliveryEmail = async (email, order) => {
   if (!email) {
     return { success: false, message: "No email specified" };
   }
 
   const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
-  const orderNum = order?.id ? `#ORD-${String(order.id).padStart(4, "0")}` : "N/A";
+  const orderNum = formatOrderNumber(order?.id);
   const customerName = order?.customerName || order?.shippingName || order?.user?.customerProfile?.name || "Valued Customer";
   const deliveryAddress = [order?.shippingAddress, order?.shippingCity, order?.shippingProvince, order?.shippingZipCode]
     .filter(Boolean)
@@ -923,7 +924,7 @@ const sendOutForDeliveryEmail = async (email, order) => {
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
         <div style="background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%); padding: 24px; text-align: center; color: #ffffff;">
           <h1 style="margin: 0; font-size: 20px;">MEGA PACIFIC METAL & STEEL</h1>
-          <p style="margin: 4px 0 0; font-size: 12px; color: #bfdbfe;">DELIVERY DISPATCH UPDATE</p>
+          <p style="margin: 4px 0 0; font-size: 12px; color: #bfdbfe;">DELIVERY UPDATE</p>
         </div>
         <div style="padding: 24px;">
           <span style="display: inline-block; background: #dbeafe; color: #1d4ed8; font-weight: 700; padding: 5px 12px; border-radius: 999px; font-size: 12px; margin-bottom: 12px;">OUT FOR DELIVERY</span>
@@ -965,7 +966,7 @@ const sendOrderDeliveredEmail = async (email, order) => {
   }
 
   const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
-  const orderNum = order?.id ? `#ORD-${String(order.id).padStart(4, "0")}` : "N/A";
+  const orderNum = formatOrderNumber(order?.id);
   const customerName = order?.customerName || order?.shippingName || order?.user?.customerProfile?.name || "Valued Customer";
   const isPickup = String(order?.fulfillmentType || "").toLowerCase() === "pickup";
   const totalFormatted = Number(order?.total || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1022,7 +1023,7 @@ const sendOrderRejectedEmail = async (email, order, { reason, refundableAmount }
   }
 
   const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
-  const orderNum = order?.id ? `#ORD-${String(order.id).padStart(4, "0")}` : "N/A";
+  const orderNum = formatOrderNumber(order?.id);
   const customerName = order?.customerName || order?.shippingName || order?.user?.customerProfile?.name || "Valued Customer";
   const refundText = Number(refundableAmount || 0) > 0
     ? `Your paid amount of ₱${Number(refundableAmount).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} has been forwarded to our Finance team for refund.`

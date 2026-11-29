@@ -100,7 +100,7 @@ const verifyOwner = (req, res, next) => {
 
 const verifySales = (req, res, next) => {
   verifyToken(req, res, () => {
-    if (req.user && (req.user.role === "sales" || req.user.role === "admin")) {
+    if (req.user && req.user.role === "sales") {
       next();
     } else {
       res.status(403).json({ error: "Access denied. Sales privileges required." });
@@ -130,7 +130,7 @@ const verifyFinance = (req, res, next) => {
 
 const verifyLogistic = (req, res, next) => {
   verifyToken(req, res, () => {
-    if (req.user && (req.user.role === "logistic" || req.user.role === "admin" || req.user.role === "superadmin" || req.user.role === "super_admin")) {
+    if (req.user && req.user.role === "logistic") {
       next();
     } else {
       res.status(403).json({ error: "Access denied. Logistic privileges required." });

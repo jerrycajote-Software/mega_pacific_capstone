@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { io } from 'socket.io-client';
+import { createAppSocket } from '../../utils/socketClient';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, getStoredAuthToken } from '../../context/AuthContext';
 import SalesQuotaTrackerWidget from '../../components/sales/SalesQuotaTrackerWidget';
@@ -58,9 +58,7 @@ const SalesTargetPage = () => {
 
   // Listen for real-time sales quota updates broadcast by the Business Owner
   useEffect(() => {
-    const socket = io(API_URL, {
-      auth: { user }
-    });
+    const socket = createAppSocket(user);
 
     socket.on('sales_quota_updated', (payload) => {
       if (payload?.quota) {
@@ -146,7 +144,7 @@ const SalesTargetPage = () => {
             Business Sales Target
           </h1>
           <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Track real-time sales progress, order volume, and directives from the Business Owner.
+            Track real-time sales progress, order volume, and notes from the Business Owner.
             {' • '}
             Synced {lastSyncedAt.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' })}
           </p>

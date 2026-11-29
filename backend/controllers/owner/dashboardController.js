@@ -7,8 +7,13 @@ const {
 } = require("../../services/paymentCalculationService");
 const {
   roundCurrency,
+  splitOperatingAndRefundExpenses,
+  computeOrderGatewayFee,
   computeProfitSummary
 } = require("../../services/financialSummaryService");
+const { buildTopProductsSummary } = require("../../services/profitBreakdownService");
+const { loadOrderGatewayFeeMap } = require("../../services/orderIdempotencyService");
+const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
 
 // Fetch all business summary statistics for the Owner dashboard, including the sales quota
 const getOwnerDashboardStats = async (req, res) => {
@@ -24,20 +29,38 @@ const getOwnerDashboardStats = async (req, res) => {
         status: { notIn: ["cancelled", "rejected"] },
         paymentStatus: { notIn: ["refunded", "refund_pending"] }
       },
-      select: { total: true, createdAt: true, status: true, paymentStatus: true, paymentMode: true }
+      include: {
+        items: {
+          include: {
+            product: {
+              select: { id: true, name: true, type: true, unit: true, isPreOrder: true, stock: true }
+            }
+          }
+        }
+      }
     });
-    
-    const totalRevenue = completedOrders.reduce((sum, order) => sum + getCollectedRevenueAmount(order), 0);
-    const pendingBalanceTotal = completedOrders.reduce((sum, order) => sum + getPendingBalanceAmount(order), 0);
+
+    const gatewayFeeMap = await loadOrderGatewayFeeMap(completedOrders.map((o) => o.id));
+    const totalRevenue = roundCurrency(
+      completedOrders.reduce((sum, order) => sum + getCollectedRevenueAmount(order), 0)
+    );
+    const totalGatewayFees = roundCurrency(
+      completedOrders.reduce((sum, order) => sum + computeOrderGatewayFee(order, gatewayFeeMap).gatewayFee, 0)
+    );
+    const pendingBalanceTotal = roundCurrency(
+      completedOrders.reduce((sum, order) => sum + getPendingBalanceAmount(order), 0)
+    );
     const pending50OrdersCount = completedOrders.filter(isPartial50Order).length;
 
-    // Fetch approved company expenses so Owner can monitor true net profit
+    // Fetch approved expenses and separate operating expenses from refund audit entries
     const approvedExpenses = await prisma.expense.findMany({
       where: { status: "Approved" },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }]
     });
+    const { operatingExpenses } = splitOperatingAndRefundExpenses(approvedExpenses);
     const profitSummary = computeProfitSummary({
       totalRevenue,
+      totalGatewayFees,
       expenses: approvedExpenses
     });
 
@@ -49,7 +72,7 @@ const getOwnerDashboardStats = async (req, res) => {
       const d = new Date(thirtyDaysAgo);
       d.setDate(d.getDate() + i);
       const dateStr = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-      chartDataMap[dateStr] = { revenue: 0, expenses: 0 };
+      chartDataMap[dateStr] = { revenue: 0, gatewayFees: 0, expenses: 0 };
     }
 
     completedOrders.forEach(order => {
@@ -58,11 +81,12 @@ const getOwnerDashboardStats = async (req, res) => {
         const dateStr = orderDate.toLocaleDateString("en-US", { month: "short", day: "numeric" });
         if (chartDataMap[dateStr] !== undefined) {
           chartDataMap[dateStr].revenue += getCollectedRevenueAmount(order);
+          chartDataMap[dateStr].gatewayFees += computeOrderGatewayFee(order, gatewayFeeMap).gatewayFee;
         }
       }
     });
 
-    approvedExpenses.forEach(expense => {
+    operatingExpenses.forEach(expense => {
       const expenseDate = new Date(expense.date || expense.createdAt);
       if (expenseDate >= thirtyDaysAgo) {
         const dateStr = expenseDate.toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -74,12 +98,14 @@ const getOwnerDashboardStats = async (req, res) => {
 
     const revenueChartData = Object.keys(chartDataMap).map(key => {
       const dailyRevenue = roundCurrency(chartDataMap[key].revenue);
+      const dailyGatewayFees = roundCurrency(chartDataMap[key].gatewayFees);
       const dailyExpenses = roundCurrency(chartDataMap[key].expenses);
       return {
         date: key,
         revenue: dailyRevenue,
+        gatewayFees: dailyGatewayFees,
         expenses: dailyExpenses,
-        netProfit: roundCurrency(dailyRevenue - dailyExpenses)
+        netProfit: roundCurrency(dailyRevenue - dailyGatewayFees - dailyExpenses)
       };
     });
 
@@ -91,7 +117,7 @@ const getOwnerDashboardStats = async (req, res) => {
     });
 
     const recentOrders = recentOrdersData.map(o => ({
-      id: `#ORD-${o.id.toString().padStart(3, "0")}`,
+      id: formatOrderNumber(o.id),
       customer: o.customerName || o.shippingName || (o.user ? o.user.email.split('@')[0] : "Anonymous"),
       date: new Date(o.createdAt).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" }),
       status: o.status.charAt(0).toUpperCase() + o.status.slice(1),
@@ -119,49 +145,8 @@ const getOwnerDashboardStats = async (req, res) => {
       totalInventoryValue += (p.stock * p.price);
     });
 
-    const topSelling = await prisma.orderItem.groupBy({
-      by: ['productId'],
-      where: {
-        order: {
-          status: { notIn: ["cancelled", "rejected"] },
-          paymentStatus: { not: "refunded" }
-        }
-      },
-      _sum: { quantity: true },
-      orderBy: { _sum: { quantity: 'desc' } },
-      take: 5
-    });
+    const topProducts = buildTopProductsSummary(completedOrders, gatewayFeeMap, 5);
 
-    const topProducts = [];
-    for (const ts of topSelling) {
-      if (!ts.productId) continue;
-      const prod = await prisma.product.findUnique({
-        where: { id: ts.productId },
-        include: {
-          orderItems: {
-            where: {
-              order: {
-                status: { notIn: ["cancelled", "rejected"] },
-                paymentStatus: { not: "refunded" }
-              }
-            }
-          }
-        } 
-      });
-      if (prod) {
-        const revenue = prod.orderItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-        topProducts.push({
-          name: prod.name,
-          type: prod.type,
-          sold: ts._sum.quantity,
-          revenue: revenue,
-          revenueStr: `₱${revenue.toLocaleString()}`,
-          stock: prod.stock
-        });
-      }
-    }
-    
-    
     if (topProducts.length === 0) {
       const fallbackProducts = await prisma.product.findMany({ take: 5, orderBy: { stock: "desc" } });
       fallbackProducts.forEach(p => {
@@ -170,13 +155,11 @@ const getOwnerDashboardStats = async (req, res) => {
           type: p.type,
           sold: 0,
           revenue: 0,
-          revenueStr: "₱0",
+          revenueStr: "₱0.00",
           stock: p.stock
         });
       });
     }
-
-    topProducts.sort((a, b) => b.revenue - a.revenue);
 
     const totalVariants = await prisma.coilInventory.count();
     const coils = await prisma.coilInventory.findMany();
@@ -197,14 +180,22 @@ const getOwnerDashboardStats = async (req, res) => {
         totals: {
           revenue: `₱${totalRevenue.toLocaleString()}`,
           rawRevenue: totalRevenue,
+          totalGatewayFees: `₱${profitSummary.totalGatewayFees.toLocaleString()}`,
+          rawTotalGatewayFees: profitSummary.totalGatewayFees,
+          netRevenueAfterGatewayFees: `₱${profitSummary.netRevenueAfterGatewayFees.toLocaleString()}`,
+          rawNetRevenueAfterGatewayFees: profitSummary.netRevenueAfterGatewayFees,
           totalExpenses: `₱${profitSummary.totalExpenses.toLocaleString()}`,
           rawTotalExpenses: profitSummary.totalExpenses,
           netProfit: `₱${profitSummary.netProfit.toLocaleString()}`,
           rawNetProfit: profitSummary.netProfit,
           profitMargin: profitSummary.profitMargin,
           expenseRatio: profitSummary.expenseRatio,
+          gatewayFeeRatio: profitSummary.gatewayFeeRatio,
           expensesCount: profitSummary.expensesCount,
           expenseCategoriesCount: profitSummary.expenseCategoriesCount,
+          refundAuditTotal: `₱${profitSummary.refundAuditTotal.toLocaleString()}`,
+          rawRefundAuditTotal: profitSummary.refundAuditTotal,
+          refundAuditCount: profitSummary.refundAuditCount,
           pendingBalanceTotal: `₱${pendingBalanceTotal.toLocaleString()}`,
           rawPendingBalanceTotal: pendingBalanceTotal,
           pending50OrdersCount,
@@ -219,7 +210,7 @@ const getOwnerDashboardStats = async (req, res) => {
         },
         expenseSummary: {
           categoryBreakdown: profitSummary.categoryBreakdown,
-          recentExpenses: approvedExpenses.slice(0, 5).map(e => ({
+          recentExpenses: operatingExpenses.slice(0, 5).map(e => ({
             id: e.id,
             reference: e.reference || `EXP-${e.id}`,
             category: e.category || "Operations",

@@ -15,14 +15,14 @@ import {
   CustomCloseIcon as CloseIcon
 } from '../../components/icons';
 import { useAuth } from '../../context/AuthContext';
-import { io } from 'socket.io-client';
+import { createAppSocket } from '../../utils/socketClient';
 import { isMobileBrowser } from '../../utils/deviceDetect';
 import { parseMessageContent, formatMessagePreview, compressChatImage } from '../../utils/chatImageHelper';
 
 const QUICK_MACROS = [
   { label: '👋 Greeting', text: 'Hello! Thank you for reaching out to Mega Pacific. How may I assist you with your roofing materials today?' },
   { label: '📦 Stock Check', text: 'We are currently reviewing our warehouse inventory for your requested specifications. Give us a moment to confirm availability.' },
-  { label: '🚚 Logistics ETA', text: 'Your delivery is being processed with our dispatch team. We will update you with the estimated transport schedule shortly.' },
+  { label: '🚚 Logistics ETA', text: 'Your delivery is being processed with our logistics team. We will update you with the estimated delivery schedule shortly.' },
   { label: '✅ Resolution', text: 'We have updated your inquiry with the requested information. Please let us know if you need any additional assistance!' },
 ];
 
@@ -74,9 +74,7 @@ const CustomerService = () => {
   useEffect(() => {
     fetchInquiries();
 
-    const newSocket = io(API_URL, {
-      auth: { user }
-    });
+    const newSocket = createAppSocket(user);
     setSocket(newSocket);
 
     newSocket.on('connect', () => {

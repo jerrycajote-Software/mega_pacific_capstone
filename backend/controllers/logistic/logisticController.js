@@ -1,4 +1,5 @@
 const prisma = require('../../config/db');
+const { formatOrderNumber } = require('../../utils/orderNumberFormatter');
 
 const getDashboardData = async (req, res) => {
   try {
@@ -49,7 +50,7 @@ const getDashboardData = async (req, res) => {
     });
 
     const recentDeliveries = recentOrders.map(o => ({
-      id: `#ORD-${o.id.toString().padStart(4, '0')}`,
+      id: formatOrderNumber(o.id),
       rawId: o.id,
       customer: o.shippingName || o.customerName || 'Customer',
       address: o.fulfillmentType === 'Pickup' ? 'Plant Store Pick-up' : (o.shippingAddress || 'Jobsite Delivery'),
@@ -113,7 +114,7 @@ const getDashboardData = async (req, res) => {
       alerts.push({
         id: 'ready-to-ship',
         type: 'warning',
-        title: 'Orders Ready for Dispatch',
+        title: 'Orders Ready to Ship',
         message: `${readyToShip} package(s) packaged and awaiting carrier pickup.`,
         action: 'View Packages'
       });

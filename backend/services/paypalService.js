@@ -137,15 +137,21 @@ const createPaypalOrder = async ({
 const extractCaptureDetails = (orderPayload) => {
   const purchaseUnit = Array.isArray(orderPayload?.purchase_units) ? orderPayload.purchase_units[0] : null;
   const capture = Array.isArray(purchaseUnit?.payments?.captures) ? purchaseUnit.payments.captures[0] : null;
+  const receivable = capture?.seller_receivable_breakdown || null;
   const payerEmail = orderPayload?.payer?.email_address || null;
   const givenName = orderPayload?.payer?.name?.given_name || "";
   const surname = orderPayload?.payer?.name?.surname || "";
   const payerName = `${givenName} ${surname}`.trim() || null;
 
+  const rawPaypalFee = receivable?.paypal_fee?.value;
+  const rawNetAmount = receivable?.net_amount?.value;
+
   return {
     captureId: capture?.id || null,
     captureStatus: capture?.status || orderPayload?.status || null,
     amountPhp: capture?.amount?.value ? Number(capture.amount.value) : null,
+    paypalFeePhp: rawPaypalFee !== undefined && rawPaypalFee !== null ? roundCurrency(rawPaypalFee) : null,
+    netAmountPhp: rawNetAmount !== undefined && rawNetAmount !== null ? roundCurrency(rawNetAmount) : null,
     currencyCode: capture?.amount?.currency_code || purchaseUnit?.amount?.currency_code || null,
     payerEmail,
     payerName
@@ -191,6 +197,8 @@ const capturePaypalOrder = async (paypalOrderId) => {
     isPaid,
     livemode: mode === "live",
     amountPhp: details.amountPhp,
+    paypalFeePhp: details.paypalFeePhp,
+    netAmountPhp: details.netAmountPhp,
     currencyCode: details.currencyCode,
     payerEmail: details.payerEmail,
     payerName: details.payerName
@@ -230,6 +238,8 @@ const getPaypalOrderDetails = async (paypalOrderId) => {
     isPaid,
     livemode: mode === "live",
     amountPhp: details.amountPhp,
+    paypalFeePhp: details.paypalFeePhp,
+    netAmountPhp: details.netAmountPhp,
     currencyCode: details.currencyCode,
     payerEmail: details.payerEmail,
     payerName: details.payerName
@@ -271,10 +281,16 @@ const getPaypalCaptureDetails = async (captureId, existingAccessToken = null) =>
     throw new Error(detail);
   }
 
+  const receivable = payload?.seller_receivable_breakdown || null;
+  const rawPaypalFee = receivable?.paypal_fee?.value;
+  const rawNetAmount = receivable?.net_amount?.value;
+
   return {
     captureId: payload.id,
     status: payload.status || null,
     capturedAmountPhp: payload?.amount?.value ? roundCurrency(payload.amount.value) : null,
+    paypalFeePhp: rawPaypalFee !== undefined && rawPaypalFee !== null ? roundCurrency(rawPaypalFee) : null,
+    netAmountPhp: rawNetAmount !== undefined && rawNetAmount !== null ? roundCurrency(rawNetAmount) : null,
     currencyCode: payload?.amount?.currency_code || null
   };
 };

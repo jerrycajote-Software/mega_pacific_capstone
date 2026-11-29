@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { generateReceiptPDF } from '../../utils/documentGenerator';
+import { formatOrderNumber } from '../../utils/orderNumberFormatter';
 import {
   Box,
   Typography,
@@ -19,7 +20,7 @@ import {
   Alert,
   IconButton,
 } from '@mui/material';
-import { io } from 'socket.io-client';
+import { createAppSocket } from '../../utils/socketClient';
 import {
   CustomEmptyOrdersSearchIcon
 } from '../../components/icons';
@@ -106,7 +107,7 @@ const getOrderStatusMeta = (status, fulfillmentType, paymentStatus) => {
 
   if (s === 'processing' || s === 'finance_verified') {
     return {
-      label: isPickup ? 'Fabricating / Staging' : 'Fabricating / Packing',
+      label: isPickup ? 'Preparing for Pick-up' : 'Preparing / Packing',
       badgeColor: '#d97706',
       badgeBg: 'rgba(217, 119, 6, 0.08)',
       badgeBorder: 'rgba(217, 119, 6, 0.25)',
@@ -200,7 +201,7 @@ const OrderCard = ({ order, onClick, onReviewClick }) => {
     .filter(Boolean);
 
   const totalQty = (order.items || []).reduce((acc, i) => acc + (i.quantity || 1), 0);
-  const formattedId = `#ORD-${String(order.id).padStart(4, '0')}`;
+  const formattedId = formatOrderNumber(order.id);
 
   return (
     <Card 
@@ -428,7 +429,7 @@ const OrderCard = ({ order, onClick, onReviewClick }) => {
                 <Typography variant="caption" sx={{ color: '#166534', fontWeight: 700 }}>
                   {allItemsReviewed
                     ? 'Reviews submitted! Thank you for rating your materials.'
-                    : (isPickup ? 'Order retrieved & fulfilled. How were your materials?' : 'Order delivered! Help other builders with your feedback.')}
+                    : (isPickup ? 'Order picked up and completed. How were your materials?' : 'Order delivered! Help other builders with your feedback.')}
                 </Typography>
               </Box>
 
@@ -539,10 +540,7 @@ const OrdersPage = () => {
 
   useEffect(() => {
     if (!token) return;
-    const API_URL = import.meta.env.VITE_API_URL || '';
-    const socket = io(API_URL, {
-      auth: { user }
-    });
+    const socket = createAppSocket(user);
 
     if (user?.id) {
       socket.emit('join_room', `user_${user.id}`);
@@ -615,7 +613,7 @@ const OrdersPage = () => {
       const matchesSearch =
         !searchLower ||
         String(o.id).includes(searchLower) ||
-        `#ord-${String(o.id).padStart(4, '0')}`.toLowerCase().includes(searchLower) ||
+        formatOrderNumber(o.id).toLowerCase().includes(searchLower) ||
         (o.items || []).some((item) => item.product?.name?.toLowerCase().includes(searchLower)) ||
         (o.paymentMode || '').toLowerCase().includes(searchLower) ||
         (o.status || '').toLowerCase().includes(searchLower) ||

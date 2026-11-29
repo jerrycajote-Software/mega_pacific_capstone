@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import CircularProgress from '@mui/material/CircularProgress';
 import {
-  CustomBadgeIcon as BadgeIcon,
   CustomCheckCircleIcon as CheckCircleIcon,
   CustomCancelIcon as CancelIcon,
   CustomLockResetIcon as LockResetIcon,
@@ -16,7 +15,6 @@ import {
   CustomWarningIcon as WarningIcon
 } from '../../components/icons';
 import '../../components/icons/customIcons.css';
-
 
 const th = {
   padding: '1rem 1.25rem',
@@ -30,16 +28,16 @@ const td = {
   color: 'var(--text-primary)', borderBottom: '1px solid var(--border)',
 };
 
-const SalesManagement = () => {
+const StaffManagement = () => {
   const { logout } = useAuth();
   const navigate = useNavigate();
-  const [salesList, setSalesList] = useState([]);
+  const [staffList, setStaffList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
   const [showModal, setShowModal] = useState(false);
-  const [modalMode, setModalMode] = useState('edit'); 
-  const [selectedSales, setSelectedSales] = useState(null);
+  const [modalMode, setModalMode] = useState('edit');
+  const [selectedStaff, setSelectedStaff] = useState(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
 
@@ -51,52 +49,52 @@ const SalesManagement = () => {
   const [successModal, setSuccessModal] = useState({ isOpen: false, message: '' });
 
   const API_URL = import.meta.env.VITE_API_URL || '';
-  
+
   const appUserStr = localStorage.getItem('appUser');
   const currentUser = appUserStr ? JSON.parse(appUserStr) : null;
   const isSuperAdmin = currentUser?.role === 'superadmin' || currentUser?.role === 'super_admin';
 
-  const fetchSalesList = async () => {
+  const fetchStaffList = async () => {
     try {
       const token = localStorage.getItem('appToken');
       const res = await axios.get(`${API_URL}/api/admin/sales`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      if (res.data.success) setSalesList(res.data.data);
+      if (res.data.success) setStaffList(res.data.data);
     } catch (err) {
-      console.error('Failed to fetch sales accounts', err);
+      console.error('Failed to fetch staff accounts', err);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchSalesList();
-    const handleFocus = () => fetchSalesList();
+    fetchStaffList();
+    const handleFocus = () => fetchStaffList();
     window.addEventListener('focus', handleFocus);
     return () => {
       window.removeEventListener('focus', handleFocus);
     };
   }, []);
 
-  const openEdit = (emp) => {
+  const handleOpenEditProfileModal = (emp) => {
     setModalMode('edit');
-    setSelectedSales(emp);
+    setSelectedStaff(emp);
     setForm({ name: emp.name || '', contactNumber: emp.contactNumber || '' });
     setFormError('');
     setShowModal(true);
   };
 
-  const openReset = (emp) => {
+  const handleOpenResetPasswordModal = (emp) => {
     setModalMode('reset');
-    setSelectedSales(emp);
+    setSelectedStaff(emp);
     setResetPassword('');
     setAdminPassword('');
     setFormError('');
     setShowModal(true);
   };
 
-  const handleEdit = async (e) => {
+  const handleSaveStaffProfile = async (e) => {
     e.preventDefault();
     setSaving(true);
     setFormError('');
@@ -110,25 +108,25 @@ const SalesManagement = () => {
 
     try {
       const token = localStorage.getItem('appToken');
-      await axios.put(`${API_URL}/api/admin/sales/${selectedSales.id}`, {
+      await axios.put(`${API_URL}/api/admin/sales/${selectedStaff.id}`, {
         name: form.name, contactNumber: form.contactNumber ? form.contactNumber.trim() : null
       }, { headers: { Authorization: `Bearer ${token}` } });
-      await fetchSalesList();
+      await fetchStaffList();
       setShowModal(false);
     } catch (err) {
-      setFormError(err.response?.data?.error || 'Failed to update sales.');
+      setFormError(err.response?.data?.error || 'Failed to update staff account.');
     } finally {
       setSaving(false);
     }
   };
 
-  const handleReset = async (e) => {
+  const handleResetStaffPassword = async (e) => {
     e.preventDefault();
     setSaving(true);
     setFormError('');
     try {
       const token = localStorage.getItem('appToken');
-      await axios.patch(`${API_URL}/api/admin/sales/${selectedSales.id}/reset-password`,
+      await axios.patch(`${API_URL}/api/admin/sales/${selectedStaff.id}/reset-password`,
         { newPassword: resetPassword, adminPassword },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -146,7 +144,7 @@ const SalesManagement = () => {
     }
   };
 
-  const toggleStatusClick = (emp) => {
+  const handleToggleAccountStatus = (emp) => {
     // Prevent non-Super Admin users from suspending or toggling the Owner account status
     if (emp.role === 'owner' && !isSuperAdmin) return;
     const newStatus = emp.status === 'active' ? 'suspended' : 'active';
@@ -154,7 +152,7 @@ const SalesManagement = () => {
     setConfirmModal({ isOpen: true, emp, actionText, newStatus });
   };
 
-  const handleConfirmStatus = async () => {
+  const handleConfirmAccountStatus = async () => {
     const { emp, newStatus } = confirmModal;
     setConfirmModal({ isOpen: false, emp: null, actionText: '', newStatus: '' });
     try {
@@ -163,13 +161,13 @@ const SalesManagement = () => {
         { status: newStatus },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      await fetchSalesList();
+      await fetchStaffList();
     } catch (err) {
       console.error('Failed to toggle status', err);
     }
   };
 
-  const filtered = salesList.filter(e =>
+  const filtered = staffList.filter(e =>
     e.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     e.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -188,7 +186,7 @@ const SalesManagement = () => {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
           <h2 style={{ margin: 0, fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 10 }}>
-             Staff Management
+            Staff Management
           </h2>
           <p style={{ margin: '6px 0 0', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
             Manage internal accounts for the owner, sales, logistics, and finance.
@@ -223,7 +221,7 @@ const SalesManagement = () => {
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={6} style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                  {salesList.length === 0 ? 'No accounts yet.' : 'No accounts match your search.'}
+                  {staffList.length === 0 ? 'No accounts yet.' : 'No accounts match your search.'}
                 </td>
               </tr>
             ) : (
@@ -299,7 +297,7 @@ const SalesManagement = () => {
                           borderRadius: 99,
                           cursor: canToggleStatus ? 'pointer' : 'default'
                         }}
-                        onClick={canToggleStatus ? () => toggleStatusClick(emp) : undefined}
+                        onClick={canToggleStatus ? () => handleToggleAccountStatus(emp) : undefined}
                         title={canToggleStatus ? 'Click to toggle status' : 'Owner account status cannot be changed by Admin'}
                       >
                         {emp.status === 'active' ? <CheckCircleIcon sx={{ fontSize: 12 }} /> : <CancelIcon sx={{ fontSize: 12 }} />}
@@ -314,7 +312,7 @@ const SalesManagement = () => {
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', alignItems: 'center' }}>
                       {emp.status === 'pending' && isSuperAdmin && (
                         <button
-                          onClick={() => toggleStatusClick(emp)}
+                          onClick={() => handleToggleAccountStatus(emp)}
                           style={{
                             background: 'rgba(74,222,128,0.1)',
                             border: '1px solid rgba(74,222,128,0.25)',
@@ -334,14 +332,14 @@ const SalesManagement = () => {
                         </button>
                       )}
                       <button
-                        onClick={() => openEdit(emp)}
+                        onClick={() => handleOpenEditProfileModal(emp)}
                         className="mpi-staff-edit-btn"
                         title={isOwnerAccount ? 'Edit owner profile and contact details' : 'Edit staff profile and contact details'}
                       >
                         <EditIcon sx={{ fontSize: 15 }} /> Edit Profile
                       </button>
                       <button
-                        onClick={() => openReset(emp)}
+                        onClick={() => handleOpenResetPasswordModal(emp)}
                         className="mpi-staff-reset-btn"
                         title={isOwnerAccount ? 'Reset password for the owner account' : 'Reset password for this staff account'}
                       >
@@ -365,11 +363,11 @@ const SalesManagement = () => {
               <div>
                 <h3 style={{ margin: 0, fontWeight: 700, color: 'var(--text-primary)', fontSize: '1rem' }}>
                   {modalMode === 'edit'
-                    ? (selectedSales?.role === 'owner' ? 'Edit Owner Profile' : 'Edit Staff Profile')
-                    : (selectedSales?.role === 'owner' ? 'Reset Owner Password' : 'Reset Staff Password')}
+                    ? (selectedStaff?.role === 'owner' ? 'Edit Owner Profile' : 'Edit Staff Profile')
+                    : (selectedStaff?.role === 'owner' ? 'Reset Owner Password' : 'Reset Staff Password')}
                 </h3>
                 <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  {modalMode === 'edit' ? 'Update name and contact number.' : `Reset password for ${selectedSales?.name}.`}
+                  {modalMode === 'edit' ? 'Update name and contact number.' : `Reset password for ${selectedStaff?.name}.`}
                 </p>
               </div>
               <button type="button" onClick={() => setShowModal(false)} aria-label="Close modal" style={{ background: 'none', border: '1px solid var(--border-light)', borderRadius: 8, padding: 6, color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}>
@@ -377,7 +375,7 @@ const SalesManagement = () => {
               </button>
             </div>
 
-            <form onSubmit={modalMode === 'edit' ? handleEdit : handleReset}>
+            <form onSubmit={modalMode === 'edit' ? handleSaveStaffProfile : handleResetStaffPassword}>
               <div style={{ padding: '1.25rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 {formError && (
                   <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 10, padding: '0.65rem 1rem', color: '#f87171', fontSize: '0.82rem' }}>
@@ -468,7 +466,7 @@ const SalesManagement = () => {
             <p style={{ margin: '0 0 1.5rem', fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
               Incorrect admin password. For security reasons, you have been logged out.
             </p>
-            <button 
+            <button
               onClick={() => {
                 setLogoutWarning(false);
                 logout();
@@ -495,14 +493,14 @@ const SalesManagement = () => {
               Are you sure you want to {confirmModal.actionText} <strong>{confirmModal.emp?.name || confirmModal.emp?.email}</strong>?
             </p>
             <div style={{ display: 'flex', gap: '1rem' }}>
-              <button 
+              <button
                 onClick={() => setConfirmModal({ isOpen: false, emp: null, actionText: '', newStatus: '' })}
                 style={{ flex: 1, background: 'transparent', color: 'var(--text-muted)', border: '1px solid var(--border-light)', padding: '0.75rem', borderRadius: 10, fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}
               >
                 Cancel
               </button>
-              <button 
-                onClick={handleConfirmStatus}
+              <button
+                onClick={handleConfirmAccountStatus}
                 style={{ flex: 1, background: confirmModal.newStatus === 'suspended' ? '#ef4444' : '#22c55e', color: '#fff', border: 'none', padding: '0.75rem', borderRadius: 10, fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}
               >
                 Confirm
@@ -524,7 +522,7 @@ const SalesManagement = () => {
             <p style={{ margin: '0 0 1.5rem', fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
               {successModal.message}
             </p>
-            <button 
+            <button
               onClick={() => setSuccessModal({ isOpen: false, message: '' })}
               style={{ background: '#22c55e', color: '#fff', border: 'none', padding: '0.75rem 2rem', borderRadius: 10, fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer', width: '100%' }}
             >
@@ -539,4 +537,4 @@ const SalesManagement = () => {
   );
 };
 
-export default SalesManagement;
+export default StaffManagement;
