@@ -291,7 +291,7 @@ const createPaymongoRefund = async ({
           amount: amountCentavos,
           payment_id: paymentId,
           reason: normalizedReason,
-          notes: notes || "Mega Pacific Finance Portal Refund Disbursement"
+          notes: notes || "Mega Pacific Finance Portal Refund Payout"
         }
       }
     })

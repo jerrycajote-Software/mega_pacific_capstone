@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Box,
   Grid,
@@ -30,7 +31,8 @@ import {
   CustomAccountBalanceIcon,
   CustomReceiptLongIcon,
   CustomCashIcon,
-  CustomInventory2Icon
+  CustomInventory2Icon,
+  CustomChevronRightIcon
 } from '../../components/icons';
 import DeliveryFleetRateControls from '../../components/finance/DeliveryFleetRateControls';
 import RevenueExpensesBarChart from '../../components/finance/RevenueExpensesBarChart';
@@ -39,6 +41,7 @@ import ExpenseAllocationsCard from '../../components/finance/ExpenseAllocationsC
 import { DEFAULT_VEHICLE_RULES } from '../../utils/deliveryFeeCalculator';
 
 const FinanceDashboardPage = () => {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [activityFilter, setActivityFilter] = useState('all');
   const [data, setData] = useState({
@@ -307,7 +310,9 @@ const FinanceDashboardPage = () => {
       label: 'Net Operating Income',
       value: formatPesoAmount(data.kpi.netProfit),
       badge: `${data.kpi.profitMargin || 0}% Profit`,
-      trend: 'Operating profit',
+      trend: Number(data.kpi.totalGatewayFees || 0) > 0
+        ? `After ${formatPesoAmount(data.kpi.totalGatewayFees)} PayPal fees`
+        : 'Operating profit',
       color: '#2563EB',
       lightValueColor: '#1D4ED8',
       darkValueColor: '#60A5FA',
@@ -343,6 +348,26 @@ const FinanceDashboardPage = () => {
           </Typography>
         </Box>
 
+        <Button
+          onClick={() => navigate('/finance/reports?tab=breakdown')}
+          sx={{
+            textTransform: 'none',
+            fontWeight: 700,
+            fontSize: '0.84rem',
+            color: 'primary.main',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 0.5,
+            px: 1.5,
+            py: 0.75,
+            borderRadius: 2,
+            border: '1px solid',
+            borderColor: 'divider'
+          }}
+        >
+          <span>View Profit &amp; Sales Breakdown</span>
+          <CustomChevronRightIcon sx={{ fontSize: 16 }} />
+        </Button>
 
       </Box>
 

@@ -16,7 +16,7 @@ const CustomActiveDispatchIcon = ({ size = 22, className = '' }) => {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`mpi-icon-base ${className}`}
-      aria-label="Active Dispatch"
+      aria-label="Active Delivery"
     >
       <defs>
         <linearGradient id="mpiDispCabGrad" x1="18" y1="12" x2="29" y2="24" gradientUnits="userSpaceOnUse">

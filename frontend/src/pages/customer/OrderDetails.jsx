@@ -2,7 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
+import { formatOrderNumber } from '../../utils/orderNumberFormatter';
 import { generateReceiptPDF } from '../../utils/documentGenerator';
+import { getOrderProofCopy } from '../../utils/orderProofLabels';
 import {
   Box,
   Typography,
@@ -58,7 +60,7 @@ const getOrderStatusMeta = (status, fulfillmentType) => {
       statusKey: 'cancelled',
       label: s === 'rejected' ? 'Order Rejected' : 'Order Cancelled',
       shortLabel: s === 'rejected' ? 'Rejected' : 'Cancelled',
-      description: s === 'rejected' ? 'This order was rejected by sales staff and forwarded to Finance.' : 'This order was cancelled and will not be fulfilled.',
+      description: s === 'rejected' ? 'This order was rejected by sales staff and forwarded to Finance.' : 'This order was cancelled and will not be processed.',
       badgeColor: '#dc2626',
       badgeBg: 'rgba(220, 38, 38, 0.08)',
       badgeBorder: 'rgba(220, 38, 38, 0.25)',
@@ -302,7 +304,7 @@ const OrderDetails = () => {
   const isCompleted = statusMeta.statusKey === 'completed' || statusMeta.statusKey === 'delivered';
   const isCancelled = statusMeta.statusKey === 'cancelled';
 
-  const formattedOrderId = `#ORD-${order.id.toString().padStart(4, '0')}`;
+  const formattedOrderId = formatOrderNumber(order.id);
   const totalItemsCount = order.items?.reduce((sum, it) => sum + (it.quantity || 1), 0) || 0;
 
   const calculatedItemsSubtotal = (order.items || []).reduce((sum, item) => {
@@ -608,7 +610,7 @@ const OrderDetails = () => {
                 ? 'Your payment refund has been processed by our Finance team and returned to your original payment method.' 
                 : order.paymentStatus === 'refund_pending' 
                   ? 'This order was rejected by sales staff. Our Finance department is processing your refund via your original payment channel.' 
-                  : 'This order is cancelled and will not proceed through dispatch.'}
+                  : 'This order is cancelled and will not proceed to delivery or pick-up.'}
             </Typography>
             {order.notes && (
               <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'text.secondary', fontStyle: 'italic' }}>
@@ -773,9 +775,7 @@ const OrderDetails = () => {
               <Typography variant="h5" fontWeight={900} sx={{ color: 'text.primary', mb: 1, letterSpacing: '-0.02em' }}>
                 Your Order is Ready to Pick-up
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5, lineHeight: 1.6 }}>
-                Your custom-cut roofing sheets, flashings, and accessories have passed quality inspection and are ready for pick-up. You may now visit our store to claim your order.
-              </Typography>
+
 
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2.5 }}>
                 <Box sx={{ p: 2, bgcolor: 'background.paper', borderRadius: 2.5, border: '1px solid', borderColor: 'divider' }}>
@@ -798,7 +798,7 @@ const OrderDetails = () => {
                     Monday – Saturday: 8:00 AM – 5:00 PM
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    Dispatch Hotline: (046) 471-2345 / 0917-123-4567
+                    Pick-up Hotline: (046) 471-2345 / 0917-123-4567
                   </Typography>
                 </Box>
               </Box>
@@ -807,10 +807,10 @@ const OrderDetails = () => {
                 <i className="fi fi-rr-info" style={{ fontSize: 18, color: '#ca8a04', marginTop: 2 }} />
                 <Box>
                   <Typography variant="caption" fontWeight={800} color="#854d0e" display="block">
-                    Requirements for Pick-up:
+                    Requirements for Pick-up: 
                   </Typography>
                   <Typography variant="caption" color="#713f12" sx={{ lineHeight: 1.4 }}>
-                    1. Valid Government-Issued ID &nbsp;•&nbsp; 2. Digital Order Pass <strong>{formattedOrderId}</strong> &nbsp;•&nbsp; If sending a third-party hauler, provide an authorization letter.
+                   1. Digital Order Pass <strong>{formattedOrderId}</strong> &nbsp;•&nbsp; If sending a third-party hauler, provide an authorization letter.
                   </Typography>
                 </Box>
               </Box>
@@ -846,7 +846,7 @@ const OrderDetails = () => {
                 variant="outlined"
                 size="small"
                 onClick={() => generateReceiptPDF(order)}
-                startIcon={<i className="fi fi-rr-receipt" style={{ fontSize: 13 }} />}
+                
                 sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, width: '100%', borderColor: 'rgba(124, 58, 237, 0.4)', color: '#7c3aed' }}
               >
                 Download Pick-up Pass (PDF)
@@ -1323,7 +1323,9 @@ const OrderDetails = () => {
               />
             </Box>
 
-            {order.paymentProofUrl && (
+            {order.paymentProofUrl && (() => {
+              const proofCopy = getOrderProofCopy(order);
+              return (
               <Box
                 sx={{
                   p: 1.5,
@@ -1339,20 +1341,26 @@ const OrderDetails = () => {
                 <a href={order.paymentProofUrl} target="_blank" rel="noopener noreferrer">
                   <img
                     src={order.paymentProofUrl}
-                    alt="Final Payment Proof"
+                    alt={proofCopy.customerHeading}
                     style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8, border: '1px solid rgba(22,163,74,0.35)' }}
                   />
                 </a>
                 <Box>
                   <Typography variant="caption" fontWeight={800} color="success.main" display="block">
-                    Final Payment Photo Proof Attached
+                    {proofCopy.customerHeading}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" display="block" sx={{ fontSize: '0.72rem' }}>
-                    Tap image to view full proof uploaded by Logistics.
+                    {proofCopy.customerHint}
                   </Typography>
+                  {order.balanceConfirmedAt && (
+                    <Typography variant="caption" color="text.secondary" display="block" sx={{ fontSize: '0.7rem', mt: 0.25 }}>
+                      Recorded on {new Date(order.balanceConfirmedAt).toLocaleString('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })} PHT
+                    </Typography>
+                  )}
                 </Box>
               </Box>
-            )}
+              );
+            })()}
 
             <Button
               variant="contained"
@@ -1391,7 +1399,7 @@ const OrderDetails = () => {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pb: 2, mb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
               <i className="fi fi-rr-user" style={{ fontSize: 18, color: '#4f772d' }} />
               <Typography variant="h6" fontWeight={800} color="text.primary">
-                Customer Account
+                Customer Info
               </Typography>
             </Box>
 
@@ -1417,7 +1425,7 @@ const OrderDetails = () => {
               {order.shippingContactNumber && (
                 <Box>
                   <Typography variant="caption" color="text.secondary" fontWeight={700}>
-                    Primary Contact
+                   Contact
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
                     {order.shippingContactNumber}
@@ -1602,7 +1610,7 @@ const OrderDetails = () => {
                     </Typography>
                     <Typography variant="caption" color="text.secondary" component="ul" sx={{ pl: 2, m: 0, fontSize: '0.72rem' }}>
                       <li>Focus on profile durability, paint finish, and cut specifications.</li>
-                      <li>Photos of installed or staged materials are highly encouraged.</li>
+                      <li>Photos of installed or delivered materials are highly encouraged.</li>
                     </Typography>
                   </Paper>
                 </Box>

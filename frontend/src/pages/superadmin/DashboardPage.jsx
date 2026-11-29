@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
-import { io } from 'socket.io-client';
+import { createAppSocket } from '../../utils/socketClient';
 import { toast, Toaster } from 'react-hot-toast';
 import { usePreventBackToLogin } from '../../hooks/usePreventBackToLogin';
 import { validateRealisticEmail } from '../../utils/emailValidator';
@@ -128,10 +128,7 @@ const SuperAdminDashboardPage = () => {
       });
     }, 1000);
 
-    const API_URL = import.meta.env.VITE_API_URL || '';
-    const socket = io(API_URL, {
-      auth: { user },
-    });
+    const socket = createAppSocket(user);
     socketRef.current = socket;
 
     socket.emit('join_room', 'superadmin');

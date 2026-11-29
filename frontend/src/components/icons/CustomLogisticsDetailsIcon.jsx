@@ -16,7 +16,7 @@ const CustomLogisticsDetailsIcon = ({ size = 18, className = '' }) => {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`mpi-icon-base ${className}`}
-      aria-label="Dispatch Details"
+      aria-label="Delivery Details"
     >
       <defs>
         <linearGradient id="mpiLogDocGrad" x1="6" y1="4" x2="26" y2="28" gradientUnits="userSpaceOnUse">

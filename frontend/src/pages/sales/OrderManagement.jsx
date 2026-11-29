@@ -10,6 +10,7 @@ import { generateReceiptPDF } from '../../utils/documentGenerator';
 import CustomMessageDialog from '../../components/CustomMessageDialog';
 import OrderStatusFilterSelect from '../../components/OrderStatusFilterSelect';
 import { useCustomDialog } from '../../hooks/useCustomDialog';
+import { formatOrderNumber } from '../../utils/orderNumberFormatter';
 
 const SALES_STATUS_FILTERS = [
   { value: 'all', label: 'All Statuses', dotColor: null, matches: () => true },
@@ -87,9 +88,9 @@ const OrderManagement = () => {
   const handleApprove = (orderOrId) => {
     if (processingId) return;
     const target = typeof orderOrId === 'object' && orderOrId !== null
-      ? orderOrId 
-      : (orders.find(o => o.rawId === orderOrId) || { rawId: orderOrId, id: `#ORD-${orderOrId}` });
-    const orderId = target.id || `#ORD-${target.rawId}`;
+      ? orderOrId
+      : (orders.find(o => o.rawId === orderOrId) || { rawId: orderOrId, id: formatOrderNumber(orderOrId) });
+    const orderId = formatOrderNumber(target);
     const rawId = target.rawId || target.id;
 
     showConfirm({
@@ -134,9 +135,9 @@ const OrderManagement = () => {
   const handleReject = (orderOrId) => {
     if (processingId) return;
     const target = typeof orderOrId === 'object' && orderOrId !== null
-      ? orderOrId 
-      : (orders.find(o => o.rawId === orderOrId) || { rawId: orderOrId, id: `#ORD-${orderOrId}` });
-    const orderId = target.id || `#ORD-${target.rawId}`;
+      ? orderOrId
+      : (orders.find(o => o.rawId === orderOrId) || { rawId: orderOrId, id: formatOrderNumber(orderOrId) });
+    const orderId = formatOrderNumber(target);
     const rawId = target.rawId || target.id;
 
     showPrompt({

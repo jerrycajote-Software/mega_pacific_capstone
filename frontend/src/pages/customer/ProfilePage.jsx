@@ -498,34 +498,11 @@ const ProfilePage = () => {
               {user?.email}
             </Typography>
 
-            <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1, flexWrap: 'wrap', mb: 3 }}>
-              <Chip 
-                icon={<i className="fi fi-sr-check-circle" style={{ fontSize: 12, marginLeft: 6, color: '#16a34a' }} />} 
-                label="Active Customer" 
-                size="small" 
-                sx={{ 
-                  fontWeight: 700, 
-                  fontSize: '0.72rem',
-                  bgcolor: 'rgba(22, 163, 74, 0.08)',
-                  color: '#16a34a',
-                  border: '1px solid rgba(22, 163, 74, 0.25)'
-                }} 
-              />
-
-            </Box>
-
+            
             <Divider sx={{ mb: 2.5 }} />
 
             <Stack spacing={1.5} sx={{ textAlign: 'left', mb: 3 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                  Account Type
-                </Typography>
-                <Typography variant="body2" fontWeight={800} color="text.primary">
-                  Customer
-                </Typography>
-              </Box>
-
+              
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography variant="caption" color="text.secondary" fontWeight={600}>
                   Saved Addresses

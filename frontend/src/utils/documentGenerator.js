@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { formatOrderNumber } from './orderNumberFormatter';
 
 const formatPHP = (amount) => {
   const num = Number(amount) || 0;
@@ -36,10 +37,7 @@ export const generateReceiptPDF = (order) => {
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  const rawId = order.rawId || order.id || 0;
-  const orderNum = typeof order.id === 'string' && order.id.startsWith('#ORD-')
-    ? order.id
-    : `#ORD-${String(rawId).padStart(4, '0')}`;
+  const orderNum = formatOrderNumber(order);
   const isPickup = (order.fulfillmentType || '').toLowerCase() === 'pickup';
 
   doc.setFillColor(79, 119, 45); // Mega Pacific Forest Green
@@ -636,7 +634,7 @@ export const generateQuotationPDF = (quoteData) => {
 };
 
 /**
- * Generate and download an Official Expense Disbursement Voucher (PDF)
+ * Generate and download an Official Expense Payment Voucher (PDF)
  * @param {Object} expense - Reference, category, description, amount, date, status
  */
 export const generateExpenseVoucherPDF = (expense) => {
@@ -670,7 +668,7 @@ export const generateExpenseVoucherPDF = (expense) => {
   doc.setTextColor(79, 119, 45);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
-  doc.text('DISBURSEMENT VOUCHER', badgeX + (badgeW / 2), badgeY + 6.5, { align: 'center' });
+  doc.text('PAYMENT VOUCHER', badgeX + (badgeW / 2), badgeY + 6.5, { align: 'center' });
   doc.setFontSize(7.5);
   doc.setTextColor(100, 116, 139);
   doc.text('OFFICIAL EXPENSE RECORD', badgeX + (badgeW / 2), badgeY + 12, { align: 'center' });
@@ -682,8 +680,8 @@ export const generateExpenseVoucherPDF = (expense) => {
   doc.text('MEGA PACIFIC METAL AND STEEL ROOFING', 14, 12);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
-  doc.text('Steel Fabrication & Metal Distribution | Imus Plant, Cavite', 14, 18);
-  doc.text('Finance & Treasury Operations • Official Disbursal Record', 14, 23);
+  doc.text('Steel Roofing Manufacturing & Distribution | Imus Plant, Cavite', 14, 18);
+  doc.text('Finance & Treasury Operations • Official Payment Record', 14, 23);
 
   // Voucher Information Box
   const infoY = 36;
@@ -786,7 +784,7 @@ export const generateExpenseVoucherPDF = (expense) => {
   doc.setFontSize(7.5);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(71, 85, 105);
-  doc.text('Authorized Disbursal Total:', summaryBoxX + 4, finalTableY + 9);
+  doc.text('Authorized Payment Total:', summaryBoxX + 4, finalTableY + 9);
   doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(22, 163, 74);
@@ -795,7 +793,7 @@ export const generateExpenseVoucherPDF = (expense) => {
   doc.setFontSize(7);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(100, 116, 139);
-  doc.text('Certified funds disbursed from Operating Account', summaryBoxX + 4, finalTableY + 18);
+  doc.text('Certified funds released from Operating Account', summaryBoxX + 4, finalTableY + 18);
   doc.text('Verified through Mega Pacific Finance Ledger', summaryBoxX + 4, finalTableY + 23);
 
   // Signatures Section
@@ -829,7 +827,7 @@ export const generateExpenseVoucherPDF = (expense) => {
   doc.setFontSize(6.8);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(148, 163, 184);
-  doc.text('Official computer-generated Disbursement Voucher • Mega Pacific Finance.', 14, footerY);
+  doc.text('Official computer-generated Payment Voucher • Mega Pacific Finance.', 14, footerY);
   doc.text(`Doc Ref: ${voucherRef}`, pageWidth - 14, footerY, { align: 'right' });
   doc.text('Mega Pacific Metal and Steel Roofing System. Genuine Specs Guaranteed.', 14, footerY + 3.8);
   doc.text(`Generated: ${new Date().toLocaleString('en-PH')}`, pageWidth - 14, footerY + 3.8, { align: 'right' });
@@ -838,7 +836,7 @@ export const generateExpenseVoucherPDF = (expense) => {
 };
 
 /**
- * Generate and download an Official Customer Refund Disbursement Voucher (PDF)
+ * Generate and download an Official Customer Refund Payment Voucher (PDF)
  * @param {Object} refund - Refund details including id, orderId, customerName, amount, etc.
  */
 export const generateRefundVoucherPDF = (refund) => {
@@ -846,7 +844,7 @@ export const generateRefundVoucherPDF = (refund) => {
   generateExpenseVoucherPDF({
     reference: refund.id,
     category: `Refund — ${refund.paymentMethod || 'Original Channel'}`,
-    description: `Customer Refund for Order ${refund.orderId}. Customer: ${refund.customerName} (${refund.customerEmail || 'N/A'}). Transaction Reference: ${refund.transactionReference || 'N/A'}. Reason: ${refund.reason || 'Order cancellation'}. Notes: ${refund.notes || 'Disbursed by Finance Department'}`,
+    description: `Customer Refund for Order ${refund.orderId}. Customer: ${refund.customerName} (${refund.customerEmail || 'N/A'}). Transaction Reference: ${refund.transactionReference || 'N/A'}. Reason: ${refund.reason || 'Order cancellation'}. Notes: ${refund.notes || 'Processed by Finance Department'}`,
     amount: refund.amount,
     date: refund.refundedAt || refund.createdAt,
     status: 'Approved'

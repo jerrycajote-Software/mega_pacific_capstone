@@ -176,7 +176,7 @@ exports.testEmailDelivery = async (req, res) => {
 
     const { testEmailDispatch } = require("../../utils/emailService");
     const result = await testEmailDispatch(recipient);
-    res.json({ success: true, message: `Test email dispatched to ${recipient}`, data: result });
+    res.json({ success: true, message: `Test email sent to ${recipient}`, data: result });
   } catch (error) {
     console.error("Error testing email delivery:", error);
     res.status(500).json({ success: false, message: error.message });

@@ -1,71 +1,68 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import CircularProgress from '@mui/material/CircularProgress';
+import { toast } from 'react-hot-toast';
 import { useAdminTheme } from '../../context/ThemeContext';
 import {
-  CustomSearchIcon as SearchIcon,
-  CustomFilterListIcon as FilterListIcon,
-  CustomChevronLeftIcon as ChevronLeftIcon,
-  CustomChevronRightIcon as ChevronRightIcon
-} from '../../components/icons';
-import { fetchOwnerExpensesData, formatOwnerPeso } from '../../services/ownerFinanceApi';
-import OwnerExpenseCategoryCard from '../../components/owner/OwnerExpenseCategoryCard';
+  fetchProfitBreakdownReport,
+  formatPesoCurrency,
+  getDynamicPeriodOptions
+} from '../../services/profitBreakdownApi';
+import {
+  exportProfitBreakdownPdf,
+  exportProfitBreakdownExcel
+} from '../../utils/profitBreakdownExport';
 import OwnerExpenseVoucherModal from '../../components/owner/OwnerExpenseVoucherModal';
+import OwnerExpenseLedgerPanel from '../../components/owner/OwnerExpenseLedgerPanel';
+import ProfitComputationBreakdown from '../../components/financial/ProfitComputationBreakdown';
+import ProductSalesBreakdownTable from '../../components/financial/ProductSalesBreakdownTable';
+import ProductSalesOrdersModal from '../../components/financial/ProductSalesOrdersModal';
 
-const PERIOD_OPTIONS = [
-  { key: 'all', label: 'All Time' },
-  { key: 'month', label: 'This Month' },
-  { key: 'last_month', label: 'Last Month' },
-  { key: 'quarter', label: 'This Quarter' },
-  { key: 'year', label: 'This Year' }
+const TABS = [
+  { key: 'breakdown', label: 'Profit Breakdown' },
+  { key: 'products', label: 'All Product Sales' },
+  { key: 'expenses', label: 'Company Expenses' }
 ];
 
-const thStyle = {
-  padding: '0.85rem 1.2rem',
-  fontSize: '0.72rem',
-  fontWeight: 700,
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
-  color: 'var(--text-muted)',
-  background: 'rgba(255,255,255,0.02)',
-  borderBottom: '1px solid var(--border-light)',
-  whiteSpace: 'nowrap'
-};
-
-const tdStyle = {
-  padding: '0.9rem 1.2rem',
-  fontSize: '0.84rem',
-  color: 'var(--text-primary)',
-  borderBottom: '1px solid var(--border-light)'
-};
+const PERIOD_OPTIONS = getDynamicPeriodOptions();
 
 const OwnerExpensesPage = () => {
   const { mode } = useAdminTheme();
   const isDark = mode === 'dark';
+  const [searchParams, setSearchParams] = useSearchParams();
 
+  const initialTab = TABS.some((t) => t.key === searchParams.get('tab'))
+    ? searchParams.get('tab')
+    : 'breakdown';
+
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [period, setPeriod] = useState('all');
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reportData, setReportData] = useState(null);
   const [selectedVoucher, setSelectedVoucher] = useState(null);
+  const [selectedProductAudit, setSelectedProductAudit] = useState(null);
 
-  const itemsPerPage = 10;
+  useEffect(() => {
+    const paramTab = searchParams.get('tab');
+    if (paramTab && TABS.some((t) => t.key === paramTab) && paramTab !== activeTab) {
+      setActiveTab(paramTab);
+    }
+  }, [searchParams, activeTab]);
 
-  // Load company expenses and real net profit for the active reporting period
-  const loadExpensesReport = useCallback(async (targetPeriod = period) => {
+  // Load synchronized profit equation, PayPal gateway fees, all product sales, and operating expenses
+  const loadProfitAndExpenses = useCallback(async (targetPeriod = period) => {
     try {
       setError('');
-      const res = await fetchOwnerExpensesData({ period: targetPeriod });
+      const res = await fetchProfitBreakdownReport({ portal: 'owner', period: targetPeriod });
       if (res?.success) {
         setReportData(res.data);
       } else {
-        setError(res?.message || 'Unable to load company expenses.');
+        setError(res?.message || 'Unable to load profit breakdown and company expenses.');
       }
     } catch (err) {
-      console.error('Failed to load Owner expenses page:', err);
-      setError(err.response?.data?.message || 'Unable to load company expenses right now. Please try again.');
+      console.error('Failed to load Owner profit and expenses page:', err);
+      setError(err.response?.data?.message || 'Unable to load profit and expenses right now. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -73,85 +70,53 @@ const OwnerExpensesPage = () => {
 
   useEffect(() => {
     setLoading(true);
-    loadExpensesReport(period);
-  }, [period, loadExpensesReport]);
+    loadProfitAndExpenses(period);
+  }, [period, loadProfitAndExpenses]);
 
   useEffect(() => {
-    const handleWindowFocus = () => loadExpensesReport(period);
+    const handleWindowFocus = () => loadProfitAndExpenses(period);
     window.addEventListener('focus', handleWindowFocus);
     return () => window.removeEventListener('focus', handleWindowFocus);
-  }, [period, loadExpensesReport]);
+  }, [period, loadProfitAndExpenses]);
+
+  const handleSelectTab = (nextTab) => {
+    setActiveTab(nextTab);
+    setSearchParams({ tab: nextTab }, { replace: true });
+  };
 
   const handleSelectReportingPeriod = (nextPeriod) => {
     setPeriod(nextPeriod);
-    setSelectedCategory('All');
-    setCurrentPage(1);
   };
 
-  const handleSelectExpenseCategory = (nextCategory) => {
-    setSelectedCategory(nextCategory);
-    setCurrentPage(1);
+  const handleExportOwnerPdf = () => {
+    if (!reportData) return;
+    try {
+      exportProfitBreakdownPdf(reportData, 'Owner Financial Audit');
+      toast.success('Profit and Product Sales PDF exported.');
+    } catch (err) {
+      console.error('Owner PDF export failed:', err);
+      toast.error('Failed to generate PDF report.');
+    }
   };
 
-  const handleSearchExpensesChange = (e) => {
-    setSearchTerm(e.target.value);
-    setCurrentPage(1);
+  const handleExportOwnerExcel = () => {
+    if (!reportData) return;
+    try {
+      exportProfitBreakdownExcel(reportData, 'Owner Financial Audit');
+      toast.success('Profit and Product Sales Excel workbook exported.');
+    } catch (err) {
+      console.error('Owner Excel export failed:', err);
+      toast.error('Failed to generate Excel workbook.');
+    }
   };
 
-  const handleOpenExpenseVoucher = (expense) => {
-    setSelectedVoucher(expense);
-  };
-
-  const handleCloseExpenseVoucher = () => {
-    setSelectedVoucher(null);
-  };
-
-  const summary = reportData?.summary || {
-    totalRevenue: 0,
-    totalExpenses: 0,
-    netProfit: 0,
-    profitMargin: 0,
-    expenseRatio: 0,
-    expensesCount: 0,
-    expenseCategoriesCount: 0
-  };
-
-  const allExpenses = Array.isArray(reportData?.expenses) ? reportData.expenses : [];
-  const categories = Array.isArray(reportData?.categories) ? reportData.categories : [];
-  const categoryBreakdown = Array.isArray(reportData?.categoryBreakdown) ? reportData.categoryBreakdown : [];
-
-  const filteredExpenses = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
-    return allExpenses.filter((expense) => {
-      const matchesCategory =
-        selectedCategory === 'All' ||
-        String(expense?.category || '').toLowerCase() === selectedCategory.toLowerCase();
-      const matchesQuery =
-        !query ||
-        String(expense?.reference || '').toLowerCase().includes(query) ||
-        String(expense?.category || '').toLowerCase().includes(query) ||
-        String(expense?.description || '').toLowerCase().includes(query);
-      return matchesCategory && matchesQuery;
-    });
-  }, [allExpenses, selectedCategory, searchTerm]);
-
-  const filteredSubtotal = useMemo(() => {
-    return filteredExpenses.reduce((sum, item) => sum + (Number(item?.amount) || 0), 0);
-  }, [filteredExpenses]);
-
-  const totalPages = Math.ceil(filteredExpenses.length / itemsPerPage) || 1;
-  const safeCurrentPage = Math.min(currentPage, totalPages);
-  const paginatedExpenses = useMemo(() => {
-    const start = (safeCurrentPage - 1) * itemsPerPage;
-    return filteredExpenses.slice(start, start + itemsPerPage);
-  }, [filteredExpenses, safeCurrentPage]);
-
-  const isProfitPositive = summary.netProfit >= 0;
+  const rec = reportData?.reconciliation || {};
+  const isProfitPositive = (rec.netProfit || 0) >= 0;
 
   const kpiCards = [
     {
       label: 'Gross Collected Revenue',
-      value: formatOwnerPeso(summary.totalRevenue),
+      value: formatPesoCurrency(rec.grossCollectedRevenue),
       pill: reportData?.periodLabel || 'All Time',
       accent: '#f59e0b',
       lightColor: '#b45309',
@@ -163,9 +128,22 @@ const OwnerExpensesPage = () => {
       pillBorder: 'rgba(245, 158, 11, 0.28)'
     },
     {
-      label: 'Total Company Expenses',
-      value: formatOwnerPeso(summary.totalExpenses),
-      pill: `${summary.expensesCount} ${summary.expensesCount === 1 ? 'Entry' : 'Entries'}`,
+      label: 'PayPal Gateway Fees',
+      value: formatPesoCurrency(rec.totalGatewayFees),
+      pill: `${rec.paypalOrdersCount || 0} PayPal ${(rec.paypalOrdersCount || 0) === 1 ? 'Order' : 'Orders'}`,
+      accent: '#d97706',
+      lightColor: '#b45309',
+      darkColor: '#fbbf24',
+      hoverLight: '#92400e',
+      hoverDark: '#fde68a',
+      glow: 'rgba(217, 119, 6, 0.34)',
+      pillBg: 'rgba(217, 119, 6, 0.12)',
+      pillBorder: 'rgba(217, 119, 6, 0.28)'
+    },
+    {
+      label: 'Operating Expenses',
+      value: formatPesoCurrency(rec.totalOperatingExpenses),
+      pill: `${rec.operatingExpensesCount || 0} ${(rec.operatingExpensesCount || 0) === 1 ? 'Entry' : 'Entries'}`,
       accent: '#ef4444',
       lightColor: '#dc2626',
       darkColor: '#f87171',
@@ -176,9 +154,9 @@ const OwnerExpensesPage = () => {
       pillBorder: 'rgba(239, 68, 68, 0.28)'
     },
     {
-      label: 'Net Profit',
-      value: formatOwnerPeso(summary.netProfit),
-      pill: isProfitPositive ? `${summary.profitMargin}% Profit` : 'Net Loss',
+      label: 'Overall Net Profit',
+      value: formatPesoCurrency(rec.netProfit),
+      pill: isProfitPositive ? `${rec.profitMargin || 0}% Profit` : 'Net Loss',
       accent: isProfitPositive ? '#10b981' : '#ef4444',
       lightColor: isProfitPositive ? '#047857' : '#dc2626',
       darkColor: isProfitPositive ? '#34d399' : '#f87171',
@@ -187,19 +165,6 @@ const OwnerExpensesPage = () => {
       glow: isProfitPositive ? 'rgba(16, 185, 129, 0.34)' : 'rgba(239, 68, 68, 0.34)',
       pillBg: isProfitPositive ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
       pillBorder: isProfitPositive ? 'rgba(16, 185, 129, 0.28)' : 'rgba(239, 68, 68, 0.28)'
-    },
-    {
-      label: 'Expense Share of Revenue',
-      value: `${summary.expenseRatio}%`,
-      pill: `${summary.expenseCategoriesCount} ${summary.expenseCategoriesCount === 1 ? 'Category' : 'Categories'}`,
-      accent: '#2563eb',
-      lightColor: '#1d4ed8',
-      darkColor: '#60a5fa',
-      hoverLight: '#1e40af',
-      hoverDark: '#93c5fd',
-      glow: 'rgba(37, 99, 235, 0.34)',
-      pillBg: 'rgba(37, 99, 235, 0.12)',
-      pillBorder: 'rgba(37, 99, 235, 0.28)'
     }
   ];
 
@@ -207,13 +172,13 @@ const OwnerExpensesPage = () => {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '65vh', gap: 14 }}>
         <CircularProgress size={34} color="primary" />
-        <span style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>Loading company expenses and net profit...</span>
+        <span style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>Loading profit breakdown and product sales...</span>
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.65rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -226,43 +191,83 @@ const OwnerExpensesPage = () => {
             </span>
           </div>
           <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            Review approved company expenses recorded by Finance and track overall net profit.
+            Inspect how overall profit is calculated from all product sales, delivery fees, PayPal fees, and operating expenses.
           </p>
         </div>
 
-        <div
-          style={{
-            display: 'inline-flex',
-            flexWrap: 'wrap',
-            background: 'var(--bg-secondary)',
-            border: '1px solid var(--border-light)',
-            borderRadius: 12,
-            padding: 4,
-            gap: 4
-          }}
-        >
-          {PERIOD_OPTIONS.map((option) => {
-            const active = period === option.key;
-            return (
-              <button
-                key={option.key}
-                type="button"
-                onClick={() => handleSelectReportingPeriod(option.key)}
-                style={{
-                  padding: '7px 13px',
-                  borderRadius: 9,
-                  border: 'none',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  background: active ? 'linear-gradient(135deg, #d97706, #b45309)' : 'transparent',
-                  color: active ? '#ffffff' : 'var(--text-muted)'
-                }}
-              >
-                {option.label}
-              </button>
-            );
-          })}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+          <div
+            style={{
+              display: 'inline-flex',
+              flexWrap: 'wrap',
+              background: 'var(--bg-secondary)',
+              border: '1px solid var(--border-light)',
+              borderRadius: 12,
+              padding: 4,
+              gap: 4
+            }}
+          >
+            {PERIOD_OPTIONS.map((option) => {
+              const active = period === option.key;
+              return (
+                <button
+                  key={option.key}
+                  type="button"
+                  onClick={() => handleSelectReportingPeriod(option.key)}
+                  style={{
+                    padding: '7px 12px',
+                    borderRadius: 9,
+                    border: 'none',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    background: active ? 'linear-gradient(135deg, #d97706, #b45309)' : 'transparent',
+                    color: active ? '#ffffff' : 'var(--text-muted)'
+                  }}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleExportOwnerPdf}
+            disabled={!reportData}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 10,
+              border: 'none',
+              background: '#2563eb',
+              color: '#ffffff',
+              fontSize: '0.78rem',
+              fontWeight: 700,
+              cursor: reportData ? 'pointer' : 'not-allowed',
+              opacity: reportData ? 1 : 0.5
+            }}
+          >
+            Export PDF
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportOwnerExcel}
+            disabled={!reportData}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 10,
+              border: '1px solid #10b981',
+              background: 'transparent',
+              color: isDark ? '#34d399' : '#047857',
+              fontSize: '0.78rem',
+              fontWeight: 700,
+              cursor: reportData ? 'pointer' : 'not-allowed',
+              opacity: reportData ? 1 : 0.5
+            }}
+          >
+            Export Excel
+          </button>
         </div>
       </div>
 
@@ -284,7 +289,7 @@ const OwnerExpensesPage = () => {
           <span style={{ fontSize: '0.86rem', fontWeight: 600 }}>{error}</span>
           <button
             type="button"
-            onClick={() => loadExpensesReport(period)}
+            onClick={() => loadProfitAndExpenses(period)}
             style={{
               padding: '6px 14px',
               borderRadius: 8,
@@ -296,19 +301,19 @@ const OwnerExpensesPage = () => {
               cursor: 'pointer'
             }}
           >
-            Retry Loading Expenses
+            Retry Loading Report
           </button>
         </div>
       )}
 
-      {/* Four unified Light/Dark financial KPI summary cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1.25rem' }}>
+      {/* Four unified financial KPI summary cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.15rem' }}>
         {kpiCards.map((card) => (
           <div
             key={card.label}
             className="widget mpi-owner-kpi-card"
             style={{
-              padding: '1.35rem',
+              padding: '1.3rem',
               borderRadius: 16,
               border: '1px solid var(--border-light)',
               background: 'var(--bg-secondary)',
@@ -316,7 +321,7 @@ const OwnerExpensesPage = () => {
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              gap: '0.9rem',
+              gap: '0.85rem',
               '--kpi-border': `${card.accent}88`,
               '--kpi-glow': `${card.accent}2e`,
               '--kpi-value-hover': isDark ? card.hoverDark : card.hoverLight,
@@ -344,7 +349,7 @@ const OwnerExpensesPage = () => {
             <div
               className="mpi-owner-kpi-value"
               style={{
-                fontSize: String(card.value).length > 12 ? '1.42rem' : '1.75rem',
+                fontSize: String(card.value).length > 12 ? '1.38rem' : '1.7rem',
                 fontWeight: 800,
                 lineHeight: 1.15,
                 color: isDark ? card.darkColor : card.lightColor,
@@ -355,7 +360,7 @@ const OwnerExpensesPage = () => {
               {card.value}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 12, borderTop: '1px solid var(--border-light)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 11, borderTop: '1px solid var(--border-light)' }}>
               <span style={{ width: 7, height: 7, borderRadius: '50%', background: card.accent, boxShadow: `0 0 8px ${card.accent}`, flexShrink: 0 }} />
               <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)' }}>{card.label}</span>
             </div>
@@ -363,229 +368,74 @@ const OwnerExpensesPage = () => {
         ))}
       </div>
 
-      {/* Category share breakdown (click a category to filter the ledger) */}
-      <OwnerExpenseCategoryCard
-        title="Company Expense Breakdown"
-        subtitle="Click any category to filter the expense records below."
-        categories={categoryBreakdown}
-        totalExpenses={summary.totalExpenses}
-        selectedCategory={selectedCategory}
-        onSelectCategory={handleSelectExpenseCategory}
-        isDark={isDark}
-      />
-
-      {/* Searchable expense ledger */}
+      {/* Portal Tabs */}
       <div
         style={{
+          display: 'inline-flex',
+          flexWrap: 'wrap',
+          gap: 6,
+          padding: 5,
+          borderRadius: 12,
           background: 'var(--bg-secondary)',
-          borderRadius: 16,
           border: '1px solid var(--border-light)',
-          overflow: 'hidden',
-          boxShadow: '0 4px 20px -8px rgba(0,0,0,0.08)'
+          alignSelf: 'flex-start'
         }}
       >
-        <div
-          style={{
-            padding: '1rem 1.25rem',
-            borderBottom: '1px solid var(--border-light)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 12
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 260, flexWrap: 'wrap' }}>
-            <div style={{ position: 'relative', flex: 1, minWidth: 220, maxWidth: 380 }}>
-              <SearchIcon sx={{ fontSize: 17, color: 'var(--text-muted)', position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
-              <input
-                type="text"
-                placeholder="Search by reference, category, or description..."
-                value={searchTerm}
-                onChange={handleSearchExpensesChange}
-                style={{
-                  width: '100%',
-                  background: 'var(--bg-primary)',
-                  border: '1px solid var(--border-light)',
-                  padding: '8px 12px 8px 36px',
-                  borderRadius: 10,
-                  color: 'var(--text-primary)',
-                  fontSize: '0.83rem',
-                  outline: 'none',
-                  boxSizing: 'border-box'
-                }}
-              />
-            </div>
-
-            <div style={{ position: 'relative' }}>
-              <FilterListIcon sx={{ fontSize: 15, color: 'var(--text-muted)', position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-              <select
-                aria-label="Filter expenses by category"
-                value={selectedCategory}
-                onChange={(e) => handleSelectExpenseCategory(e.target.value)}
-                style={{
-                  appearance: 'none',
-                  background: 'var(--bg-primary)',
-                  border: '1px solid var(--border-light)',
-                  padding: '8px 22px 8px 32px',
-                  borderRadius: 10,
-                  color: 'var(--text-primary)',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                  outline: 'none',
-                  cursor: 'pointer'
-                }}
-              >
-                <option value="All" style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>All Categories</option>
-                {categories.map((cat) => (
-                  <option key={cat} value={cat} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            Showing <strong>{filteredExpenses.length}</strong> {filteredExpenses.length === 1 ? 'expense' : 'expenses'} • Subtotal:{' '}
-            <strong style={{ color: isDark ? '#f87171' : '#dc2626' }}>{formatOwnerPeso(filteredSubtotal)}</strong>
-          </div>
-        </div>
-
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead>
-              <tr>
-                <th style={thStyle}>Reference</th>
-                <th style={thStyle}>Date</th>
-                <th style={thStyle}>Category</th>
-                <th style={thStyle}>Description</th>
-                <th style={thStyle}>Status</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Amount</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Voucher</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginatedExpenses.length === 0 ? (
-                <tr>
-                  <td colSpan={7} style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                    No company expenses found for the selected period or filter.
-                  </td>
-                </tr>
-              ) : (
-                paginatedExpenses.map((expense) => (
-                  <tr
-                    key={expense.id}
-                    style={{ transition: 'background 0.15s' }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.02)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
-                  >
-                    <td style={{ ...tdStyle, fontFamily: 'monospace', fontWeight: 700, color: isDark ? '#fbbf24' : '#b45309', whiteSpace: 'nowrap' }}>
-                      {expense.reference}
-                    </td>
-                    <td style={{ ...tdStyle, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                      {expense.date
-                        ? new Date(expense.date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
-                        : 'N/A'}
-                    </td>
-                    <td style={{ ...tdStyle, fontWeight: 600, whiteSpace: 'nowrap' }}>{expense.category}</td>
-                    <td style={{ ...tdStyle, maxWidth: 340 }}>{expense.description}</td>
-                    <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>
-                      <span className="badge-green">{expense.status}</span>
-                    </td>
-                    <td style={{ ...tdStyle, textAlign: 'right', fontWeight: 800, color: isDark ? '#f87171' : '#dc2626', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
-                      {formatOwnerPeso(expense.amount)}
-                    </td>
-                    <td style={{ ...tdStyle, textAlign: 'right', whiteSpace: 'nowrap' }}>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenExpenseVoucher(expense)}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 2,
-                          background: 'none',
-                          border: 'none',
-                          color: isDark ? '#fbbf24' : '#b45309',
-                          fontSize: '0.78rem',
-                          fontWeight: 700,
-                          cursor: 'pointer'
-                        }}
-                      >
-                        <span>View Voucher</span>
-                        <ChevronRightIcon sx={{ fontSize: 15 }} />
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {totalPages > 1 && (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '0.95rem 1.25rem',
-              borderTop: '1px solid var(--border-light)',
-              flexWrap: 'wrap',
-              gap: 10
-            }}
-          >
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              Showing <strong>{(safeCurrentPage - 1) * itemsPerPage + 1}</strong> to{' '}
-              <strong>{Math.min(safeCurrentPage * itemsPerPage, filteredExpenses.length)}</strong> of{' '}
-              <strong>{filteredExpenses.length}</strong> expenses
-            </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <button
-                type="button"
-                onClick={() => setCurrentPage(Math.max(1, safeCurrentPage - 1))}
-                disabled={safeCurrentPage === 1}
-                aria-label="Previous expenses page"
-                style={{
-                  background: 'var(--bg-primary)',
-                  border: '1px solid var(--border-light)',
-                  color: 'var(--text-primary)',
-                  borderRadius: 8,
-                  padding: 6,
-                  display: 'inline-flex',
-                  cursor: safeCurrentPage === 1 ? 'not-allowed' : 'pointer',
-                  opacity: safeCurrentPage === 1 ? 0.4 : 1
-                }}
-              >
-                <ChevronLeftIcon sx={{ fontSize: 16 }} />
-              </button>
-              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', padding: '0 6px' }}>
-                Page {safeCurrentPage} of {totalPages}
-              </span>
-              <button
-                type="button"
-                onClick={() => setCurrentPage(Math.min(totalPages, safeCurrentPage + 1))}
-                disabled={safeCurrentPage === totalPages}
-                aria-label="Next expenses page"
-                style={{
-                  background: 'var(--bg-primary)',
-                  border: '1px solid var(--border-light)',
-                  color: 'var(--text-primary)',
-                  borderRadius: 8,
-                  padding: 6,
-                  display: 'inline-flex',
-                  cursor: safeCurrentPage === totalPages ? 'not-allowed' : 'pointer',
-                  opacity: safeCurrentPage === totalPages ? 0.4 : 1
-                }}
-              >
-                <ChevronRightIcon sx={{ fontSize: 16 }} />
-              </button>
-            </div>
-          </div>
-        )}
+        {TABS.map((tab) => {
+          const isActive = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => handleSelectTab(tab.key)}
+              style={{
+                padding: '8px 16px',
+                borderRadius: 9,
+                border: 'none',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                background: isActive ? 'rgba(245, 158, 11, 0.16)' : 'transparent',
+                color: isActive ? (isDark ? '#fbbf24' : '#b45309') : 'var(--text-muted)'
+              }}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
-      <OwnerExpenseVoucherModal expense={selectedVoucher} onClose={handleCloseExpenseVoucher} />
+      {activeTab === 'breakdown' && (
+        <ProfitComputationBreakdown reportData={reportData} isDark={isDark} />
+      )}
+
+      {activeTab === 'products' && (
+        <ProductSalesBreakdownTable
+          productSales={reportData?.productSales || []}
+          productTypes={reportData?.productTypes || []}
+          totalCatalogProducts={rec.totalCatalogProducts || 0}
+          onInspectProductOrders={(product) => setSelectedProductAudit(product)}
+          isDark={isDark}
+        />
+      )}
+
+      {activeTab === 'expenses' && (
+        <OwnerExpenseLedgerPanel
+          categoryBreakdown={reportData?.operatingExpenses?.categoryBreakdown || []}
+          totalExpenses={rec.totalOperatingExpenses || 0}
+          expenses={reportData?.operatingExpenses?.items || []}
+          refundAudit={reportData?.refundAudit || { total: 0, count: 0, items: [] }}
+          onOpenVoucher={(expense) => setSelectedVoucher(expense)}
+          isDark={isDark}
+        />
+      )}
+
+      <OwnerExpenseVoucherModal expense={selectedVoucher} onClose={() => setSelectedVoucher(null)} />
+      <ProductSalesOrdersModal
+        product={selectedProductAudit}
+        onClose={() => setSelectedProductAudit(null)}
+        isDark={isDark}
+      />
 
       <style>{`
         .mpi-owner-kpi-card {

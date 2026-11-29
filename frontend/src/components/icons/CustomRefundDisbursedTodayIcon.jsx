@@ -16,7 +16,7 @@ const CustomRefundDisbursedTodayIcon = ({ size = 26, className = '' }) => {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`mpi-icon-base ${className}`}
-      aria-label="Disbursed Today"
+      aria-label="Refunded Today"
     >
       <defs>
         <linearGradient id="mpiRefDisbWalletGrad" x1="4" y1="10" x2="28" y2="28" gradientUnits="userSpaceOnUse">

@@ -4,6 +4,7 @@ const {
   lockCoilInventoryRowBySpec,
   lockOrderRowById
 } = require("../utils/concurrencyHelper");
+const { formatOrderNumber } = require("../utils/orderNumberFormatter");
 
 const METERS_PER_COIL_ROLL = 4100;
 
@@ -167,7 +168,7 @@ const deductCoilsForOrderInTx = async (tx, { orderId, userId, items = [] }) => {
         metersDeducted: demand.metersNeeded,
         remainingMeters,
         actionType: "deduction",
-        reason: `Auto-deducted ${demand.metersNeeded}m for Customer Order #ORD-${String(orderId).padStart(3, "0")}`
+        reason: `Auto-deducted ${demand.metersNeeded}m for Customer Order ${formatOrderNumber(orderId)}`
       }
     });
 
@@ -245,7 +246,7 @@ const restoreCoilsForOrderInTx = async (tx, { orderId, staffUserId = null, reaso
         metersDeducted: -metersToRestore,
         remainingMeters,
         actionType: "restock",
-        reason: reason || `Restored ${metersToRestore}m from cancelled/rejected Order #ORD-${String(parsedOrderId).padStart(3, "0")}`
+        reason: reason || `Restored ${metersToRestore}m from cancelled/rejected Order ${formatOrderNumber(parsedOrderId)}`
       }
     });
 

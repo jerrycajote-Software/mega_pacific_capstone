@@ -11,6 +11,7 @@ const {
   computeRollCountFromMeters,
   getCoilStockStatus
 } = require("../../services/coilInventoryService");
+const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
 
 const OFFICIAL_COIL_COLORS = [
   "Marshall Dark Gray",
@@ -183,7 +184,7 @@ const deductCoil = async (req, res) => {
           metersDeducted: roundMeters(previousMeters - remainingMeters),
           remainingMeters,
           actionType: "deduction",
-          reason: reason || (orderId ? `Production Order #ORD-${orderId}` : "Manual roll-forming job deduction")
+          reason: reason || (orderId ? `Production Order ${formatOrderNumber(orderId)}` : "Manual roll-forming job deduction")
         }
       });
 

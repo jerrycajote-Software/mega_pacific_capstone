@@ -1,6 +1,8 @@
 import React from 'react';
 import { CustomCloseIcon as CloseIcon } from './icons';
 import { generateReceiptPDF } from '../utils/documentGenerator';
+import { getOrderProofCopy } from '../utils/orderProofLabels';
+import { formatOrderNumber } from '../utils/orderNumberFormatter';
 
 const formatCurrency = (val) => {
   const num = Number(val) || 0;
@@ -48,7 +50,7 @@ const OfficialReceiptModal = ({
   const downpayment = isPending50Balance ? Math.round(totalAmount * 0.5 * 100) / 100 : (isPaidFull ? totalAmount : 0);
   const balanceRemaining = isPending50Balance ? Math.max(0, totalAmount - downpayment) : 0;
 
-  const orderNum = order.id || `#ORD-${String(order.rawId || '').padStart(3, '0')}`;
+  const orderNum = formatOrderNumber(order);
   const isSalesApproved = order.orderStatus === 'sales_approved';
 
   const handleDownloadReceiptPdf = () => {
@@ -338,7 +340,9 @@ const OfficialReceiptModal = ({
               </div>
             </div>
 
-            {order.paymentProofUrl && (
+            {order.paymentProofUrl && (() => {
+              const proofCopy = getOrderProofCopy(order);
+              return (
               <div
                 style={{
                   padding: '1rem 1.5rem',
@@ -353,7 +357,7 @@ const OfficialReceiptModal = ({
                 <a href={order.paymentProofUrl} target="_blank" rel="noopener noreferrer">
                   <img
                     src={order.paymentProofUrl}
-                    alt="Logistics Payment Proof"
+                    alt={proofCopy.receiptHeading}
                     style={{
                       width: '88px',
                       height: '88px',
@@ -365,7 +369,7 @@ const OfficialReceiptModal = ({
                 </a>
                 <div style={{ fontSize: '0.82rem', lineHeight: 1.5 }}>
                   <div style={{ fontWeight: 700, color: '#15803d' }}>
-                    Logistics Final Payment Photo Proof Attached
+                    {proofCopy.receiptHeading}
                   </div>
                   {order.balanceConfirmedByName && (
                     <div style={{ color: 'var(--text-secondary)' }}>
@@ -379,7 +383,8 @@ const OfficialReceiptModal = ({
                   )}
                 </div>
               </div>
-            )}
+              );
+            })()}
           </div>
         </div>
 

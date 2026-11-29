@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -7,21 +7,9 @@ import {
   CustomOrderPipelineIcon,
   CustomActiveDispatchIcon,
   CustomCustomerSentimentIcon,
-  CustomTrendingUpIcon as TrendingUpIcon,
-  CustomShoppingCartIcon as ShoppingCartIcon,
-  CustomAccessTimeIcon as AccessTimeIcon,
-  CustomCheckCircleIcon as CheckCircleIcon,
-  CustomLocalShippingIcon as LocalShippingIcon,
-  CustomBadgeIcon as BadgeIcon,
   CustomWarningAmberIcon as WarningAmberIcon,
-  CustomCategoryIcon as CategoryIcon,
-  CustomSupportAgentIcon as SupportAgentIcon,
   CustomStarIcon as StarIcon,
-  CustomSearchIcon as SearchIcon,
-  CustomChevronRightIcon as ChevronRightIcon,
-  CustomRateReviewIcon as RateReviewIcon,
-  CustomStorefrontIcon as StorefrontIcon,
-  CustomClearIcon as ClearIcon
+  CustomChevronRightIcon as ChevronRightIcon
 } from '../../components/icons';
 
 const SalesDashboard = () => {
@@ -53,7 +41,8 @@ const SalesDashboard = () => {
         if (coilRes.data.success) {
           setCoilSummary(coilRes.data.data);
         }
-      } catch (cErr) {
+      } catch {
+        // Ignore coil summary errors so core dashboard data still renders
       }
     } catch (err) {
       console.error('Failed to fetch sales dashboard data', err);
@@ -103,9 +92,7 @@ const SalesDashboard = () => {
 
   const {
     counts = {},
-    inventorySummary = {},
     lowStockProducts = [],
-    recentOrders = [],
     dailyActivity = {},
     totals = {},
     topProducts = [],
@@ -229,7 +216,7 @@ const SalesDashboard = () => {
         </div>
       </div>
 
-      {(counts.pending > 0 || customerService?.openInquiries > 0 || lowStockProducts.length > 0) && (
+      {(counts.pending > 0 || customerService?.openInquiries > 0 || lowStockProducts.length > 0 || (coilSummary && (coilSummary.lowCount + coilSummary.criticalCount > 0))) && (
         <div style={{
           display: 'flex',
           alignItems: 'center',
@@ -788,281 +775,114 @@ const SalesDashboard = () => {
       </div>
 
       <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1fr)',
-        gap: '1.5rem',
-        alignItems: 'start'
+        background: 'var(--bg-secondary)',
+        border: '1px solid var(--border-light)',
+        borderRadius: 16,
+        padding: '1.25rem',
+        boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
       }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          <div style={{
-            background: 'var(--bg-secondary)',
-            border: '1px solid var(--border-light)',
-            borderRadius: 16,
-            padding: '1.25rem',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <div>
-                <h3 style={{ margin: 0, fontSize: '0.975rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  Top Selling Roofing Products
-                </h3>
-                <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  Highest volume metal roofing profiles and accessories
-                </p>
-              </div>
-              <button
-                onClick={() => navigate('/sales/pre-order-products')}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--green)',
-                  fontSize: '0.8rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 2
-                }}
-              >
-                Catalog
-                <ChevronRightIcon sx={{ fontSize: 16 }} />
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {(!topProducts || topProducts.length === 0) ? (
-                <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-                  No top selling product analytics recorded yet.
-                </div>
-              ) : (
-                topProducts.map((p, idx) => {
-                  const maxSold = Math.max(...topProducts.map(t => t.sold || 0), 1);
-                  const progressPct = Math.max(((p.sold || 0) / maxSold) * 100, 5);
-
-                  const rankBadges = ['🥇', '🥈', '🥉', '4th'];
-
-                  return (
-                    <div
-                      key={idx}
-                      style={{
-                        padding: '0.9rem 1rem',
-                        borderRadius: 12,
-                        background: 'var(--bg-primary)',
-                        border: '1px solid var(--border-light)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 8,
-                        transition: 'all 0.15s ease'
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <span style={{ fontSize: '0.9rem' }}>{rankBadges[idx] || `#${idx + 1}`}</span>
-                          <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                            {p.name}
-                          </span>
-                          <span style={{
-                            fontSize: '0.7rem',
-                            padding: '2px 6px',
-                            borderRadius: 4,
-                            background: 'rgba(0,0,0,0.04)',
-                            color: 'var(--text-muted)',
-                            fontWeight: 600
-                          }}>
-                            {p.type}
-                          </span>
-                        </div>
-
-                        <div style={{ textAlign: 'right' }}>
-                          <span style={{ fontSize: '0.875rem', fontWeight: 800, color: 'var(--green)', fontVariantNumeric: 'tabular-nums' }}>
-                            {p.revenue}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <div style={{
-                          flex: 1,
-                          height: 6,
-                          borderRadius: 9999,
-                          background: 'rgba(0,0,0,0.06)',
-                          overflow: 'hidden'
-                        }}>
-                          <div style={{
-                            height: '100%',
-                            width: `${progressPct}%`,
-                            borderRadius: 9999,
-                            background: 'var(--green)'
-                          }} />
-                        </div>
-                        <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
-                          {p.sold} units sold
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+          <div>
+            <h3 style={{ margin: 0, fontSize: '0.975rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+              Top Selling Roofing Products
+            </h3>
+            <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              Highest volume metal roofing profiles and accessories
+            </p>
           </div>
-
+          <button
+            onClick={() => navigate('/sales/pre-order-products')}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: 'var(--green)',
+              fontSize: '0.8rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 2
+            }}
+          >
+            View
+            <ChevronRightIcon sx={{ fontSize: 16 }} />
+          </button>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          <div style={{
-            background: 'var(--bg-secondary)',
-            border: '1px solid var(--border-light)',
-            borderRadius: 16,
-            padding: '1.25rem',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              
-                <h3 style={{ margin: 0, fontSize: '0.975rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  Warehouse Stock Health
-                </h3>
-              </div>
-              <span style={{
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                padding: '3px 8px',
-                borderRadius: 9999,
-                background: inventorySummary.lowStock > 0 ? 'rgba(239,68,68,0.1)' : 'rgba(34,197,94,0.1)',
-                color: inventorySummary.lowStock > 0 ? '#ef4444' : 'var(--green)',
-                border: `1px solid ${inventorySummary.lowStock > 0 ? 'rgba(239,68,68,0.25)' : 'rgba(34,197,94,0.25)'}`
-              }}>
-                {inventorySummary.lowStock > 0 ? `${inventorySummary.lowStock} Low Stock` : 'All Stocks Healthy'}
-              </span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {(!topProducts || topProducts.length === 0) ? (
+            <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+              No top selling product analytics recorded yet.
             </div>
+          ) : (
+            topProducts.map((p, idx) => {
+              const maxSold = Math.max(...topProducts.map(t => t.sold || 0), 1);
+              const progressPct = Math.max(((p.sold || 0) / maxSold) * 100, 5);
 
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(2, 1fr)',
-              gap: 10,
-              marginBottom: '1.25rem'
-            }}>
-              <div style={{
-                padding: '0.9rem',
-                borderRadius: 12,
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-light)'
-              }}>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Total SKUs
-                </span>
-                <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
-                  {inventorySummary.totalProducts || 0}
-                </div>
-              </div>
+              const rankBadges = ['🥇', '🥈', '🥉', '4th'];
 
-              <div style={{
-                padding: '0.9rem',
-                borderRadius: 12,
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-light)'
-              }}>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Profile Types
-                </span>
-                <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
-                  {inventorySummary.totalCategories || 0}
-                </div>
-              </div>
-
-              <div style={{
-                padding: '0.9rem',
-                borderRadius: 12,
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-light)'
-              }}>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Net Warehouse Units
-                </span>
-                <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
-                  {inventorySummary.totalStock || 0}
-                </div>
-              </div>
-
-              <div style={{
-                padding: '0.9rem',
-                borderRadius: 12,
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-light)'
-              }}>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Out of Stock
-                </span>
-                <div style={{
-                  fontSize: '1.35rem',
-                  fontWeight: 800,
-                  color: inventorySummary.outOfStock > 0 ? '#ef4444' : 'var(--text-primary)',
-                  marginTop: 2,
-                  fontVariantNumeric: 'tabular-nums'
-                }}>
-                  {inventorySummary.outOfStock || 0}
-                </div>
-              </div>
-            </div>
-
-            {lowStockProducts.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#ef4444' }}>
-                  Items Requiring Reorder:
-                </span>
-                {lowStockProducts.map(p => (
-                  <div
-                    key={p.id}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '8px 12px',
-                      borderRadius: 10,
-                      background: 'rgba(239, 68, 68, 0.04)',
-                      border: '1px solid rgba(239, 68, 68, 0.18)'
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)' }}>{p.name}</div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{p.category}</div>
+              return (
+                <div
+                  key={idx}
+                  style={{
+                    padding: '0.9rem 1rem',
+                    borderRadius: 12,
+                    background: 'var(--bg-primary)',
+                    border: '1px solid var(--border-light)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{ fontSize: '0.9rem' }}>{rankBadges[idx] || `#${idx + 1}`}</span>
+                      <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                        {p.name}
+                      </span>
+                      <span style={{
+                        fontSize: '0.7rem',
+                        padding: '2px 6px',
+                        borderRadius: 4,
+                        background: 'rgba(0,0,0,0.04)',
+                        color: 'var(--text-muted)',
+                        fontWeight: 600
+                      }}>
+                        {p.type}
+                      </span>
                     </div>
-                    <span style={{
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      padding: '3px 8px',
-                      borderRadius: 6,
-                      background: p.stock === 0 ? 'rgba(239, 68, 68, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-                      color: p.stock === 0 ? '#ef4444' : '#f59e0b'
+
+                    <div style={{ textAlign: 'right' }}>
+                      <span style={{ fontSize: '0.875rem', fontWeight: 800, color: 'var(--green)', fontVariantNumeric: 'tabular-nums' }}>
+                        {p.revenue}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div style={{
+                      flex: 1,
+                      height: 6,
+                      borderRadius: 9999,
+                      background: 'rgba(0,0,0,0.06)',
+                      overflow: 'hidden'
                     }}>
-                      {p.stock === 0 ? 'Out of Stock' : `${p.stock} units left`}
+                      <div style={{
+                        height: '100%',
+                        width: `${progressPct}%`,
+                        borderRadius: 9999,
+                        background: 'var(--green)'
+                      }} />
+                    </div>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                      {p.sold} units sold
                     </span>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                padding: '1rem',
-                borderRadius: 12,
-                background: 'rgba(34, 197, 94, 0.05)',
-                border: '1px solid rgba(34, 197, 94, 0.2)'
-              }}>
-                <CheckCircleIcon sx={{ fontSize: 24, color: 'var(--green)' }} />
-                <div>
-                  <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    Warehouse Buffer Stable
-                  </div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                    All products meet required sales inventory levels.
-                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-
+              );
+            })
+          )}
         </div>
       </div>
 

@@ -565,7 +565,7 @@ export const getStructuralMeshMetadata = (meshName = '', context = {}) => {
       layerId,
       layerLabel: layerMeta.label,
       badgeColor: layerMeta.badgeColor,
-      title: `Truss #${idx} Diagonal Web Strut (${isFront ? 'Front' : 'Back'} Bay)`,
+      title: `Truss #${idx} Diagonal Web Strut (${isFront ? 'Front' : 'Back'} Section)`,
       dimensions: '70mm × 70mm diagonal compression strut × 1.63m length',
       material: 'Structural Timber / Steel Web Bracing',
       role: 'Transfers mid-rafter bending loads diagonally down to the central king post base, forming a rigid triangulated truss.',

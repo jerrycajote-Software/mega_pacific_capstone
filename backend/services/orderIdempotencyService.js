@@ -1,7 +1,11 @@
 const prisma = require("../config/db");
+const { formatOrderNumber } = require("../utils/orderNumberFormatter");
 
 const IDEMPOTENCY_PREFIX = "order_idempotency_";
 const PAYMONGO_PREFIX = "order_paymongo_";
+const GATEWAY_FEE_PREFIX = "order_gateway_fee_";
+
+const roundCurrencyValue = (value) => Math.round((Number(value) || 0) * 100) / 100;
 
 // Sanitize client-generated idempotency keys to safe alphanumeric tokens
 const sanitizeIdempotencyToken = (rawToken) => {
@@ -126,16 +130,26 @@ const findExistingOrderByIdempotency = async ({
   return null;
 };
 
-// Persist checkout idempotency keys atomically inside the order creation transaction
+// Persist checkout idempotency keys and optional gateway fee metadata inside the order transaction
 const recordOrderIdempotencyInTx = async (
   tx,
-  { orderId, userId, clientRequestId, paymentIntentId, paymentIntentIds = [] }
+  {
+    orderId,
+    userId,
+    clientRequestId,
+    paymentIntentId,
+    paymentIntentIds = [],
+    gatewayFeePhp = null,
+    netAmountPhp = null,
+    paymentProvider = null
+  }
 ) => {
   const entries = [];
   const reqKey = buildRequestSettingKey(clientRequestId);
   const gatewayKeys = collectGatewaySettingKeys({ paymentIntentId, paymentIntentIds });
+  const parsedOrderId = parseInt(orderId, 10);
   const serializedValue = JSON.stringify({
-    orderId: parseInt(orderId, 10),
+    orderId: parsedOrderId,
     userId: parseInt(userId, 10),
     createdAt: new Date().toISOString()
   });
@@ -144,7 +158,7 @@ const recordOrderIdempotencyInTx = async (
     entries.push({
       key: reqKey,
       value: serializedValue,
-      description: `Checkout idempotency record for Order #ORD-${orderId}`
+      description: `Checkout idempotency record for Order ${formatOrderNumber(parsedOrderId)}`
     });
   }
 
@@ -152,18 +166,87 @@ const recordOrderIdempotencyInTx = async (
     entries.push({
       key: gatewayKey,
       value: serializedValue,
-      description: `Payment gateway transaction linkage for Order #ORD-${orderId}`
+      description: `Payment gateway transaction linkage for Order ${formatOrderNumber(parsedOrderId)}`
     });
   }
 
   for (const entry of entries) {
     await tx.systemSetting.create({ data: entry });
   }
+
+  if (!Number.isNaN(parsedOrderId) && typeof gatewayFeePhp === "number" && !Number.isNaN(gatewayFeePhp) && gatewayFeePhp >= 0) {
+    const feeKey = `${GATEWAY_FEE_PREFIX}${parsedOrderId}`;
+    const feePayload = JSON.stringify({
+      orderId: parsedOrderId,
+      gatewayFeePhp: roundCurrencyValue(gatewayFeePhp),
+      netAmountPhp: typeof netAmountPhp === "number" && !Number.isNaN(netAmountPhp) ? roundCurrencyValue(netAmountPhp) : null,
+      provider: paymentProvider || "PayPal",
+      recordedAt: new Date().toISOString()
+    });
+    const feeDescription = `Verified gateway processing fee for Order ${formatOrderNumber(parsedOrderId)}`;
+
+    await tx.systemSetting.upsert({
+      where: { key: feeKey },
+      update: { value: feePayload, description: feeDescription },
+      create: { key: feeKey, value: feePayload, description: feeDescription }
+    });
+  }
+};
+
+// Load persisted gateway processing fees keyed by order ID
+const loadOrderGatewayFeeMap = async (orderIds = []) => {
+  const feeMap = {};
+  try {
+    let settings = [];
+    if (Array.isArray(orderIds) && orderIds.length > 0) {
+      const keys = Array.from(
+        new Set(
+          orderIds
+            .map((id) => parseInt(id, 10))
+            .filter((id) => !Number.isNaN(id) && id > 0)
+            .map((id) => `${GATEWAY_FEE_PREFIX}${id}`)
+        )
+      );
+      if (keys.length === 0) return feeMap;
+      settings = await prisma.systemSetting.findMany({
+        where: { key: { in: keys } }
+      });
+    } else {
+      settings = await prisma.systemSetting.findMany({
+        where: { key: { startsWith: GATEWAY_FEE_PREFIX } }
+      });
+    }
+
+    for (const setting of settings) {
+      try {
+        const parsed = JSON.parse(setting.value);
+        const oid = parseInt(parsed?.orderId, 10);
+        const fee = Number(parsed?.gatewayFeePhp);
+        if (!Number.isNaN(oid) && oid > 0 && !Number.isNaN(fee) && fee >= 0) {
+          feeMap[oid] = {
+            gatewayFeePhp: roundCurrencyValue(fee),
+            netAmountPhp:
+              parsed?.netAmountPhp !== null && parsed?.netAmountPhp !== undefined && !Number.isNaN(Number(parsed.netAmountPhp))
+                ? roundCurrencyValue(parsed.netAmountPhp)
+                : null,
+            provider: parsed?.provider || "PayPal"
+          };
+        }
+      } catch {
+        // Ignore malformed gateway fee records
+      }
+    }
+  } catch (err) {
+    console.warn("Could not load persisted order gateway fee records:", err.message);
+  }
+  return feeMap;
 };
 
 module.exports = {
+  GATEWAY_FEE_PREFIX,
   sanitizeIdempotencyToken,
   findGatewayPaymentClaim,
   findExistingOrderByIdempotency,
-  recordOrderIdempotencyInTx
+  recordOrderIdempotencyInTx,
+  loadOrderGatewayFeeMap
 };

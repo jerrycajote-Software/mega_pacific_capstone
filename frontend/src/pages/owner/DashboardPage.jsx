@@ -10,15 +10,15 @@ import {
   CustomChevronRightIcon as ChevronRightIcon
 } from '../../components/icons';
 import { formatOwnerPeso } from '../../services/ownerFinanceApi';
-import OwnerExpenseCategoryCard from '../../components/owner/OwnerExpenseCategoryCard';
 
-// Tooltip showing daily collected revenue, approved expenses, and net profit in the 30-day chart
+// Tooltip showing daily collected revenue, PayPal fees, approved operating expenses, and net profit
 const OwnerProfitTooltip = ({ active, payload, label, isDark }) => {
   if (!active || !payload || payload.length === 0) return null;
   const point = payload[0]?.payload || {};
   const rev = Number(point.revenue || 0);
+  const gatewayFees = Number(point.gatewayFees || 0);
   const exp = Number(point.expenses || 0);
-  const net = rev - exp;
+  const net = typeof point.netProfit === 'number' ? point.netProfit : (rev - gatewayFees - exp);
 
   return (
     <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 10, padding: '0.65rem 0.85rem', boxShadow: '0 8px 24px rgba(0,0,0,0.2)', fontSize: '0.78rem' }}>
@@ -27,6 +27,12 @@ const OwnerProfitTooltip = ({ active, payload, label, isDark }) => {
         <span>Revenue:</span>
         <span>{formatOwnerPeso(rev)}</span>
       </div>
+      {gatewayFees > 0 && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, color: isDark ? '#fdba74' : '#c2410c', fontWeight: 600, marginTop: 2 }}>
+          <span>PayPal Fees:</span>
+          <span>{formatOwnerPeso(gatewayFees)}</span>
+        </div>
+      )}
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, color: isDark ? '#f87171' : '#dc2626', fontWeight: 600, marginTop: 2 }}>
         <span>Expenses:</span>
         <span>{formatOwnerPeso(exp)}</span>
@@ -242,7 +248,7 @@ const OwnerDashboardPage = () => {
     );
   }
 
-  const { totals, revenueChartData, recentOrders, topProducts, expenseSummary } = data;
+  const { totals, revenueChartData, recentOrders, topProducts } = data;
 
   const coilAlertCount = (data.coilHealth?.criticalCount || 0) + (data.coilHealth?.lowCount || 0);
   const coilStockBadge = coilAlertCount > 0
@@ -258,7 +264,15 @@ const OwnerDashboardPage = () => {
     : 'Net Loss';
 
   const handleOpenOwnerExpensesPage = () => {
-    navigate('/owner/expenses');
+    navigate('/owner/expenses?tab=expenses');
+  };
+
+  const handleOpenProfitBreakdownPage = () => {
+    navigate('/owner/expenses?tab=breakdown');
+  };
+
+  const handleOpenAllProductSalesPage = () => {
+    navigate('/owner/expenses?tab=products');
   };
 
   return (
@@ -286,8 +300,28 @@ const OwnerDashboardPage = () => {
 
       {/* Row 1: Financial Health KPIs (Revenue, Expenses, and Real Net Profit) */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-        <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
-          Financial Health
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+            Financial Health
+          </div>
+          <button
+            type="button"
+            onClick={handleOpenProfitBreakdownPage}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 2,
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: '#f59e0b',
+              fontSize: '0.78rem',
+              fontWeight: 700
+            }}
+          >
+            <span>View Profit Breakdown</span>
+            <ChevronRightIcon sx={{ fontSize: 15 }} />
+          </button>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem' }}>
           <StatCard
@@ -414,53 +448,42 @@ const OwnerDashboardPage = () => {
         </div>
       </div>
 
-      {/* Financial Analytics Row: 30-Day Revenue vs. Expenses Chart + Expense Category Breakdown */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
-        <div style={{ gridColumn: 'span 1' }}>
-          <Widget
-            title="30-Day Revenue vs. Expenses"
-            action={{ label: 'View All Expenses', fn: handleOpenOwnerExpensesPage }}
-          >
-            <div style={{ width: '100%', height: 300, padding: '1rem' }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={revenueChartData} margin={{ top: 10, right: 24, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.65} />
-                      <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="colorExpenses" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#ef4444" stopOpacity={0.5} />
-                      <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-light)" vertical={false} />
-                  <XAxis dataKey="date" stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `₱${value.toLocaleString()}`} />
-                  <Tooltip content={<OwnerProfitTooltip isDark={isDark} />} />
-                  <Legend wrapperStyle={{ fontSize: '0.78rem', paddingTop: 6 }} />
-                  <Area type="monotone" dataKey="revenue" name="Collected Revenue" stroke="#f59e0b" strokeWidth={2.5} fillOpacity={1} fill="url(#colorRevenue)" />
-                  <Area type="monotone" dataKey="expenses" name="Company Expenses" stroke="#ef4444" strokeWidth={2.5} fillOpacity={1} fill="url(#colorExpenses)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </Widget>
+      {/* Financial Analytics Row: 30-Day Revenue vs. Expenses Chart */}
+      <Widget
+        title="30-Day Revenue vs. Expenses"
+        action={{ label: 'View All Expenses', fn: handleOpenOwnerExpensesPage }}
+      >
+        <div style={{ width: '100%', height: 300, padding: '1rem' }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={revenueChartData} margin={{ top: 10, right: 24, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.65} />
+                  <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="colorExpenses" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#ef4444" stopOpacity={0.5} />
+                  <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-light)" vertical={false} />
+              <XAxis dataKey="date" stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} />
+              <YAxis stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `₱${value.toLocaleString()}`} />
+              <Tooltip content={<OwnerProfitTooltip isDark={isDark} />} />
+              <Legend wrapperStyle={{ fontSize: '0.78rem', paddingTop: 6 }} />
+              <Area type="monotone" dataKey="revenue" name="Collected Revenue" stroke="#f59e0b" strokeWidth={2.5} fillOpacity={1} fill="url(#colorRevenue)" />
+              <Area type="monotone" dataKey="expenses" name="Company Expenses" stroke="#ef4444" strokeWidth={2.5} fillOpacity={1} fill="url(#colorExpenses)" />
+            </AreaChart>
+          </ResponsiveContainer>
         </div>
-
-        <OwnerExpenseCategoryCard
-          title="Company Expenses Breakdown"
-          subtitle="Where approved operating expenses go."
-          categories={expenseSummary?.categoryBreakdown || []}
-          totalExpenses={totals.rawTotalExpenses || 0}
-          actionLabel="View All Expenses"
-          onActionClick={handleOpenOwnerExpensesPage}
-          isDark={isDark}
-        />
-      </div>
+      </Widget>
 
       {/* Operations Row: Top Selling Products + Raw Material Coil Stock */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
-        <Widget title="Top Selling Products">
+        <Widget
+          title="Top Selling Products"
+          action={{ label: 'View All Product Sales', fn: handleOpenAllProductSalesPage }}
+        >
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>

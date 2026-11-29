@@ -12,9 +12,7 @@ const {
   sendAccountDeletionRejectedEmail
 } = require("../utils/emailService");
 const { consumeEmailSpamQuota } = require("./emailSpamPolicyService");
-
-// Format a numeric order ID into standard display format
-const formatOrderNumber = (orderId) => `#ORD-${String(orderId || "").padStart(4, "0")}`;
+const { formatOrderNumber } = require("../utils/orderNumberFormatter");
 
 // Emit a real-time browser notification payload to the customer's Socket.IO room
 const emitCustomerSocketNotification = (io, userId, payload) => {
@@ -372,7 +370,7 @@ const notifyLogisticsStatusTransition = ({ io, order }) => {
     },
     ready_for_pickup: {
       title: `Ready for Pick-up: ${orderNumber}`,
-      body: `Materials for ${customerName} are staged at the store pick-up counter.`,
+      body: `Materials for ${customerName} are ready at the store pick-up counter.`,
       severity: "success"
     },
     delivered: {

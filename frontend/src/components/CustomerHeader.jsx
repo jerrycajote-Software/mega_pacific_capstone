@@ -346,7 +346,7 @@ const CustomerHeader = () => {
                     },
                   }}
                 >
-                  <ListItemIcon sx={{ minWidth: 36, display: 'flex', alignItems: 'center' }}>
+                  <ListItemIcon sx={{ minWidth: 36, display: 'flex', alignItems: 'center', color: 'inherit' }}>
                     <IconComponent size={20} isActive={isActive} />
                   </ListItemIcon>
                   <ListItemText primary={link.label} primaryTypographyProps={{ fontWeight: isActive ? 750 : 500, fontSize: '0.9rem' }} />

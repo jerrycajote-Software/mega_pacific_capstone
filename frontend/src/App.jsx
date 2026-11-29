@@ -2,8 +2,8 @@ import React, { Suspense } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth, parseJwt } from './context/AuthContext';
 import axios from 'axios';
-import io from 'socket.io-client';
 import MaintenancePage from './pages/MaintenancePage';
+import { createAppSocket } from './utils/socketClient';
 import { getDashboardForRole, LOGIN_ROUTES } from './hooks/usePreventBackToLogin';
 
 import AdminLayout from './layouts/AdminLayout';
@@ -20,11 +20,8 @@ import OwnerSalesQuotaPage from './pages/owner/SalesQuotaPage';
 
 import AdminLoginPage from './pages/admin/LoginPage';
 import AdminDashboardPage from './pages/admin/DashboardPage';
-import ProductManagement from './pages/admin/ProductManagement';
-import OrderManagement from './pages/admin/OrderManagement';
 import UserManagement from './pages/admin/UserManagement';
-import SalesManagement from './pages/admin/SalesManagement';
-import ReviewManagement from './pages/admin/ReviewManagement';
+import StaffManagement from './pages/admin/StaffManagement';
 import AdminSettingsPage from './pages/admin/SettingsPage';
 import AdminErrorReportsPage from './pages/admin/ErrorReportsPage';
 import AdminStaffMessagesPage from './pages/admin/StaffMessagesPage';
@@ -136,7 +133,6 @@ const App = () => {
   const [systemLoading, setSystemLoading] = React.useState(true);
 
   React.useEffect(() => {
-    let socket;
     const fetchSystemStatus = async () => {
       try {
         const API_URL = import.meta.env.VITE_API_URL || '';
@@ -144,32 +140,28 @@ const App = () => {
         if (res.data.success) {
           setSystemStatuses(res.data.data);
         }
-
-        socket = io(API_URL, {
-          auth: {
-            user: JSON.parse(localStorage.getItem('appUser'))
-          }
-        });
-        socket.on("system_status_updated", (data) => {
-          setSystemStatuses((prev) => ({
-            ...prev,
-            [data.key]: data.value
-          }));
-        });
-      } catch (err) {
+      } catch {
         console.error("Could not fetch system statuses");
       } finally {
         setSystemLoading(false);
       }
     };
     fetchSystemStatus();
+  }, []);
+
+  React.useEffect(() => {
+    const socket = createAppSocket(user);
+    socket.on("system_status_updated", (data) => {
+      setSystemStatuses((prev) => ({
+        ...prev,
+        [data.key]: data.value
+      }));
+    });
 
     return () => {
-      if (socket) {
-        socket.disconnect();
-      }
+      socket.disconnect();
     };
-  }, []);
+  }, [token, user?.id]);
 
   const navigate = useNavigate();
 
@@ -289,11 +281,8 @@ const App = () => {
         }>
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboardPage />} />
-          <Route path="inventory" element={<ProductManagement />} />
-          <Route path="orders" element={<OrderManagement />} />
           <Route path="users" element={<UserManagement />} />
-          <Route path="accounts" element={<SalesManagement />} />
-          <Route path="reviews" element={<ReviewManagement />} />
+          <Route path="accounts" element={<StaffManagement />} />
           <Route path="staff-messages" element={<AdminStaffMessagesPage />} />
           <Route path="error-reports" element={<AdminErrorReportsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />

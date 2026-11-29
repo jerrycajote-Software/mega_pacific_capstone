@@ -187,7 +187,7 @@ export const AVAILABLE_CURVED_ROOF_MODELS = [
     profileName: 'Mega Curved Roof',
     modelPath: '/models/curved/Mega_Curved_Canopy.glb',
     blendFileName: 'Mega_Curved_Roof_Canopy.blend',
-    floorArea: '36 sqm (8.1m × 4.45m bay)',
+    floorArea: '36 sqm (8.1m × 4.45m area)',
     roofDimensions: '8.1m × 5.0m arched roof (40.5 sqm)',
     effectiveWidthMm: 1013,
     nominalWidthMm: 1080,

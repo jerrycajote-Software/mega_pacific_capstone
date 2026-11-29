@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Drawer } from '@mui/material';
 import axios from 'axios';
-import { io } from 'socket.io-client';
+import { createAppSocket } from '../utils/socketClient';
 
 import { useAuth } from '../context/AuthContext';
 import SupportHeader from './support/SupportHeader';
@@ -43,13 +43,11 @@ const CustomerServiceWidget = () => {
   useEffect(() => {
     if (!user || user.role !== 'customer') return;
 
-    const newSocket = io(API_URL, {
-      auth: { user }
-    });
+    const newSocket = createAppSocket(user);
     setSocket(newSocket);
 
     return () => newSocket.close();
-  }, [user, API_URL]);
+  }, [user]);
 
   // Fetch recent inquiry when drawer is opened
   useEffect(() => {

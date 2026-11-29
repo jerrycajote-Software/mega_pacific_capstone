@@ -497,12 +497,15 @@ const createOrder = async (req, res) => {
         }
       }
 
-      // Save idempotency keys atomically so network retries never create duplicate orders
+      // Save idempotency keys and verified PayPal processing fee inside the order transaction
       await recordOrderIdempotencyInTx(tx, {
         orderId: order.id,
         userId: resolvedUserId,
         clientRequestId,
-        paymentIntentIds: activeGatewayIds
+        paymentIntentIds: activeGatewayIds,
+        gatewayFeePhp: verifiedPayment.verifiedPaypalFeePhp,
+        netAmountPhp: verifiedPayment.verifiedNetAmountPhp,
+        paymentProvider: verifiedPayment.provider
       });
 
       return { order, coilUpdates: deductedCoils };
@@ -1054,12 +1057,15 @@ const createBulkOrder = async (req, res) => {
         items: coilDeductionItems
       });
 
-      // Save idempotency keys atomically so network retries never create duplicate orders
+      // Save idempotency keys and verified PayPal processing fee inside the order transaction
       await recordOrderIdempotencyInTx(tx, {
         orderId: order.id,
         userId: resolvedUserId,
         clientRequestId,
-        paymentIntentIds: activeGatewayIds
+        paymentIntentIds: activeGatewayIds,
+        gatewayFeePhp: verifiedPayment.verifiedPaypalFeePhp,
+        netAmountPhp: verifiedPayment.verifiedNetAmountPhp,
+        paymentProvider: verifiedPayment.provider
       });
 
       return { order, coilUpdates: deductedCoils };

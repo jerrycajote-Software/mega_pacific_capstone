@@ -9,6 +9,13 @@ const {
   getCollectedRevenueAmount,
   getPendingBalanceAmount
 } = require("../../services/paymentCalculationService");
+const { buildTopProductsSummary } = require("../../services/profitBreakdownService");
+const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
+const {
+  resolveCoilAvailableMeters,
+  computeRollCountFromMeters,
+  getCoilStockStatus
+} = require("../../services/coilInventoryService");
 
 // Fetch all metrics and KPIs for the Sales dashboard, including the Owner's quota target
 const getSalesDashboardStats = async (req, res) => {
@@ -48,36 +55,45 @@ const getSalesDashboardStats = async (req, res) => {
     const pendingBalanceTotal = completedOrders.reduce((sum, order) => sum + getPendingBalanceAmount(order), 0);
     const pending50OrdersCount = completedOrders.filter(isPartial50Order).length;
 
-    let totalStock = 0;
+    const coils = await prisma.coilInventory.findMany({
+      orderBy: [{ thickness: "asc" }, { color: "asc" }]
+    });
+
+    let totalCoilRolls = 0;
+    let totalCoilMeters = 0;
     let lowStockCount = 0;
     let outOfStockCount = 0;
     const lowStockProductsList = [];
 
-    products.forEach(p => {
-      let stock = p.stock;
-      if (p.variants && p.variants.length > 0) {
-        stock = p.variants.reduce((sum, v) => sum + v.stock, 0);
-      }
+    coils.forEach((c) => {
+      const meters = resolveCoilAvailableMeters(c);
+      const rolls = computeRollCountFromMeters(meters);
+      const status = getCoilStockStatus({ ...c, availableMeters: meters, coilCount: rolls });
 
-      totalStock += stock;
+      totalCoilRolls += rolls;
+      totalCoilMeters += meters;
 
-      if (stock === 0) {
+      if (status === "Out of Stock") {
         outOfStockCount++;
       }
-      
-      if (stock < 10) {
+
+      if (status === "Low Stock" || status === "Out of Stock") {
         lowStockCount++;
         lowStockProductsList.push({
-          id: p.id,
-          name: p.name,
-          stock: stock,
-          category: p.type
+          id: c.id,
+          name: `${c.color} (${c.thickness})`,
+          stock: rolls,
+          availableMeters: meters,
+          category: c.thickness,
+          status
         });
       }
     });
 
-    
-    lowStockProductsList.sort((a, b) => a.stock - b.stock);
+    lowStockProductsList.sort((a, b) => {
+      if (a.stock !== b.stock) return a.stock - b.stock;
+      return (a.availableMeters || 0) - (b.availableMeters || 0);
+    });
     const lowStockProducts = lowStockProductsList.slice(0, 5);
 
     const categories = [...new Set(products.map(p => p.type))];
@@ -116,7 +132,7 @@ const getSalesDashboardStats = async (req, res) => {
       const itemCount = o.items ? o.items.reduce((acc, it) => acc + (it.quantity || 1), 0) : 1;
       const customerName = o.customerName || o.shippingName || o.user?.customerProfile?.name || (o.user ? o.user.email.split('@')[0] : "Customer");
       return {
-        id: `#ORD-${o.id.toString().padStart(3, "0")}`,
+        id: formatOrderNumber(o.id),
         rawId: o.id,
         customer: customerName,
         avatarUrl: o.user?.customerProfile?.avatarUrl || "/default-profile.png",
@@ -168,47 +184,30 @@ const getSalesDashboardStats = async (req, res) => {
       });
     });
 
-    const topSelling = await prisma.orderItem.groupBy({
-      by: ['productId'],
+    const ordersForTopProducts = await prisma.order.findMany({
       where: {
-        order: {
-          status: { notIn: ["cancelled", "rejected"] },
-          paymentStatus: { not: "refunded" }
-        }
+        status: { notIn: ["cancelled", "rejected"] },
+        paymentStatus: { notIn: ["refunded", "refund_pending"] }
       },
-      _sum: { quantity: true },
-      orderBy: { _sum: { quantity: 'desc' } },
-      take: 4
-    });
-
-    const topProducts = [];
-    for (const ts of topSelling) {
-      if (!ts.productId) continue;
-      const prod = await prisma.product.findUnique({
-        where: { id: ts.productId },
-        include: {
-          orderItems: {
-            where: {
-              order: {
-                status: { notIn: ["cancelled", "rejected"] },
-                paymentStatus: { not: "refunded" }
-              }
+      include: {
+        items: {
+          include: {
+            product: {
+              select: { id: true, name: true, type: true, unit: true, isPreOrder: true, stock: true }
             }
           }
-        } 
-      });
-      if (prod) {
-        const revenue = prod.orderItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-        topProducts.push({
-          name: prod.name,
-          type: prod.type,
-          sold: ts._sum.quantity,
-          revenue: `₱${revenue.toLocaleString()}`,
-          stock: prod.stock
-        });
+        }
       }
-    }
-    
+    });
+
+    const topProducts = buildTopProductsSummary(ordersForTopProducts, {}, 4).map((item) => ({
+      name: item.name,
+      type: item.type,
+      sold: item.sold,
+      revenue: item.revenueStr,
+      stock: item.stock
+    }));
+
     if (topProducts.length === 0) {
       const fallbackProducts = await prisma.product.findMany({ take: 4, orderBy: { stock: "desc" } });
       fallbackProducts.forEach(p => {
@@ -216,7 +215,7 @@ const getSalesDashboardStats = async (req, res) => {
           name: p.name,
           type: p.type,
           sold: 0,
-          revenue: "₱0",
+          revenue: "₱0.00",
           stock: p.stock
         });
       });
@@ -314,10 +313,13 @@ const getSalesDashboardStats = async (req, res) => {
           cancelled: cancelledOrdersCount,
           rejected: rejectedOrdersCount
         },
+        lowStockCount,
+        outOfStockCount,
         inventorySummary: {
           totalProducts: products.length,
           totalCategories: categories.length,
-          totalStock: totalStock,
+          totalStock: totalCoilRolls,
+          totalMeters: Math.round(totalCoilMeters),
           outOfStock: outOfStockCount,
           lowStock: lowStockCount
         },

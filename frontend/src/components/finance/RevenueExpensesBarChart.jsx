@@ -49,16 +49,19 @@ const formatFullPeso = (value) => {
   return `${prefix}${Math.abs(num).toLocaleString()}`;
 };
 
-// Render detailed hover card showing monthly Revenue, Expenses, and Net Profit
+// Render detailed hover card showing monthly Revenue, PayPal Fees, Expenses, and Net Profit
 const RevenueExpensesTooltip = ({ active, payload, label, chartView }) => {
   if (!active || !payload || payload.length === 0) return null;
 
-  const revenueVal = Number(payload.find((entry) => entry.dataKey === 'revenue')?.value || 0);
-  const expensesVal = Number(payload.find((entry) => entry.dataKey === 'expenses')?.value || 0);
-  const netVal = revenueVal - expensesVal;
+  const point = payload[0]?.payload || {};
+  const revenueVal = Number(point.revenue || 0);
+  const gatewayFeesVal = Number(point.gatewayFees || 0);
+  const expensesVal = Number(point.expenses || 0);
+  const netVal = Number(point.netProfit ?? (revenueVal - gatewayFeesVal - expensesVal));
 
   const primaryRows = [
     { name: 'Revenue', value: revenueVal, color: REVENUE_COLOR },
+    ...(gatewayFeesVal > 0 ? [{ name: 'PayPal Fees', value: gatewayFeesVal, color: '#F59E0B' }] : []),
     { name: 'Expenses', value: expensesVal, color: EXPENSES_COLOR }
   ];
 
@@ -133,8 +136,10 @@ const RevenueExpensesBarChart = ({ trendData = [] }) => {
     if (!Array.isArray(trendData)) return [];
     return trendData.map((row) => {
       const revenue = Number(row?.revenue || 0);
+      const gatewayFees = Number(row?.gatewayFees || 0);
       const expenses = Number(row?.expenses || 0);
-      return { month: row?.month ?? '', revenue, expenses, netProfit: revenue - expenses };
+      const netProfit = typeof row?.profit === 'number' ? row.profit : (revenue - gatewayFees - expenses);
+      return { month: row?.month ?? '', revenue, gatewayFees, expenses, netProfit };
     });
   }, [trendData]);
 

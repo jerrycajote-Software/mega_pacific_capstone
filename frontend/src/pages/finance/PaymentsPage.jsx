@@ -4,6 +4,8 @@ import { CustomSearchIcon as SearchIcon } from '../../components/icons';
 import CustomMessageDialog from '../../components/CustomMessageDialog';
 import { useCustomDialog } from '../../hooks/useCustomDialog';
 import OfficialReceiptModal from '../../components/OfficialReceiptModal';
+import { getOrderProofCopy } from '../../utils/orderProofLabels';
+import { formatOrderNumber } from '../../utils/orderNumberFormatter';
 
 const StatusBadge = ({ status }) => {
   const s = status ? status.toLowerCase() : '';
@@ -63,8 +65,8 @@ const PaymentsPage = () => {
   const handleExecutePaymentVerification = async (targetOrder) => {
     if (processingId) return;
     const target = typeof targetOrder === 'object' && targetOrder !== null
-      ? targetOrder 
-      : (orders.find(o => o.rawId === targetOrder) || { rawId: targetOrder, id: `#ORD-${targetOrder}` });
+      ? targetOrder
+      : (orders.find(o => o.rawId === targetOrder) || { rawId: targetOrder, id: formatOrderNumber(targetOrder) });
     const rawId = target.rawId || target.id;
 
     setProcessingId(rawId);
@@ -179,7 +181,7 @@ const PaymentsPage = () => {
                       </span>
                       {order.paymentProofUrl && (
                         <span style={{ fontSize: '0.7rem', color: '#15803d', fontWeight: 600 }}>
-                          Logistics Photo Proof Attached
+                          {getOrderProofCopy(order).shortBadge} Attached
                         </span>
                       )}
                     </div>

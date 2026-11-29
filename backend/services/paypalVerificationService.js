@@ -186,6 +186,8 @@ const verifyOrderGatewayPayment = async ({
       verifiedPaypalCaptureId: null,
       verifiedPaymongoReference: paymongoStatus.paymentRecordId || paymongoStatus.paymentIntentId,
       verifiedAmountPhp: roundCurrency(paymongoStatus.amountPhp),
+      verifiedPaypalFeePhp: null,
+      verifiedNetAmountPhp: null,
       expectedPayNowPhp,
       currencyCode: "PHP",
       livemode: Boolean(paymongoStatus.livemode),
@@ -262,6 +264,10 @@ const verifyOrderGatewayPayment = async ({
     verifiedPaypalCaptureId: paypalDetails.captureId,
     verifiedPaymongoReference: null,
     verifiedAmountPhp: roundCurrency(paypalDetails.amountPhp),
+    verifiedPaypalFeePhp:
+      typeof paypalDetails.paypalFeePhp === "number" ? roundCurrency(paypalDetails.paypalFeePhp) : null,
+    verifiedNetAmountPhp:
+      typeof paypalDetails.netAmountPhp === "number" ? roundCurrency(paypalDetails.netAmountPhp) : null,
     expectedPayNowPhp,
     currencyCode,
     livemode: Boolean(paypalDetails.livemode),

@@ -78,12 +78,12 @@ const SalesLayout = () => {
     const openInquiriesCount = inquiries.filter(
       (inq) => !['resolved', 'closed'].includes(String(inq.status || '').toLowerCase())
     ).length;
-    const lowStockCount = Number(dashboardData?.lowStockCount || 0);
+    const lowStockCount = Number(dashboardData?.lowStockCount ?? dashboardData?.inventorySummary?.lowStock ?? 0);
 
     const parts = [];
     if (pendingOrdersCount > 0) parts.push(`${pendingOrdersCount} pending order(s) needing approval`);
     if (openInquiriesCount > 0) parts.push(`${openInquiriesCount} open customer support inquiry(ies)`);
-    if (lowStockCount > 0) parts.push(`${lowStockCount} low-stock product(s)`);
+    if (lowStockCount > 0) parts.push(`${lowStockCount} low-stock steel coil(s)`);
 
     if (parts.length === 0) return null;
 

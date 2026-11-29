@@ -3,6 +3,7 @@ const prisma = require("../config/db");
 const { rejectOrder } = require("../controllers/sales/orderController");
 const { getRefunds, getRefundStats, processRefund } = require("../controllers/finance/refundController");
 const { getSalesDashboardStats } = require("../controllers/sales/dashboardController");
+const { formatOrderNumber } = require("../utils/orderNumberFormatter");
 
 const runRefundSystemVerification = async () => {
   console.log("Starting Refund System Automated Verification Suite...");
@@ -69,7 +70,7 @@ const runRefundSystemVerification = async () => {
 
     assert.strictEqual(testOrder.status, "pending");
     assert.strictEqual(testOrder.total, 12000.0);
-    console.log(`PASS: Test order created (#ORD-${testOrder.id}) with total ₱12,000 and 50% downpayment.`);
+    console.log(`PASS: Test order created (${formatOrderNumber(testOrder.id)}) with total ₱12,000 and 50% downpayment.`);
 
     let salesMockResponse = null;
     let salesStatusCode = null;
@@ -223,7 +224,7 @@ const runRefundSystemVerification = async () => {
     assert.strictEqual(updatedOrderInDb.paymentStatus, "refunded", "Order paymentStatus must be 'refunded'");
 
     const expenseEntry = await prisma.expense.findFirst({
-      where: { description: { contains: `#ORD-${String(testOrder.id).padStart(3, "0")}` } }
+      where: { description: { contains: formatOrderNumber(testOrder.id) } }
     });
     assert.ok(expenseEntry, "Expense audit entry must be generated");
     assert.strictEqual(expenseEntry.amount, 6000.0);
@@ -249,7 +250,7 @@ const runRefundSystemVerification = async () => {
 
     if (testOrder?.id) {
       await prisma.expense.deleteMany({
-        where: { description: { contains: `#ORD-${String(testOrder.id).padStart(3, "0")}` } }
+        where: { description: { contains: formatOrderNumber(testOrder.id) } }
       }).catch(() => {});
       await prisma.refund.deleteMany({ where: { orderId: testOrder.id } }).catch(() => {});
       await prisma.order.delete({ where: { id: testOrder.id } }).catch(() => {});

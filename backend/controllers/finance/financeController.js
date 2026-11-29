@@ -6,6 +6,15 @@ const {
   getPendingBalanceAmount,
   buildPaymentChannelBreakdown
 } = require('../../services/paymentCalculationService');
+const {
+  roundCurrency,
+  splitOperatingAndRefundExpenses,
+  computeOrderGatewayFee,
+  computeProfitSummary
+} = require('../../services/financialSummaryService');
+const { getProfitAndProductSalesReportData } = require('../../services/profitBreakdownService');
+const { loadOrderGatewayFeeMap } = require('../../services/orderIdempotencyService');
+const { formatOrderNumber } = require('../../utils/orderNumberFormatter');
 
 const getDashboardData = async (req, res) => {
   try {
@@ -17,8 +26,17 @@ const getDashboardData = async (req, res) => {
     });
 
     const collectedOrders = activeOrders.filter((order) => getCollectedRevenueAmount(order) > 0);
-    const totalRevenue = collectedOrders.reduce((sum, order) => sum + getCollectedRevenueAmount(order), 0);
-    const pendingBalanceTotal = activeOrders.reduce((sum, order) => sum + getPendingBalanceAmount(order), 0);
+    const gatewayFeeMap = await loadOrderGatewayFeeMap(collectedOrders.map((o) => o.id));
+
+    const totalRevenue = roundCurrency(
+      collectedOrders.reduce((sum, order) => sum + getCollectedRevenueAmount(order), 0)
+    );
+    const totalGatewayFees = roundCurrency(
+      collectedOrders.reduce((sum, order) => sum + computeOrderGatewayFee(order, gatewayFeeMap).gatewayFee, 0)
+    );
+    const pendingBalanceTotal = roundCurrency(
+      activeOrders.reduce((sum, order) => sum + getPendingBalanceAmount(order), 0)
+    );
     const pending50OrdersCount = activeOrders.filter(isPartial50Order).length;
     const paidOrdersCount = activeOrders.filter(isFullyPaidOrder).length;
 
@@ -34,9 +52,13 @@ const getDashboardData = async (req, res) => {
     const expenses = await prisma.expense.findMany({
       where: { status: 'Approved' },
     });
-    const totalExpenses = expenses.reduce((sum, expense) => sum + (expense.amount || 0), 0);
-
-    const netProfit = totalRevenue - totalExpenses;
+    const { operatingExpenses, refundAuditTotal, refundAuditCount } =
+      splitOperatingAndRefundExpenses(expenses);
+    const profitSummary = computeProfitSummary({
+      totalRevenue,
+      totalGatewayFees,
+      expenses
+    });
 
     const recentOrders = await prisma.order.findMany({
       take: 5,
@@ -61,7 +83,7 @@ const getDashboardData = async (req, res) => {
         const collected = getCollectedRevenueAmount(o);
         const partial50 = isPartial50Order(o);
         return {
-          id: `#ORD-${o.id.toString().padStart(3, '0')}`,
+          id: formatOrderNumber(o.id),
           date: o.createdAt.toISOString().split('T')[0],
           amount: partial50
             ? `₱${collected.toLocaleString()} / ₱${(o.total || 0).toLocaleString()}`
@@ -85,48 +107,59 @@ const getDashboardData = async (req, res) => {
       }))
     ].sort((a, b) => b.timestamp - a.timestamp).slice(0, 8);
 
-    
     const now = new Date();
+    const sixMonthsStart = new Date(now.getFullYear(), now.getMonth() - 5, 1);
     const trendMap = {};
     for (let i = 5; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const key = d.toLocaleString('en-US', { month: 'short' });
-      trendMap[key] = { month: key, revenue: 0, expenses: 0, profit: 0 };
+      const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const label = d.toLocaleString('en-US', { month: 'short' });
+      trendMap[monthKey] = { month: label, revenue: 0, gatewayFees: 0, expenses: 0, profit: 0 };
     }
 
     collectedOrders.forEach(o => {
-      const m = new Date(o.createdAt).toLocaleString('en-US', { month: 'short' });
-      if (trendMap[m]) {
-        trendMap[m].revenue += getCollectedRevenueAmount(o);
+      const orderDate = new Date(o.createdAt);
+      if (orderDate >= sixMonthsStart) {
+        const monthKey = `${orderDate.getFullYear()}-${String(orderDate.getMonth() + 1).padStart(2, '0')}`;
+        if (trendMap[monthKey]) {
+          trendMap[monthKey].revenue += getCollectedRevenueAmount(o);
+          trendMap[monthKey].gatewayFees += computeOrderGatewayFee(o, gatewayFeeMap).gatewayFee;
+        }
       }
     });
 
-    expenses.forEach(e => {
-      const m = new Date(e.date || e.createdAt).toLocaleString('en-US', { month: 'short' });
-      if (trendMap[m]) {
-        trendMap[m].expenses += (e.amount || 0);
+    operatingExpenses.forEach(e => {
+      const expenseDate = new Date(e.date || e.createdAt);
+      if (expenseDate >= sixMonthsStart) {
+        const monthKey = `${expenseDate.getFullYear()}-${String(expenseDate.getMonth() + 1).padStart(2, '0')}`;
+        if (trendMap[monthKey]) {
+          trendMap[monthKey].expenses += (Number(e.amount) || 0);
+        }
       }
     });
 
-    const revenueVsExpensesTrend = Object.values(trendMap).map(item => ({
-      ...item,
-      profit: item.revenue - item.expenses
-    }));
+    const revenueVsExpensesTrend = Object.values(trendMap).map(item => {
+      const revenue = roundCurrency(item.revenue);
+      const gatewayFees = roundCurrency(item.gatewayFees);
+      const itemExpenses = roundCurrency(item.expenses);
+      return {
+        month: item.month,
+        revenue,
+        gatewayFees,
+        expenses: itemExpenses,
+        profit: roundCurrency(revenue - gatewayFees - itemExpenses)
+      };
+    });
 
     // Group collected orders into clean, normalized payment channels
     const paymentBreakdown = buildPaymentChannelBreakdown(collectedOrders);
 
-    const categoryMap = {};
-    expenses.forEach(e => {
-      const cat = e.category || 'Operations';
-      if (!categoryMap[cat]) categoryMap[cat] = { name: cat, value: 0, count: 0 };
-      categoryMap[cat].value += (e.amount || 0);
-      categoryMap[cat].count += 1;
-    });
-    const expenseCategoryBreakdown = Object.values(categoryMap);
+    const expenseCategoryBreakdown = profitSummary.categoryBreakdown.map(item => ({
+      name: item.name,
+      value: item.amount,
+      count: item.count
+    }));
 
-    const profitMargin = totalRevenue > 0 ? Number(((netProfit / totalRevenue) * 100).toFixed(1)) : 0;
-    const expenseRatio = totalRevenue > 0 ? Number(((totalExpenses / totalRevenue) * 100).toFixed(1)) : 0;
     const avgOrderValue = collectedOrders.length > 0 ? Math.round(totalRevenue / collectedOrders.length) : 0;
 
     res.json({
@@ -134,22 +167,24 @@ const getDashboardData = async (req, res) => {
       data: {
         kpi: {
           totalRevenue,
+          totalGatewayFees: profitSummary.totalGatewayFees,
+          netRevenueAfterGatewayFees: profitSummary.netRevenueAfterGatewayFees,
           pendingPayments: pendingOrders,
           pendingBalanceTotal,
           pending50OrdersCount,
-          totalExpenses,
-          netProfit,
-          profitMargin,
-          expenseRatio,
+          totalExpenses: profitSummary.totalExpenses,
+          netProfit: profitSummary.netProfit,
+          profitMargin: profitSummary.profitMargin,
+          expenseRatio: profitSummary.expenseRatio,
+          gatewayFeeRatio: profitSummary.gatewayFeeRatio,
+          refundAuditTotal,
+          refundAuditCount,
           avgOrderValue,
           paidOrdersCount
         },
         revenueVsExpensesTrend,
         paymentBreakdown,
-        expenseCategoryBreakdown: expenseCategoryBreakdown.length > 0 ? expenseCategoryBreakdown : [
-          { name: 'Logistics', value: 1000, count: 1 },
-          { name: 'Maintenance', value: 500, count: 1 }
-        ],
+        expenseCategoryBreakdown,
         recentActivity: activity
       }
     });
@@ -159,109 +194,74 @@ const getDashboardData = async (req, res) => {
   }
 };
 
+// Return synchronized financial reports, profit equation, and all product sales for Finance
 const getFinancialReports = async (req, res) => {
   try {
-    const { period = 'month' } = req.query;
-    const now = new Date();
-    let startDate = new Date();
-    let periodLabel = 'This Month (September 2026)';
+    const period = req.query?.period || 'month';
+    const report = await getProfitAndProductSalesReportData({ period });
+    const rec = report.reconciliation;
 
-    if (period === 'last_month') {
-      startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      periodLabel = 'Last Month (August 2026)';
-    } else if (period === 'quarter') {
-      const currentQuarter = Math.floor(now.getMonth() / 3);
-      startDate = new Date(now.getFullYear(), currentQuarter * 3, 1);
-      periodLabel = `Q${currentQuarter + 1} ${now.getFullYear()}`;
-    } else if (period === 'year') {
-      startDate = new Date(now.getFullYear(), 0, 1);
-      periodLabel = `Year to Date (${now.getFullYear()})`;
-    } else {
-      startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-      periodLabel = `This Month (${now.toLocaleString('en-US', { month: 'long', year: 'numeric' })})`;
-    }
-
-    const orders = await prisma.order.findMany({
-      where: {
-        createdAt: { gte: startDate },
-        status: { notIn: ['cancelled', 'rejected'] }
-      }
-    });
-
-    const expenses = await prisma.expense.findMany({
-      where: {
-        date: { gte: startDate },
-        status: 'Approved'
-      }
-    });
-
-    const collectedOrders = orders.filter(o => getCollectedRevenueAmount(o) > 0 && !['cancelled', 'rejected'].includes(o.status));
-    const grossRevenue = collectedOrders.reduce((acc, o) => acc + getCollectedRevenueAmount(o), 0);
-    const pendingBalanceTotal = orders.reduce((acc, o) => acc + getPendingBalanceAmount(o), 0);
-    const pending50OrdersCount = orders.filter(isPartial50Order).length;
-    const totalExpenses = expenses.reduce((acc, e) => acc + (e.amount || 0), 0);
-    const netIncome = grossRevenue - totalExpenses;
-    const vat12 = Math.round(grossRevenue * (0.12 / 1.12));
-    const netSales = grossRevenue - vat12;
-    const profitMargin = grossRevenue > 0 ? Number(((netIncome / grossRevenue) * 100).toFixed(1)) : 0;
-
-    const deliveryRevenue = collectedOrders.filter(o => o.fulfillmentType === 'Delivery').reduce((acc, o) => acc + getCollectedRevenueAmount(o), 0);
-    const pickupRevenue = collectedOrders.filter(o => o.fulfillmentType === 'Pickup').reduce((acc, o) => acc + getCollectedRevenueAmount(o), 0);
-
-    const categoryTotals = {};
-    expenses.forEach(e => {
-      categoryTotals[e.category] = (categoryTotals[e.category] || 0) + e.amount;
-    });
-
-    const incomeStatementRows = [
-      { category: 'Operating Revenue', item: 'Online Deliveries Fulfillment', amount: deliveryRevenue, type: 'income' },
-      { category: 'Operating Revenue', item: 'In-Store Pickup Orders', amount: pickupRevenue, type: 'income' },
-      { category: 'Operating Revenue', item: 'Gross Operating Revenue', amount: grossRevenue, type: 'total_income', isBold: true },
-      ...Object.entries(categoryTotals).map(([cat, amt]) => ({
-        category: 'Operating Expenses',
-        item: `${cat} Expense`,
-        amount: amt,
-        type: 'expense'
-      })),
-      { category: 'Operating Expenses', item: 'Total Operating Expenses', amount: totalExpenses, type: 'total_expense', isBold: true },
-      { category: 'Net Results', item: 'Net Operating Income', amount: netIncome, type: 'net_income', isBold: true }
-    ];
+    const incomeStatementRows = report.equationRows.map((row) => ({
+      category: row.category,
+      item: row.label,
+      detail: row.detail,
+      sign: row.sign,
+      amount: row.amount,
+      type: row.type,
+      isBold: Boolean(row.isBold)
+    }));
 
     res.json({
       success: true,
       data: {
-        period,
-        periodLabel,
-        generatedAt: new Date().toISOString(),
+        period: report.period,
+        periodLabel: report.periodLabel,
+        generatedAt: report.generatedAt,
         summary: {
-          grossRevenue,
-          totalExpenses,
-          netIncome,
-          vat12,
-          netSales,
-          profitMargin,
-          ordersCount: collectedOrders.length,
-          pendingBalanceTotal,
-          pending50OrdersCount,
-          expensesCount: expenses.length
+          grossRevenue: rec.grossCollectedRevenue,
+          collectedProductSales: rec.collectedProductSales,
+          collectedDeliveryFees: rec.collectedDeliveryFees,
+          totalGatewayFees: rec.totalGatewayFees,
+          netRevenueAfterGatewayFees: rec.netRevenueAfterGatewayFees,
+          totalExpenses: rec.totalOperatingExpenses,
+          netIncome: rec.netProfit,
+          vat12: rec.vat12,
+          netSales: rec.netSales,
+          profitMargin: rec.profitMargin,
+          expenseRatio: rec.expenseRatio,
+          gatewayFeeRatio: rec.gatewayFeeRatio,
+          ordersCount: rec.validOrdersCount,
+          soldProductsCount: rec.soldProductsCount,
+          pendingBalanceTotal: rec.pendingBalanceTotal,
+          pending50OrdersCount: rec.pending50OrdersCount,
+          expensesCount: rec.operatingExpensesCount,
+          refundAuditTotal: report.refundAudit.total,
+          refundAuditCount: report.refundAudit.count
         },
+        reconciliation: report.reconciliation,
+        equationRows: report.equationRows,
         incomeStatementRows,
-        expensesByCategory: Object.entries(categoryTotals).map(([name, amount]) => ({ name, amount })),
-        recentExpenses: expenses.map(e => ({
+        productSales: report.productSales,
+        productTypes: report.productTypes,
+        revenueByMethod: report.revenueByMethod,
+        paymentChannelBreakdown: report.paymentChannelBreakdown,
+        expensesByCategory: report.operatingExpenses.categoryBreakdown.map((c) => ({
+          name: c.name,
+          amount: c.amount,
+          count: c.count,
+          sharePercent: c.sharePercent
+        })),
+        recentExpenses: report.operatingExpenses.items.map((e) => ({
           reference: e.reference,
-          date: e.date.toISOString().split('T')[0],
+          date: e.dateStr,
           category: e.category,
           description: e.description,
           amount: e.amount,
           status: e.status
         })),
-        recentPaidOrders: collectedOrders.map(o => ({
-          id: `#ORD-${o.id.toString().padStart(3, '0')}`,
-          customer: o.customerName || o.shippingName || 'Customer',
-          total: Number(o.total || 0),
-          date: o.createdAt ? o.createdAt.toISOString().split('T')[0] : '',
-          paymentMode: o.paymentMode || 'Standard'
-        }))
+        refundAudit: report.refundAudit,
+        excludedOrders: report.excludedOrders,
+        recentPaidOrders: report.settledOrders
       }
     });
   } catch (error) {

@@ -9,6 +9,7 @@ const {
   notifyLogisticsStatusTransition,
   notifyFinanceBalanceCollected
 } = require("../../services/notificationManagerService");
+const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
 
 const getLogisticOrders = async (req, res) => {
   try {
@@ -52,7 +53,7 @@ const getLogisticOrders = async (req, res) => {
       const paymentSummary = buildOrderPaymentSummary(o);
 
       return {
-        id: `#ORD-${o.id.toString().padStart(4, "0")}`,
+        id: formatOrderNumber(o.id),
         rawId: o.id,
         customerName: o.customerName || o.shippingName || "Unknown",
         customerEmail: o.customerEmail || (o.user && o.user.email) || "Unknown",
@@ -143,8 +144,16 @@ const updateLogisticStatus = async (req, res) => {
 
     const isCompletingOrder = status === "completed" || status === "delivered";
     const needsBalanceCollection = isPartial50Order(existingOrder);
+    const isAlreadyCompleted =
+      existingOrder.status === "completed" || existingOrder.status === "delivered";
+    const isAttachingMissingProof =
+      isAlreadyCompleted && isCompletingOrder && !existingOrder.paymentProofUrl;
 
-    if (existingOrder.status === status && !(isCompletingOrder && needsBalanceCollection)) {
+    if (
+      existingOrder.status === status &&
+      !(isCompletingOrder && needsBalanceCollection) &&
+      !isAttachingMissingProof
+    ) {
       return res.status(200).json({
         success: true,
         data: {
@@ -155,10 +164,18 @@ const updateLogisticStatus = async (req, res) => {
       });
     }
 
-    if (isCompletingOrder && needsBalanceCollection && !paymentProofImage && !existingOrder.paymentProofUrl) {
+    if (isCompletingOrder && !paymentProofImage && !existingOrder.paymentProofUrl) {
+      const missingProofMessage = needsBalanceCollection
+        ? isDelivery
+          ? "Please attach a clear photo showing the signed delivery receipt or the customer's remaining 50% balance payment before completing this delivery."
+          : "Please attach a clear photo showing pick-up handover and the customer's remaining 50% balance payment before completing this pick-up."
+        : isDelivery
+          ? "Please attach a photo of the signed delivery receipt or proof of delivery before marking this order completed."
+          : "Please attach a photo proving the customer picked up this order before marking it completed.";
       return res.status(400).json({
         success: false,
-        error: "Please attach a clear photo showing the customer's remaining 50% balance payment before confirming full payment."
+        error: missingProofMessage,
+        message: missingProofMessage
       });
     }
 
@@ -167,41 +184,54 @@ const updateLogisticStatus = async (req, res) => {
       try {
         uploadedProofUrl = await uploadBase64Image(paymentProofImage, "payment-proofs");
       } catch (uploadErr) {
-        console.error("Failed to upload logistics payment proof image:", uploadErr);
+        console.error("Failed to upload logistics proof image:", uploadErr);
+        const uploadErrorMessage = "Failed to upload proof photo. Please retake or upload a smaller image.";
         return res.status(400).json({
           success: false,
-          error: "Failed to upload payment proof photo. Please retake or upload a smaller image."
+          error: uploadErrorMessage,
+          message: uploadErrorMessage
         });
       }
     }
 
     const updateData = {
       status,
-      statusUpdatedAt: new Date()
+      statusUpdatedAt: isAttachingMissingProof
+        ? (existingOrder.statusUpdatedAt || new Date())
+        : new Date()
     };
 
     if (uploadedProofUrl) {
       updateData.paymentProofUrl = uploadedProofUrl;
     }
 
-    if (isCompletingOrder && needsBalanceCollection) {
-      updateData.paymentStatus = "paid";
+    if (isCompletingOrder && (needsBalanceCollection || paymentProofImage)) {
       updateData.balanceConfirmedAt = new Date();
       updateData.balanceConfirmedById = req.user?.userId || req.user?.id || null;
       updateData.balanceConfirmedByName = req.user?.name || req.user?.email || "Logistics Staff";
     }
 
+    if (isCompletingOrder && needsBalanceCollection) {
+      updateData.paymentStatus = "paid";
+    }
+
     const orderId = parseInt(id, 10);
 
-    // Atomically verify the order is still in the expected status before transitioning
+    // Atomically verify the order is still in the expected state before transitioning or attaching proof
     const claimed = await prisma.order.updateMany({
-      where: { id: orderId, status: existingOrder.status },
+      where: isAttachingMissingProof
+        ? { id: orderId, status: existingOrder.status, paymentProofUrl: null }
+        : { id: orderId, status: existingOrder.status },
       data: updateData
     });
 
     if (claimed.count === 0) {
       const latestOrder = await prisma.order.findUnique({ where: { id: orderId } });
-      if (latestOrder && latestOrder.status === status) {
+      if (
+        latestOrder &&
+        latestOrder.status === status &&
+        (!isAttachingMissingProof || Boolean(latestOrder.paymentProofUrl))
+      ) {
         return res.status(200).json({
           success: true,
           data: {
@@ -239,7 +269,7 @@ const updateLogisticStatus = async (req, res) => {
     const io = req.app.get("io");
     const paymentSummary = buildOrderPaymentSummary(updatedOrder);
     if (io) {
-      const orderNumber = `#ORD-${updatedOrder.id.toString().padStart(4, "0")}`;
+      const orderNumber = formatOrderNumber(updatedOrder.id);
       const payload = {
         orderId: updatedOrder.id,
         orderNumber,
@@ -247,50 +277,75 @@ const updateLogisticStatus = async (req, res) => {
         paymentStatus: updatedOrder.paymentStatus,
         paymentSummary,
         paymentProofUrl: updatedOrder.paymentProofUrl || null,
+        balanceConfirmedAt: updatedOrder.balanceConfirmedAt || null,
+        balanceConfirmedByName: updatedOrder.balanceConfirmedByName || null,
         fulfillmentType: updatedOrder.fulfillmentType,
         customerName: updatedOrder.customerName || updatedOrder.shippingName || updatedOrder.user?.customerProfile?.name || updatedOrder.user?.name,
         pickupLocation: "379 Aguinaldo Highway Anabu 1-C, Imus City, Cavite",
-        message: status === "ready_for_pickup"
-          ? `Order ${orderNumber} is ready for pick-up!`
-          : `Order ${orderNumber} status updated to ${status.replace(/_/g, " ")}.`
+        message: isAttachingMissingProof
+          ? (isDelivery
+            ? `Proof of delivery photo added for Order ${orderNumber}.`
+            : `Proof of pick-up photo added for Order ${orderNumber}.`)
+          : status === "ready_for_pickup"
+            ? `Order ${orderNumber} is ready for pick-up!`
+            : `Order ${orderNumber} status updated to ${status.replace(/_/g, " ")}.`
       };
 
       io.emit("order_status_updated", payload);
-      if (status === "ready_for_pickup") {
-        io.emit("order_ready_for_pickup", payload);
-        if (updatedOrder.userId) {
-          io.to(`user_${updatedOrder.userId}`).emit("order_ready_for_pickup", payload);
+      if (!isAttachingMissingProof) {
+        if (status === "ready_for_pickup") {
+          io.emit("order_ready_for_pickup", payload);
+          if (updatedOrder.userId) {
+            io.to(`user_${updatedOrder.userId}`).emit("order_ready_for_pickup", payload);
+          }
         }
-      }
 
-      if (isCompletingOrder && needsBalanceCollection) {
-        io.emit("order_payment_completed", {
-          orderId: updatedOrder.id,
-          orderNumber,
-          totalAmount: updatedOrder.total,
-          paymentProofUrl: updatedOrder.paymentProofUrl,
-          confirmedBy: updatedOrder.balanceConfirmedByName,
-          confirmedAt: updatedOrder.balanceConfirmedAt
-        });
-        notifyFinanceBalanceCollected({ io, order: updatedOrder });
-      }
+        if (isCompletingOrder && needsBalanceCollection) {
+          io.emit("order_payment_completed", {
+            orderId: updatedOrder.id,
+            orderNumber,
+            totalAmount: updatedOrder.total,
+            paymentProofUrl: updatedOrder.paymentProofUrl,
+            confirmedBy: updatedOrder.balanceConfirmedByName,
+            confirmedAt: updatedOrder.balanceConfirmedAt
+          });
+          notifyFinanceBalanceCollected({ io, order: updatedOrder });
+        }
 
-      notifyLogisticsStatusTransition({ io, order: updatedOrder });
+        notifyLogisticsStatusTransition({ io, order: updatedOrder });
+      }
     }
 
-    // Dispatch Gmail and real-time browser notifications via NotificationManager
-    if (status === "out_for_delivery") {
-      notifyOrderOutForDelivery({ io, order: updatedOrder }).catch(err => {
-        console.error("Failed to send out-for-delivery notification:", err);
-      });
+    // Dispatch Gmail and real-time browser notifications only on live status transitions, not retroactive proof uploads
+    if (!isAttachingMissingProof) {
+      if (status === "out_for_delivery") {
+        notifyOrderOutForDelivery({ io, order: updatedOrder }).catch(err => {
+          console.error("Failed to send out-for-delivery notification:", err);
+        });
+      } else if (status === "ready_for_pickup") {
+        notifyOrderReadyForPickup({ io, order: updatedOrder }).catch(err => {
+          console.error("Failed to send ready-for-pickup notification:", err);
+        });
+      } else if (status === "delivered" || status === "completed") {
+        notifyOrderDeliveredOrCompleted({ io, order: updatedOrder }).catch(err => {
+          console.error("Failed to send completed/delivered notification:", err);
+        });
+      }
+    }
+
+    let responseMessage = `Order status updated to ${status.replace(/_/g, " ")}.`;
+    if (isAttachingMissingProof) {
+      responseMessage = isDelivery
+        ? `Proof of delivery photo saved for Order #${updatedOrder.id}.`
+        : `Proof of pick-up photo saved for Order #${updatedOrder.id}.`;
+    } else if (isCompletingOrder && needsBalanceCollection) {
+      responseMessage = `Order #${updatedOrder.id} marked completed and remaining 50% payment confirmed with photo proof!`;
+    } else if (isCompletingOrder) {
+      responseMessage = isDelivery
+        ? `Order #${updatedOrder.id} marked delivered and completed with proof of delivery!`
+        : `Order #${updatedOrder.id} marked picked up and completed with proof of pick-up!`;
     } else if (status === "ready_for_pickup") {
-      notifyOrderReadyForPickup({ io, order: updatedOrder }).catch(err => {
-        console.error("Failed to send ready-for-pickup notification:", err);
-      });
-    } else if (status === "delivered" || status === "completed") {
-      notifyOrderDeliveredOrCompleted({ io, order: updatedOrder }).catch(err => {
-        console.error("Failed to send completed/delivered notification:", err);
-      });
+      responseMessage = `Order #${updatedOrder.id} marked Ready for Pick-up! Customer notified via email and live signal.`;
     }
 
     res.status(200).json({
@@ -299,11 +354,7 @@ const updateLogisticStatus = async (req, res) => {
         ...updatedOrder,
         paymentSummary
       },
-      message: isCompletingOrder && needsBalanceCollection
-        ? `Order #${updatedOrder.id} marked completed and remaining 50% payment confirmed with photo proof!`
-        : status === "ready_for_pickup"
-          ? `Order #${updatedOrder.id} marked Ready for Pick-up! Customer notified via email and live signal.`
-          : `Order status updated to ${status}`
+      message: responseMessage
     });
   } catch (error) {
     console.error("Failed to update logistic status:", error);

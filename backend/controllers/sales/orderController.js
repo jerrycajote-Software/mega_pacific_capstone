@@ -10,6 +10,7 @@ const {
   notifyFinancePaymentVerificationNeeded,
   notifyFinanceRefundRequired
 } = require("../../services/notificationManagerService");
+const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
 
 const getSalesOrders = async (req, res) => {
   try {
@@ -42,7 +43,7 @@ const getSalesOrders = async (req, res) => {
       const paymentSummary = buildOrderPaymentSummary(o);
 
       return {
-        id: `#ORD-${o.id.toString().padStart(3, "0")}`,
+        id: formatOrderNumber(o.id),
         rawId: o.id,
         customerName: o.customerName || o.shippingName || "Unknown",
         customerEmail: o.customerEmail || (o.user && o.user.email) || "Unknown",
@@ -236,7 +237,7 @@ const rejectOrder = async (req, res) => {
       const restored = await restoreCoilsForOrderInTx(tx, {
         orderId,
         staffUserId: req.user?.userId || req.user?.id || null,
-        reason: `Restored coil length from rejected Order #ORD-${String(orderId).padStart(3, "0")}${reason ? ` (${reason})` : ""}`
+        reason: `Restored coil length from rejected Order ${formatOrderNumber(orderId)}${reason ? ` (${reason})` : ""}`
       });
 
       return { conflict: false, updatedOrder: ord, refund: ref, restoredCoils: restored };
@@ -270,7 +271,7 @@ const rejectOrder = async (req, res) => {
       io.emit("new_refund_request", {
         refundId: refund.id,
         orderId: updatedOrder.id,
-        orderNumber: `#ORD-${String(updatedOrder.id).padStart(3, '0')}`,
+        orderNumber: formatOrderNumber(updatedOrder.id),
         customerName: existingOrder.customerName || existingOrder.shippingName || "Customer",
         customerEmail: existingOrder.customerEmail || existingOrder.user?.email,
         amount: refund.amount,
@@ -303,7 +304,7 @@ const rejectOrder = async (req, res) => {
       success: true,
       data: updatedOrder,
       refund,
-      message: "Order rejected and recorded in Finance refund list for disbursement."
+      message: "Order rejected and recorded in Finance refund list for processing."
     });
   } catch (error) {
     console.error("Failed to reject order:", error);

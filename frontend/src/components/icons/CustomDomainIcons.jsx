@@ -764,7 +764,7 @@ export const CustomPrecisionManufacturingIcon = (props) => {
   const { width, height, viewBox, className, style, resolvedColor, ...rest } = resolveCustomIconProps(props);
   const strokeColor = resolvedColor || '#0891b2';
   return (
-    <svg width={width} height={height} viewBox={viewBox} className={className} style={style} role="img" aria-label="Precision Fabrication" {...rest}>
+    <svg width={width} height={height} viewBox={viewBox} className={className} style={style} role="img" aria-label="Precision Manufacturing" {...rest}>
       <rect x="7" y="3" width="10" height="5" rx="1.5" stroke={strokeColor} strokeWidth="1.6" fill={strokeColor} fillOpacity="0.2" />
       <path d="M12 8V14M9 14H15L13 18H11L9 14Z" stroke="#f97316" strokeWidth="1.8" strokeLinejoin="round" fill="#f97316" fillOpacity="0.25" />
       <line x1="3" y1="21" x2="21" y2="21" stroke="#475569" strokeWidth="2" strokeLinecap="round" />

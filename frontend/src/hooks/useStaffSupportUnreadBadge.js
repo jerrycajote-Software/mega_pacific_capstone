@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { io } from 'socket.io-client';
+import { createAppSocket } from '../utils/socketClient';
 import { fetchStaffSupportUnreadSummary } from '../services/staffSupportApi';
 
 // Tracks unread Admin reply count in real time for Logistics, Finance, Sales, and Owner sidebars
@@ -23,8 +23,7 @@ export const useStaffSupportUnreadBadge = (user, { onIncomingReply } = {}) => {
     if (!user?.id) return undefined;
     refreshUnreadCount();
 
-    const API_URL = import.meta.env.VITE_API_URL || '';
-    const socket = io(API_URL, { auth: { user } });
+    const socket = createAppSocket(user);
 
     socket.emit('join_room', `user_${user.id}`);
 

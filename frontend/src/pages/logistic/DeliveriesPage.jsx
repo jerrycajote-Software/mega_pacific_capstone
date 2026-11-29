@@ -3,6 +3,7 @@ import axios from 'axios';
 import { getStoredAuthToken } from '../../context/AuthContext';
 import LogisticsPaymentProofModal from '../../components/LogisticsPaymentProofModal';
 import OrderStatusFilterSelect from '../../components/OrderStatusFilterSelect';
+import { getOrderProofCopy } from '../../utils/orderProofLabels';
 import {
   CustomSearchIcon as SearchIcon,
   CustomChevronRightIcon as ChevronRightIcon,
@@ -88,7 +89,8 @@ const DeliveriesPage = () => {
   const [proofModalState, setProofModalState] = useState({
     open: false,
     order: null,
-    targetStatus: 'completed'
+    targetStatus: 'completed',
+    isRetroactiveProof: false
   });
 
   const fetchOrders = async () => {
@@ -159,7 +161,7 @@ const DeliveriesPage = () => {
             balanceConfirmedByName: updatedRecord.balanceConfirmedByName || prev.balanceConfirmedByName
           }));
         }
-        setProofModalState({ open: false, order: null, targetStatus: 'completed' });
+        setProofModalState({ open: false, order: null, targetStatus: 'completed', isRetroactiveProof: false });
 
         if (newStatus === 'ready_for_pickup') {
           setActionFeedback({
@@ -190,17 +192,28 @@ const DeliveriesPage = () => {
     }
   };
 
-  // Require payment photo proof before completing any order with a remaining 50% balance
+  // Require delivery or pick-up photo proof before completing any order unless proof is already attached
   const handleInitiateOrderCompletion = (order, targetStatus = 'completed') => {
-    if (checkIsOrderPending50(order)) {
+    if (!order?.paymentProofUrl || checkIsOrderPending50(order)) {
       setProofModalState({
         open: true,
         order,
-        targetStatus
+        targetStatus,
+        isRetroactiveProof: false
       });
       return;
     }
     handleUpdateStatus(order.rawId, targetStatus);
+  };
+
+  // Allow Logistics to attach a missing delivery or pick-up proof photo on past completed orders
+  const handleOpenMissingProofUpload = (order) => {
+    setProofModalState({
+      open: true,
+      order,
+      targetStatus: order?.orderStatus === 'delivered' ? 'delivered' : 'completed',
+      isRetroactiveProof: true
+    });
   };
 
   const handleChangeStatusFilter = (nextStatus) => {
@@ -272,7 +285,7 @@ const DeliveriesPage = () => {
             Deliveries &amp; Plant Pick-ups
           </h2>
           <p style={{ margin: '6px 0 0', color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-            Manage truck deliveries, notify pick-up customers, and confirm remaining 50% payments with photo proof.
+            Manage truck deliveries, notify pick-up customers, and record photo proof for every delivery and store pick-up.
           </p>
         </div>
       </div>
@@ -452,6 +465,8 @@ const DeliveriesPage = () => {
               {filteredOrders.map((order) => {
                 const isPickup = order.fulfillmentType === 'Pickup';
                 const isPending50 = checkIsOrderPending50(order);
+                const isCompletedOrder = order.orderStatus === 'completed' || order.orderStatus === 'delivered';
+                const proofCopy = getOrderProofCopy(order);
                 const pendingBal = order.pendingBalanceAmount ?? Math.round((order.totalAmount || 0) * 0.5 * 100) / 100;
                 const canSignalPickup = isPickup && (order.orderStatus === 'finance_verified' || order.orderStatus === 'processing');
                 const isReadyPickup = isPickup && order.orderStatus === 'ready_for_pickup';
@@ -491,9 +506,16 @@ const DeliveriesPage = () => {
                             Pending 50%: ₱{pendingBal.toLocaleString()}
                           </span>
                         ) : (
-                          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#16a34a' }}>
-                            Paid in Full {order.paymentProofUrl ? '• Photo Proof' : ''}
-                          </span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#16a34a' }}>
+                              Paid in Full {order.paymentProofUrl ? `• ${proofCopy.shortBadge}` : ''}
+                            </span>
+                            {isCompletedOrder && !order.paymentProofUrl && (
+                              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#b45309', background: 'rgba(245, 158, 11, 0.14)', padding: '2px 7px', borderRadius: 6, border: '1px solid rgba(245, 158, 11, 0.35)' }}>
+                                Missing Proof
+                              </span>
+                            )}
+                          </div>
                         )}
                       </div>
                     </td>
@@ -535,7 +557,7 @@ const DeliveriesPage = () => {
                               fontSize: '0.76rem'
                             }}
                           >
-                            {isPending50 ? 'Confirm 50% & Complete' : 'Complete Pick-up'}
+                            {isPending50 ? 'Confirm 50% & Complete' : 'Submit Proof & Complete'}
                           </button>
                         )}
 
@@ -553,7 +575,7 @@ const DeliveriesPage = () => {
                               fontSize: '0.76rem'
                             }}
                           >
-                            {isPending50 ? 'Confirm 50% & Deliver' : 'Mark Delivered'}
+                            {isPending50 ? 'Confirm 50% & Deliver' : 'Submit Proof & Deliver'}
                           </button>
                         )}
 
@@ -600,6 +622,8 @@ const DeliveriesPage = () => {
           {filteredOrders.map((order) => {
             const isPickup = order.fulfillmentType === 'Pickup';
             const isPending50 = checkIsOrderPending50(order);
+            const isCompletedOrder = order.orderStatus === 'completed' || order.orderStatus === 'delivered';
+            const proofCopy = getOrderProofCopy(order);
             const pendingBal = order.pendingBalanceAmount ?? Math.round((order.totalAmount || 0) * 0.5 * 100) / 100;
             const canSignalPickup = isPickup && (order.orderStatus === 'finance_verified' || order.orderStatus === 'processing');
             const isReadyPickup = isPickup && order.orderStatus === 'ready_for_pickup';
@@ -668,9 +692,16 @@ const DeliveriesPage = () => {
                       Pending 50%: ₱{pendingBal.toLocaleString()}
                     </span>
                   ) : (
-                    <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#16a34a' }}>
-                      Paid in Full (₱{(order.totalAmount || 0).toLocaleString()})
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#16a34a' }}>
+                        Paid in Full (₱{(order.totalAmount || 0).toLocaleString()}){order.paymentProofUrl ? ` • ${proofCopy.shortBadge}` : ''}
+                      </span>
+                      {isCompletedOrder && !order.paymentProofUrl && (
+                        <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#b45309', background: 'rgba(245, 158, 11, 0.14)', padding: '2px 7px', borderRadius: 6, border: '1px solid rgba(245, 158, 11, 0.35)' }}>
+                          Missing Proof
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
 
@@ -705,7 +736,7 @@ const DeliveriesPage = () => {
                       className="btn-dispatch-complete"
                       style={{ width: '100%', minHeight: 44, borderRadius: 10, fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer' }}
                     >
-                      {isPending50 ? 'Collect 50% & Complete Delivery' : 'Mark Delivered & Completed'}
+                      {isPending50 ? 'Collect 50% & Complete Delivery' : 'Upload Proof & Complete Delivery'}
                     </button>
                   )}
                   {canSignalPickup && (
@@ -727,7 +758,7 @@ const DeliveriesPage = () => {
                       className="btn-dispatch-complete"
                       style={{ width: '100%', minHeight: 44, borderRadius: 10, fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer' }}
                     >
-                      {isPending50 ? 'Collect 50% & Complete Pick-up' : 'Complete Store Pick-up'}
+                      {isPending50 ? 'Collect 50% & Complete Pick-up' : 'Upload Proof & Complete Pick-up'}
                     </button>
                   )}
 
@@ -769,6 +800,7 @@ const DeliveriesPage = () => {
         const modalIsPending50 = checkIsOrderPending50(selectedOrder);
         const modalPendingBalance = selectedOrder.pendingBalanceAmount ?? Math.round((selectedOrder.totalAmount || 0) * 0.5 * 100) / 100;
         const modalCollected = selectedOrder.collectedAmount ?? Math.max(0, (selectedOrder.totalAmount || 0) - modalPendingBalance);
+        const modalProofCopy = getOrderProofCopy(selectedOrder);
 
         return (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1250, padding: '0.75rem' }}>
@@ -838,12 +870,12 @@ const DeliveriesPage = () => {
                   <a href={selectedOrder.paymentProofUrl} target="_blank" rel="noopener noreferrer">
                     <img
                       src={selectedOrder.paymentProofUrl}
-                      alt="Confirmed payment proof"
+                      alt={modalProofCopy.heading}
                       style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 8, border: '1px solid rgba(22,163,74,0.35)' }}
                     />
                   </a>
                   <div style={{ fontSize: '0.8rem' }}>
-                    <div style={{ fontWeight: 800, color: '#16a34a' }}>Final Payment Photo Proof Recorded</div>
+                    <div style={{ fontWeight: 800, color: '#16a34a' }}>{modalProofCopy.heading}</div>
                     {selectedOrder.balanceConfirmedByName && (
                       <div style={{ color: 'var(--text-secondary)' }}>Confirmed by: {selectedOrder.balanceConfirmedByName}</div>
                     )}
@@ -985,15 +1017,49 @@ const DeliveriesPage = () => {
                         className="btn-dispatch-complete"
                         style={{ minHeight: 46, padding: '12px 16px', borderRadius: 8, cursor: 'pointer', textAlign: 'left', fontWeight: 700 }}
                       >
-                        {modalIsPending50
-                          ? `Confirm Remaining 50% (₱${modalPendingBalance.toLocaleString()}) with Photo Proof & Complete`
-                          : 'Mark as Delivered & Completed (Signed Handover)'}
+                        <div>
+                          {modalIsPending50
+                            ? `Confirm Remaining 50% (₱${modalPendingBalance.toLocaleString()}) with Photo Proof & Complete`
+                            : 'Upload Delivery Proof & Complete Order'}
+                        </div>
+                        {!modalIsPending50 && (
+                          <div style={{ fontSize: '0.74rem', opacity: 0.9, fontWeight: 400, marginTop: 2 }}>
+                            Requires attaching a signed delivery receipt or delivery photo before completing.
+                          </div>
+                        )}
                       </button>
                     )}
                     {(selectedOrder.orderStatus === 'completed' || selectedOrder.orderStatus === 'delivered') && (
-                      <p style={{ color: '#16a34a', fontWeight: 700, margin: 0, padding: '10px 0' }}>
-                        Delivery completed and confirmed in system.
-                      </p>
+                      selectedOrder.paymentProofUrl ? (
+                        <p style={{ color: '#16a34a', fontWeight: 700, margin: 0, padding: '10px 0' }}>
+                          Delivery completed and proof confirmed in system.
+                        </p>
+                      ) : (
+                        <div
+                          style={{
+                            background: 'rgba(245, 158, 11, 0.1)',
+                            border: '1px solid rgba(245, 158, 11, 0.35)',
+                            borderRadius: 10,
+                            padding: '12px 14px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 10
+                          }}
+                        >
+                          <div style={{ fontSize: '0.82rem', color: '#b45309', fontWeight: 700, lineHeight: 1.45 }}>
+                            No delivery receipt or proof photo is attached yet for this completed order.
+                          </div>
+                          <button
+                            type="button"
+                            disabled={updating}
+                            onClick={() => handleOpenMissingProofUpload(selectedOrder)}
+                            className="btn-dispatch-complete"
+                            style={{ minHeight: 44, padding: '10px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 700, textAlign: 'center' }}
+                          >
+                            Upload Proof of Delivery Receipt
+                          </button>
+                        </div>
+                      )
                     )}
                   </>
                 ) : (
@@ -1038,20 +1104,47 @@ const DeliveriesPage = () => {
                         <div>
                           {modalIsPending50
                             ? `Collect 50% Balance (₱${modalPendingBalance.toLocaleString()}) with Photo Proof & Complete Pick-up`
-                            : 'Mark as Picked Up & Handover Completed'}
+                            : 'Upload Pick-up Proof & Complete Order'}
                         </div>
                         <div style={{ fontSize: '0.74rem', opacity: 0.9, fontWeight: 400, marginTop: 2 }}>
                           {modalIsPending50
                             ? 'Requires attaching a payment photo so Finance, Sales, and Owner record 100% full payment.'
-                            : 'Customer has verified and loaded the sheets into their vehicle.'}
+                            : 'Requires attaching a photo proving the customer picked up the sheets at the store.'}
                         </div>
                       </button>
                     )}
 
                     {(selectedOrder.orderStatus === 'completed' || selectedOrder.orderStatus === 'delivered') && (
-                      <p style={{ color: '#16a34a', fontWeight: 700, margin: 0, padding: '10px 0' }}>
-                        Order picked up and completed in system.
-                      </p>
+                      selectedOrder.paymentProofUrl ? (
+                        <p style={{ color: '#16a34a', fontWeight: 700, margin: 0, padding: '10px 0' }}>
+                          Order picked up and proof confirmed in system.
+                        </p>
+                      ) : (
+                        <div
+                          style={{
+                            background: 'rgba(245, 158, 11, 0.1)',
+                            border: '1px solid rgba(245, 158, 11, 0.35)',
+                            borderRadius: 10,
+                            padding: '12px 14px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 10
+                          }}
+                        >
+                          <div style={{ fontSize: '0.82rem', color: '#b45309', fontWeight: 700, lineHeight: 1.45 }}>
+                            No store pick-up proof photo is attached yet for this completed order.
+                          </div>
+                          <button
+                            type="button"
+                            disabled={updating}
+                            onClick={() => handleOpenMissingProofUpload(selectedOrder)}
+                            className="btn-dispatch-complete"
+                            style={{ minHeight: 44, padding: '10px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 700, textAlign: 'center' }}
+                          >
+                            Upload Proof of Pick-up Photo
+                          </button>
+                        </div>
+                      )
                     )}
                   </>
                 )}
@@ -1066,7 +1159,10 @@ const DeliveriesPage = () => {
         open={proofModalState.open}
         order={proofModalState.order}
         targetStatus={proofModalState.targetStatus}
-        onClose={() => setProofModalState({ open: false, order: null, targetStatus: 'completed' })}
+        isRetroactiveProof={proofModalState.isRetroactiveProof}
+        onClose={() =>
+          setProofModalState({ open: false, order: null, targetStatus: 'completed', isRetroactiveProof: false })
+        }
         onConfirmPaymentCompletion={(orderId, status, proofDataUrl) =>
           handleUpdateStatus(orderId, status, false, proofDataUrl)
         }

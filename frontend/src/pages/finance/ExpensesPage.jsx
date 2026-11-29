@@ -103,7 +103,16 @@ const Page = () => {
     }
   };
 
-  const totalExpenses = expenses.reduce((sum, item) => sum + item.amount, 0);
+  const isRefundAuditEntry = (exp) => {
+    const cat = String(exp?.category || '').trim().toLowerCase();
+    const ref = String(exp?.reference || '').trim().toUpperCase();
+    return cat === 'refund' || ref.startsWith('EXP-REF-');
+  };
+
+  const operatingExpenses = expenses.filter((exp) => !isRefundAuditEntry(exp));
+  const refundAuditExpenses = expenses.filter(isRefundAuditEntry);
+  const totalExpenses = operatingExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  const totalRefundAudit = refundAuditExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
   const filteredExpenses = expenses.filter(exp => 
     exp.description.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -140,12 +149,23 @@ const Page = () => {
         </Button>
       </Box>
 
-      <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'primary.light', bgcolor: 'primary.50', mb: 4, display: 'flex', alignItems: 'center', gap: 3 }}>
-        
+      <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'primary.light', bgcolor: 'primary.50', mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 3 }}>
         <Box>
-          <Typography variant="body2" color="primary.main" fontWeight={700}>Total Expenses</Typography>
-          <Typography variant="h4" fontWeight="900" color="primary.dark">₱{totalExpenses.toLocaleString()}</Typography>
+          <Typography variant="body2" color="primary.main" fontWeight={700}>Total Operating Expenses</Typography>
+          <Typography variant="h4" fontWeight="900" color="primary.dark">
+            ₱{totalExpenses.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </Typography>
         </Box>
+        {refundAuditExpenses.length > 0 && (
+          <Box>
+            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ display: 'block' }}>
+              Refund Audit Logs ({refundAuditExpenses.length} — excluded from profit expense deduction):
+            </Typography>
+            <Typography variant="subtitle1" fontWeight={800} color="warning.dark">
+              ₱{totalRefundAudit.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </Typography>
+          </Box>
+        )}
       </Paper>
 
       <Paper elevation={0} sx={{ borderRadius: 4, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>

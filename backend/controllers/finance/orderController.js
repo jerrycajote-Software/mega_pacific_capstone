@@ -2,6 +2,7 @@ const prisma = require("../../config/db");
 const { checkAndExtendDeliveryDates } = require("../../utils/deliveryHelper");
 const { isPartial50Order, buildOrderPaymentSummary } = require("../../services/paymentCalculationService");
 const { notifyPaymentVerifiedWorkflow } = require("../../services/notificationManagerService");
+const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
 
 const getFinanceOrders = async (req, res) => {
   try {
@@ -48,7 +49,7 @@ const getFinanceOrders = async (req, res) => {
       const paymentSummary = buildOrderPaymentSummary(o);
 
       return {
-        id: `#ORD-${o.id.toString().padStart(3, "0")}`,
+        id: formatOrderNumber(o.id),
         rawId: o.id,
         customerName: o.customerName || o.shippingName || "Unknown",
         customerEmail: o.customerEmail || (o.user && o.user.email) || "Unknown",
@@ -186,7 +187,7 @@ const verifyPayment = async (req, res) => {
         paymentSummary: buildOrderPaymentSummary(updatedOrder)
       },
       message: isDownpayment50
-        ? "50% downpayment verified! Order forwarded to Logistics with pending 50% balance to collect upon fulfillment."
+        ? "50% downpayment verified! Order forwarded to Logistics with pending 50% balance to collect upon delivery or pick-up."
         : "Full payment verified and order forwarded to Logistics."
     });
   } catch (error) {
