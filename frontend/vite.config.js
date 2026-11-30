@@ -1,12 +1,25 @@
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { createRequire } from 'module'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { analyzeApplicationError } from './src/utils/errorSolutionAdvisor.js'
 
 const FRONTEND_ROOT = path.dirname(fileURLToPath(import.meta.url))
+const require = createRequire(import.meta.url)
+
+// Load the optional local-only dev monitor bridge when present in the developer workspace
+const loadLocalDevMonitorBridge = () => {
+  try {
+    const autostartPath = path.resolve(FRONTEND_ROOT, '..', '.agents', 'dev-monitor', 'autostart.js')
+    if (!fs.existsSync(autostartPath)) return null
+    return require(autostartPath)
+  } catch {
+    return null
+  }
+}
 
 const ANSI = {
   reset: '\x1b[0m',
@@ -88,6 +101,25 @@ const printFrontendSnippetAndSolutions = ({ sourceFile, category, summary, possi
 const frontendTerminalTracePlugin = () => ({
   name: 'mega-pacific-frontend-terminal-trace',
   configureServer(server) {
+    const devMonitorBridge = loadLocalDevMonitorBridge()
+    if (devMonitorBridge && typeof devMonitorBridge.ensureDevMonitorRunning === 'function') {
+      devMonitorBridge
+        .ensureDevMonitorRunning()
+        .then((result) => {
+          if (!result) return
+          if (result.status === 'started' || result.status === 'already_running') {
+            console.log(
+              `${ANSI.green}[Dev Monitor]${ANSI.reset} Active at ${ANSI.cyan}${result.url}${ANSI.reset} (toggle off: node .agents/scripts/toggle_agents.js --monitor off)`
+            )
+          } else if (result.status === 'disabled') {
+            console.log(
+              `${ANSI.gray}[Dev Monitor] Disabled by local switch (enable: node .agents/scripts/toggle_agents.js --monitor on)${ANSI.reset}`
+            )
+          }
+        })
+        .catch(() => {})
+    }
+
     // Intercept Vite compile and syntax errors sent to the browser overlay so possible fixes appear in the terminal
     const originalWsSend = server.ws.send.bind(server.ws)
     server.ws.send = (...args) => {
@@ -108,6 +140,17 @@ const frontendTerminalTracePlugin = () => ({
           errorMessage: err.message || 'Vite compile error',
           stackTrace: err.stack || err.frame || '',
           sourceFile
+        })
+
+        devMonitorBridge?.forwardErrorToDevMonitor?.({
+          source: 'frontend_compile',
+          portal: 'frontend',
+          sourceFile,
+          errorMessage: err.message || 'Vite compile error',
+          stackTrace: err.stack || err.frame || '',
+          diagnosisCategory: diagnosis?.category,
+          diagnosisHint: diagnosis?.summary,
+          possibleSolutions: diagnosis?.possibleSolutions
         })
 
         console.error('')
@@ -143,6 +186,7 @@ const frontendTerminalTracePlugin = () => ({
       req.on('end', () => {
         try {
           const payload = JSON.parse(rawBody || '{}')
+          devMonitorBridge?.forwardErrorToDevMonitor?.(payload)
           const timestamp = new Date().toLocaleString('en-PH', {
             timeZone: 'Asia/Manila',
             year: 'numeric',

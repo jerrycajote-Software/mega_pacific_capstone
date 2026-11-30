@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const { verifyLogistic, verifyStaff } = require('../middleware/authMiddleware');
 const { getLogisticOrders, updateLogisticStatus } = require('../controllers/logistic/orderController');
+const { getLogisticDeliveries } = require('../controllers/logistic/deliveryController');
+const { getLogisticProducts } = require('../controllers/logistic/productController');
 const { getDashboardData } = require('../controllers/logistic/logisticController');
 const {
   getCoils,
@@ -24,12 +26,8 @@ router.post('/coils/deduct', verifyLogistic, deductCoil);
 router.post('/coils/restock', verifyLogistic, restockCoil);
 router.get('/coils/logs', verifyStaff, getCoilLogs);
 
-router.get('/deliveries', verifyLogistic, (req, res) => {
-  res.json({ success: true, message: 'Deliveries data' });
-});
+router.get('/deliveries', verifyLogistic, getLogisticDeliveries);
 
-router.get('/products', verifyLogistic, (req, res) => {
-  res.json({ success: true, message: 'Products data' });
-});
+router.get('/products', verifyLogistic, getLogisticProducts);
 
 module.exports = router;
