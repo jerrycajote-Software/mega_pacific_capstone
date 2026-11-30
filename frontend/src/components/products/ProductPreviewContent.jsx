@@ -12,7 +12,8 @@ import { buildProductOptions, getDefaultOption } from '../../pages/customer/buil
 import { ROOFING_COLORS, getColorHex } from '../../constants/roofingSpecs';
 import { isCoilInStock, hasCoilStockForThickness } from '../../utils/coilAvailability';
 import { hasAny3DModel } from '../../services/roofModelRegistry';
-import { sanitizeProductHtml, getProductImageList } from '../../utils/productTextHelper';
+import { getProductImageList } from '../../utils/productTextHelper';
+import SafeProductDescription from './SafeProductDescription';
 
 const DEFAULT_SPEC_HELP = {
   effectiveWidth: 'Actual roof width covered after overlapping adjacent sheets.',
@@ -148,7 +149,6 @@ const ProductPreviewContent = ({ product, coilInventory = [] }) => {
     : availableColorsList.length;
 
   const currentImage = productImages[activeImageIndex] || productImages[0] || null;
-  const sanitizedDescription = sanitizeProductHtml(product.description);
   const hasSpecs = Boolean(product.effectiveWidth || product.nominalWidth || product.ribHeight);
 
   const handleSelectPreviewImage = (index) => {
@@ -651,7 +651,9 @@ const ProductPreviewContent = ({ product, coilInventory = [] }) => {
         >
           Full Product Details
         </Typography>
-        <Box
+        <SafeProductDescription
+          html={product.description}
+          fallbackText="Detailed specifications and features will appear here once updated by our team."
           sx={{
             fontSize: '0.82rem',
             lineHeight: 1.65,
@@ -670,11 +672,7 @@ const ProductPreviewContent = ({ product, coilInventory = [] }) => {
               color: 'text.primary',
             },
             '& strong, & b': { color: 'text.primary', fontWeight: 700 },
-          }}
-          dangerouslySetInnerHTML={{
-            __html:
-              sanitizedDescription ||
-              '<p>Detailed specifications and features will appear here once updated by our team.</p>',
+            '& a': { color: 'primary.main', textDecoration: 'underline' },
           }}
         />
       </Box>

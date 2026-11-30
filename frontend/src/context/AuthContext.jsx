@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { resolveAuthApiBaseUrl, formatAuthRequestError } from '../utils/authApiHelper';
 
 const AuthContext = createContext();
 
@@ -49,7 +50,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const currentToken = getStoredAuthToken();
       if (currentToken) {
-        const API_URL = import.meta.env.VITE_API_URL || '';
+        const API_URL = resolveAuthApiBaseUrl();
         await axios.post(`${API_URL}/api/auth/logout`, {}, {
           headers: { Authorization: `Bearer ${currentToken}` }
         });
@@ -163,7 +164,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password, otp = null, expectedRoles = null) => {
     try {
-      const API_URL = import.meta.env.VITE_API_URL || '';
+      const API_URL = resolveAuthApiBaseUrl();
       const response = await axios.post(`${API_URL}/api/auth/login`, { email, password, otp, expectedRoles });
 
       if (response.data.requiresOtp) {
@@ -183,10 +184,11 @@ export const AuthProvider = ({ children }) => {
       setUser(loggedInUser);
       return { success: true, user: loggedInUser };
     } catch (error) {
-      console.error('Login error:', error.response?.data?.error || error.message);
+      const friendlyError = formatAuthRequestError(error, 'Unable to sign in right now. Please try again.');
+      console.error('Login error:', friendlyError);
       return { 
         success: false, 
-        error: error.response?.data?.error || 'Login failed',
+        error: friendlyError,
         email: error.response?.data?.email || null
       };
     }
@@ -194,7 +196,7 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (name, email, password, contactNumber, address, city, province, zipCode) => {
     try {
-      const API_URL = import.meta.env.VITE_API_URL || '';
+      const API_URL = resolveAuthApiBaseUrl();
       const response = await axios.post(`${API_URL}/api/auth/register`, { 
         name, 
         email, 
@@ -216,8 +218,9 @@ export const AuthProvider = ({ children }) => {
         emailWarning: response.data.emailWarning
       };
     } catch (error) {
-      console.error('Registration error:', error.response?.data?.error || error.message);
-      return { success: false, error: error.response?.data?.error || 'Registration failed' };
+      const friendlyError = formatAuthRequestError(error, 'Unable to complete registration right now. Please try again.');
+      console.error('Registration error:', friendlyError);
+      return { success: false, error: friendlyError };
     }
   };
 

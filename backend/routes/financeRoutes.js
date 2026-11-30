@@ -5,6 +5,7 @@ const { getFinanceOrders, verifyPayment } = require('../controllers/finance/orde
 
 const { getDashboardData, getFinancialReports, getExpenses, createExpense, getDeliverySettings, updateDeliverySettings } = require('../controllers/finance/financeController');
 const { getRefunds, getRefundStats, processRefund } = require('../controllers/finance/refundController');
+const { getFinancePayments } = require('../controllers/finance/paymentController');
 const { getProfitAndProductSalesBreakdown } = require('../controllers/shared/profitBreakdownController');
 
 router.get('/dashboard', verifyFinance, getDashboardData);
@@ -26,8 +27,6 @@ router.post('/expenses', verifyFinance, createExpense);
 router.get('/delivery-settings', verifyFinance, getDeliverySettings);
 router.put('/delivery-settings', verifyFinance, updateDeliverySettings);
 
-router.get('/payments', verifyFinance, (req, res) => {
-  res.json({ success: true, message: 'Payments data' });
-});
+router.get('/payments', verifyFinance, getFinancePayments);
 
 module.exports = router;

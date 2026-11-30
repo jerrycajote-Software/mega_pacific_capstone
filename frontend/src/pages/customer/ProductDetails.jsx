@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { buildProductOptions, getDefaultOption, isCustomLengthProfile } from './buildProductOptions';
 import AddProductToOrderModal from '../../components/AddProductToOrderModal';
 import Product3DOriginBanner from '../../components/products/Product3DOriginBanner';
+import SafeProductDescription from '../../components/products/SafeProductDescription';
 import { isMegaCurvedRoof } from '../../services/roofModelRegistry';
 import {
   VIEWER_ORIGINS,
@@ -1734,9 +1735,11 @@ const ProductDetails = () => {
           <Typography variant="h5" fontWeight="bold" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary' }}>
            Product Details
           </Typography>
-          <Box 
-            sx={{ 
-              lineHeight: 1.8, 
+          <SafeProductDescription
+            html={product.description}
+            fallbackText="Detailed specifications and descriptions will appear here."
+            sx={{
+              lineHeight: 1.8,
               color: 'text.secondary',
               '& ul': { pl: 4, mb: 2, listStyleType: 'disc' },
               '& ol': { pl: 4, mb: 2, listStyleType: 'decimal' },
@@ -1744,7 +1747,6 @@ const ProductDetails = () => {
               '& p': { mb: 2 },
               '& a': { color: 'primary.main', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }
             }}
-            dangerouslySetInnerHTML={{ __html: product.description ? product.description.replace(/&nbsp;/g, ' ') : '<p>Detailed specifications and descriptions will appear here.</p>' }}
           />
         </Paper>
       </Box>
