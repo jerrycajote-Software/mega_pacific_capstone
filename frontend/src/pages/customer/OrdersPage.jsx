@@ -33,7 +33,7 @@ const getOrderStatusMeta = (status, fulfillmentType, paymentStatus) => {
   if (s === 'cancelled' || s === 'rejected') {
     if (ps === 'refunded') {
       return {
-        label: 'Rejected · Refunded',
+        label: s === 'cancelled' ? 'Cancelled · Refunded' : 'Rejected · Refunded',
         badgeColor: '#16a34a',
         badgeBg: 'rgba(22, 163, 74, 0.08)',
         badgeBorder: 'rgba(22, 163, 74, 0.25)',
@@ -43,7 +43,7 @@ const getOrderStatusMeta = (status, fulfillmentType, paymentStatus) => {
     }
     if (ps === 'refund_pending') {
       return {
-        label: 'Rejected · Refund Pending',
+        label: s === 'cancelled' ? 'Cancelled · Refund Pending' : 'Rejected · Refund Pending',
         badgeColor: '#ea580c',
         badgeBg: 'rgba(234, 88, 12, 0.08)',
         badgeBorder: 'rgba(234, 88, 12, 0.25)',
@@ -107,7 +107,7 @@ const getOrderStatusMeta = (status, fulfillmentType, paymentStatus) => {
 
   if (s === 'processing' || s === 'finance_verified') {
     return {
-      label: isPickup ? 'Preparing for Pick-up' : 'Preparing / Packing',
+      label: isPickup ? 'Preparing for Pick-up' : 'Preparing for Delivery',
       badgeColor: '#d97706',
       badgeBg: 'rgba(217, 119, 6, 0.08)',
       badgeBorder: 'rgba(217, 119, 6, 0.25)',
@@ -250,20 +250,50 @@ const OrderCard = ({ order, onClick, onReviewClick }) => {
             </Typography>
           </Box>
 
-          <Chip 
-            icon={<i className={statusMeta.iconClass} style={{ fontSize: 12, marginLeft: 6, color: statusMeta.badgeColor }} />} 
-            label={statusMeta.label} 
-            size="small" 
-            sx={{ 
-              fontWeight: 800, 
-              fontSize: '0.73rem',
-              height: 26,
-              bgcolor: statusMeta.badgeBg,
-              color: statusMeta.badgeColor,
-              border: '1px solid',
-              borderColor: statusMeta.badgeBorder
-            }} 
-          />
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+            {order.refundRequest?.status === 'pending' && (
+              <Chip
+                label="Refund Requested"
+                size="small"
+                sx={{
+                  fontWeight: 800,
+                  fontSize: '0.72rem',
+                  height: 24,
+                  bgcolor: 'rgba(217, 119, 6, 0.12)',
+                  color: '#b45309',
+                  border: '1px solid rgba(217, 119, 6, 0.35)'
+                }}
+              />
+            )}
+            {order.refundRequest?.status === 'rejected' && (
+              <Chip
+                label="Refund Declined"
+                size="small"
+                sx={{
+                  fontWeight: 700,
+                  fontSize: '0.72rem',
+                  height: 24,
+                  bgcolor: 'rgba(100, 116, 139, 0.1)',
+                  color: '#475569',
+                  border: '1px solid rgba(100, 116, 139, 0.25)'
+                }}
+              />
+            )}
+            <Chip 
+              icon={<i className={statusMeta.iconClass} style={{ fontSize: 12, marginLeft: 6, color: statusMeta.badgeColor }} />} 
+              label={statusMeta.label} 
+              size="small" 
+              sx={{ 
+                fontWeight: 800, 
+                fontSize: '0.73rem',
+                height: 26,
+                bgcolor: statusMeta.badgeBg,
+                color: statusMeta.badgeColor,
+                border: '1px solid',
+                borderColor: statusMeta.badgeBorder
+              }} 
+            />
+          </Box>
         </Box>
 
         <Box 
@@ -565,13 +595,10 @@ const OrdersPage = () => {
     }).length;
     const inProgress = orders.filter((o) => {
       const s = (o.status || '').toLowerCase();
-      return ['pending', 'processing', 'finance_verified', 'ready_for_pickup', 'out_for_delivery', 'shipped'].includes(s);
+      return ['pending', 'sales_approved', 'processing', 'finance_verified', 'ready_for_pickup', 'out_for_delivery', 'shipped'].includes(s);
     }).length;
-    const totalSpent = orders
-      .filter((o) => (o.status || '').toLowerCase() !== 'cancelled')
-      .reduce((acc, o) => acc + Number(o.total || 0), 0);
 
-    return { total, completed, inProgress, totalSpent };
+    return { total, completed, inProgress };
   }, [orders]);
 
   const tabCounts = useMemo(() => {
@@ -579,7 +606,7 @@ const OrdersPage = () => {
       all: orders.length,
       in_progress: orders.filter((o) => {
         const s = (o.status || '').toLowerCase();
-        return ['pending', 'processing', 'finance_verified', 'ready_for_pickup', 'out_for_delivery', 'shipped'].includes(s);
+        return ['pending', 'sales_approved', 'processing', 'finance_verified', 'ready_for_pickup', 'out_for_delivery', 'shipped'].includes(s);
       }).length,
       ready_for_pickup: orders.filter((o) => {
         const isPickup = (o.fulfillmentType || '').toLowerCase() === 'pickup';
@@ -600,7 +627,7 @@ const OrdersPage = () => {
 
       let matchesTab = true;
       if (activeTab === 'in_progress') {
-        matchesTab = ['pending', 'processing', 'finance_verified', 'ready_for_pickup', 'out_for_delivery', 'shipped'].includes(s);
+        matchesTab = ['pending', 'sales_approved', 'processing', 'finance_verified', 'ready_for_pickup', 'out_for_delivery', 'shipped'].includes(s);
       } else if (activeTab === 'ready_for_pickup') {
         matchesTab = isPickup && s === 'ready_for_pickup';
       } else if (activeTab === 'completed') {
@@ -693,7 +720,7 @@ const OrdersPage = () => {
         <Box 
           sx={{ 
             display: 'grid', 
-            gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, 
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, 
             gap: 2, 
             mb: 3.5 
           }}
@@ -830,52 +857,6 @@ const OrdersPage = () => {
                 sx={{ color: '#16a34a', fontSize: { xs: '1.45rem', sm: '1.75rem' }, lineHeight: 1.15 }}
               >
                 {stats.completed}
-              </Typography>
-            </Box>
-          </Paper>
-
-          {/* Total Spent */}
-          <Paper 
-            elevation={0} 
-            className="mpi-cust-kpi-card"
-            sx={{ 
-              p: { xs: 2, sm: 2.25 }, 
-              borderRadius: 3.5, 
-              border: '1px solid', 
-              borderColor: 'divider', 
-              bgcolor: 'background.paper',
-              boxShadow: '0 4px 18px -6px rgba(0,0,0,0.06)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 1.5,
-            }}
-          >
-            <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
-              <Chip
-                label="Total Paid"
-                size="small"
-                sx={{
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  height: 22,
-                  bgcolor: 'rgba(79, 119, 45, 0.08)',
-                  color: '#4f772d',
-                  border: '1px solid rgba(79, 119, 45, 0.18)',
-                  letterSpacing: '0.02em',
-                  textTransform: 'uppercase'
-                }}
-              />
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography 
-                variant="h5" 
-                fontWeight={900} 
-                color="text.primary"
-                noWrap
-                sx={{ fontSize: { xs: '1.2rem', sm: '1.4rem', md: '1.6rem' }, lineHeight: 1.15 }}
-                title={formatCurrency(stats.totalSpent)}
-              >
-                {formatCurrency(stats.totalSpent)}
               </Typography>
             </Box>
           </Paper>

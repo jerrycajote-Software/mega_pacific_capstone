@@ -186,8 +186,7 @@ async function sync() {
             originalPrice: vTarget.originalPrice,
             price: vTarget.price,
             discountPercent: 30,
-            status: "available",
-            stock: 9999
+            status: "available"
           }
         });
         console.log(`Updated variant ${vTarget.name} for ${prof.name}`);
@@ -200,8 +199,7 @@ async function sync() {
             originalPrice: vTarget.originalPrice,
             price: vTarget.price,
             discountPercent: 30,
-            status: "available",
-            stock: 9999
+            status: "available"
           }
         });
         console.log(`Created missing variant ${vTarget.name} for ${prof.name}`);

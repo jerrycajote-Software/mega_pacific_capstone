@@ -1,7 +1,6 @@
 /**
  * @param {Object} product
  * @param {number} [product.price]
- * @param {number} [product.stock]
  * @param {string} [product.unit]
  * @param {Array}  [product.variants]
  * @returns {Array}
@@ -29,7 +28,7 @@ export function buildProductOptions(product) {
     return Math.round((sellingPrice / (1 - discountPct / 100)) * 100) / 100;
   };
 
-  if (!baseCoveredByVariant && (product.price > 0 || product.stock > 0 || isPreOrder)) {
+  if (!baseCoveredByVariant && (product.price > 0 || isPreOrder)) {
     const baseSelling = product.price ?? 0;
     options.push({
       id: null,
@@ -40,7 +39,6 @@ export function buildProductOptions(product) {
         ? (product.originalPrice ?? computeFallbackOriginal(baseSelling, baseDiscountPct))
         : baseSelling,
       discountPercent: baseDiscountPct,
-      stock: isPreOrder ? 9999 : (product.stock ?? 0),
       status: 'available',
       color: product.color || null,
       isBaseProduct: true,
@@ -60,7 +58,6 @@ export function buildProductOptions(product) {
           ? (v.originalPrice ?? computeFallbackOriginal(variantSelling, variantDiscountPct))
           : variantSelling,
         discountPercent: variantDiscountPct,
-        stock: isPreOrder ? 9999 : v.stock,
         status: isPreOrder ? 'available' : v.status,
         sku: v.sku || null,
         color: v.color || null,
@@ -78,7 +75,7 @@ export function buildProductOptions(product) {
  */
 export function getDefaultOption(options) {
   if (!options || options.length === 0) return null;
-  return options.find((o) => o.status === 'available' || o.stock > 0) || options[0] || null;
+  return options.find((o) => o.status === 'available') || options[0] || null;
 }
 
 export const CUSTOM_LENGTH_PROFILE_TYPES = ['Rib Type', 'Corrugated', 'Tile Profile'];

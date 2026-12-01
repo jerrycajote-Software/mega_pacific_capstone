@@ -324,25 +324,6 @@ const DashboardPage = ({ showHero = true }) => {
                 {previewGestureHint}
               </Typography>
             </Box>
-
-            <Button
-              variant="outlined"
-              color="primary"
-              onClick={handleNavigateToFullCatalog}
-              sx={{
-                borderRadius: 2.5,
-                px: 2.5,
-                py: 0.8,
-                fontWeight: 700,
-                fontSize: '0.85rem',
-                textTransform: 'none',
-                whiteSpace: 'nowrap',
-                borderWidth: 1.5,
-                '&:hover': { borderWidth: 1.5 },
-              }}
-            >
-              View All Products
-            </Button>
           </Box>
         ) : (
           <Box sx={{ mb: 3 }}>

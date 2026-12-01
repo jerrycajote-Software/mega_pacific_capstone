@@ -38,6 +38,8 @@ model User {
   errorReports             ErrorReport[]            @relation("ReportedByUser")
   deletionRequests         AccountDeletionRequest[] @relation("CustomerDeletionRequests")
   reviewedDeletionRequests AccountDeletionRequest[] @relation("AdminReviewedDeletionRequests")
+  orderRefundRequests      OrderRefundRequest[]     @relation("CustomerOrderRefundRequests")
+  reviewedRefundRequests   OrderRefundRequest[]     @relation("SalesReviewedRefundRequests")
   staffSupportThreads      StaffSupportThread[]     @relation("StaffSupportAuthor")
   resolvedSupportThreads   StaffSupportThread[]     @relation("AdminResolvedStaffSupport")
   staffSupportMessages     StaffSupportMessage[]    @relation("StaffSupportMessageSender")
@@ -155,7 +157,6 @@ model Product {
   originalPrice    Float? // Pre-discount original price
   discountPercent  Float            @default(30) // Discount percentage
   unit             String           @default("per meter")
-  stock            Int // Base stock (fallback when no variants)
   imageUrl         String?
   imageUrls        String[]         @default([])
   videoUrl         String?
@@ -190,7 +191,6 @@ model ProductVariant {
   price           Float // Selling price (after discount)
   originalPrice   Float? // Pre-discount original price
   discountPercent Float          @default(30) // Discount percentage
-  stock           Int
   thickness       String?
   sku             String? // Optional SKU
   status          String         @default("available") // "available" | "out_of_stock"
@@ -245,6 +245,7 @@ model Order {
   reviews               Review[]
   coilLogs              CoilInventoryLog[]
   refund                Refund?
+  refundRequest         OrderRefundRequest?
 }
 
 model OrderItem {
@@ -402,6 +403,27 @@ model Refund {
   refundedAt           DateTime?
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
+}
+
+// Tracks customer-initiated refund requests while an order is still in Order Placed and Sales decisions
+model OrderRefundRequest {
+  id              Int       @id @default(autoincrement())
+  orderId         Int       @unique
+  order           Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId          Int
+  user            User      @relation("CustomerOrderRefundRequests", fields: [userId], references: [id], onDelete: Cascade)
+  reason          String
+  requestedAmount Float
+  status          String    @default("pending") // pending, approved, rejected
+  reviewedById    Int?
+  reviewedBy      User?     @relation("SalesReviewedRefundRequests", fields: [reviewedById], references: [id], onDelete: SetNull)
+  salesNotes      String?
+  reviewedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
 }
 
 model ErrorReport {

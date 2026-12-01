@@ -2098,7 +2098,6 @@ const PreOrderProductsPage = () => {
                           <option value="Rib Type">Rib Type</option>
                           <option value="Corrugated">Corrugated</option>
                           <option value="Tile Profile">Tile Profile</option>
-                          <option value="Bended Accessories">Bended Accessories</option>
                           <option value="Steel Decking">Steel Decking</option>
                         </select>
                         <div style={{

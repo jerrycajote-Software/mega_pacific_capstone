@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CustomCloseIcon as CloseIcon } from './icons';
 import { generateReceiptPDF } from '../utils/documentGenerator';
 import { getOrderProofCopy } from '../utils/orderProofLabels';
 import { formatOrderNumber } from '../utils/orderNumberFormatter';
+import ProofImagePreviewModal from './ProofImagePreviewModal';
 
 const formatCurrency = (val) => {
   const num = Number(val) || 0;
@@ -31,6 +32,8 @@ const OfficialReceiptModal = ({
   onVerifyPayment,
   isProcessing = false
 }) => {
+  const [proofPreviewOpen, setProofPreviewOpen] = useState(false);
+
   if (!open || !order) return null;
 
   const items = order.items || [];
@@ -354,7 +357,19 @@ const OfficialReceiptModal = ({
                   gap: '1rem'
                 }}
               >
-                <a href={order.paymentProofUrl} target="_blank" rel="noopener noreferrer">
+                <button
+                  type="button"
+                  onClick={() => setProofPreviewOpen(true)}
+                  aria-label="View attached proof image"
+                  style={{
+                    padding: 0,
+                    border: 'none',
+                    background: 'transparent',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    borderRadius: '10px',
+                  }}
+                >
                   <img
                     src={order.paymentProofUrl}
                     alt={proofCopy.receiptHeading}
@@ -366,10 +381,13 @@ const OfficialReceiptModal = ({
                       border: '1px solid rgba(22, 163, 74, 0.3)'
                     }}
                   />
-                </a>
+                </button>
                 <div style={{ fontSize: '0.82rem', lineHeight: 1.5 }}>
                   <div style={{ fontWeight: 700, color: '#15803d' }}>
                     {proofCopy.receiptHeading}
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                    Click image to view full size.
                   </div>
                   {order.balanceConfirmedByName && (
                     <div style={{ color: 'var(--text-secondary)' }}>
@@ -382,6 +400,14 @@ const OfficialReceiptModal = ({
                     </div>
                   )}
                 </div>
+                <ProofImagePreviewModal
+                  open={proofPreviewOpen}
+                  imageUrl={order.paymentProofUrl}
+                  title={proofCopy.receiptHeading}
+                  subtitle={order.balanceConfirmedAt ? `Confirmed on ${formatDate(order.balanceConfirmedAt)}` : ''}
+                  downloadFileName={`MegaPacific_Proof_${orderNum.replace('#', '')}.jpg`}
+                  onClose={() => setProofPreviewOpen(false)}
+                />
               </div>
               );
             })()}

@@ -9,7 +9,9 @@ const {
   sendRefundNotificationEmail,
   sendAccountDeletionRequestedEmail,
   sendAccountDeletionApprovedEmail,
-  sendAccountDeletionRejectedEmail
+  sendAccountDeletionRejectedEmail,
+  sendRefundRequestApprovedEmail,
+  sendRefundRequestRejectedEmail
 } = require("../utils/emailService");
 const { consumeEmailSpamQuota } = require("./emailSpamPolicyService");
 const { formatOrderNumber } = require("../utils/orderNumberFormatter");
@@ -178,12 +180,23 @@ const notifyOrderDeliveredOrCompleted = async ({ io, order }) => {
 };
 
 // Notify customer when an order is rejected by Sales
-const notifyOrderRejected = async ({ io, order, reason, refundableAmount }) => {
+const notifyOrderRejected = async ({ io, order, reason, refundableAmount, refundBreakdown = null }) => {
   if (!order) return;
   const orderNumber = formatOrderNumber(order.id);
   const targetEmail = order.customerEmail || order.user?.email;
+  const feeDeducted = Number(refundBreakdown?.gatewayFeeDeducted || 0);
+  const formattedRefund = Number(refundableAmount || 0).toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  const formattedFee = feeDeducted.toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
   const refundNotice = Number(refundableAmount || 0) > 0
-    ? " Your paid amount has been forwarded to Finance for refund."
+    ? feeDeducted > 0
+      ? ` Your net refund of ₱${formattedRefund} (after PayPal's non-refundable ₱${formattedFee} processing fee) has been forwarded to Finance.`
+      : ` Your refund of ₱${formattedRefund} has been forwarded to Finance.`
     : "";
 
   emitCustomerSocketNotification(io, order.userId, {
@@ -197,14 +210,14 @@ const notifyOrderRejected = async ({ io, order, reason, refundableAmount }) => {
   });
 
   if (targetEmail) {
-    sendOrderRejectedEmail(targetEmail, order, { reason, refundableAmount }).catch((err) => {
+    sendOrderRejectedEmail(targetEmail, order, { reason, refundableAmount, refundBreakdown }).catch((err) => {
       console.error("[NOTIFICATION MANAGER] Order rejected email failed:", err.message);
     });
   }
 };
 
 // Notify customer when a refund is completed by Finance
-const notifyPaymentRefunded = async ({ io, order, refund, transactionReference, notes, processedAt, customerName, customerEmail }) => {
+const notifyPaymentRefunded = async ({ io, order, refund, refundBreakdown = null, transactionReference, notes, processedAt, customerName, customerEmail }) => {
   if (!order && !refund) return;
   const orderId = order?.id || refund?.orderId;
   const userId = order?.userId || refund?.userId;
@@ -214,11 +227,15 @@ const notifyPaymentRefunded = async ({ io, order, refund, transactionReference, 
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   });
+  const feeDeducted = Number(refundBreakdown?.gatewayFeeDeducted || 0);
+  const feeSuffix = feeDeducted > 0
+    ? ` (after deducting PayPal's non-refundable ₱${feeDeducted.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} fee)`
+    : "";
 
   emitCustomerSocketNotification(io, userId, {
     type: "order_refunded",
     title: `Payment Refunded: ${orderNumber}`,
-    body: `Your refund of ₱${formattedAmount} has been completed via ${refund?.paymentMethod || "your original payment method"}.`,
+    body: `Your net refund of ₱${formattedAmount}${feeSuffix} has been completed via ${refund?.paymentMethod || "your original payment method"}.`,
     orderId,
     orderNumber,
     url: `/order/${orderId}`,
@@ -229,6 +246,7 @@ const notifyPaymentRefunded = async ({ io, order, refund, transactionReference, 
     await sendRefundNotificationEmail(targetEmail, {
       order,
       refund,
+      refundBreakdown,
       transactionReference,
       notes,
       processedAt,
@@ -606,6 +624,88 @@ const notifyStaffSupportStatusChanged = ({ io, thread }) => {
   }
 };
 
+// Notify Sales staff in real time when a customer submits a refund request on an Order Placed order
+const notifySalesRefundRequestSubmitted = ({ io, order, refundRequest }) => {
+  if (!io || !order || !refundRequest) return;
+  const orderNumber = formatOrderNumber(order.id);
+  const customerName = resolveOrderCustomerName(order);
+  const formattedAmount = Number(refundRequest.requestedAmount || 0).toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  emitPortalSocketNotification(io, ["sales", "saless"], "sales_notification", {
+    type: "customer_refund_requested",
+    severity: "warning",
+    title: `Refund Request: ${orderNumber}`,
+    body: `${customerName} requested a refund (₱${formattedAmount}). Reason: ${refundRequest.reason}`,
+    actionLabel: "Review Request",
+    orderId: order.id,
+    orderNumber,
+    url: "/sales/orders",
+    tag: `sales-refund-request-${order.id}`
+  });
+};
+
+// Notify customer via browser alert and email when Sales approves their refund request
+const notifyCustomerRefundRequestApproved = async ({ io, order, refundRequest, refundableAmount, refundBreakdown = null }) => {
+  if (!order) return;
+  const orderNumber = formatOrderNumber(order.id);
+  const targetEmail = order.customerEmail || order.user?.email;
+  const amountVal = Number(refundableAmount ?? refundRequest?.requestedAmount ?? 0);
+  const formattedAmount = amountVal.toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  const feeDeducted = Number(refundBreakdown?.gatewayFeeDeducted ?? refundRequest?.gatewayFeeDeducted ?? 0);
+  const feeNote = feeDeducted > 0
+    ? ` (after deducting PayPal's non-refundable ₱${feeDeducted.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} processing fee)`
+    : "";
+
+  emitCustomerSocketNotification(io, order.userId, {
+    type: "refund_request_approved",
+    title: `Refund Request Approved: ${orderNumber}`,
+    body: amountVal > 0
+      ? `Your order was cancelled and Finance is processing your net refund of ₱${formattedAmount}${feeNote}.`
+      : "Your refund request was approved and your order has been cancelled.",
+    orderId: order.id,
+    orderNumber,
+    url: `/order/${order.id}`,
+    tag: `refund-approved-${order.id}`
+  });
+
+  if (targetEmail) {
+    sendRefundRequestApprovedEmail(targetEmail, { order, refundRequest, refundableAmount, refundBreakdown }).catch((err) => {
+      console.error("[NOTIFICATION MANAGER] Refund request approved email failed:", err.message);
+    });
+  }
+};
+
+// Notify customer via browser alert and email when Sales rejects their refund request
+const notifyCustomerRefundRequestRejected = async ({ io, order, refundRequest, salesNotes }) => {
+  if (!order) return;
+  const orderNumber = formatOrderNumber(order.id);
+  const targetEmail = order.customerEmail || order.user?.email;
+  const reasonText = salesNotes || refundRequest?.salesNotes || "The order is already being processed.";
+
+  emitCustomerSocketNotification(io, order.userId, {
+    type: "refund_request_rejected",
+    eventType: "order_rejected",
+    title: `Refund Request Declined: ${orderNumber}`,
+    body: `Sales declined your refund request (${reasonText}). Your order remains active.`,
+    orderId: order.id,
+    orderNumber,
+    url: `/order/${order.id}`,
+    tag: `refund-rejected-${order.id}`
+  });
+
+  if (targetEmail) {
+    sendRefundRequestRejectedEmail(targetEmail, { order, refundRequest, salesNotes: reasonText }).catch((err) => {
+      console.error("[NOTIFICATION MANAGER] Refund request rejected email failed:", err.message);
+    });
+  }
+};
+
 module.exports = {
   notifyOrderPlaced,
   notifyOrderOutForDelivery,
@@ -627,5 +727,8 @@ module.exports = {
   notifyAdminNewStaffSupportThread,
   notifyAdminStaffSupportReply,
   notifyStaffAdminSupportReply,
-  notifyStaffSupportStatusChanged
+  notifyStaffSupportStatusChanged,
+  notifySalesRefundRequestSubmitted,
+  notifyCustomerRefundRequestApproved,
+  notifyCustomerRefundRequestRejected
 };

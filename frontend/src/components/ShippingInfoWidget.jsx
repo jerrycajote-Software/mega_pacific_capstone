@@ -1,11 +1,11 @@
 import React from 'react';
 import {
   Box,
+  Button,
   Grid,
   Typography,
   TextField,
   MenuItem,
-  Divider,
   Avatar,
   Fade,
 } from '@mui/material';
@@ -15,7 +15,6 @@ import {
   getLocationsForProvince,
 } from '../utils/locationService';
 import {
-  CustomLocalShippingIcon,
   CustomAccountCircleIcon,
   CustomMailIcon,
   CustomPhoneIcon,
@@ -43,27 +42,37 @@ const ShippingInfoWidget = ({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          mb: 2,
+          mb: 1.5,
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Avatar
-            sx={{
-              bgcolor: 'primary.main',
-              width: 40,
-              height: 40,
-              boxShadow: '0 2px 8px rgba(79,119,45,0.25)',
-            }}
-          >
-            <CustomLocalShippingIcon size={20} color="#ffffff" />
-          </Avatar>
-          <Typography variant="h6" fontWeight={700}>
-            Shipping Information
-          </Typography>
-        </Box>
-      </Box>
+        <Typography variant="subtitle2" fontWeight={700}>
+          Delivery Address
+        </Typography>
 
-      <Divider sx={{ mb: 3 }} />
+        {!showAddressForm ? (
+          <Button
+            type="button"
+            size="small"
+            variant="text"
+            onClick={onEdit}
+            sx={{ textTransform: 'none', fontWeight: 700, p: 0, minWidth: 'auto' }}
+          >
+            Change Address
+          </Button>
+        ) : (
+          hasProfile && (
+            <Button
+              type="button"
+              size="small"
+              variant="text"
+              onClick={onCancelEdit}
+              sx={{ textTransform: 'none', fontWeight: 700, p: 0, minWidth: 'auto' }}
+            >
+              Cancel Changes
+            </Button>
+          )
+        )}
+      </Box>
 
       <Fade in timeout={300}>
         <Box>
@@ -233,8 +242,8 @@ const ShippingInfoWidget = ({
               )}
               <Box
                 sx={{
-                  p: 3,
-                  borderRadius: 3,
+                  p: 2,
+                  borderRadius: 2.5,
                   bgcolor: 'grey.50',
                   border: '1px solid',
                   borderColor: 'divider',
@@ -245,16 +254,16 @@ const ShippingInfoWidget = ({
                   },
                 }}
               >
-                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                   <Avatar
                     sx={{
                       bgcolor: 'primary.50',
                       color: 'primary.main',
-                      width: 44,
-                      height: 44,
+                      width: 36,
+                      height: 36,
                     }}
                   >
-                    <CustomLocationOnIcon size={22} color="#1e3a8a" />
+                    <CustomLocationOnIcon size={18} color="#1e3a8a" />
                   </Avatar>
                   <Box sx={{ flex: 1 }}>
                     <Typography variant="subtitle1" fontWeight={700} gutterBottom>

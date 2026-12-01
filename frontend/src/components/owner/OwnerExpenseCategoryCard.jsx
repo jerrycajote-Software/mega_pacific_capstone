@@ -22,7 +22,6 @@ const OwnerExpenseCategoryCard = ({
     <div
       className="widget"
       style={{
-        borderTop: '3px solid #ef4444',
         background: 'var(--bg-secondary)',
         borderColor: 'var(--border-light)',
         borderRadius: 16

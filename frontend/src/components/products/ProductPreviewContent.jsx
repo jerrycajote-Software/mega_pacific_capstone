@@ -132,8 +132,6 @@ const ProductPreviewContent = ({ product, coilInventory = [] }) => {
   const hasDiscount = discountPct > 0 && displayOrigPrice > displayPrice;
   const unitSavings = hasDiscount ? Math.max(0, displayOrigPrice - displayPrice) : 0;
 
-  const isPreOrder = product.isPreOrder ?? true;
-  const activeStock = activeOption?.stock ?? product.stock ?? 0;
   const activeThickness = activeOption?.thickness || activeOption?.name || product.thickness || '0.35mm';
 
   const availableColorsList =
@@ -329,14 +327,14 @@ const ProductPreviewContent = ({ product, coilInventory = [] }) => {
           </Box>
 
           <Chip
-            label={isPreOrder ? 'Pre-Order • Made to Order' : `${activeStock} units available`}
+            label={!hasCoilData || inStockColorCount > 0 ? 'Pre-Order • Made to Order' : 'Out of Coil Stock'}
             size="small"
             sx={{
               height: 22,
               fontSize: '0.67rem',
               fontWeight: 700,
-              bgcolor: isPreOrder || activeStock > 0 ? 'rgba(22, 163, 74, 0.1)' : 'rgba(220, 38, 38, 0.1)',
-              color: isPreOrder || activeStock > 0 ? '#15803d' : '#b91c1c',
+              bgcolor: !hasCoilData || inStockColorCount > 0 ? 'rgba(22, 163, 74, 0.1)' : 'rgba(220, 38, 38, 0.1)',
+              color: !hasCoilData || inStockColorCount > 0 ? '#15803d' : '#b91c1c',
             }}
           />
         </Box>

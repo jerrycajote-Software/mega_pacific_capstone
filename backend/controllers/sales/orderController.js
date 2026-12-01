@@ -1,6 +1,9 @@
 const prisma = require("../../config/db");
 const { checkAndExtendDeliveryDates } = require("../../utils/deliveryHelper");
 const { buildOrderPaymentSummary } = require("../../services/paymentCalculationService");
+const { computeOrderRefundBreakdown } = require("../../services/financialSummaryService");
+const { loadOrderGatewayFeeMap } = require("../../services/orderIdempotencyService");
+const { formatRefundRequestRecord } = require("../../services/orderRefundRequestService");
 const {
   restoreCoilsForOrderInTx,
   emitCoilInventoryUpdates
@@ -23,11 +26,23 @@ const getSalesOrders = async (req, res) => {
             product: { select: { name: true, type: true } },
             variant: { select: { name: true } }
           }
+        },
+        refundRequest: {
+          include: {
+            reviewedBy: {
+              select: {
+                email: true,
+                salesProfile: { select: { name: true } },
+                adminProfile: { select: { name: true } }
+              }
+            }
+          }
         }
       }
     });
 
     const updatedOrders = await checkAndExtendDeliveryDates(orders);
+    const gatewayFeeMap = await loadOrderGatewayFeeMap(updatedOrders.map((o) => o.id));
 
     const formattedOrders = updatedOrders.map(o => {
       const productsSummary = o.items.map(item => {
@@ -41,6 +56,7 @@ const getSalesOrders = async (req, res) => {
       }).join(", ");
 
       const paymentSummary = buildOrderPaymentSummary(o);
+      const refundBreakdown = computeOrderRefundBreakdown(o, gatewayFeeMap);
 
       return {
         id: formatOrderNumber(o.id),
@@ -54,6 +70,7 @@ const getSalesOrders = async (req, res) => {
         pendingBalanceAmount: paymentSummary.pendingBalanceAmount,
         isPending50Payment: paymentSummary.isPending50Payment,
         paymentSummary,
+        refundBreakdown,
         orderStatus: o.status,
         paymentStatus: o.paymentStatus,
         paymentMode: o.paymentMode || 'Cash on Delivery',
@@ -67,6 +84,8 @@ const getSalesOrders = async (req, res) => {
         cityProvince: o.shippingProvince ? `${o.shippingCity || ''}, ${o.shippingProvince}` : o.shippingCity,
         zipCode: o.shippingZipCode,
         notes: o.notes,
+        refundRequest: formatRefundRequestRecord(o.refundRequest, o, gatewayFeeMap),
+        hasPendingRefundRequest: o.refundRequest?.status === "pending",
         items: o.items.map(item => ({
           id: item.id,
           productName: item.product.name,
@@ -114,6 +133,16 @@ const approveOrder = async (req, res) => {
       return res.status(400).json({
         success: false,
         error: `Only pending orders can be approved by sales (current status: ${existingOrder.status})`
+      });
+    }
+
+    const pendingRefundRequest = await prisma.orderRefundRequest.findUnique({
+      where: { orderId }
+    });
+    if (pendingRefundRequest && String(pendingRefundRequest.status || "").trim().toLowerCase() === "pending") {
+      return res.status(409).json({
+        success: false,
+        error: "This order has a pending customer refund request. Please approve or reject the refund request first."
       });
     }
 
@@ -189,13 +218,9 @@ const rejectOrder = async (req, res) => {
       });
     }
 
-    let refundableAmount = existingOrder.total;
-    const pStatus = (existingOrder.paymentStatus || '').toLowerCase();
-    if (pStatus.includes('50%')) {
-      refundableAmount = Math.round(existingOrder.total * 0.5 * 100) / 100;
-    } else if (pStatus === 'unpaid') {
-      refundableAmount = 0;
-    }
+    const gatewayFeeMap = await loadOrderGatewayFeeMap([orderId]);
+    const refundBreakdown = computeOrderRefundBreakdown(existingOrder, gatewayFeeMap);
+    const refundableAmount = refundBreakdown.netRefundableAmount;
 
     const txOutcome = await prisma.$transaction(async (tx) => {
       // Atomically claim the pending order inside the transaction so simultaneous approve/reject actions cannot collide
@@ -239,6 +264,22 @@ const rejectOrder = async (req, res) => {
         staffUserId: req.user?.userId || req.user?.id || null,
         reason: `Restored coil length from rejected Order ${formatOrderNumber(orderId)}${reason ? ` (${reason})` : ""}`
       });
+
+      // Resolve any pending customer refund request when Sales rejects the order directly
+      const pendingRefundReq = await tx.orderRefundRequest.findUnique({
+        where: { orderId }
+      });
+      if (pendingRefundReq && String(pendingRefundReq.status || "").trim().toLowerCase() === "pending") {
+        await tx.orderRefundRequest.update({
+          where: { id: pendingRefundReq.id },
+          data: {
+            status: "approved",
+            reviewedById: req.user?.userId || req.user?.id || null,
+            reviewedAt: new Date(),
+            salesNotes: reason || "Order cancelled by Sales"
+          }
+        });
+      }
 
       return { conflict: false, updatedOrder: ord, refund: ref, restoredCoils: restored };
     });
@@ -295,7 +336,8 @@ const rejectOrder = async (req, res) => {
         user: existingOrder.user
       },
       reason,
-      refundableAmount
+      refundableAmount,
+      refundBreakdown
     }).catch((err) => {
       console.error("[ORDER REJECTED NOTIFICATION ERROR]:", err.message);
     });

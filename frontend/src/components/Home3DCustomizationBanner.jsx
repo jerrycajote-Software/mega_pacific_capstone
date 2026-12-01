@@ -52,15 +52,6 @@ const Home3DCustomizationBanner = ({ availableProducts = [], onOpen3DCustomizati
         background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 58%, #eff6ff 100%)',
       }}
     >
-      {/* Subtle top brand accent bar */}
-      <Box
-        sx={{
-          height: 4,
-          width: '100%',
-          background: 'linear-gradient(90deg, #1e3a8a 0%, #2563eb 60%, #172554 100%)',
-        }}
-      />
-
       <Box
         sx={{
           display: 'grid',

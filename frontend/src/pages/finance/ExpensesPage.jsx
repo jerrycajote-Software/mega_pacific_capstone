@@ -244,7 +244,7 @@ const Page = () => {
                         }
                       }}
                     >
-                      View Voucher
+                      View Record
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -322,7 +322,7 @@ const Page = () => {
             }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <Typography variant="h6" fontWeight={800} color="text.primary">
-                  Expense Voucher {selectedExpense.reference}
+                  Expense Record {selectedExpense.reference}
                 </Typography>
                 <Chip 
                   label={selectedExpense.status || 'Approved'} 
@@ -416,7 +416,7 @@ const Page = () => {
                   textTransform: 'none'
                 }}
               >
-                Download Official Voucher (PDF)
+                Download Expense Record (PDF)
               </Button>
             </DialogActions>
           </>

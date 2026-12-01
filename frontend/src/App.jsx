@@ -64,6 +64,7 @@ import Checkout from './pages/customer/Checkout';
 import OrderDetails from './pages/customer/OrderDetails';
 import OrdersPage from './pages/customer/OrdersPage';
 import ProfilePage from './pages/customer/ProfilePage';
+import TermsAndConditionsPage from './pages/customer/TermsAndConditionsPage';
 
 const RoofStudio3DPage = React.lazy(() => import('./pages/customer/RoofStudio3DPage'));
 
@@ -250,6 +251,8 @@ const App = () => {
           <Route path="orders" element={<OrdersPage />} />
           <Route path="order/:id" element={<OrderDetails />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="terms" element={<TermsAndConditionsPage defaultTab="terms" />} />
+          <Route path="privacy" element={<TermsAndConditionsPage defaultTab="privacy" />} />
         </Route>
 
 

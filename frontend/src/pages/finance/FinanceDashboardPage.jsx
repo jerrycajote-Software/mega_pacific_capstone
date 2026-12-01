@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Box,
@@ -6,50 +6,26 @@ import {
   Paper,
   Typography,
   Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   Chip,
   CircularProgress,
-  Button,
-  Tabs,
-  Tab,
-  TextField,
-  InputAdornment,
-  FormControlLabel,
-  Switch,
-  Collapse,
-  Avatar,
-  Divider
+  Button
 } from '@mui/material';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
-import {
-  CustomAccountBalanceIcon,
-  CustomReceiptLongIcon,
-  CustomCashIcon,
-  CustomInventory2Icon,
-  CustomChevronRightIcon
-} from '../../components/icons';
+import { CustomChevronRightIcon } from '../../components/icons';
 import DeliveryFleetRateControls from '../../components/finance/DeliveryFleetRateControls';
 import RevenueExpensesBarChart from '../../components/finance/RevenueExpensesBarChart';
 import PaymentDistributionCard from '../../components/finance/PaymentDistributionCard';
-import ExpenseAllocationsCard from '../../components/finance/ExpenseAllocationsCard';
 import { DEFAULT_VEHICLE_RULES } from '../../utils/deliveryFeeCalculator';
 
 const FinanceDashboardPage = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [activityFilter, setActivityFilter] = useState('all');
   const [data, setData] = useState({
     kpi: {},
     revenueVsExpensesTrend: [],
     paymentBreakdown: [],
-    expenseCategoryBreakdown: [],
-    recentActivity: []
+    expenseCategoryBreakdown: []
   });
 
   const [deliverySettings, setDeliverySettings] = useState({
@@ -206,17 +182,6 @@ const FinanceDashboardPage = () => {
       window.removeEventListener('focus', handleFocus);
     };
   }, []);
-
-  const handleChangeActivityFilter = (_, nextFilter) => {
-    setActivityFilter(nextFilter);
-  };
-
-  const filteredActivity = useMemo(() => {
-    if (!data.recentActivity) return [];
-    if (activityFilter === 'orders') return data.recentActivity.filter(a => a.type === 'order');
-    if (activityFilter === 'expenses') return data.recentActivity.filter(a => a.type === 'expense');
-    return data.recentActivity;
-  }, [data.recentActivity, activityFilter]);
 
   if (loading) {
     return (
@@ -497,7 +462,7 @@ const FinanceDashboardPage = () => {
         handleUpdateVehicleTierFee={handleUpdateVehicleTierFee}
       />
 
-      {/* Full-width stacked analytics, recent financial activity, and expense allocations */}
+      {/* Full-width stacked analytics charts */}
       <Grid container spacing={3}>
         <Grid size={{ xs: 12 }}>
           <RevenueExpensesBarChart trendData={data.revenueVsExpensesTrend} />
@@ -507,140 +472,6 @@ const FinanceDashboardPage = () => {
           <PaymentDistributionCard
             paymentBreakdown={data.paymentBreakdown}
             totalRevenue={data.kpi.totalRevenue}
-          />
-        </Grid>
-
-        <Grid size={{ xs: 12 }}>
-          <Paper
-            elevation={0}
-            sx={{
-              borderRadius: 3.5,
-              border: '1px solid',
-              borderColor: 'divider',
-              overflow: 'hidden'
-            }}
-          >
-            <Box
-              sx={{
-                px: 3,
-                py: 2.5,
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-                display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row' },
-                justifyContent: 'space-between',
-                alignItems: { xs: 'flex-start', sm: 'center' },
-                gap: 1.5
-              }}
-            >
-              <Box>
-                <Typography variant="h6" fontWeight={700} sx={{ letterSpacing: '-0.01em' }}>
-                  Recent Financial Activity
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  Record of latest company expenses and customer orders
-                </Typography>
-              </Box>
-
-              <Tabs
-                value={activityFilter}
-                onChange={handleChangeActivityFilter}
-                sx={{
-                  minHeight: 32,
-                  '& .MuiTab-root': {
-                    minHeight: 32,
-                    textTransform: 'none',
-                    fontWeight: 600,
-                    fontSize: '0.75rem',
-                    px: 1.5,
-                    py: 0.5
-                  }
-                }}
-              >
-                <Tab label="All Records" value="all" />
-                <Tab label="Incoming Orders" value="orders" />
-                <Tab label="Expenses" value="expenses" />
-              </Tabs>
-            </Box>
-
-            <TableContainer sx={{ maxHeight: 380 }}>
-              <Table stickyHeader>
-                <TableHead>
-                  <TableRow sx={{ '& th': { borderBottom: '1px solid', borderColor: 'divider' } }}>
-                    <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem', color: 'text.secondary', bgcolor: (theme) => theme.palette.mode === 'dark' ? '#141d2e' : '#f8fafc', whiteSpace: 'nowrap' }}>Reference</TableCell>
-                    <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem', color: 'text.secondary', bgcolor: (theme) => theme.palette.mode === 'dark' ? '#141d2e' : '#f8fafc', whiteSpace: 'nowrap' }}>Date</TableCell>
-                    <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem', color: 'text.secondary', bgcolor: (theme) => theme.palette.mode === 'dark' ? '#141d2e' : '#f8fafc', whiteSpace: 'nowrap' }}>Entity / Source</TableCell>
-                    <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem', color: 'text.secondary', bgcolor: (theme) => theme.palette.mode === 'dark' ? '#141d2e' : '#f8fafc' }}>Channel</TableCell>
-                    <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem', color: 'text.secondary', bgcolor: (theme) => theme.palette.mode === 'dark' ? '#141d2e' : '#f8fafc', textAlign: 'right', whiteSpace: 'nowrap' }}>Amount</TableCell>
-                    <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem', color: 'text.secondary', bgcolor: (theme) => theme.palette.mode === 'dark' ? '#141d2e' : '#f8fafc', textAlign: 'center', whiteSpace: 'nowrap' }}>Status</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {filteredActivity.map((row, i) => (
-                    <TableRow key={i} hover sx={{ '&:last-child td': { borderBottom: 0 } }}>
-                      <TableCell sx={{ fontWeight: 600, color: row.type === 'expense' ? '#DC2626' : 'primary.main', fontSize: '0.85rem', whiteSpace: 'nowrap' }}>
-                        {row.id}
-                      </TableCell>
-                      <TableCell sx={{ fontSize: '0.82rem', color: 'text.secondary', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{row.date}</TableCell>
-                      <TableCell sx={{ fontWeight: 500, fontSize: '0.85rem', whiteSpace: 'nowrap' }}>{row.by}</TableCell>
-                      <TableCell>
-                        <Stack direction="row" alignItems="center" spacing={1}>
-                          {row.method === 'Bank Transfer' ? (
-                            <CustomAccountBalanceIcon size={14} color="#64748B" />
-                          ) : row.method === 'Expense' ? (
-                            <CustomReceiptLongIcon size={14} color="#64748B" />
-                          ) : (
-                            <CustomCashIcon size={14} color="#64748B" />
-                          )}
-                          <Typography variant="body2" sx={{ fontSize: '0.8rem' }}>
-                            {row.method}
-                          </Typography>
-                        </Stack>
-                      </TableCell>
-                      <TableCell sx={{ fontWeight: 800, textAlign: 'right', fontSize: '0.85rem', color: row.type === 'expense' ? 'error.dark' : 'text.primary', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
-                        {row.amount}
-                      </TableCell>
-                      <TableCell sx={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
-                        <Chip
-                          label={row.status.toUpperCase()}
-                          size="small"
-                          sx={{
-                            fontWeight: 700,
-                            fontSize: '0.65rem',
-                            height: 22,
-                            bgcolor:
-                              row.status === 'verified' || row.status === 'approved' || row.status === 'paid'
-                                ? 'rgba(16, 185, 129, 0.12)'
-                                : 'rgba(245, 158, 11, 0.12)',
-                            color:
-                              row.status === 'verified' || row.status === 'approved' || row.status === 'paid'
-                                ? '#047857'
-                                : '#B45309'
-                          }}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                  {filteredActivity.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={6} align="center" sx={{ py: 6, color: 'text.secondary' }}>
-                        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1, opacity: 0.4 }}>
-                          <CustomInventory2Icon size={32} color="#64748B" />
-                        </Box>
-                        <Typography variant="body2">No matching transactions found in this period.</Typography>
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Paper>
-        </Grid>
-
-        <Grid size={{ xs: 12 }}>
-          <ExpenseAllocationsCard
-            expenseCategoryBreakdown={data.expenseCategoryBreakdown}
-            totalExpenses={data.kpi.totalExpenses}
           />
         </Grid>
       </Grid>

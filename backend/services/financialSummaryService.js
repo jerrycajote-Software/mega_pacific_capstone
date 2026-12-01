@@ -97,6 +97,72 @@ const computeOrderGatewayFee = (order, gatewayFeeMap = {}) => {
   };
 };
 
+// Calculate gross paid amount, non-refundable PayPal fee, and net refund amount for an order
+const computeOrderRefundBreakdown = (order, gatewayFeeMap = {}) => {
+  if (!order) {
+    return {
+      isPaypal: false,
+      grossPaidAmount: 0,
+      gatewayFeeDeducted: 0,
+      netRefundableAmount: 0,
+      feeSource: "none"
+    };
+  }
+
+  const orderTotal = roundCurrency(Number(order.total) || 0);
+  const pStatus = String(order.paymentStatus || "").trim().toLowerCase();
+  const pMode = String(order.paymentMode || "").trim().toLowerCase();
+  const channel = classifyPaymentChannel(order.paymentMode);
+  const isPaypal = channel === "PayPal";
+
+  let grossPaidAmount = 0;
+  if (pStatus === "unpaid") {
+    grossPaidAmount = 0;
+  } else {
+    const isUnsettled50Downpayment =
+      !order.balanceConfirmedAt &&
+      (pStatus.includes("50%") ||
+        pStatus === "pending_50_payment" ||
+        (pMode.includes("50%") && pStatus !== "paid"));
+
+    grossPaidAmount = isUnsettled50Downpayment
+      ? roundCurrency(orderTotal * 0.5)
+      : orderTotal;
+  }
+
+  if (!isPaypal || grossPaidAmount <= 0) {
+    return {
+      isPaypal,
+      grossPaidAmount,
+      gatewayFeeDeducted: 0,
+      netRefundableAmount: grossPaidAmount,
+      feeSource: "none"
+    };
+  }
+
+  const persisted = gatewayFeeMap && order.id ? gatewayFeeMap[order.id] : null;
+  let gatewayFeeDeducted = 0;
+  let feeSource = "paypal_ph_formula";
+
+  if (persisted && typeof persisted.gatewayFeePhp === "number" && persisted.gatewayFeePhp >= 0) {
+    gatewayFeeDeducted = roundCurrency(Math.min(grossPaidAmount, persisted.gatewayFeePhp));
+    feeSource = "paypal_capture";
+  } else {
+    const computedFee = roundCurrency(grossPaidAmount * PAYPAL_PH_PERCENT_RATE + PAYPAL_PH_FIXED_FEE_PHP);
+    gatewayFeeDeducted = roundCurrency(Math.min(grossPaidAmount, computedFee));
+  }
+
+  const netRefundableAmount = roundCurrency(Math.max(0, grossPaidAmount - gatewayFeeDeducted));
+
+  return {
+    isPaypal: true,
+    grossPaidAmount,
+    gatewayFeeDeducted,
+    netRefundableAmount,
+    feeSource
+  };
+};
+
 // Resolve a supported Owner/Finance reporting period into start/end dates and a clear label
 const resolveFinancialPeriodRange = (rawPeriod = "all") => {
   const normalized = String(rawPeriod || "all").trim().toLowerCase();
@@ -221,6 +287,7 @@ module.exports = {
   isRefundAuditExpense,
   splitOperatingAndRefundExpenses,
   computeOrderGatewayFee,
+  computeOrderRefundBreakdown,
   resolveFinancialPeriodRange,
   buildExpenseCategoryBreakdown,
   computeProfitSummary

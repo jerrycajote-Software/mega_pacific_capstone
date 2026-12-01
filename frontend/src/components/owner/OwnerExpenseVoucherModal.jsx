@@ -61,7 +61,7 @@ const OwnerExpenseVoucherModal = ({ expense, onClose }) => {
               id="owner-expense-voucher-title"
               style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}
             >
-              Company Expense Voucher
+              Company Expense Record
             </h3>
             <p style={{ margin: '2px 0 0', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
               Official expense record recorded by Finance.
@@ -70,7 +70,7 @@ const OwnerExpenseVoucherModal = ({ expense, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close expense voucher modal"
+            aria-label="Close expense record modal"
             style={{
               background: 'transparent',
               border: '1px solid var(--border-light)',
@@ -103,7 +103,7 @@ const OwnerExpenseVoucherModal = ({ expense, onClose }) => {
           >
             <div>
               <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)' }}>
-                Voucher Amount
+                Expense Amount
               </div>
               <div style={{ fontSize: '1.55rem', fontWeight: 900, color: '#ef4444', fontVariantNumeric: 'tabular-nums', marginTop: 2 }}>
                 {formatOwnerPeso(expense.amount)}
@@ -171,7 +171,7 @@ const OwnerExpenseVoucherModal = ({ expense, onClose }) => {
               cursor: 'pointer'
             }}
           >
-            Download Expense Voucher PDF
+            Download Expense Record PDF
           </button>
         </div>
       </div>

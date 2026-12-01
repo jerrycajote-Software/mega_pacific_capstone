@@ -208,7 +208,6 @@ const createPreOrderProduct = async (req, res) => {
         originalPrice: rawOrigPrice,
         discountPercent: discountPct,
         unit: unit || "per meter",
-        stock: 9999, 
         isPreOrder: true,
         isActive: req.body.isActive !== undefined ? Boolean(req.body.isActive) : true,
         thickness: thickness || "0.35mm",
@@ -235,7 +234,6 @@ const createPreOrderProduct = async (req, res) => {
                   originalPrice: vOrig,
                   price: vSelling,
                   discountPercent: discountPct,
-                  stock: 9999,
                   status: v.status || "available"
                 };
               })
@@ -470,7 +468,6 @@ const updatePreOrderProduct = async (req, res) => {
               originalPrice: vOrig,
               price: vSelling,
               discountPercent: discountPct,
-              stock: 9999,
               status: resolvedVariantStatus
             }
           });
@@ -527,7 +524,7 @@ const deletePreOrderProduct = async (req, res) => {
           where: { id: productId },
           data: {
             isPreOrder: false,
-            stock: 0
+            isActive: false
           }
         }),
         prisma.productVariant.updateMany({
@@ -621,7 +618,6 @@ const addVariant = async (req, res) => {
         originalPrice: rawOrig,
         price: sellingPrice,
         discountPercent: discountPct,
-        stock: 9999,
         status: resolvedStatus
       }
     });

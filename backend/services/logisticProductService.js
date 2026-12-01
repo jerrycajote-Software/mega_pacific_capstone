@@ -78,9 +78,13 @@ const findMatchingCoils = (thicknessOptions = [], colors = [], coilsByThickness)
   return matched;
 };
 
-// Derive a single stock status label from coil stock (pre-order) or unit stock
+// Derive a single stock status label exclusively from matching raw steel coil inventory
 const resolveProductStockStatus = (product, variants = [], matchingCoils = []) => {
-  if (product?.isPreOrder && matchingCoils.length > 0) {
+  if (product?.isActive === false) {
+    return 'Out of Stock';
+  }
+
+  if (matchingCoils.length > 0) {
     const totalCoilMeters = matchingCoils.reduce((sum, coil) => sum + coil.linearMeters, 0);
     const totalCoilRolls = matchingCoils.reduce((sum, coil) => sum + coil.rollCount, 0);
     if (totalCoilMeters <= 0) {
@@ -95,12 +99,16 @@ const resolveProductStockStatus = (product, variants = [], matchingCoils = []) =
     return 'Available';
   }
 
-  const totalStock = variants.length > 0
-    ? variants.reduce((sum, variant) => sum + (Number(variant?.stock) || 0), 0)
-    : (Number(product?.stock) || 0);
+  // Non-coil items without thickness specifications stay available unless all variants are disabled
+  const hasThicknessRequirement = Boolean(product?.thickness) || variants.some((v) => Boolean(v?.thickness));
+  if (hasThicknessRequirement) {
+    return 'Out of Stock';
+  }
 
-  if (totalStock <= 0) return 'Out of Stock';
-  if (totalStock <= 5) return 'Low Stock';
+  if (variants.length > 0 && variants.every((v) => v?.status === 'out_of_stock')) {
+    return 'Out of Stock';
+  }
+
   return 'Available';
 };
 
@@ -113,7 +121,6 @@ const mapProductToLogisticRecord = (product, coilsByThickness) => {
     thickness: variant?.thickness || null,
     color: variant?.color || null,
     price: Number(variant?.price) || 0,
-    stock: Number(variant?.stock) || 0,
     sku: variant?.sku || null,
     status: variant?.status || 'available'
   }));
@@ -133,7 +140,6 @@ const mapProductToLogisticRecord = (product, coilsByThickness) => {
     price: Number(product?.price) || 0,
     originalPrice: product?.originalPrice ?? null,
     discountPercent: Number(product?.discountPercent) || 0,
-    stock: Number(product?.stock) || 0,
     imageUrl: product?.imageUrl || null,
     thickness: product?.thickness || null,
     color: product?.color || null,
@@ -240,7 +246,6 @@ const getLogisticProductsOverview = async (filters = {}) => {
         originalPrice: true,
         discountPercent: true,
         unit: true,
-        stock: true,
         imageUrl: true,
         thickness: true,
         color: true,
@@ -260,7 +265,6 @@ const getLogisticProductsOverview = async (filters = {}) => {
             thickness: true,
             color: true,
             price: true,
-            stock: true,
             sku: true,
             status: true
           }
