@@ -4,7 +4,6 @@ import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { formatOrderNumber } from '../../utils/orderNumberFormatter';
 import { generateReceiptPDF } from '../../utils/documentGenerator';
-import { getOrderProofCopy } from '../../utils/orderProofLabels';
 import {
   Box,
   Typography,
@@ -23,7 +22,11 @@ import {
   Tooltip,
   Snackbar
 } from '@mui/material';
-import { io } from 'socket.io-client';
+import { createAppSocket } from '../../utils/socketClient';
+import OrderRefundRequestModal from '../../components/customer/OrderRefundRequestModal';
+import OrderDetailsProductsCard from '../../components/customer/OrderDetailsProductsCard';
+import OrderDetailsDestinationAndHelp from '../../components/customer/OrderDetailsDestinationAndHelp';
+import OrderDetailsPaymentSummaryCard from '../../components/customer/OrderDetailsPaymentSummaryCard';
 import {
   CustomFulfillmentPlacedIcon,
   CustomFulfillmentFabricatingIcon,
@@ -39,7 +42,7 @@ import {
 
 const deliveryStatusSteps = [
   { key: 'pending', label: 'Order Placed', subtitle: 'Order received', activeSubtitle: 'Order received', iconClass: 'fi fi-rr-time-fast', IconComponent: CustomFulfillmentPlacedIcon },
-  { key: 'processing', label: 'In Production', subtitle: 'Cutting & packing', activeSubtitle: 'Cutting & packing', iconClass: 'fi fi-rr-box', IconComponent: CustomFulfillmentFabricatingIcon },
+  { key: 'processing', label: 'In Production', subtitle: 'Cutting & preparing', activeSubtitle: 'Cutting & preparing', iconClass: 'fi fi-rr-box', IconComponent: CustomFulfillmentFabricatingIcon },
   { key: 'out_for_delivery', label: 'Out for Delivery', subtitle: 'On the way', activeSubtitle: 'On the way', iconClass: 'fi fi-rr-truck-side', IconComponent: CustomFulfillmentDeliveryIcon },
   { key: 'delivered', label: 'Delivered', subtitle: 'Delivered', activeSubtitle: 'Delivered', iconClass: 'fi fi-sr-check-circle', IconComponent: CustomFulfillmentCompleteIcon }
 ];
@@ -140,7 +143,7 @@ const getOrderStatusMeta = (status, fulfillmentType) => {
   if (s === 'processing' || s === 'finance_verified') {
     return {
       statusKey: 'processing',
-      label: isPickup ? 'Production in Progress' : 'Production & Packing in Progress',
+      label: 'Production in Progress',
       shortLabel: 'In Production',
       description: isPickup
         ? 'Our production crew is cutting, inspecting, and preparing your order for store pick-up.'
@@ -170,29 +173,17 @@ const getOrderStatusMeta = (status, fulfillmentType) => {
   };
 };
 
-const getColorHex = (colorName) => {
-  if (!colorName) return null;
-  const c = colorName.toLowerCase();
-  if (c.includes('red') || c.includes('spanish') || c.includes('tile')) return '#b91c1c';
-  if (c.includes('blue') || c.includes('ocean')) return '#1d4ed8';
-  if (c.includes('green') || c.includes('baguio') || c.includes('forest')) return '#15803d';
-  if (c.includes('gray') || c.includes('grey') || c.includes('marshall')) return '#475569';
-  if (c.includes('brown') || c.includes('chocolate')) return '#78350f';
-  if (c.includes('white') || c.includes('beige')) return '#e2e8f0';
-  if (c.includes('black') || c.includes('charcoal')) return '#18181b';
-  if (c.includes('orange') || c.includes('terracotta') || c.includes('copper')) return '#c2410c';
-  return '#64748b';
-};
-
 const OrderDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [copyFeedback, setCopyFeedback] = useState(false);
+  const [refundModalOpen, setRefundModalOpen] = useState(false);
+  const [refundFeedback, setRefundFeedback] = useState('');
 
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -251,8 +242,11 @@ const OrderDetails = () => {
 
   useEffect(() => {
     if (!id) return;
-    const API_URL = import.meta.env.VITE_API_URL || '';
-    const socket = io(API_URL);
+    const socket = createAppSocket(user);
+
+    if (user?.id) {
+      socket.emit('join_room', `user_${user.id}`);
+    }
 
     const handleStatusSync = (data) => {
       if (!data || Number(data.orderId) === Number(id)) {
@@ -264,7 +258,7 @@ const OrderDetails = () => {
     socket.on('order_ready_for_pickup', handleStatusSync);
 
     return () => socket.close();
-  }, [id, fetchOrder]);
+  }, [id, user, fetchOrder]);
 
   if (loading) {
     return (
@@ -303,6 +297,35 @@ const OrderDetails = () => {
   const isReadyForPickup = isPickup && statusMeta.statusKey === 'ready_for_pickup';
   const isCompleted = statusMeta.statusKey === 'completed' || statusMeta.statusKey === 'delivered';
   const isCancelled = statusMeta.statusKey === 'cancelled';
+  const normalizedOrderStatus = (order.status || '').trim().toLowerCase();
+  const isPendingBeforeSalesApproval = normalizedOrderStatus === 'pending';
+  const refundRequest = order.refundRequest || null;
+  const isEligibleForRefundRequest = isPendingBeforeSalesApproval && !refundRequest;
+
+  const handleOpenRefundRequestModal = () => {
+    setRefundModalOpen(true);
+  };
+
+  const handleOpenWriteReview = (item) => {
+    setSelectedProduct(
+      item.product || {
+        id: item.productId,
+        name: item.product?.name || item.productName || 'Roofing Profile',
+        type: item.product?.type || 'Pre-Engineered Steel',
+      }
+    );
+    setReviewModalOpen(true);
+    setReviewError('');
+    setReviewSuccess('');
+    setReviewForm({ rating: 5, title: '', comment: '', images: [] });
+  };
+
+  const handleRefundRequestSubmitted = (createdRequest, successMessage) => {
+    setRefundModalOpen(false);
+    setOrder((prev) => (prev ? { ...prev, refundRequest: createdRequest } : prev));
+    setRefundFeedback(successMessage || 'Your refund request has been submitted to Sales for review.');
+    fetchOrder();
+  };
 
   const formattedOrderId = formatOrderNumber(order.id);
   const totalItemsCount = order.items?.reduce((sum, it) => sum + (it.quantity || 1), 0) || 0;
@@ -475,21 +498,25 @@ const OrderDetails = () => {
 
             <Chip
               label={
-                order.paymentStatus === 'paid'
-                  ? 'Paid (Full Payment)'
-                  : isPending50Balance
-                    ? 'Pending 50% Payment (Confirm with Logistics)'
-                    : 'Payment Pending'
+                order.paymentStatus === 'refunded'
+                  ? 'Refunded'
+                  : order.paymentStatus === 'refund_pending'
+                    ? 'Refund Pending'
+                    : order.paymentStatus === 'paid'
+                      ? 'Paid (Full Payment)'
+                      : isPending50Balance
+                        ? 'Pending 50% Payment (Confirm with Logistics)'
+                        : 'Payment Pending'
               }
               size="small"
-              icon={order.paymentStatus === 'paid' ? <CustomFulfillmentCompleteIcon size={15} /> : <CustomPendingPaymentChipIcon size={15} />}
+              icon={order.paymentStatus === 'paid' || order.paymentStatus === 'refunded' ? <CustomFulfillmentCompleteIcon size={15} /> : <CustomPendingPaymentChipIcon size={15} />}
               sx={{
                 fontWeight: 700,
                 fontSize: '0.75rem',
-                bgcolor: order.paymentStatus === 'paid' ? 'rgba(22, 163, 74, 0.08)' : 'rgba(217, 119, 6, 0.08)',
-                color: order.paymentStatus === 'paid' ? '#16a34a' : '#d97706',
+                bgcolor: (order.paymentStatus === 'paid' || order.paymentStatus === 'refunded') ? 'rgba(22, 163, 74, 0.08)' : 'rgba(217, 119, 6, 0.08)',
+                color: (order.paymentStatus === 'paid' || order.paymentStatus === 'refunded') ? '#16a34a' : '#d97706',
                 border: '1px solid',
-                borderColor: order.paymentStatus === 'paid' ? 'rgba(22, 163, 74, 0.25)' : 'rgba(217, 119, 6, 0.25)'
+                borderColor: (order.paymentStatus === 'paid' || order.paymentStatus === 'refunded') ? 'rgba(22, 163, 74, 0.25)' : 'rgba(217, 119, 6, 0.25)'
               }}
             />
           </Box>
@@ -599,17 +626,19 @@ const OrderDetails = () => {
               )}
             </Avatar>
             <Typography variant="h6" fontWeight={800} color={order.paymentStatus === 'refunded' ? '#10b981' : order.paymentStatus === 'refund_pending' ? '#f59e0b' : 'error.main'}>
-              {order.paymentStatus === 'refunded' 
-                ? 'Payment Refund Completed' 
-                : order.paymentStatus === 'refund_pending' 
-                  ? 'Order Rejected · Refund in Progress' 
+              {order.paymentStatus === 'refunded'
+                ? (order.status === 'cancelled' ? 'Order Cancelled · Refund Completed' : 'Payment Refund Completed')
+                : order.paymentStatus === 'refund_pending'
+                  ? (order.status === 'cancelled' ? 'Refund Request Approved · Refund in Progress' : 'Order Rejected · Refund in Progress')
                   : (order.status === 'rejected' ? 'Order Rejected' : 'Order Cancelled')}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 520, mx: 'auto', mt: 0.5 }}>
-              {order.paymentStatus === 'refunded' 
-                ? 'Your payment refund has been processed by our Finance team and returned to your original payment method.' 
-                : order.paymentStatus === 'refund_pending' 
-                  ? 'This order was rejected by sales staff. Our Finance department is processing your refund via your original payment channel.' 
+              {order.paymentStatus === 'refunded'
+                ? 'Your refund has been completed by our Finance team and returned to your original payment method.'
+                : order.paymentStatus === 'refund_pending'
+                  ? (order.status === 'cancelled'
+                    ? 'Sales approved your refund request and cancelled this order. Our Finance team is now returning your payment to your original payment method.'
+                    : 'This order was rejected by sales staff. Our Finance department is processing your refund via your original payment channel.')
                   : 'This order is cancelled and will not proceed to delivery or pick-up.'}
             </Typography>
             {order.notes && (
@@ -807,10 +836,10 @@ const OrderDetails = () => {
                 <i className="fi fi-rr-info" style={{ fontSize: 18, color: '#ca8a04', marginTop: 2 }} />
                 <Box>
                   <Typography variant="caption" fontWeight={800} color="#854d0e" display="block">
-                    Requirements for Pick-up: 
+                    Requirements for Pick-up:
                   </Typography>
                   <Typography variant="caption" color="#713f12" sx={{ lineHeight: 1.4 }}>
-                   1. Digital Order Pass <strong>{formattedOrderId}</strong> &nbsp;•&nbsp; If sending a third-party hauler, provide an authorization letter.
+                     ✅Order Receipt  <strong>{formattedOrderId}</strong> &nbsp;•&nbsp; If sending a third-party hauler, provide an authorization letter.
                   </Typography>
                 </Box>
               </Box>
@@ -856,616 +885,54 @@ const OrderDetails = () => {
         </Paper>
       )}
 
-      <Box 
-        sx={{ 
-          display: 'grid', 
-          gridTemplateColumns: { xs: '1fr', lg: '1fr 380px' }, 
-          gap: 3.5, 
-          alignItems: 'start' 
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', lg: '1fr 360px' },
+          gap: 3,
+          alignItems: 'start',
         }}
       >
-        
-        <Stack spacing={3.5}>
-          
-          <Paper 
-            elevation={0} 
-            sx={{ 
-              p: { xs: 2.5, sm: 3.5 }, 
-              borderRadius: 3.5, 
-              border: '1px solid', 
-              borderColor: 'divider', 
-              bgcolor: 'background.paper',
-              boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
-            }}
-          >
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 2.5, mb: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                
-                <Typography variant="h6" fontWeight={800} color="text.primary">
-                  Ordered Products
-                </Typography>
-              </Box>
-              <Chip 
-                label={`${totalItemsCount} ${totalItemsCount === 1 ? 'Item' : 'Items'}`} 
-                size="small" 
-                sx={{ fontWeight: 700, bgcolor: 'action.hover', color: 'text.secondary' }} 
-              />
-            </Box>
+        <Stack spacing={3}>
+          <OrderDetailsProductsCard
+            items={order.items || []}
+            totalItemsCount={totalItemsCount}
+            calculatedItemsSubtotal={calculatedItemsSubtotal}
+            isCompleted={isCompleted}
+            isPickup={isPickup}
+            onOpenViewReview={handleOpenViewReview}
+            onOpenWriteReview={handleOpenWriteReview}
+          />
 
-            {isCompleted && (
-              <Box
-                sx={{
-                  mb: 3,
-                  p: 2,
-                  borderRadius: 2.5,
-                  bgcolor: '#f0fdf4',
-                  border: '1px solid #bbf7d0',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 2
-                }}
-              >
-                <Avatar sx={{ bgcolor: '#16a34a', color: '#ffffff', width: 40, height: 40, flexShrink: 0 }}>
-                  <i className="fi fi-sr-badge-check" style={{ fontSize: 20 }} />
-                </Avatar>
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#15803d', lineHeight: 1.3 }}>
-                    {isPickup ? 'Order Received & Picked Up!' : 'Order Successfully Delivered!'}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: '#166534', display: 'block', mt: 0.25 }}>
-                    Help fellow builders and contractors by sharing your verified product review below.
-                  </Typography>
-                </Box>
-              </Box>
-            )}
-
-            <Stack spacing={2.5}>
-              {order.items?.map((item) => {
-                const colorHex = getColorHex(item.color);
-                const itemImg = item.product?.imageUrls?.[0] || item.product?.imageUrl;
-
-                return (
-                  <Box 
-                    key={item.id} 
-                    sx={{ 
-                      p: 2.5, 
-                      bgcolor: 'background.default', 
-                      borderRadius: 2.5, 
-                      border: '1px solid', 
-                      borderColor: 'divider',
-                      display: 'flex',
-                      flexDirection: { xs: 'column', sm: 'row' },
-                      gap: 2.5,
-                      alignItems: { xs: 'flex-start', sm: 'center' },
-                      transition: 'border-color 0.2s',
-                      '&:hover': { borderColor: 'grey.400' }
-                    }}
-                  >
-                    <Box 
-                      sx={{ 
-                        width: { xs: '100%', sm: 84 }, 
-                        height: 84, 
-                        bgcolor: 'background.paper', 
-                        borderRadius: 2, 
-                        overflow: 'hidden', 
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        justifyContent: 'center', 
-                        border: '1px solid', 
-                        borderColor: 'divider', 
-                        flexShrink: 0 
-                      }}
-                    >
-                      {itemImg ? (
-                        <Box 
-                          component="img" 
-                          src={itemImg} 
-                          alt={item.product?.name || 'Roofing Item'} 
-                          sx={{ width: '100%', height: '100%', objectFit: 'cover' }} 
-                        />
-                      ) : (
-                        <i className="fi fi-rr-box" style={{ fontSize: 28, color: '#94a3b8' }} />
-                      )}
-                    </Box>
-
-                    <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 1 }}>
-                        <Box>
-                          <Typography variant="subtitle1" fontWeight={800} color="text.primary" sx={{ lineHeight: 1.25 }}>
-                            {item.product?.name || 'Metal Roofing Profile'}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary" fontWeight={500}>
-                            {item.product?.type || 'Pre-Engineered Steel'}
-                          </Typography>
-                        </Box>
-
-                        {(() => {
-                          const unitPrice = Number(item.price || item.unitPrice || 0);
-                          const len = item.customLength ? Number(item.customLength) : 1;
-                          const qty = Number(item.quantity) || 1;
-                          const itemLineTotal = unitPrice * len * qty;
-
-                          return (
-                            <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
-                              <Typography variant="h6" fontWeight={900} color="text.primary">
-                                ₱{itemLineTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                              </Typography>
-                              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                                {item.customLength 
-                                  ? `${qty} ${qty === 1 ? 'sheet' : 'sheets'} × ${len}m (₱${unitPrice.toFixed(2)}/m)`
-                                  : `Qty: ${qty} pcs (₱${unitPrice.toFixed(2)} each)`}
-                              </Typography>
-                            </Box>
-                          );
-                        })()}
-                      </Box>
-
-                      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1.5 }}>
-                        {item.customLength && (
-                          <Chip 
-                            size="small" 
-                            icon={<i className="fi fi-rr-ruler" style={{ fontSize: 11, marginLeft: 6 }} />}
-                            label={`${item.customLength}m Length`} 
-                            sx={{ fontWeight: 700, fontSize: '0.72rem', height: 24, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }} 
-                          />
-                        )}
-
-                        {(item.thickness || item.variantName || item.variant?.name) && (
-                          <Chip 
-                            size="small" 
-                            label={item.thickness || item.variantName || item.variant?.name} 
-                            sx={{ fontWeight: 600, fontSize: '0.72rem', height: 24, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }} 
-                          />
-                        )}
-
-                        {item.color && (
-                          <Chip 
-                            size="small" 
-                            avatar={colorHex ? <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: colorHex, ml: 1 }} /> : null}
-                            label={item.color} 
-                            sx={{ fontWeight: 600, fontSize: '0.72rem', height: 24, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }} 
-                          />
-                        )}
-                      </Box>
-
-                      {isCompleted && (
-                        <Box sx={{ mt: 2, pt: 1.5, borderTop: '1px dashed', borderColor: 'divider', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 1 }}>
-                          {item.isReviewed ? (
-                            <Button 
-                              variant="outlined" 
-                              size="small" 
-                              startIcon={<i className="fi fi-rr-eye" style={{ color: '#16a34a', fontSize: 13 }} />}
-                              sx={{ 
-                                borderRadius: 2, 
-                                textTransform: 'none', 
-                                py: 0.5, 
-                                px: 2, 
-                                fontWeight: 700, 
-                                fontSize: '0.75rem',
-                                borderColor: '#86efac',
-                                color: '#15803d',
-                                bgcolor: '#f0fdf4',
-                                boxShadow: '0 1px 2px rgba(22, 163, 74, 0.08)',
-                                '&:hover': { bgcolor: '#dcfce7', borderColor: '#4ade80' }
-                              }}
-                              onClick={() => handleOpenViewReview(item)}
-                            >
-                              View Review
-                            </Button>
-                          ) : (
-                            <Button 
-                              variant="outlined" 
-                              size="small" 
-                              startIcon={<i className="fi fi-sr-star" style={{ color: '#f59e0b', fontSize: 13 }} />}
-                              sx={{ 
-                                borderRadius: 2, 
-                                textTransform: 'none', 
-                                py: 0.5, 
-                                px: 2, 
-                                fontWeight: 700, 
-                                fontSize: '0.75rem',
-                                borderColor: '#e2e8f0',
-                                color: 'text.primary',
-                                bgcolor: 'background.paper',
-                                '&:hover': { bgcolor: 'action.hover', borderColor: '#f59e0b' }
-                              }}
-                              onClick={() => {
-                                setSelectedProduct(item.product || { id: item.productId, name: item.product?.name || item.productName || 'Roofing Profile', type: item.product?.type || 'Pre-Engineered Steel' });
-                                setReviewModalOpen(true);
-                                setReviewError('');
-                                setReviewSuccess('');
-                                setReviewForm({ rating: 5, title: '', comment: '', images: [] });
-                              }}
-                            >
-                              Write Review
-                            </Button>
-                          )}
-                        </Box>
-                      )}
-                    </Box>
-                  </Box>
-                );
-              })}
-            </Stack>
-
-            <Box sx={{ mt: 3, pt: 2.5, borderTop: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="body2" color="text.secondary">
-                Total Products Subtotal
-              </Typography>
-              <Typography variant="h6" fontWeight={900} color="text.primary">
-                ₱{Number(order.total).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </Typography>
-            </Box>
-          </Paper>
-
-          <Paper 
-            elevation={0} 
-            sx={{ 
-              p: { xs: 2.5, sm: 3.5 }, 
-              borderRadius: 3.5, 
-              border: '1px solid', 
-              borderColor: 'divider', 
-              bgcolor: 'background.paper',
-              boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pb: 2, mb: 2.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-              <Typography variant="h6" fontWeight={800} color="text.primary">
-                {isPickup ? 'Store Pick-up Location & Schedule' : 'Shipping & Jobsite Destination'}
-              </Typography>
-            </Box>
-
-            {isPickup ? (
-              <Stack spacing={2.5}>
-                <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2.5, border: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="caption" fontWeight={700} color="text.secondary" textTransform="uppercase">
-                    Store Pick-up Address
-                  </Typography>
-                  <Typography variant="subtitle1" fontWeight={800} color="text.primary" sx={{ mt: 0.5 }}>
-                    Mega Pacific Metal & Steel Corp.
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
-                    379 Aguinaldo Highway Anabu 1-C, Imus City, Cavite
-                  </Typography>
-                </Box>
-
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
-                  <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-                    <Typography variant="caption" fontWeight={700} color="text.secondary" textTransform="uppercase">
-                      Operating Schedule
-                    </Typography>
-                    <Typography variant="body2" fontWeight={700} color="text.primary" sx={{ mt: 0.5 }}>
-                      Monday – Saturday
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      8:00 AM – 5:00 PM (Except Holidays)
-                    </Typography>
-                  </Box>
-
-                  <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-                    <Typography variant="caption" fontWeight={700} color="text.secondary" textTransform="uppercase">
-                      Store Contact Desk
-                    </Typography>
-                    <Typography variant="body2" fontWeight={700} color="text.primary" sx={{ mt: 0.5 }}>
-                      Tel. NO.: (046) 416 9217
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      Tel. NO.: (046) 416 9217
-                    </Typography>
-                  </Box>
-                </Box>
-
-                {order.notes && (
-                  <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-                    <Typography variant="caption" fontWeight={700} color="text.secondary" textTransform="uppercase">
-                      Customer Pick-up Notes
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 0.5, fontStyle: 'italic' }}>
-                      "{order.notes}"
-                    </Typography>
-                  </Box>
-                )}
-              </Stack>
-            ) : (
-              <Stack spacing={2.5}>
-                <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2.5, border: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="caption" fontWeight={700} color="text.secondary" textTransform="uppercase">
-                    Recipient & Delivery Address
-                  </Typography>
-                  <Typography variant="subtitle1" fontWeight={800} color="text.primary" sx={{ mt: 0.5 }}>
-                    {order.shippingName || order.customerName}
-                  </Typography>
-                  <Typography variant="body2" color="text.primary" sx={{ mt: 0.25 }}>
-                    {order.shippingAddress || 'Address on file'}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {order.shippingCity || ''}{order.shippingCity && order.shippingProvince ? ', ' : ''}{order.shippingProvince || ''} {order.shippingZipCode || ''}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-                    Contact: {order.shippingContactNumber || 'N/A'}
-                  </Typography>
-                </Box>
-
-                {order.notes && (
-                  <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-                    <Typography variant="caption" fontWeight={700} color="text.secondary" textTransform="uppercase">
-                      Delivery & Jobsite Instructions
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 0.5, fontStyle: 'italic' }}>
-                      "{order.notes}"
-                    </Typography>
-                  </Box>
-                )}
-              </Stack>
-            )}
-          </Paper>
+          <OrderDetailsDestinationAndHelp
+            order={order}
+            isPickup={isPickup}
+          />
         </Stack>
 
-        <Stack spacing={3.5}>
-          
-          <Paper 
-            elevation={0} 
-            sx={{ 
-              p: { xs: 2.5, sm: 3.5 }, 
-              borderRadius: 3.5, 
-              border: '1px solid', 
-              borderColor: 'divider', 
-              bgcolor: 'background.paper',
-              boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pb: 2, mb: 2.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-              
-              <Typography variant="h6" fontWeight={800} color="text.primary">
-                Payment Summary
-              </Typography>
-            </Box>
-
-            <Stack spacing={1.5} sx={{ mb: 3 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Typography variant="body2" color="text.secondary">Items Subtotal</Typography>
-                <Typography variant="body2" fontWeight={700}>₱{calculatedItemsSubtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
-              </Box>
-
-              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Typography variant="body2" color="text.secondary">
-                  {isPickup ? 'Store Pick-up Fee' : 'Truck Delivery Fee'}
-                </Typography>
-                <Typography variant="body2" color={isPickup ? 'success.main' : 'text.primary'} fontWeight={700}>
-                  {isPickup ? 'FREE (₱0.00)' : `₱${calculatedShippingFee.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-                </Typography>
-              </Box>
-
-              <Divider sx={{ my: 1 }} />
-
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <Typography variant="subtitle1" fontWeight={800}>Total Amount</Typography>
-                <Typography variant="h5" fontWeight={900} sx={{ color: '#16a34a' }}>
-                  ₱{orderTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </Typography>
-              </Box>
-
-              {isPending50Balance && (
-                <>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', bgcolor: 'rgba(22, 163, 74, 0.08)', p: 1, borderRadius: 1.5, mt: 0.5 }}>
-                    <Typography variant="caption" fontWeight={700} color="success.main">50% Downpayment Paid</Typography>
-                    <Typography variant="caption" fontWeight={800} color="success.main">₱{downpaymentAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', bgcolor: 'rgba(217, 119, 6, 0.1)', p: 1, borderRadius: 1.5, border: '1px dashed rgba(217, 119, 6, 0.4)' }}>
-                    <Typography variant="caption" fontWeight={700} color="warning.dark">
-                      {isPickup ? 'Pending 50% Balance (Pay & Confirm at Pick-up)' : 'Pending 50% Balance (Confirm with Logistics)'}
-                    </Typography>
-                    <Typography variant="caption" fontWeight={800} color="warning.dark">₱{balanceAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
-                  </Box>
-                  <Typography variant="caption" sx={{ color: '#92400e', fontSize: '0.73rem', mt: 0.25, lineHeight: 1.4 }}>
-                    {isPickup
-                      ? 'Your 50% downpayment is recorded. Settle the remaining 50% at our plant counter so Logistics can confirm your order as Paid in Full.'
-                      : 'Your 50% downpayment is recorded. After successful delivery, pay the remaining 50% so Logistics can attach payment proof and mark this order Paid in Full.'}
-                  </Typography>
-                </>
-              )}
-
-              {!isPending50Balance && isPartial50Method && order.paymentStatus === 'paid' && (
-                <Box sx={{ bgcolor: 'rgba(22, 163, 74, 0.08)', p: 1.25, borderRadius: 1.5, mt: 0.5, border: '1px solid rgba(22, 163, 74, 0.25)' }}>
-                  <Typography variant="caption" fontWeight={800} color="success.main" display="block">
-                    Full 100% Payment Confirmed by Logistics
-                  </Typography>
-                  {order.balanceConfirmedAt && (
-                    <Typography variant="caption" color="text.secondary" display="block" sx={{ fontSize: '0.72rem' }}>
-                      Confirmed on {new Date(order.balanceConfirmedAt).toLocaleString('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })} PHT
-                      {order.balanceConfirmedByName ? ` by ${order.balanceConfirmedByName}` : ''}
-                    </Typography>
-                  )}
-                </Box>
-              )}
-            </Stack>
-
-            <Box 
-              sx={{ 
-                p: 2, 
-                bgcolor: 'background.default', 
-                borderRadius: 2.5, 
-                border: '1px solid', 
-                borderColor: 'divider', 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'space-between',
-                gap: 2,
-                mb: order.paymentProofUrl ? 2 : 2.5
-              }}
-            >
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography variant="caption" color="text.secondary" fontWeight={700} display="block">
-                  Payment Method
-                </Typography>
-                <Typography variant="body2" fontWeight={800} color="text.primary">
-                  {order.paymentMode || 'Standard Checkout'}
-                </Typography>
-              </Box>
-
-              <Chip 
-                label={
-                  order.paymentStatus === 'paid'
-                    ? 'PAID (FULL)'
-                    : isPending50Balance
-                      ? 'PENDING 50%'
-                      : 'PENDING'
-                } 
-                size="small" 
-                sx={{ 
-                  fontWeight: 800, 
-                  fontSize: '0.72rem',
-                  bgcolor: order.paymentStatus === 'paid' ? 'rgba(22, 163, 74, 0.1)' : 'rgba(217, 119, 6, 0.1)',
-                  color: order.paymentStatus === 'paid' ? '#16a34a' : '#d97706',
-                  border: '1px solid',
-                  borderColor: order.paymentStatus === 'paid' ? 'rgba(22, 163, 74, 0.3)' : 'rgba(217, 119, 6, 0.3)'
-                }} 
-              />
-            </Box>
-
-            {order.paymentProofUrl && (() => {
-              const proofCopy = getOrderProofCopy(order);
-              return (
-              <Box
-                sx={{
-                  p: 1.5,
-                  mb: 2.5,
-                  borderRadius: 2,
-                  bgcolor: 'rgba(22, 163, 74, 0.05)',
-                  border: '1px solid rgba(22, 163, 74, 0.25)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.5
-                }}
-              >
-                <a href={order.paymentProofUrl} target="_blank" rel="noopener noreferrer">
-                  <img
-                    src={order.paymentProofUrl}
-                    alt={proofCopy.customerHeading}
-                    style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8, border: '1px solid rgba(22,163,74,0.35)' }}
-                  />
-                </a>
-                <Box>
-                  <Typography variant="caption" fontWeight={800} color="success.main" display="block">
-                    {proofCopy.customerHeading}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary" display="block" sx={{ fontSize: '0.72rem' }}>
-                    {proofCopy.customerHint}
-                  </Typography>
-                  {order.balanceConfirmedAt && (
-                    <Typography variant="caption" color="text.secondary" display="block" sx={{ fontSize: '0.7rem', mt: 0.25 }}>
-                      Recorded on {new Date(order.balanceConfirmedAt).toLocaleString('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })} PHT
-                    </Typography>
-                  )}
-                </Box>
-              </Box>
-              );
-            })()}
-
-            <Button
-              variant="contained"
-              fullWidth
-              
-              onClick={() => generateReceiptPDF(order)}
-              sx={{
-                borderRadius: 2.5,
-                textTransform: 'none',
-                fontWeight: 700,
-                py: 1.25,
-                bgcolor: '#1e3a8a',
-                color: '#ffffff',
-                boxShadow: '0 4px 14px rgba(30, 58, 138, 0.28)',
-                '&:hover': {
-                  bgcolor: '#172554',
-                  boxShadow: '0 6px 18px rgba(30, 58, 138, 0.38)'
-                }
-              }}
-            >
-              Download Official Receipt (PDF)
-            </Button>
-          </Paper>
-
-          <Paper 
-            elevation={0} 
-            sx={{ 
-              p: { xs: 2.5, sm: 3.5 }, 
-              borderRadius: 3.5, 
-              border: '1px solid', 
-              borderColor: 'divider', 
-              bgcolor: 'background.paper',
-              boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pb: 2, mb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
-              <i className="fi fi-rr-user" style={{ fontSize: 18, color: '#4f772d' }} />
-              <Typography variant="h6" fontWeight={800} color="text.primary">
-                Customer Info
-              </Typography>
-            </Box>
-
-            <Stack spacing={1.5}>
-              <Box>
-                <Typography variant="caption" color="text.secondary" fontWeight={700}>
-                  Account Name
-                </Typography>
-                <Typography variant="body2" fontWeight={800} color="text.primary">
-                  {order.customerName || order.shippingName || 'Registered Customer'}
-                </Typography>
-              </Box>
-
-              <Box>
-                <Typography variant="caption" color="text.secondary" fontWeight={700}>
-                  Account Email
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {order.customerEmail || 'No email attached'}
-                </Typography>
-              </Box>
-
-              {order.shippingContactNumber && (
-                <Box>
-                  <Typography variant="caption" color="text.secondary" fontWeight={700}>
-                   Contact
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {order.shippingContactNumber}
-                  </Typography>
-                </Box>
-              )}
-            </Stack>
-          </Paper>
-
-          <Paper 
-            elevation={0} 
-            sx={{ 
-              p: 3, 
-              borderRadius: 3.5, 
-              border: '1px solid', 
-              borderColor: 'divider', 
-              bgcolor: 'background.default'
-            }}
-          >
-            <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-              <Avatar sx={{ bgcolor: 'rgba(79, 119, 45, 0.1)', color: '#4f772d', width: 38, height: 38 }}>
-                <i className="fi fi-rr-headset" style={{ fontSize: 18 }} />
-              </Avatar>
-              <Box>
-                <Typography variant="subtitle2" fontWeight={800} color="text.primary">
-                  Need Help with this Order?
-                </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25, lineHeight: 1.4 }}>
-                  Contact our warehouse logistics for your inquires.
-                </Typography>
-                <Typography variant="body2" fontWeight={800} sx={{ color: '#4f772d', mt: 1 }}>
-                  Tel. NO.: (046) 416 9217
-                </Typography>
-                <Typography variant="body2" fontWeight={800} sx={{ color: '#4f772d', mt: 1 }}>
-                  Cel. No.: 0917 277 7727
-                </Typography>
-              </Box>
-            </Box>
-          </Paper>
-        </Stack>
+        <Box
+          sx={{
+            position: { xs: 'static', lg: 'sticky' },
+            top: { lg: 88 },
+          }}
+        >
+          <OrderDetailsPaymentSummaryCard
+            order={order}
+            totalItemsCount={totalItemsCount}
+            calculatedItemsSubtotal={calculatedItemsSubtotal}
+            calculatedShippingFee={calculatedShippingFee}
+            orderTotal={orderTotal}
+            isPickup={isPickup}
+            isPending50Balance={isPending50Balance}
+            isPartial50Method={isPartial50Method}
+            downpaymentAmount={downpaymentAmount}
+            balanceAmount={balanceAmount}
+            isEligibleForRefundRequest={isEligibleForRefundRequest}
+            refundRequest={refundRequest}
+            onDownloadReceiptPdf={() => generateReceiptPDF(order)}
+            onOpenRefundRequestModal={handleOpenRefundRequestModal}
+          />
+        </Box>
       </Box>
 
       <Modal 
@@ -1857,6 +1324,30 @@ const OrderDetails = () => {
           <Box component="img" src={previewReviewPhoto} sx={{ maxWidth: '100%', maxHeight: '85vh', borderRadius: 2, boxShadow: 24, objectFit: 'contain' }} />
         </Box>
       </Modal>
+
+      <OrderRefundRequestModal
+        open={refundModalOpen}
+        order={order}
+        token={token}
+        onClose={() => setRefundModalOpen(false)}
+        onSubmitted={handleRefundRequestSubmitted}
+      />
+
+      <Snackbar
+        open={Boolean(refundFeedback)}
+        autoHideDuration={5000}
+        onClose={() => setRefundFeedback('')}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          onClose={() => setRefundFeedback('')}
+          severity="success"
+          variant="filled"
+          sx={{ borderRadius: 2.5, fontWeight: 700 }}
+        >
+          {refundFeedback}
+        </Alert>
+      </Snackbar>
 
       <Snackbar
         open={copyFeedback}

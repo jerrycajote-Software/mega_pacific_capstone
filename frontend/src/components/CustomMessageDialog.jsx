@@ -74,7 +74,6 @@ const CustomMessageDialog = ({
         return {
           Icon: CustomDialogSuccessIcon,
           accentColor: '#16a34a',
-          accentGradient: 'linear-gradient(90deg, #22c55e 0%, #16a34a 100%)',
           btnGradient: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
           btnGlow: 'rgba(34, 197, 94, 0.35)',
           badgeRing: 'rgba(34, 197, 94, 0.15)',
@@ -85,7 +84,6 @@ const CustomMessageDialog = ({
         return {
           Icon: CustomDialogDangerIcon,
           accentColor: '#dc2626',
-          accentGradient: 'linear-gradient(90deg, #ef4444 0%, #b91c1c 100%)',
           btnGradient: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
           btnGlow: 'rgba(239, 68, 68, 0.35)',
           badgeRing: 'rgba(239, 68, 68, 0.15)',
@@ -95,7 +93,6 @@ const CustomMessageDialog = ({
         return {
           Icon: CustomDialogInfoIcon,
           accentColor: '#2563eb',
-          accentGradient: 'linear-gradient(90deg, #3b82f6 0%, #1d4ed8 100%)',
           btnGradient: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
           btnGlow: 'rgba(59, 130, 246, 0.35)',
           badgeRing: 'rgba(59, 130, 246, 0.15)',
@@ -106,7 +103,6 @@ const CustomMessageDialog = ({
         return {
           Icon: CustomDialogWarningIcon,
           accentColor: '#d97706',
-          accentGradient: 'linear-gradient(90deg, #f59e0b 0%, #b45309 100%)',
           btnGradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
           btnGlow: 'rgba(245, 158, 11, 0.35)',
           badgeRing: 'rgba(245, 158, 11, 0.15)',
@@ -161,7 +157,7 @@ const CustomMessageDialog = ({
           style={{
             position: 'relative',
             width: '100%',
-            maxWidth: inputConfig ? '480px' : '420px',
+            maxWidth: inputConfig ? '480px' : '460px',
             background: 'var(--bg-secondary, #ffffff)',
             border: '1px solid var(--border, #cbd5e1)',
             borderRadius: '22px',
@@ -171,15 +167,6 @@ const CustomMessageDialog = ({
             color: 'var(--text-primary, #0f172a)'
           }}
         >
-          {/* Top Industrial Accent Bar */}
-          <div
-            style={{
-              height: '4px',
-              width: '100%',
-              background: theme.accentGradient
-            }}
-          />
-
           <div style={{ padding: '2rem 1.75rem 1.5rem 1.75rem', textAlign: 'center' }}>
             {/* Custom Metal & Steel Icon Badge */}
             <div
@@ -329,10 +316,10 @@ const CustomMessageDialog = ({
           <div
             style={{
               padding: '1rem 1.75rem 1.5rem 1.75rem',
-              display: 'flex',
+              display: 'grid',
+              gridTemplateColumns: showCancel ? '1fr 1fr' : '1fr',
               gap: '0.75rem',
-              justifyContent: showCancel ? 'space-between' : 'center',
-              alignItems: 'center',
+              alignItems: 'stretch',
               background: 'var(--bg-tertiary, #f1f5f9)',
               borderTop: '1px solid var(--border, #cbd5e1)'
             }}
@@ -343,14 +330,19 @@ const CustomMessageDialog = ({
                 onClick={handleCloseDialog}
                 disabled={loading}
                 style={{
-                  flex: 1,
-                  padding: '10px 18px',
+                  width: '100%',
+                  minHeight: '44px',
+                  padding: '10px 16px',
                   borderRadius: '10px',
                   border: '1px solid var(--border, #cbd5e1)',
                   background: 'var(--bg-secondary, #ffffff)',
                   color: 'var(--text-muted, #546e7a)',
                   fontSize: '0.86rem',
                   fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textAlign: 'center',
                   cursor: loading ? 'not-allowed' : 'pointer',
                   transition: 'all 0.15s ease',
                   fontFamily: "var(--font-heading, 'Montserrat', sans-serif)",
@@ -378,15 +370,19 @@ const CustomMessageDialog = ({
               onClick={handleConfirmAction}
               disabled={loading || (inputConfig?.required && !inputValue.trim())}
               style={{
-                flex: showCancel ? 1.2 : 'unset',
-                minWidth: showCancel ? 'unset' : '180px',
-                padding: '10px 22px',
+                width: '100%',
+                minHeight: '44px',
+                padding: '10px 16px',
                 borderRadius: '10px',
                 border: 'none',
                 background: theme.btnGradient,
                 color: '#ffffff',
                 fontSize: '0.86rem',
                 fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textAlign: 'center',
                 cursor: loading || (inputConfig?.required && !inputValue.trim()) ? 'not-allowed' : 'pointer',
                 opacity: loading || (inputConfig?.required && !inputValue.trim()) ? 0.6 : 1,
                 boxShadow: `0 4px 14px ${theme.btnGlow}`,

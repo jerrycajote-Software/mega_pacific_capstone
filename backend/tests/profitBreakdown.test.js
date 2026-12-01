@@ -3,6 +3,7 @@ const {
   isRefundAuditExpense,
   splitOperatingAndRefundExpenses,
   computeOrderGatewayFee,
+  computeOrderRefundBreakdown,
   computeProfitSummary,
   roundCurrency
 } = require("../services/financialSummaryService");
@@ -33,7 +34,7 @@ const runProfitBreakdownTests = () => {
         customLength: 5.0,
         thickness: "0.40mm",
         color: "Marshall Dark Gray",
-        product: { id: 1, name: "Mega Rib", type: "Rib Type", unit: "per meter", isPreOrder: true, stock: 50 }
+        product: { id: 1, name: "Mega Rib", type: "Rib Type", unit: "per meter", isPreOrder: true }
       }
     ]
   };
@@ -61,7 +62,7 @@ const runProfitBreakdownTests = () => {
         quantity: 1,
         price: 47.60,
         customLength: null,
-        product: { id: 2, name: "Gutter Sealant", type: "Accessories", unit: "piece", isPreOrder: false, stock: 20 }
+        product: { id: 2, name: "Gutter Sealant", type: "Accessories", unit: "piece", isPreOrder: false }
       }
     ]
   };
@@ -93,7 +94,7 @@ const runProfitBreakdownTests = () => {
         quantity: 1,
         price: 1281.05,
         customLength: null,
-        product: { id: 3, name: "Ridge Roll", type: "Bended Accessories", unit: "piece", isPreOrder: false, stock: 15 }
+        product: { id: 3, name: "Ridge Roll", type: "Bended Accessories", unit: "piece", isPreOrder: false }
       }
     ]
   };
@@ -154,6 +155,48 @@ const runProfitBreakdownTests = () => {
   assert.strictEqual(summary.netRevenueAfterGatewayFees, 5030.25);
   assert.strictEqual(summary.netProfit, 3530.25, "Net profit must equal 5250 - 219.75 - 1500 = 3530.25");
   assert.strictEqual(summary.vat12, 562.50, "Est. 12% VAT on 5250.00 must equal round(5250 * 12 / 112) = 562.50");
+
+  // Test 8: Net PayPal Refund Policy deducts non-refundable PayPal processing fee so company loses ₱0.00
+  const paypalFullRefundOrder = {
+    id: 105,
+    total: 1414.33,
+    status: "pending",
+    paymentStatus: "paid",
+    paymentMode: "PayPal - Full Payment (PayPal (Capture ID: CAP105))"
+  };
+  const refund105 = computeOrderRefundBreakdown(paypalFullRefundOrder, {});
+  assert.strictEqual(refund105.isPaypal, true);
+  assert.strictEqual(refund105.grossPaidAmount, 1414.33);
+  assert.strictEqual(refund105.gatewayFeeDeducted, 70.16, "PayPal fee on ₱1,414.33 must equal round(1414.33 * 0.039 + 15) = ₱70.16");
+  assert.strictEqual(refund105.netRefundableAmount, 1344.17, "Net refund on ₱1,414.33 PayPal payment must be ₱1,344.17");
+
+  // 50% downpayment PayPal order already in refund_pending keeps 50% gross basis and deducts PayPal fee
+  const paypal50RefundPendingOrder = {
+    id: 106,
+    total: 2828.66,
+    status: "cancelled",
+    paymentStatus: "refund_pending",
+    balanceConfirmedAt: null,
+    paymentMode: "Cash on Delivery (50% Downpayment via PayPal (Capture ID: CAP106), 50% on Delivery)"
+  };
+  const refund106 = computeOrderRefundBreakdown(paypal50RefundPendingOrder, {});
+  assert.strictEqual(refund106.grossPaidAmount, 1414.33, "50% downpayment paid on ₱2,828.66 must equal ₱1,414.33");
+  assert.strictEqual(refund106.gatewayFeeDeducted, 70.16);
+  assert.strictEqual(refund106.netRefundableAmount, 1344.17);
+
+  // Persisted PayPal capture fee takes precedence over formula on refunds
+  const refund105Persisted = computeOrderRefundBreakdown(paypalFullRefundOrder, {
+    105: { gatewayFeePhp: 71.50, netAmountPhp: 1342.83, provider: "PayPal" }
+  });
+  assert.strictEqual(refund105Persisted.gatewayFeeDeducted, 71.50);
+  assert.strictEqual(refund105Persisted.netRefundableAmount, 1342.83);
+  assert.strictEqual(refund105Persisted.feeSource, "paypal_capture");
+
+  // Non-PayPal Cash on Delivery order has ₱0.00 fee deduction on refund
+  const refundCod = computeOrderRefundBreakdown(codOrder, {});
+  assert.strictEqual(refundCod.isPaypal, false);
+  assert.strictEqual(refundCod.gatewayFeeDeducted, 0);
+  assert.strictEqual(refundCod.netRefundableAmount, 2000.0);
 
   console.log("ALL PROFIT & PRODUCT SALES BREAKDOWN TESTS PASSED!");
 };

@@ -25,11 +25,14 @@ import {
   DialogContent,
   DialogActions,
   FormControl,
+  FormControlLabel,
+  Checkbox,
   InputLabel,
   Select,
   FormHelperText,
   Paper,
 } from '@mui/material';
+import PolicyAgreementModal from '../../components/legal/PolicyAgreementModal';
 import {
   CustomRegistrationSuccessIcon,
   CustomCheckCircleIcon as CheckCircleIcon,
@@ -133,6 +136,9 @@ const RegisterPage = () => {
   const [city, setCity] = useState('');
   const [barangay, setBarangay] = useState('');
   const [zipCode, setZipCode] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [policyModalOpen, setPolicyModalOpen] = useState(false);
+  const [policyModalTab, setPolicyModalTab] = useState('terms');
 
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
@@ -174,7 +180,8 @@ const RegisterPage = () => {
       Boolean(barangay) &&
       Boolean(zipCode) &&
       allPasswordChecksPassed &&
-      password === confirmPassword
+      password === confirmPassword &&
+      acceptedTerms
     );
   }, [
     firstName,
@@ -189,6 +196,7 @@ const RegisterPage = () => {
     barangay,
     zipCode,
     allPasswordChecksPassed,
+    acceptedTerms,
   ]);
 
   const handleFirstNameChange = (e) => {
@@ -281,6 +289,9 @@ const RegisterPage = () => {
     if (!city) errors.city = 'Please select a city or municipality.';
     if (!barangay) errors.barangay = 'Please select a barangay.';
     if (!address.trim()) errors.address = 'Street / House address is required.';
+    if (!acceptedTerms) {
+      errors.acceptedTerms = 'Please read and agree to the Terms & Conditions and Privacy Policy to continue.';
+    }
     return errors;
   };
 
@@ -338,6 +349,28 @@ const RegisterPage = () => {
   };
 
   const clearFieldError = (field) => setFieldErrors((prev) => ({ ...prev, [field]: '' }));
+
+  const handleToggleAcceptTerms = (event) => {
+    setAcceptedTerms(event.target.checked);
+    clearFieldError('acceptedTerms');
+  };
+
+  const handleOpenPolicyModal = (tabName) => (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setPolicyModalTab(tabName);
+    setPolicyModalOpen(true);
+  };
+
+  const handleClosePolicyModal = () => {
+    setPolicyModalOpen(false);
+  };
+
+  const handleAcceptPoliciesFromModal = () => {
+    setAcceptedTerms(true);
+    clearFieldError('acceptedTerms');
+    setPolicyModalOpen(false);
+  };
 
   return (
     <Box
@@ -922,6 +955,65 @@ const RegisterPage = () => {
               </Grid>
             </Grid>
 
+            {/* Required Terms & Conditions and Data Privacy Policy agreement */}
+            <Box sx={{ mt: 2.25 }}>
+              <FormControl error={!!fieldErrors.acceptedTerms} component="fieldset" variant="standard">
+                <FormControlLabel
+                  sx={{ alignItems: 'flex-start', mr: 0 }}
+                  control={
+                    <Checkbox
+                      id="register-accept-terms-checkbox"
+                      checked={acceptedTerms}
+                      onChange={handleToggleAcceptTerms}
+                      size="small"
+                      color="primary"
+                      sx={{ pt: 0.25 }}
+                    />
+                  }
+                  label={
+                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.84rem', lineHeight: 1.55 }}>
+                      I have read and agree to the{' '}
+                      <Link
+                        component="button"
+                        type="button"
+                        onClick={handleOpenPolicyModal('terms')}
+                        underline="hover"
+                        sx={{
+                          fontWeight: 700,
+                          color: 'primary.main',
+                          fontSize: 'inherit',
+                          verticalAlign: 'baseline'
+                        }}
+                      >
+                        Terms & Conditions
+                      </Link>{' '}
+                      and{' '}
+                      <Link
+                        component="button"
+                        type="button"
+                        onClick={handleOpenPolicyModal('privacy')}
+                        underline="hover"
+                        sx={{
+                          fontWeight: 700,
+                          color: 'primary.main',
+                          fontSize: 'inherit',
+                          verticalAlign: 'baseline'
+                        }}
+                      >
+                        Privacy Policy
+                      </Link>
+                      .
+                    </Typography>
+                  }
+                />
+                {fieldErrors.acceptedTerms && (
+                  <FormHelperText sx={{ ml: 3.5, mt: 0.25 }}>
+                    {fieldErrors.acceptedTerms}
+                  </FormHelperText>
+                )}
+              </FormControl>
+            </Box>
+
             <Button
               type="submit"
               fullWidth
@@ -930,7 +1022,7 @@ const RegisterPage = () => {
               size="large"
               disabled={loading}
               sx={{
-                mt: 3.5,
+                mt: 2.5,
                 mb: 2,
                 py: { xs: 1.5, sm: 1.6 },
                 borderRadius: 2.5,
@@ -1036,6 +1128,14 @@ const RegisterPage = () => {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <PolicyAgreementModal
+        open={policyModalOpen}
+        initialTab={policyModalTab}
+        alreadyAccepted={acceptedTerms}
+        onClose={handleClosePolicyModal}
+        onAcceptPolicies={handleAcceptPoliciesFromModal}
+      />
     </Box>
   );
 };

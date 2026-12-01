@@ -46,7 +46,7 @@ const OwnerProfitTooltip = ({ active, payload, label, isDark }) => {
 };
 
 const Widget = ({ title, action, children, style = {} }) => (
-  <div className="widget" style={{ ...style, borderTop: '3px solid #f59e0b', background: 'var(--bg-secondary)', borderColor: 'var(--border-light)' }}>
+  <div className="widget" style={{ ...style, background: 'var(--bg-secondary)', borderColor: 'var(--border-light)' }}>
     <div className="widget-header">
       <h3 className="widget-title" style={{ color: 'var(--text-primary)' }}>{title}</h3>
       {action && (
@@ -396,22 +396,6 @@ const OwnerDashboardPage = () => {
             darkBadgeColor="#38bdf8"
             badgeBg="rgba(14, 165, 233, 0.12)"
             badgeBorder="rgba(14, 165, 233, 0.28)"
-          />
-          <StatCard
-            label="Total Inventory Value"
-            value={formatOwnerPeso(totals.rawInventoryValue, totals.inventoryValue)}
-            sub="Estimated Capital"
-            isDark={isDark}
-            accentColor="#10b981"
-            lightValueColor="#047857"
-            darkValueColor="#34d399"
-            hoverLightValueColor="#065f46"
-            hoverDarkValueColor="#6ee7b7"
-            hoverGlow="rgba(16, 185, 129, 0.34)"
-            badgeColor="#047857"
-            darkBadgeColor="#34d399"
-            badgeBg="rgba(16, 185, 129, 0.12)"
-            badgeBorder="rgba(16, 185, 129, 0.28)"
           />
           <StatCard
             label="Total Orders"

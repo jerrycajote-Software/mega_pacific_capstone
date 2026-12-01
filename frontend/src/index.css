@@ -965,7 +965,6 @@ html {
 /* Unified Role-Coded Sidebar, Active Navigation, and Mobile Header Rules */
 :is([data-portal-role="sales"], [data-portal-role="finance"], [data-portal-role="logistic"], [data-portal-role="admin"], [data-portal-role="owner"]) .admin-sidebar {
   border-color: var(--role-sidebar-border);
-  border-top: 3px solid var(--role-accent-strong);
 }
 
 :is([data-portal-role="sales"], [data-portal-role="finance"], [data-portal-role="logistic"], [data-portal-role="admin"], [data-portal-role="owner"]) .sidebar-brand-badge {

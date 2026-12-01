@@ -193,7 +193,7 @@ const getSalesDashboardStats = async (req, res) => {
         items: {
           include: {
             product: {
-              select: { id: true, name: true, type: true, unit: true, isPreOrder: true, stock: true }
+              select: { id: true, name: true, type: true, unit: true, isPreOrder: true }
             }
           }
         }
@@ -204,19 +204,17 @@ const getSalesDashboardStats = async (req, res) => {
       name: item.name,
       type: item.type,
       sold: item.sold,
-      revenue: item.revenueStr,
-      stock: item.stock
+      revenue: item.revenueStr
     }));
 
     if (topProducts.length === 0) {
-      const fallbackProducts = await prisma.product.findMany({ take: 4, orderBy: { stock: "desc" } });
+      const fallbackProducts = await prisma.product.findMany({ take: 4, orderBy: { createdAt: "desc" } });
       fallbackProducts.forEach(p => {
         topProducts.push({
           name: p.name,
           type: p.type,
           sold: 0,
-          revenue: "₱0.00",
-          stock: p.stock
+          revenue: "₱0.00"
         });
       });
     }

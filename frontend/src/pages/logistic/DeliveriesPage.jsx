@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { getStoredAuthToken } from '../../context/AuthContext';
 import LogisticsPaymentProofModal from '../../components/LogisticsPaymentProofModal';
+import ProofImagePreviewModal from '../../components/ProofImagePreviewModal';
 import OrderStatusFilterSelect from '../../components/OrderStatusFilterSelect';
 import { getOrderProofCopy } from '../../utils/orderProofLabels';
 import {
@@ -86,6 +87,13 @@ const DeliveriesPage = () => {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [updating, setUpdating] = useState(false);
   const [actionFeedback, setActionFeedback] = useState(null);
+  const [proofPreviewState, setProofPreviewState] = useState({
+    open: false,
+    imageUrl: '',
+    title: '',
+    subtitle: '',
+    downloadFileName: 'proof-photo.jpg'
+  });
   const [proofModalState, setProofModalState] = useState({
     open: false,
     order: null,
@@ -867,13 +875,28 @@ const DeliveriesPage = () => {
                     flexWrap: 'wrap'
                   }}
                 >
-                  <a href={selectedOrder.paymentProofUrl} target="_blank" rel="noopener noreferrer">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setProofPreviewState({
+                        open: true,
+                        imageUrl: selectedOrder.paymentProofUrl,
+                        title: modalProofCopy.heading,
+                        subtitle: selectedOrder.balanceConfirmedAt
+                          ? `Recorded on ${new Date(selectedOrder.balanceConfirmedAt).toLocaleString('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })} PHT`
+                          : '',
+                        downloadFileName: `MegaPacific_Proof_${String(selectedOrder.id || 'Order').replace('#', '')}.jpg`
+                      })
+                    }
+                    aria-label="View attached proof photo"
+                    style={{ padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', display: 'inline-flex', borderRadius: 8 }}
+                  >
                     <img
                       src={selectedOrder.paymentProofUrl}
                       alt={modalProofCopy.heading}
                       style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 8, border: '1px solid rgba(22,163,74,0.35)' }}
                     />
-                  </a>
+                  </button>
                   <div style={{ fontSize: '0.8rem' }}>
                     <div style={{ fontWeight: 800, color: '#16a34a' }}>{modalProofCopy.heading}</div>
                     {selectedOrder.balanceConfirmedByName && (
@@ -1167,6 +1190,17 @@ const DeliveriesPage = () => {
           handleUpdateStatus(orderId, status, false, proofDataUrl)
         }
         isSubmitting={updating}
+      />
+
+      <ProofImagePreviewModal
+        open={proofPreviewState.open}
+        imageUrl={proofPreviewState.imageUrl}
+        title={proofPreviewState.title}
+        subtitle={proofPreviewState.subtitle}
+        downloadFileName={proofPreviewState.downloadFileName}
+        onClose={() =>
+          setProofPreviewState({ open: false, imageUrl: '', title: '', subtitle: '', downloadFileName: 'proof-photo.jpg' })
+        }
       />
     </div>
   );

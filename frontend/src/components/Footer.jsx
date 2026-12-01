@@ -1,5 +1,6 @@
 import React from 'react';
-import { Box, Container, Grid, Typography, Link, IconButton, Divider } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
+import { Box, Container, Grid, Typography, Link, IconButton, Divider, Stack } from '@mui/material';
 import { openCustomerSupport } from '../utils/supportEvents';
 
 const PayPalBadge = () => (
@@ -88,37 +89,72 @@ const Footer = () => {
             <Typography variant="h6" color="text.primary" gutterBottom>
               Quick Links
             </Typography>
-            <Link href="/dashboard" color="text.secondary" display="block" variant="body2" sx={{ mb: 1, textDecoration: 'none', '&:hover': { color: 'primary.main' } }}>
-              Home
-            </Link>
-            <Link href="/profile" color="text.secondary" display="block" variant="body2" sx={{ mb: 1, textDecoration: 'none', '&:hover': { color: 'primary.main' } }}>
-              My Account
-            </Link>
-            <Link href="/orders" color="text.secondary" display="block" variant="body2" sx={{ mb: 1, textDecoration: 'none', '&:hover': { color: 'primary.main' } }}>
-              Order History
-            </Link>
-            <Typography
-              component="button"
-              onClick={() => openCustomerSupport()}
-              sx={{
-                display: 'block',
-                border: 'none',
-                bgcolor: 'transparent',
-                p: 0,
-                cursor: 'pointer',
-                color: 'text.secondary',
-                fontSize: '0.875rem',
-                fontFamily: 'inherit',
-                mb: 1,
-                textAlign: 'left',
-                '&:hover': { color: 'primary.main' }
-              }}
-            >
-              Customer Support
-            </Typography>
-            <Link href="#" color="text.secondary" display="block" variant="body2" sx={{ mb: 1, textDecoration: 'none', '&:hover': { color: 'primary.main' } }}>
-              Terms & Conditions
-            </Link>
+            <Stack spacing={1} alignItems="flex-start">
+              <Link
+                component={RouterLink}
+                to="/dashboard"
+                color="text.secondary"
+                variant="body2"
+                sx={{ display: 'block', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
+              >
+                Home
+              </Link>
+              <Link
+                component={RouterLink}
+                to="/profile"
+                color="text.secondary"
+                variant="body2"
+                sx={{ display: 'block', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
+              >
+                My Account
+              </Link>
+              <Link
+                component={RouterLink}
+                to="/orders"
+                color="text.secondary"
+                variant="body2"
+                sx={{ display: 'block', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
+              >
+                Order History
+              </Link>
+              <Typography
+                component="button"
+                type="button"
+                onClick={() => openCustomerSupport()}
+                sx={{
+                  display: 'block',
+                  border: 'none',
+                  bgcolor: 'transparent',
+                  p: 0,
+                  cursor: 'pointer',
+                  color: 'text.secondary',
+                  fontSize: '0.875rem',
+                  fontFamily: 'inherit',
+                  textAlign: 'left',
+                  '&:hover': { color: 'primary.main' }
+                }}
+              >
+                Customer Support
+              </Typography>
+              <Link
+                component={RouterLink}
+                to="/terms"
+                color="text.secondary"
+                variant="body2"
+                sx={{ display: 'block', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
+              >
+                Terms & Conditions
+              </Link>
+              <Link
+                component={RouterLink}
+                to="/privacy"
+                color="text.secondary"
+                variant="body2"
+                sx={{ display: 'block', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
+              >
+                Privacy Policy
+              </Link>
+            </Stack>
           </Grid>
 
           <Grid item xs={12} sm={6} md={3}>

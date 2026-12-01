@@ -311,7 +311,7 @@ const PaymentMethodWidget = ({
                 }}
               >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-                  <CustomCashIcon size={18} color="#16a34a" />
+                  
                   <Typography
                     variant="body1"
                     fontWeight={800}

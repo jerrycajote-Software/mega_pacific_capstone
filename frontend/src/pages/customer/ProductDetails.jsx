@@ -6,6 +6,9 @@ import { useAuth } from '../../context/AuthContext';
 import { buildProductOptions, getDefaultOption, isCustomLengthProfile } from './buildProductOptions';
 import AddProductToOrderModal from '../../components/AddProductToOrderModal';
 import Product3DOriginBanner from '../../components/products/Product3DOriginBanner';
+import ProductDimensionsCard from '../../components/products/ProductDimensionsCard';
+import ProductAdditionalItemsCard from '../../components/products/ProductAdditionalItemsCard';
+import ProductLengthAndQuantityCard from '../../components/products/ProductLengthAndQuantityCard';
 import SafeProductDescription from '../../components/products/SafeProductDescription';
 import { isMegaCurvedRoof } from '../../services/roofModelRegistry';
 import {
@@ -27,7 +30,6 @@ import {
   Rating,
   Avatar,
   Paper,
-  Divider,
   CircularProgress,
   Alert,
   Modal,
@@ -40,10 +42,8 @@ import {
 } from '@mui/material';
 import {
   CustomArrowBackIcon as ArrowBackIcon,
-  CustomStraightenIcon as StraightenIcon,
   CustomPaletteIcon as PaletteIcon,
-  CustomEmptyReviewsIcon,
-  CustomInfoIcon
+  CustomEmptyReviewsIcon
 } from '../../components/icons';
 import {
   ROOFING_COLORS,
@@ -421,17 +421,23 @@ const VariantSelector = ({ options, selectedOption, onSelect, selectedColor, coi
   if (!options || options.length === 0) return null;
 
   return (
-    <Box sx={{ mb: 3 }}>
-      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-        Select Option (Thickness)
+    <Box sx={{ mb: 2.5 }}>
+      <Typography variant="subtitle2" fontWeight={800} color="text.primary" sx={{ mb: 1 }}>
+        Select Thickness
       </Typography>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(2, 1fr)' },
+          gap: 1.25,
+        }}
+      >
         {options.map((opt) => {
           const optKey = opt.id !== null ? opt.id : '_base';
           const isSelected = selectedOption?.id === opt.id && selectedOption?.isBaseProduct === opt.isBaseProduct;
           const optThickness = opt.thickness || opt.name;
           const isCoilStockOut = !isCoilInStock(coilInventory, optThickness, selectedColor);
-          const isOutOfStock = opt.status === 'out_of_stock' || opt.stock === 0 || isCoilStockOut;
+          const isOutOfStock = opt.status === 'out_of_stock' || isCoilStockOut;
           const optPriceForLength = Number(opt.price || 0) * (isPerMeter ? numLength : 1);
 
           return (
@@ -440,42 +446,64 @@ const VariantSelector = ({ options, selectedOption, onSelect, selectedColor, coi
               title={isCoilStockOut ? `${opt.name} is out of stock in ${selectedColor} (Coil roll: 0)` : ''}
               arrow
             >
-              <span>
+              <span style={{ display: 'block', width: '100%' }}>
                 <Button
+                  fullWidth
                   variant={isSelected ? 'contained' : 'outlined'}
                   color={isSelected ? 'primary' : 'inherit'}
                   onClick={() => !isOutOfStock && onSelect(opt)}
                   disabled={isOutOfStock}
-                  sx={{ 
-                    borderRadius: 2, 
-                    textTransform: 'none', 
-                    flexDirection: 'column', 
-                    alignItems: 'flex-start',
-                    p: 1.5,
-                    minWidth: 120,
+                  sx={{
+                    height: '100%',
+                    borderRadius: 2.5,
+                    textTransform: 'none',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 1,
+                    px: 1.75,
+                    py: 1.25,
                     bgcolor: isSelected ? 'primary.main' : 'background.paper',
                     borderColor: isSelected ? 'primary.main' : 'divider',
-                    opacity: isCoilStockOut ? 0.45 : 1
+                    opacity: isCoilStockOut ? 0.45 : 1,
                   }}
                 >
-                  <Typography variant="body2" fontWeight="bold">
-                    {opt.name}
-                  </Typography>
-                  <Typography variant="caption" sx={{ fontWeight: 'bold' }}>
+                  <Box sx={{ textAlign: 'left', minWidth: 0 }}>
+                    <Typography variant="body2" fontWeight={800} sx={{ lineHeight: 1.25 }}>
+                      {opt.name}
+                    </Typography>
+                    {isCoilStockOut ? (
+                      <Typography variant="caption" color="error" sx={{ fontWeight: 700, fontSize: '0.68rem', display: 'block' }}>
+                        Out of Stock
+                      </Typography>
+                    ) : isOutOfStock ? (
+                      <Typography variant="caption" color="error" sx={{ display: 'block' }}>
+                        Out of Stock
+                      </Typography>
+                    ) : (
+                      isPerMeter &&
+                      numLength !== 1 && (
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            color: isSelected ? 'rgba(255,255,255,0.82)' : 'text.secondary',
+                            fontSize: '0.7rem',
+                            display: 'block',
+                          }}
+                        >
+                          ₱{Number(opt.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/m
+                        </Typography>
+                      )
+                    )}
+                  </Box>
+
+                  <Typography
+                    variant="body2"
+                    fontWeight={800}
+                    sx={{ fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}
+                  >
                     ₱{optPriceForLength.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Typography>
-                  {isPerMeter && numLength !== 1 && (
-                    <Typography variant="caption" sx={{ color: isSelected ? 'rgba(255,255,255,0.85)' : 'text.secondary', fontSize: '0.65rem' }}>
-                      (₱{Number(opt.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/m)
-                    </Typography>
-                  )}
-                  {isCoilStockOut ? (
-                    <Typography variant="caption" color="error" sx={{ fontWeight: 700, fontSize: '0.68rem' }}>
-                      Out of Stock ({selectedColor})
-                    </Typography>
-                  ) : isOutOfStock ? (
-                    <Typography variant="caption" color="error">Out of Stock</Typography>
-                  ) : null}
                 </Button>
               </span>
             </Tooltip>
@@ -845,7 +873,6 @@ const ProductDetails = () => {
     return urls.filter((url) => typeof url === 'string' && url.trim().length > 0);
   }, [product]);
   const hasOptions = productOptions.length > 0;
-  const isPreOrder = product?.isPreOrder ?? true;
   const isCustomLengthEligible = isCustomLengthProfile(product?.type);
   const isPerMeter = isCustomLengthEligible && (product?.unit === 'per meter' || !product?.unit || product?.unit?.toLowerCase().includes('meter'));
   const numLength = isPerMeter ? Math.max(MIN_PREORDER_LENGTH_METERS, Math.min(MAX_PREORDER_LENGTH_METERS, parseFloat(customLength) || 1.0)) : 1.0;
@@ -869,7 +896,7 @@ const ProductDetails = () => {
   const totalCalculatedPrice = activePrice * numLength * (parseInt(quantity, 10) || 1);
   const totalOrigCalculatedPrice = activeOrigPrice * numLength * (parseInt(quantity, 10) || 1);
   const totalSavings = (totalOrigCalculatedPrice - totalCalculatedPrice) > 0 ? (totalOrigCalculatedPrice - totalCalculatedPrice) : 0;
-  const activeStock = selectedOption?.stock ?? product?.stock ?? 9999;
+  const maxOrderQuantity = 99999;
 
   const handleOptionSelect = (opt) => {
     setSelectedOption(opt);
@@ -927,8 +954,7 @@ const ProductDetails = () => {
     if (isSameOrderItem(currentPrimaryItem, newItem)) {
       setQuantity((prevQty) => {
         const baseQty = Math.max(0, parseInt(prevQty, 10) || 0);
-        const combinedQty = baseQty + incomingQty;
-        return !isPreOrder && activeStock > 0 ? Math.min(activeStock, combinedQty) : combinedQty;
+        return Math.min(maxOrderQuantity, baseQty + incomingQty);
       });
       return;
     }
@@ -989,7 +1015,7 @@ const ProductDetails = () => {
   };
 
   const handleIncrease = () => {
-    if (activeStock > 0 && quantity < activeStock) {
+    if (quantity < maxOrderQuantity) {
       setQuantity(q => q + 1);
     }
   };
@@ -1002,10 +1028,8 @@ const ProductDetails = () => {
     }
     const num = parseInt(val, 10);
     if (!isNaN(num)) {
-      if (activeStock === 0) {
-        setQuantity(0);
-      } else if (num > activeStock) {
-        setQuantity(activeStock);
+      if (num > maxOrderQuantity) {
+        setQuantity(maxOrderQuantity);
       } else {
         setQuantity(num);
       }
@@ -1014,7 +1038,7 @@ const ProductDetails = () => {
 
   const handleQuantityBlur = () => {
     if (quantity === '' || quantity < 1) {
-      setQuantity(activeStock === 0 ? 0 : 1);
+      setQuantity(1);
     }
   };
 
@@ -1039,7 +1063,7 @@ const ProductDetails = () => {
 
   const currentThickness = selectedOption?.thickness || selectedOption?.name || product?.thickness || '0.35mm';
   const isCurrentCoilInStock = isCoilInStock(coilInventory, currentThickness, selectedColor);
-  const canBuy = (isPreOrder ? isCurrentCoilInStock : activeStock > 0) && (!hasOptions || selectedOption !== null) && isCurrentCoilInStock;
+  const canBuy = isCurrentCoilInStock && (!hasOptions || selectedOption !== null);
 
   return (
     <Container maxWidth="lg" sx={{ animation: 'fadeIn 0.5s ease-in-out', pb: { xs: 12, md: 10 }, pt: { xs: 2, md: 4 }, px: { xs: 2, sm: 3, md: 4 } }}>
@@ -1058,52 +1082,90 @@ const ProductDetails = () => {
         />
       )}
 
-      <Box 
-        sx={{ 
+      <Box
+        sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-          gap: { xs: 4, md: 6, lg: 7 },
+          gap: { xs: 4, md: 5, lg: 6 },
           alignItems: 'start',
-          mb: { xs: 4, md: 8 },
-          width: '100%'
+          mb: { xs: 4, md: 7 },
+          width: '100%',
         }}
       >
-        <Box sx={{ position: 'relative', width: '100%', minWidth: 0 }}>
-          {product.type && (
-            <Chip 
-              label={product.type} 
-              sx={{ 
-                position: 'absolute', 
-                top: 16, 
-                left: 16, 
-                zIndex: 2, 
-                fontWeight: 700, 
-                bgcolor: 'rgba(255,255,255,0.92)',
-                backdropFilter: 'blur(6px)',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.08)'
-              }} 
-            />
-          )}
-          <ImageGallery images={productImages} productName={product.name} videoUrl={product.videoUrl} />
-        </Box>
+        <Stack spacing={2.5} sx={{ width: '100%', minWidth: 0 }}>
+          <Box sx={{ position: 'relative', width: '100%', minWidth: 0 }}>
+            {product.type && (
+              <Chip
+                label={product.type}
+                sx={{
+                  position: 'absolute',
+                  top: 16,
+                  left: 16,
+                  zIndex: 2,
+                  fontWeight: 700,
+                  bgcolor: 'rgba(255,255,255,0.92)',
+                  backdropFilter: 'blur(6px)',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                }}
+              />
+            )}
+            <ImageGallery images={productImages} productName={product.name} videoUrl={product.videoUrl} />
+          </Box>
+
+          <ProductDimensionsCard
+            product={product}
+            defaultExplanations={DEFAULT_SPEC_EXPLANATIONS}
+          />
+
+          <ProductAdditionalItemsCard
+            additionalItems={additionalItems}
+            totalCalculatedPrice={totalCalculatedPrice}
+            onOpenAddProductModal={() => setIsAddProductModalOpen(true)}
+            onRemoveAdditionalProduct={handleRemoveAdditionalProduct}
+          />
+        </Stack>
 
         <Box sx={{ width: '100%', minWidth: 0 }}>
-          <Typography variant="h3" component="h1" fontWeight="bold" gutterBottom color="text.primary" sx={{ fontSize: { xs: '1.4rem', sm: '2rem', md: '2.5rem' }, lineHeight: 1.25 }}>
+          <Typography
+            variant="h3"
+            component="h1"
+            fontWeight="bold"
+            color="text.primary"
+            sx={{ fontSize: { xs: '1.4rem', sm: '1.9rem', md: '2.25rem' }, lineHeight: 1.2, mb: 1.25 }}
+          >
             {product.name}
           </Typography>
 
-          <Stack direction="row" spacing={1} alignItems="center" mb={2}>
-            <Rating value={product.averageRating || 0} precision={0.1} readOnly size="small" />
-            <Typography variant="subtitle2" fontWeight="bold">
-              {product.averageRating ? Number(product.averageRating).toFixed(1) : '0.0'}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              ({product.reviewCount || 0} reviews)
-            </Typography>
-          </Stack>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 1.25,
+              mb: 2,
+            }}
+          >
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Rating value={product.averageRating || 0} precision={0.1} readOnly size="small" />
+              <Typography variant="subtitle2" fontWeight="bold">
+                {product.averageRating ? Number(product.averageRating).toFixed(1) : '0.0'}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                ({product.reviewCount || 0} reviews)
+              </Typography>
+            </Stack>
 
-          <Box sx={{ mb: 3 }}>
-            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.5, flexWrap: 'wrap' }}>
+            <Chip
+              label={isCurrentCoilInStock ? 'Pre-Order Available • Made to Order' : 'Out of Coil Stock'}
+              color={isCurrentCoilInStock ? 'success' : 'error'}
+              size="small"
+              sx={{ fontWeight: 700 }}
+            />
+          </Box>
+
+          <Box sx={{ mb: 2.25 }}>
+            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.25, flexWrap: 'wrap' }}>
               <Typography variant="h4" fontWeight="900" sx={{ color: '#16a34a' }}>
                 ₱{displayedUnitPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Typography>
@@ -1122,20 +1184,24 @@ const ProductDetails = () => {
                     fontWeight: 400,
                     bgcolor: '#dc2626',
                     color: '#ffffff',
-                    fontSize: '0.82rem',
-                    height: 24,
-                    boxShadow: '0 2px 8px rgba(220,38,38,0.3)'
+                    fontSize: '0.78rem',
+                    height: 22,
+                    boxShadow: '0 2px 8px rgba(220,38,38,0.25)',
                   }}
                 />
               )}
               {selectedOption && (
-                <Typography variant="subtitle1" color="text.secondary">
+                <Typography variant="body2" color="text.secondary" fontWeight={600}>
                   — {selectedOption.name}
                   {isPerMeter && ` (${numLength}m cut)`}
                   {selectedOption.color && ` (${selectedOption.color})`}
                 </Typography>
               )}
-              {!hasOptions && <Typography variant="subtitle1" color="text.secondary">/ {isPerMeter ? `${numLength}m sheet` : product.unit}</Typography>}
+              {!hasOptions && (
+                <Typography variant="body2" color="text.secondary">
+                  / {isPerMeter ? `${numLength}m sheet` : product.unit}
+                </Typography>
+              )}
               {isPerMeter && numLength !== 1 && (
                 <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, fontSize: '0.75rem' }}>
                   (₱{activePrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/m)
@@ -1144,590 +1210,222 @@ const ProductDetails = () => {
             </Box>
             {hasDiscount && (
               <Typography variant="caption" sx={{ color: '#16a34a', fontWeight: 700, mt: 0.5, display: 'block' }}>
-                Save ₱{displayedUnitSavings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} per {isPerMeter ? `${numLength}m sheet` : 'unit'} with automatic {activeDiscountPct}% discount on every quantity!
+                Save ₱{displayedUnitSavings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} per {isPerMeter ? `${numLength}m sheet` : 'unit'} with automatic {activeDiscountPct}% discount!
               </Typography>
             )}
           </Box>
 
-          <Typography variant="body1" color="text.secondary" mb={3} sx={{ cursor: 'pointer', '&:hover': { color: 'primary.main' }, lineHeight: 1.6 }} onClick={() => longDescRef.current?.scrollIntoView({ behavior: 'smooth' })}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            mb={2.5}
+            sx={{ cursor: 'pointer', '&:hover': { color: 'primary.main' }, lineHeight: 1.55 }}
+            onClick={() => longDescRef.current?.scrollIntoView({ behavior: 'smooth' })}
+          >
             {extractShortDesc(product.description)}
           </Typography>
 
-            {(product.effectiveWidth || product.nominalWidth || product.ribHeight) && (
-              <Box sx={{ mb: 3, p: 2, borderRadius: 3, bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}>
-                <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.5, mb: 1.5 }}>
-                  <StraightenIcon sx={{ fontSize: 15 }} /> Profile Dimensions & Specifications
-                </Typography>
-                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1.5 }}>
-                  {product.effectiveWidth && (
-                    <Tooltip
-                      arrow
-                      placement="top"
-                      title={
-                        <Box sx={{ p: 0.5, maxWidth: 260 }}>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#ffffff', mb: 0.5 }}>
-                            Effective Width
-                          </Typography>
-                          <Typography variant="caption" sx={{ fontSize: '0.75rem', lineHeight: 1.45, color: 'rgba(255,255,255,0.92)', display: 'block' }}>
-                            {product.effectiveWidthDesc || DEFAULT_SPEC_EXPLANATIONS.effectiveWidth}
-                          </Typography>
-                        </Box>
-                      }
-                    >
-                      <Box
-                        sx={{
-                          p: 1.25,
-                          borderRadius: 2,
-                          bgcolor: 'background.paper',
-                          border: '1px solid',
-                          borderColor: 'divider',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s ease',
-                          '&:hover': {
-                            borderColor: 'primary.main',
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.06)'
-                          }
-                        }}
-                      >
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 0.5,
-                            fontWeight: 600,
-                            lineHeight: 1.2
-                          }}
-                        >
-                          Effective Width
-                          <CustomInfoIcon size={13} color="var(--primary-color, #16a34a)" style={{ opacity: 0.8 }} />
-                        </Typography>
-                        <Typography variant="body2" fontWeight="bold" sx={{ mt: 0.5 }}>
-                          {parseFloat(product.effectiveWidth) > 10 ? `${product.effectiveWidth} mm` : `${product.effectiveWidth} m`}
-                        </Typography>
-                      </Box>
-                    </Tooltip>
-                  )}
-                  {product.nominalWidth && (
-                    <Tooltip
-                      arrow
-                      placement="top"
-                      title={
-                        <Box sx={{ p: 0.5, maxWidth: 260 }}>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#ffffff', mb: 0.5 }}>
-                            Nominal Width
-                          </Typography>
-                          <Typography variant="caption" sx={{ fontSize: '0.75rem', lineHeight: 1.45, color: 'rgba(255,255,255,0.92)', display: 'block' }}>
-                            {product.nominalWidthDesc || DEFAULT_SPEC_EXPLANATIONS.nominalWidth}
-                          </Typography>
-                        </Box>
-                      }
-                    >
-                      <Box
-                        sx={{
-                          p: 1.25,
-                          borderRadius: 2,
-                          bgcolor: 'background.paper',
-                          border: '1px solid',
-                          borderColor: 'divider',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s ease',
-                          '&:hover': {
-                            borderColor: 'primary.main',
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.06)'
-                          }
-                        }}
-                      >
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 0.5,
-                            fontWeight: 600,
-                            lineHeight: 1.2
-                          }}
-                        >
-                          Nominal Width
-                          <CustomInfoIcon size={13} color="var(--primary-color, #16a34a)" style={{ opacity: 0.8 }} />
-                        </Typography>
-                        <Typography variant="body2" fontWeight="bold" sx={{ mt: 0.5 }}>
-                          {parseFloat(product.nominalWidth) > 10 ? `${product.nominalWidth} mm` : `${product.nominalWidth} m`}
-                        </Typography>
-                      </Box>
-                    </Tooltip>
-                  )}
-                  {product.ribHeight && (
-                    <Tooltip
-                      arrow
-                      placement="top"
-                      title={
-                        <Box sx={{ p: 0.5, maxWidth: 260 }}>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#ffffff', mb: 0.5 }}>
-                            Rib Height
-                          </Typography>
-                          <Typography variant="caption" sx={{ fontSize: '0.75rem', lineHeight: 1.45, color: 'rgba(255,255,255,0.92)', display: 'block' }}>
-                            {product.ribHeightDesc || DEFAULT_SPEC_EXPLANATIONS.ribHeight}
-                          </Typography>
-                        </Box>
-                      }
-                    >
-                      <Box
-                        sx={{
-                          p: 1.25,
-                          borderRadius: 2,
-                          bgcolor: 'background.paper',
-                          border: '1px solid',
-                          borderColor: 'divider',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s ease',
-                          '&:hover': {
-                            borderColor: 'primary.main',
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.06)'
-                          }
-                        }}
-                      >
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 0.5,
-                            fontWeight: 600,
-                            lineHeight: 1.2
-                          }}
-                        >
-                          Rib Height
-                          <CustomInfoIcon size={13} color="var(--primary-color, #16a34a)" style={{ opacity: 0.8 }} />
-                        </Typography>
-                        <Typography variant="body2" fontWeight="bold" sx={{ mt: 0.5 }}>
-                          {product.ribHeight} mm
-                        </Typography>
-                      </Box>
-                    </Tooltip>
-                  )}
-                </Box>
-              </Box>
-            )}
+          <VariantSelector
+            options={productOptions}
+            selectedOption={selectedOption}
+            onSelect={handleOptionSelect}
+            selectedColor={selectedColor}
+            coilInventory={coilInventory}
+            numLength={numLength}
+            isPerMeter={isPerMeter}
+          />
 
-            <VariantSelector
-              options={productOptions}
-              selectedOption={selectedOption}
-              onSelect={handleOptionSelect}
-              selectedColor={selectedColor}
-              coilInventory={coilInventory}
-              numLength={numLength}
-              isPerMeter={isPerMeter}
-            />
-
-            <Box sx={{ mb: 3 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                <Typography variant="subtitle2" fontWeight="bold" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <PaletteIcon sx={{ fontSize: 16, color: 'primary.main' }} />
-                  Choose Color Finish: <span style={{ color: 'var(--text-primary)', marginLeft: 4 }}>{selectedColor}</span>
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {availableColorsList.length} {availableColorsList.length === 1 ? 'Coil Color' : 'Coil Colors'}
-                </Typography>
-              </Box>
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                {availableColorsList.map((colorName) => {
-                  const hex = getColorHex(colorName);
-                  const isColorSelected = selectedColor === colorName;
-                  const inStock = isCoilInStock(coilInventory, currentThickness, colorName);
-
-                  return (
-                    <Tooltip 
-                      key={colorName} 
-                      title={inStock ? colorName : `${colorName} (Out of Stock for ${currentThickness})`}
-                      arrow
-                    >
-                      <Box
-                        onClick={() => {
-                          if (inStock) {
-                            setSelectedColor(colorName);
-                          }
-                        }}
-                        sx={{
-                          width: 32,
-                          height: 32,
-                          borderRadius: '50%',
-                          bgcolor: hex,
-                          border: isColorSelected ? '3px solid #2563eb' : '2px solid rgba(0,0,0,0.15)',
-                          boxShadow: isColorSelected ? '0 0 0 2px rgba(37,99,235,0.4), 0 2px 6px rgba(0,0,0,0.2)' : 'none',
-                          cursor: inStock ? 'pointer' : 'not-allowed',
-                          opacity: inStock ? 1 : 0.28,
-                          position: 'relative',
-                          overflow: 'hidden',
-                          transition: 'all 0.18s ease',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          filter: inStock ? 'none' : 'grayscale(50%)',
-                          '&:hover': {
-                            transform: inStock ? 'scale(1.12)' : 'none'
-                          }
-                        }}
-                      >
-                        {!inStock && (
-                          <Box
-                            sx={{
-                              position: 'absolute',
-                              width: '140%',
-                              height: '2.5px',
-                              bgcolor: '#ef4444',
-                              transform: 'rotate(-45deg)',
-                              boxShadow: '0 0 2px rgba(0,0,0,0.6)'
-                            }}
-                          />
-                        )}
-                        {isColorSelected && inStock && (
-                          <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#ffffff', boxShadow: '0 1px 2px rgba(0,0,0,0.5)' }} />
-                        )}
-                      </Box>
-                    </Tooltip>
-                  );
-                })}
-              </Box>
-            </Box>
-
-            {isPerMeter && (
-              <Box sx={{ mb: 3, p: 2, borderRadius: 3, bgcolor: 'background.default', border: '1px solid', borderColor: 'divider' }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                  <Typography variant="subtitle2" fontWeight="bold">
-                    Custom Cut Length (Meters)
-                  </Typography>
-                  <Chip
-                    label="Max Limit: 21.0m"
-                    size="small"
-                    color="primary"
-                    variant="outlined"
-                    sx={{ fontWeight: 'bold', fontSize: '0.72rem' }}
-                  />
-                </Box>
-
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1.5 }}>
-                  <Box
-                    component="input"
-                    type="number"
-                    step="0.1"
-                    min="0.5"
-                    max="21.0"
-                    value={customLength}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (val === '') setCustomLength('');
-                      else {
-                        const num = parseFloat(val);
-                        if (!isNaN(num)) setCustomLength(Math.min(21.0, Math.max(0.5, num)));
-                      }
-                    }}
-                    onBlur={() => {
-                      if (!customLength || parseFloat(customLength) < 0.5) setCustomLength(0.5);
-                    }}
-                    sx={{
-                      width: 100,
-                      py: 1,
-                      px: 1.5,
-                      borderRadius: 2,
-                      border: '1px solid',
-                      borderColor: 'divider',
-                      bgcolor: 'background.paper',
-                      color: 'text.primary',
-                      fontWeight: 'bold',
-                      fontSize: '1rem',
-                      textAlign: 'center',
-                      outline: 'none'
-                    }}
-                  />
-                  <Typography variant="body2" color="text.secondary">
-                    meters per sheet ({((parseFloat(customLength) || 1) * 3.28084).toFixed(1)} feet)
-                  </Typography>
-                </Box>
-
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                  {[1.0, 2.0, 3.0, 3.8, 4.2, 4.8, 6.0, 8.0, 10.0, 12.0, 18.0, 21.0].map((len) => (
-                    <Button
-                      key={len}
-                      size="small"
-                      variant={parseFloat(customLength) === len ? 'contained' : 'outlined'}
-                      onClick={() => setCustomLength(len)}
-                      sx={{ py: 0.3, px: 1, minWidth: 46, fontSize: '0.75rem', borderRadius: 1.5 }}
-                    >
-                      {len}m
-                    </Button>
-                  ))}
-                </Box>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-                  💡 3D Visualizer House Presets: 3.8m (Starter House 6×6m • 16 sheets), 4.2m (2-Storey 8×6m • 18 sheets), 4.8m (Single-Storey 8×8m • 20 sheets), 6.0m (Larger 2-Storey 10×6m • 20 sheets).
-                </Typography>
-              </Box>
-            )}
-
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-              <Typography variant="subtitle2" fontWeight="bold">Availability</Typography>
-              {isPreOrder ? (
-                <Chip 
-                  label="Pre-Order Available • Made to Order" 
-                  color="success" 
-                  size="small" 
-                  sx={{ fontWeight: 'bold' }} 
-                />
-              ) : (
-                <Chip 
-                  label={`${activeStock} units`} 
-                  color={activeStock > 10 ? 'success' : activeStock > 0 ? 'warning' : 'error'} 
-                  size="small" 
-                  sx={{ fontWeight: 'bold' }} 
-                />
-              )}
-            </Box>
-
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-              <Typography variant="subtitle2" fontWeight="bold">
-                {isPerMeter ? 'Quantity of Sheets' : 'Quantity'}
+          <Box sx={{ mb: 2.5 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+              <Typography variant="subtitle2" fontWeight={800} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                <PaletteIcon sx={{ fontSize: 16, color: 'primary.main' }} />
+                Choose Color Finish: <span style={{ color: 'var(--text-primary)', marginLeft: 4 }}>{selectedColor}</span>
               </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
-                <IconButton onClick={handleDecrease} disabled={quantity <= 1} size="small"><i className="fi fi-rr-minus" style={{ fontSize: '12px' }}></i></IconButton>
-                <Box 
-                  component="input"
-                  type="number"
-                  value={quantity}
-                  onChange={handleQuantityChange}
-                  onBlur={handleQuantityBlur}
-                  sx={{ 
-                    width: 48,
-                    textAlign: 'center', 
-                    fontWeight: 'bold',
-                    fontSize: '1rem',
-                    color: 'text.primary',
-                    border: 'none',
-                    outline: 'none',
-                    bgcolor: 'transparent',
-                    fontFamily: 'inherit',
-                    MozAppearance: 'textfield',
-                    '&::-webkit-outer-spin-button, &::-webkit-inner-spin-button': {
-                      WebkitAppearance: 'none',
-                      margin: 0
-                    }
-                  }} 
-                />
-                <IconButton onClick={handleIncrease} size="small"><i className="fi fi-rr-plus" style={{ fontSize: '12px' }}></i></IconButton>
-              </Box>
+              <Typography variant="caption" color="text.secondary">
+                {availableColorsList.length} {availableColorsList.length === 1 ? 'Coil Color' : 'Coil Colors'}
+              </Typography>
             </Box>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+              {availableColorsList.map((colorName) => {
+                const hex = getColorHex(colorName);
+                const isColorSelected = selectedColor === colorName;
+                const inStock = isCoilInStock(coilInventory, currentThickness, colorName);
 
-            <Divider sx={{ mb: 3 }} />
+                return (
+                  <Tooltip
+                    key={colorName}
+                    title={inStock ? colorName : `${colorName} (Out of Stock for ${currentThickness})`}
+                    arrow
+                  >
+                    <Box
+                      onClick={() => {
+                        if (inStock) {
+                          setSelectedColor(colorName);
+                        }
+                      }}
+                      sx={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: '50%',
+                        bgcolor: hex,
+                        border: isColorSelected ? '3px solid #2563eb' : '2px solid rgba(0,0,0,0.15)',
+                        boxShadow: isColorSelected ? '0 0 0 2px rgba(37,99,235,0.4), 0 2px 6px rgba(0,0,0,0.2)' : 'none',
+                        cursor: inStock ? 'pointer' : 'not-allowed',
+                        opacity: inStock ? 1 : 0.28,
+                        position: 'relative',
+                        overflow: 'hidden',
+                        transition: 'all 0.18s ease',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        filter: inStock ? 'none' : 'grayscale(50%)',
+                        '&:hover': {
+                          transform: inStock ? 'scale(1.12)' : 'none',
+                        },
+                      }}
+                    >
+                      {!inStock && (
+                        <Box
+                          sx={{
+                            position: 'absolute',
+                            width: '140%',
+                            height: '2.5px',
+                            bgcolor: '#ef4444',
+                            transform: 'rotate(-45deg)',
+                            boxShadow: '0 0 2px rgba(0,0,0,0.6)',
+                          }}
+                        />
+                      )}
+                      {isColorSelected && inStock && (
+                        <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#ffffff', boxShadow: '0 1px 2px rgba(0,0,0,0.5)' }} />
+                      )}
+                    </Box>
+                  </Tooltip>
+                );
+              })}
+            </Box>
+          </Box>
 
-            {!isCurrentCoilInStock && (
-              <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2.5, fontWeight: 700 }}>
-                Out of Stock: The {selectedColor} color finish is currently out of stock for {currentThickness} coil roll inventory. Please select another thickness or color.
-              </Alert>
-            )}
+          <ProductLengthAndQuantityCard
+            isPerMeter={isPerMeter}
+            customLength={customLength}
+            onChangeCustomLength={setCustomLength}
+            quantity={quantity}
+            onDecreaseQuantity={handleDecrease}
+            onIncreaseQuantity={handleIncrease}
+            onQuantityInputChange={handleQuantityChange}
+            onQuantityInputBlur={handleQuantityBlur}
+          />
 
-            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, gap: 2 }}>
+          {!isCurrentCoilInStock && (
+            <Alert severity="error" sx={{ mb: 2, borderRadius: 2.5, fontWeight: 700 }}>
+              Out of Stock: The {selectedColor} color finish is currently out of stock for {currentThickness}. Please select another thickness or color.
+            </Alert>
+          )}
+
+          <Paper
+            elevation={0}
+            sx={{
+              p: 2.25,
+              borderRadius: 3,
+              border: '1px solid',
+              borderColor: 'divider',
+              bgcolor: 'background.paper',
+            }}
+          >
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'baseline',
+                flexWrap: 'wrap',
+                gap: 1,
+                mb: 2,
+              }}
+            >
               <Box>
-                <Typography variant="caption" color="text.secondary" fontWeight="bold">
+                <Typography variant="body2" fontWeight={800} color="text.primary">
                   Total Order Price ({isPerMeter ? `${numLength}m × ` : ''}{quantity} {quantity === 1 ? (isPerMeter ? 'sheet' : 'pc') : (isPerMeter ? 'sheets' : 'pcs')})
                 </Typography>
-                <Typography variant="h5" fontWeight="900" sx={{ color: '#16a34a', fontSize: { xs: '1.3rem', sm: '1.5rem' } }}>
-                  ₱{totalCalculatedPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </Typography>
                 {hasDiscount && (
-                  <Typography variant="caption" sx={{ color: '#dc2626', fontWeight: 700, display: 'block' }}>
+                  <Typography variant="caption" sx={{ color: '#dc2626', fontWeight: 700, display: 'block', mt: 0.25 }}>
                     Total Saved: ₱{totalSavings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({activeDiscountPct}% OFF)
                   </Typography>
                 )}
               </Box>
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center" sx={{ width: { xs: '100%', sm: 'auto' } }}>
-                <Tooltip title={viewer3DContext.tooltipText}>
-                  <span>
-                    <Button
-                      variant="outlined"
-                      color="primary"
-                      size="large"
-                      onClick={handleOpen3DExperience}
-                      sx={{
-                        width: { xs: '100%', sm: 'auto' },
-                        minHeight: 48,
-                        borderRadius: 2.5,
-                        py: 1.4,
-                        px: { xs: 2.5, sm: 3.5 },
-                        fontWeight: 800,
-                        fontSize: '0.95rem',
-                        textTransform: 'none',
-                        borderWidth: 2,
-                        opacity: !is3DSupported ? 0.85 : 1,
-                        '&:hover': {
-                          borderWidth: 2,
-                          bgcolor: 'primary.50',
-                        },
-                      }}
-                    >
-                      {viewer3DContext.buttonLabel}
-                    </Button>
-                  </span>
-                </Tooltip>
-                <Button 
-                  variant="contained" 
-                  color="primary" 
-                  size="large"
-                  onClick={handleProceedToCheckout}
-                  disabled={!canBuy}
-                  sx={{ 
-                    width: { xs: '100%', sm: 'auto' },
-                    minHeight: 48, 
-                    borderRadius: 2.5, 
-                    py: 1.4, 
-                    px: { xs: 3, sm: 5 }, 
-                    fontWeight: 800,
-                    fontSize: '1rem',
-                    textTransform: 'none',
-                    boxShadow: '0 8px 24px rgba(30, 58, 138, 0.3)',
-                    '&:hover': {
-                      boxShadow: '0 12px 28px rgba(30, 58, 138, 0.45)',
-                      transform: 'translateY(-1px)'
-                    }
-                  }}
-                >
-                  {additionalItems.length > 0 ? `Pre-Order All Items (${1 + additionalItems.length})` : 'Pre-Order Now'}
-                </Button>
-              </Stack>
-            </Box>
-          </Box>
-        </Box>
 
-      <Box sx={{ mt: 5 }}>
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 2.5, sm: 3 },
-            borderRadius: 4,
-            border: '1px solid',
-            borderColor: additionalItems.length > 0 ? 'primary.light' : 'divider',
-            bgcolor: 'background.paper',
-            boxShadow: '0 4px 20px -8px rgba(0,0,0,0.04)'
-          }}
-        >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexWrap: 'wrap', gap: 1.5, mb: additionalItems.length > 0 ? 2 : 0 }}>
-            <Box>
-              <Typography variant="h6" fontWeight={800} sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-              
-                Need to add another product to this order?
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                You can combine other roofing profiles into a single manufacturing order.
+              <Typography variant="h4" fontWeight={900} sx={{ color: '#16a34a', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>
+                ₱{totalCalculatedPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Typography>
             </Box>
 
-            <Button
-              variant="outlined"
-              color="primary"
-              onClick={() => setIsAddProductModalOpen(true)}
-              
+            <Box
               sx={{
-                borderRadius: 2.5,
-                fontWeight: 800,
-                fontSize: '0.82rem',
-                textTransform: 'none',
-                px: 2.5,
-                py: 0.9,
-                borderStyle: 'dashed',
-                borderWidth: '1.5px',
-                bgcolor: 'rgba(30, 58, 138, 0.04)',
-                '&:hover': {
-                  borderStyle: 'solid',
-                  bgcolor: 'rgba(30, 58, 138, 0.1)'
-                }
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+                gap: 1.5,
+                alignItems: 'stretch',
               }}
             >
-              Add Another Product
-            </Button>
-          </Box>
-
-          {additionalItems.length > 0 && (
-            <Box sx={{ mt: 2.5, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-              <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 1.5 }}>
-                Additional Products in this Order ({additionalItems.length}):
-              </Typography>
-
-              <Stack spacing={1.5}>
-                {additionalItems.map((item, idx) => (
-                  <Paper
-                    key={item.orderItemId || idx}
+              <Tooltip title={viewer3DContext.tooltipText}>
+                <span style={{ display: 'block', width: '100%' }}>
+                  <Button
+                    fullWidth
                     variant="outlined"
+                    color="primary"
+                    size="large"
+                    onClick={handleOpen3DExperience}
                     sx={{
-                      p: 1.75,
-                      borderRadius: 3,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      flexWrap: 'wrap',
-                      gap: 1.5,
-                      bgcolor: 'grey.50'
+                      height: '100%',
+                      minHeight: 48,
+                      borderRadius: 2.5,
+                      py: 1.35,
+                      px: 2.5,
+                      fontWeight: 800,
+                      fontSize: '0.95rem',
+                      textTransform: 'none',
+                      whiteSpace: 'nowrap',
+                      borderWidth: 2,
+                      opacity: !is3DSupported ? 0.85 : 1,
+                      '&:hover': {
+                        borderWidth: 2,
+                        bgcolor: 'primary.50',
+                      },
                     }}
                   >
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <Box
-                        sx={{
-                          width: 44,
-                          height: 44,
-                          borderRadius: 2,
-                          bgcolor: '#fff',
-                          border: '1px solid #e2e8f0',
-                          overflow: 'hidden',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0
-                        }}
-                      >
-                        {item.product?.imageUrls?.[0] || item.product?.imageUrl ? (
-                          <Box component="img" src={item.product?.imageUrls?.[0] || item.product?.imageUrl} alt={item.product?.name} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                        ) : (
-                          <i className="fi fi-rr-box" style={{ fontSize: 18, color: '#94a3b8' }} />
-                        )}
-                      </Box>
-                      <Box>
-                        <Typography variant="body2" fontWeight={800} sx={{ color: 'text.primary' }}>
-                          {item.product?.name || item.name}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {item.thickness} • {item.color || 'Standard finish'} {item.customLength ? `• ${item.customLength}m` : ''} • Qty: {item.quantity}
-                        </Typography>
-                      </Box>
-                    </Box>
+                    {viewer3DContext.buttonLabel}
+                  </Button>
+                </span>
+              </Tooltip>
 
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <Typography variant="body2" fontWeight={800} sx={{ color: '#16a34a' }}>
-                        ₱{item.total?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </Typography>
-                      <IconButton
-                        size="small"
-                        onClick={() => handleRemoveAdditionalProduct(idx)}
-                        sx={{ color: 'error.main', bgcolor: 'rgba(239, 68, 68, 0.08)', '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.16)' } }}
-                        title="Remove product"
-                      >
-                        <i className="fi fi-rr-trash" style={{ fontSize: 13 }} />
-                      </IconButton>
-                    </Box>
-                  </Paper>
-                ))}
-              </Stack>
-
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2.5, pt: 1.5, borderTop: '1px dashed', borderColor: 'divider' }}>
-                <Typography variant="body2" color="text.secondary">
-                  Combined Order Total ({1 + additionalItems.length} products):
-                </Typography>
-                <Typography variant="subtitle1" fontWeight={900} sx={{ color: '#16a34a' }}>
-                  ₱{(totalCalculatedPrice + additionalItems.reduce((acc, itm) => acc + (itm.total || 0), 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </Typography>
-              </Box>
+              <Button
+                fullWidth
+                variant="contained"
+                color="primary"
+                size="large"
+                onClick={handleProceedToCheckout}
+                disabled={!canBuy}
+                sx={{
+                  minHeight: 48,
+                  borderRadius: 2.5,
+                  py: 1.35,
+                  px: 2.5,
+                  fontWeight: 800,
+                  fontSize: '0.95rem',
+                  textTransform: 'none',
+                  whiteSpace: 'nowrap',
+                  boxShadow: '0 8px 24px rgba(30, 58, 138, 0.3)',
+                  '&:hover': {
+                    boxShadow: '0 12px 28px rgba(30, 58, 138, 0.45)',
+                    transform: 'translateY(-1px)',
+                  },
+                }}
+              >
+                {additionalItems.length > 0 ? `Pre-Order All Items (${1 + additionalItems.length})` : 'Pre-Order Now'}
+              </Button>
             </Box>
-          )}
-        </Paper>
+          </Paper>
+        </Box>
       </Box>
 
       <Box ref={longDescRef} sx={{ mt: 8, scrollMarginTop: 100 }}>

@@ -29,6 +29,9 @@ const getFinanceOrders = async (req, res) => {
             product: { select: { name: true, type: true, thickness: true, color: true } },
             variant: { select: { name: true, thickness: true, color: true } }
           }
+        },
+        refundRequest: {
+          select: { id: true, status: true, reason: true, createdAt: true }
         }
       }
     });
@@ -75,6 +78,7 @@ const getFinanceOrders = async (req, res) => {
         paymentProofUrl: o.paymentProofUrl || null,
         balanceConfirmedAt: o.balanceConfirmedAt || null,
         balanceConfirmedByName: o.balanceConfirmedByName || null,
+        hasPendingRefundRequest: o.refundRequest?.status === "pending",
         orderStatus: o.status,
         status: o.status,
         paymentStatus: o.paymentStatus,
@@ -132,6 +136,16 @@ const verifyPayment = async (req, res) => {
       return res.status(400).json({
         success: false,
         error: `Only sales_approved orders can be verified by finance (current status: ${existingOrder.status})`
+      });
+    }
+
+    const pendingRefundRequest = await prisma.orderRefundRequest.findUnique({
+      where: { orderId }
+    });
+    if (pendingRefundRequest && String(pendingRefundRequest.status || "").trim().toLowerCase() === "pending") {
+      return res.status(409).json({
+        success: false,
+        error: "This order has a pending customer refund request waiting for Sales review. Please wait for Sales to approve or reject it before verifying payment."
       });
     }
 

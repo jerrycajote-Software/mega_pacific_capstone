@@ -39,11 +39,6 @@ import {
 } from '../../components/icons';
 import { toast } from 'react-hot-toast';
 import { generateRefundVoucherPDF } from '../../utils/documentGenerator';
-import {
-  CustomRefundPendingIcon,
-  CustomRefundCompletedIcon,
-  CustomRefundDisbursedTodayIcon
-} from '../../components/icons';
 
 const formatCurrency = (amt) =>
   `₱${Number(amt || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -241,95 +236,18 @@ const RefundsPage = () => {
             '&:hover': {
               transform: 'translateY(-3px)',
               boxShadow: '0 12px 28px -6px rgba(245, 158, 11, 0.22)',
-              borderColor: 'rgba(245, 158, 11, 0.45)',
-              '& .mpi-ref-card-icon': {
-                transform: 'scale(1.08) rotate(3deg)',
-                borderColor: '#f59e0b',
-                boxShadow: '0 6px 16px rgba(245, 158, 11, 0.28)'
-              }
+              borderColor: 'rgba(245, 158, 11, 0.45)'
             }
           }}
         >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-            <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#f59e0b' }}>
-              Pending Action
-            </Typography>
-            <Box
-              className="mpi-ref-card-icon"
-              sx={{
-                width: 44,
-                height: 44,
-                borderRadius: 2.5,
-                bgcolor: 'rgba(245, 158, 11, 0.1)',
-                border: '1.5px solid rgba(245, 158, 11, 0.28)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                transition: 'all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                boxShadow: '0 2px 8px rgba(245, 158, 11, 0.12)'
-              }}
-            >
-              <CustomRefundPendingIcon size={26} />
-            </Box>
-          </Box>
+          <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#f59e0b' }}>
+            Pending Action
+          </Typography>
           <Typography variant="h4" sx={{ fontWeight: 900, color: '#f59e0b' }}>
             {stats.pendingCount}
           </Typography>
           <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: 0.5, fontWeight: 600 }}>
             {formatCurrency(stats.pendingAmount)} awaiting return
-          </Typography>
-        </Paper>
-
-        <Paper
-          elevation={0}
-          sx={{
-            p: 3,
-            borderRadius: 3.5,
-            bgcolor: 'var(--bg-secondary)',
-            border: '1px solid rgba(16, 185, 129, 0.25)',
-            boxShadow: '0 4px 20px -2px rgba(16, 185, 129, 0.08)',
-            position: 'relative',
-            overflow: 'hidden',
-            transition: 'all 0.25s ease',
-            '&:hover': {
-              transform: 'translateY(-3px)',
-              boxShadow: '0 12px 28px -6px rgba(16, 185, 129, 0.22)',
-              borderColor: 'rgba(16, 185, 129, 0.45)',
-              '& .mpi-ref-card-icon': {
-                transform: 'scale(1.08) rotate(3deg)',
-                borderColor: '#10b981',
-                boxShadow: '0 6px 16px rgba(16, 185, 129, 0.28)'
-              }
-            }
-          }}
-        >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-            <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#10b981' }}>
-              Total Refunded
-            </Typography>
-            <Box
-              className="mpi-ref-card-icon"
-              sx={{
-                width: 44,
-                height: 44,
-                borderRadius: 2.5,
-                bgcolor: 'rgba(16, 185, 129, 0.1)',
-                border: '1.5px solid rgba(16, 185, 129, 0.28)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                transition: 'all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                boxShadow: '0 2px 8px rgba(16, 185, 129, 0.12)'
-              }}
-            >
-              <CustomRefundCompletedIcon size={26} />
-            </Box>
-          </Box>
-          <Typography variant="h4" sx={{ fontWeight: 900, color: '#10b981' }}>
-            {stats.completedCount}
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: 0.5, fontWeight: 600 }}>
-            {formatCurrency(stats.completedAmount)} total returned
           </Typography>
         </Paper>
 
@@ -347,42 +265,47 @@ const RefundsPage = () => {
             '&:hover': {
               transform: 'translateY(-3px)',
               boxShadow: '0 12px 28px -6px rgba(59, 130, 246, 0.22)',
-              borderColor: 'rgba(59, 130, 246, 0.45)',
-              '& .mpi-ref-card-icon': {
-                transform: 'scale(1.08) rotate(3deg)',
-                borderColor: '#3b82f6',
-                boxShadow: '0 6px 16px rgba(59, 130, 246, 0.28)'
-              }
+              borderColor: 'rgba(59, 130, 246, 0.45)'
             }
           }}
         >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-            <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#3b82f6' }}>
-              Refunded Today
-            </Typography>
-            <Box
-              className="mpi-ref-card-icon"
-              sx={{
-                width: 44,
-                height: 44,
-                borderRadius: 2.5,
-                bgcolor: 'rgba(59, 130, 246, 0.1)',
-                border: '1.5px solid rgba(59, 130, 246, 0.28)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                transition: 'all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                boxShadow: '0 2px 8px rgba(59, 130, 246, 0.12)'
-              }}
-            >
-              <CustomRefundDisbursedTodayIcon size={26} />
-            </Box>
-          </Box>
+          <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#3b82f6' }}>
+            Refunded Today
+          </Typography>
           <Typography variant="h4" sx={{ fontWeight: 900, color: '#3b82f6' }}>
             {stats.todayCount}
           </Typography>
           <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: 0.5, fontWeight: 600 }}>
             {formatCurrency(stats.todayAmount)} processed today
+          </Typography>
+        </Paper>
+
+        <Paper
+          elevation={0}
+          sx={{
+            p: 3,
+            borderRadius: 3.5,
+            bgcolor: 'var(--bg-secondary)',
+            border: '1px solid rgba(16, 185, 129, 0.25)',
+            boxShadow: '0 4px 20px -2px rgba(16, 185, 129, 0.08)',
+            position: 'relative',
+            overflow: 'hidden',
+            transition: 'all 0.25s ease',
+            '&:hover': {
+              transform: 'translateY(-3px)',
+              boxShadow: '0 12px 28px -6px rgba(16, 185, 129, 0.22)',
+              borderColor: 'rgba(16, 185, 129, 0.45)'
+            }
+          }}
+        >
+          <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#10b981' }}>
+            Total Refunded
+          </Typography>
+          <Typography variant="h4" sx={{ fontWeight: 900, color: '#10b981' }}>
+            {stats.completedCount}
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: 0.5, fontWeight: 600 }}>
+            {formatCurrency(stats.completedAmount)} total returned
           </Typography>
         </Paper>
       </Box>
@@ -520,8 +443,15 @@ const RefundsPage = () => {
                           </Typography>
                         </Box>
                       </TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 900, color: isPending ? '#f59e0b' : '#10b981', fontSize: '0.95rem' }}>
-                        {formatCurrency(r.amount)}
+                      <TableCell align="right">
+                        <Typography variant="body2" sx={{ fontWeight: 900, color: isPending ? '#f59e0b' : '#10b981', fontSize: '0.95rem', fontVariantNumeric: 'tabular-nums' }}>
+                          {formatCurrency(r.amount)}
+                        </Typography>
+                        {Number(r.gatewayFeeDeducted || 0) > 0 && (
+                          <Typography variant="caption" sx={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.7rem', whiteSpace: 'nowrap' }}>
+                            Paid {formatCurrency(r.grossPaidAmount)} · -{formatCurrency(r.gatewayFeeDeducted)} fee
+                          </Typography>
+                        )}
                       </TableCell>
                       <TableCell sx={{ maxWidth: 200 }}>
                         <Typography variant="caption" sx={{ color: 'var(--text-muted)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
@@ -685,6 +615,34 @@ const RefundsPage = () => {
                     {formatCurrency(selectedRefund.orderTotal)}
                   </Typography>
                 </Box>
+                {Number(selectedRefund.gatewayFeeDeducted || 0) > 0 && (
+                  <Box sx={{ mt: 1, pt: 1, borderTop: '1px dashed var(--border)' }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.75 }}>
+                      <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                        Customer Paid (Gross)
+                      </Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                        {formatCurrency(selectedRefund.grossPaidAmount)}
+                      </Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.75 }}>
+                      <Typography variant="caption" sx={{ color: '#ef4444', fontWeight: 700, textTransform: 'uppercase' }}>
+                        Less Non-Refundable PayPal Fee
+                      </Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 800, color: '#ef4444', fontVariantNumeric: 'tabular-nums' }}>
+                        -{formatCurrency(selectedRefund.gatewayFeeDeducted)}
+                      </Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <Typography variant="caption" sx={{ color: '#10b981', fontWeight: 800, textTransform: 'uppercase' }}>
+                        Net Refund to Return
+                      </Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 900, color: '#10b981', fontVariantNumeric: 'tabular-nums' }}>
+                        {formatCurrency(selectedRefund.amount)}
+                      </Typography>
+                    </Box>
+                  </Box>
+                )}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1, pt: 1, borderTop: '1px dashed var(--border)' }}>
                   <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
                     Original Payment Channel
@@ -699,11 +657,15 @@ const RefundsPage = () => {
               </Box>
 
               <TextField
-                label="Refund Amount (₱)"
+                label={Number(selectedRefund.gatewayFeeDeducted || 0) > 0 ? 'Net Refund Amount (₱)' : 'Refund Amount (₱)'}
                 type="text"
                 value={processForm.amount}
                 fullWidth
-                helperText="Pre-calculated from order payment status (ex. 50% downpayment or full paid total)"
+                helperText={
+                  Number(selectedRefund.gatewayFeeDeducted || 0) > 0
+                    ? `Net amount received after PayPal's non-refundable ${formatCurrency(selectedRefund.gatewayFeeDeducted)} processing fee (company loss: ₱0.00)`
+                    : 'Pre-calculated from order payment status (ex. 50% downpayment or full paid total)'
+                }
                 InputProps={{
                   readOnly: true,
                   startAdornment: <InputAdornment position="start" sx={{ userSelect: 'none', pointerEvents: 'none' }}>₱</InputAdornment>
@@ -902,9 +864,9 @@ const RefundsPage = () => {
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1, borderBottom: '1px solid var(--border)' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <ReceiptLongIcon sx={{ color: '#10b981' }} />
+            
             <Typography variant="h6" sx={{ fontWeight: 800 }}>
-              Refund Audit Voucher
+              Refund Record
             </Typography>
           </Box>
           <IconButton size="small" onClick={() => setReceiptModalOpen(false)}>
@@ -930,7 +892,7 @@ const RefundsPage = () => {
 
               <Stack spacing={1.5} sx={{ bgcolor: 'var(--bg-primary)', p: 2.5, borderRadius: 2.5, border: '1px solid var(--border)', mb: 2 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>REFUND VOUCHER</Typography>
+                  <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>REFUND REFERENCE</Typography>
                   <Typography variant="body2" sx={{ fontWeight: 800, color: '#10b981' }}>{selectedRefund.id}</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -949,6 +911,18 @@ const RefundsPage = () => {
                   <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>RETURN CHANNEL</Typography>
                   <Typography variant="body2" sx={{ fontWeight: 700 }}>{selectedRefund.paymentMethod}</Typography>
                 </Box>
+                {Number(selectedRefund.gatewayFeeDeducted || 0) > 0 && (
+                  <>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>CUSTOMER PAID (GROSS)</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 700 }}>{formatCurrency(selectedRefund.grossPaidAmount)}</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <Typography variant="caption" sx={{ color: '#ef4444', fontWeight: 700 }}>PAYPAL FEE DEDUCTED (NON-REFUNDABLE)</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 800, color: '#ef4444' }}>-{formatCurrency(selectedRefund.gatewayFeeDeducted)}</Typography>
+                    </Box>
+                  </>
+                )}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>TRANSACTION REFERENCE</Typography>
                   <Typography variant="body2" sx={{ fontWeight: 800, fontFamily: 'monospace' }}>{selectedRefund.transactionReference || 'N/A'}</Typography>
@@ -975,7 +949,7 @@ const RefundsPage = () => {
             color="primary"
             sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 2.5 }}
           >
-            Download Voucher PDF
+            Download PDF
           </Button>
         </DialogActions>
       </Dialog>

@@ -11,9 +11,13 @@ import CustomMessageDialog from '../../components/CustomMessageDialog';
 import OrderStatusFilterSelect from '../../components/OrderStatusFilterSelect';
 import { useCustomDialog } from '../../hooks/useCustomDialog';
 import { formatOrderNumber } from '../../utils/orderNumberFormatter';
+import { useAuth } from '../../context/AuthContext';
+import { createAppSocket } from '../../utils/socketClient';
+import { approveOrderRefundRequest, rejectOrderRefundRequest } from '../../services/refundRequestApi';
 
 const SALES_STATUS_FILTERS = [
   { value: 'all', label: 'All Statuses', dotColor: null, matches: () => true },
+  { value: 'refund_requested', label: 'Refund Requests', dotColor: '#ea580c', matches: (_s, o) => o?.refundRequest?.status === 'pending' },
   { value: 'pending', label: 'Pending', dotColor: '#f59e0b', matches: (s) => s === 'pending' },
   { value: 'sales_approved', label: 'Sales Approved', dotColor: '#8b5cf6', matches: (s) => s === 'sales_approved' },
   { value: 'finance_verified', label: 'Finance Verified', dotColor: '#8b5cf6', matches: (s) => s === 'finance_verified' },
@@ -42,7 +46,36 @@ const StatusBadge = ({ status }) => {
   );
 };
 
+const RefundRequestBadge = ({ refundRequest }) => {
+  if (!refundRequest?.status) return null;
+  const status = String(refundRequest.status).toLowerCase();
+
+  if (status === 'pending') {
+    return (
+      <span style={{ display: 'inline-flex', alignItems: 'center', padding: '4px 10px', borderRadius: 99, background: 'rgba(234,88,12,0.14)', color: '#fb923c', border: '1px solid rgba(234,88,12,0.35)', fontSize: '0.72rem', fontWeight: 700 }}>
+        Refund Requested
+      </span>
+    );
+  }
+  if (status === 'rejected') {
+    return (
+      <span style={{ display: 'inline-flex', alignItems: 'center', padding: '4px 10px', borderRadius: 99, background: 'rgba(148,163,184,0.14)', color: 'var(--text-muted)', border: '1px solid var(--border)', fontSize: '0.72rem', fontWeight: 600 }}>
+        Refund Declined
+      </span>
+    );
+  }
+  if (status === 'approved') {
+    return (
+      <span style={{ display: 'inline-flex', alignItems: 'center', padding: '4px 10px', borderRadius: 99, background: 'rgba(34,197,94,0.12)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.3)', fontSize: '0.72rem', fontWeight: 700 }}>
+        Refund Approved
+      </span>
+    );
+  }
+  return null;
+};
+
 const OrderManagement = () => {
+  const { user } = useAuth();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -67,7 +100,12 @@ const OrderManagement = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.data.success) {
-        setOrders(res.data.data);
+        const loadedOrders = res.data.data || [];
+        setOrders(loadedOrders);
+        setSelectedOrder((prev) => {
+          if (!prev) return null;
+          return loadedOrders.find((o) => o.rawId === prev.rawId) || prev;
+        });
       }
     } catch (err) {
       console.error('Failed to fetch sales orders', err);
@@ -80,10 +118,17 @@ const OrderManagement = () => {
     fetchOrders();
     const handleFocus = () => fetchOrders();
     window.addEventListener('focus', handleFocus);
+
+    const socket = createAppSocket(user);
+    socket.emit('join_room', 'sales');
+    socket.on('order_status_updated', () => fetchOrders());
+    socket.on('sales_notification', () => fetchOrders());
+
     return () => {
       window.removeEventListener('focus', handleFocus);
+      socket.close();
     };
-  }, []);
+  }, [user]);
 
   const handleApprove = (orderOrId) => {
     if (processingId) return;
@@ -193,6 +238,115 @@ const OrderManagement = () => {
     setSelectedOrder(order);
   };
 
+  const handleApproveRefundRequest = (order) => {
+    if (!order || processingId) return;
+    const orderNumber = formatOrderNumber(order);
+    const rawId = order.rawId || order.id;
+    const refundableAmount = Number(
+      order.refundRequest?.netRefundableAmount ?? order.refundRequest?.requestedAmount ?? order.refundBreakdown?.netRefundableAmount ?? 0
+    );
+    const feeDeducted = Number(
+      order.refundRequest?.gatewayFeeDeducted ?? order.refundBreakdown?.gatewayFeeDeducted ?? 0
+    );
+    const formattedAmount = refundableAmount.toLocaleString('en-PH', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    const formattedFee = feeDeducted.toLocaleString('en-PH', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    showConfirm({
+      type: 'warning',
+      title: 'Approve Customer Refund Request',
+      message: `Are you sure you want to approve the refund request for Order ${orderNumber}?`,
+      description: refundableAmount > 0
+        ? feeDeducted > 0
+          ? `This will cancel Order ${orderNumber}, restore reserved steel coil stock, and forward the net refund of ₱${formattedAmount} (less ₱${formattedFee} non-refundable PayPal fee) to Finance.`
+          : `This will cancel Order ${orderNumber}, restore reserved steel coil stock, and forward ₱${formattedAmount} to Finance to return to the customer.`
+        : `This will cancel Order ${orderNumber} and restore reserved steel coil stock.`,
+      confirmText: 'Confirm Refund Approval',
+      cancelText: 'Cancel',
+      onConfirm: async () => {
+        setProcessingId(rawId);
+        try {
+          const token = localStorage.getItem('appToken');
+          const res = await approveOrderRefundRequest(rawId, {}, token);
+          if (res?.success) {
+            await fetchOrders();
+            setSelectedOrder(null);
+            showSuccess({
+              title: 'Refund Request Approved',
+              message: res.message || 'Refund request approved and order cancelled.',
+              confirmText: 'Acknowledge'
+            });
+          }
+        } catch (err) {
+          console.error('Failed to approve customer refund request', err);
+          const errorMessage = err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to approve refund request.';
+          showError({
+            title: 'Refund Approval Failed',
+            message: errorMessage,
+            confirmText: 'Dismiss'
+          });
+        } finally {
+          setProcessingId(null);
+        }
+      }
+    });
+  };
+
+  const handleRejectRefundRequest = (order) => {
+    if (!order || processingId) return;
+    const orderNumber = formatOrderNumber(order);
+    const rawId = order.rawId || order.id;
+
+    showPrompt({
+      type: 'danger',
+      title: 'Reject Customer Refund Request',
+      message: `Why is the refund request for Order ${orderNumber} not allowed?`,
+      description: 'The order will stay active and the customer will receive your reason right away.',
+      inputLabel: 'Reason for Rejecting Refund Request',
+      defaultValue: 'The order is already being processed',
+      placeholder: 'ex. The order is already being processed',
+      presets: [
+        'The order is already being processed',
+        'Materials are already being prepared',
+        'Payment verification is already underway'
+      ],
+      required: true,
+      confirmText: 'Confirm Rejection',
+      cancelText: 'Keep Pending',
+      onConfirm: async (salesNotes) => {
+        setProcessingId(rawId);
+        try {
+          const token = localStorage.getItem('appToken');
+          const res = await rejectOrderRefundRequest(rawId, { salesNotes }, token);
+          if (res?.success) {
+            await fetchOrders();
+            setSelectedOrder(null);
+            showSuccess({
+              title: 'Refund Request Rejected',
+              message: res.message || 'Refund request rejected and customer notified. The order remains active.',
+              confirmText: 'Acknowledge'
+            });
+          }
+        } catch (err) {
+          console.error('Failed to reject customer refund request', err);
+          const errorMessage = err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to reject refund request.';
+          showError({
+            title: 'Rejection Failed',
+            message: errorMessage,
+            confirmText: 'Dismiss'
+          });
+        } finally {
+          setProcessingId(null);
+        }
+      }
+    });
+  };
+
   const handleChangeStatusFilter = (nextStatus) => {
     setStatusFilter(nextStatus);
   };
@@ -201,7 +355,7 @@ const OrderManagement = () => {
   const statusCounts = useMemo(() => {
     return SALES_STATUS_FILTERS.reduce((counts, option) => {
       counts[option.value] = orders.filter((o) =>
-        option.matches((o.orderStatus || '').toLowerCase())
+        option.matches((o.orderStatus || '').toLowerCase(), o)
       ).length;
       return counts;
     }, {});
@@ -218,7 +372,7 @@ const OrderManagement = () => {
         o.customerName.toLowerCase().includes(query);
 
       if (!matchesSearch) return false;
-      return activeStatusOption.matches((o.orderStatus || '').toLowerCase());
+      return activeStatusOption.matches((o.orderStatus || '').toLowerCase(), o);
     });
   }, [orders, searchTerm, activeStatusOption]);
 
@@ -230,6 +384,65 @@ const OrderManagement = () => {
       </div>
 
       <div style={{ background: 'var(--bg-secondary)', borderRadius: 16, border: '1px solid var(--border)', padding: '1.5rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '1rem' }}>
+          <button
+            type="button"
+            onClick={() => handleChangeStatusFilter('all')}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 8,
+              border: statusFilter !== 'refund_requested' ? '1px solid rgba(34,197,94,0.45)' : '1px solid var(--border)',
+              background: statusFilter !== 'refund_requested' ? 'rgba(34,197,94,0.12)' : 'var(--bg-primary)',
+              color: statusFilter !== 'refund_requested' ? '#4ade80' : 'var(--text-primary)',
+              fontWeight: 700,
+              fontSize: '0.82rem',
+              cursor: 'pointer'
+            }}
+          >
+            All Orders ({orders.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => handleChangeStatusFilter('refund_requested')}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 8,
+              border: statusFilter === 'refund_requested'
+                ? '1px solid #ea580c'
+                : (statusCounts.refund_requested > 0 ? '1px solid rgba(234,88,12,0.45)' : '1px solid var(--border)'),
+              background: statusFilter === 'refund_requested'
+                ? 'rgba(234,88,12,0.18)'
+                : (statusCounts.refund_requested > 0 ? 'rgba(234,88,12,0.08)' : 'var(--bg-primary)'),
+              color: statusCounts.refund_requested > 0 || statusFilter === 'refund_requested' ? '#fb923c' : 'var(--text-primary)',
+              fontWeight: 700,
+              fontSize: '0.82rem',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8
+            }}
+          >
+            <span>Refund Requests</span>
+            <span
+              style={{
+                minWidth: 20,
+                height: 20,
+                padding: '0 6px',
+                borderRadius: 999,
+                background: statusCounts.refund_requested > 0 ? '#ea580c' : 'var(--bg-secondary)',
+                color: statusCounts.refund_requested > 0 ? '#ffffff' : 'var(--text-muted)',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              {statusCounts.refund_requested || 0}
+            </span>
+          </button>
+        </div>
+
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
           <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: '300px' }}>
             <SearchIcon sx={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', fontSize: 18 }} />
@@ -274,7 +487,12 @@ const OrderManagement = () => {
                 <td style={{ padding: '1rem', fontWeight: 600, color: '#4ade80', whiteSpace: 'nowrap' }}>{order.id}</td>
                 <td style={{ padding: '1rem' }}>{order.customerName}</td>
                 <td style={{ padding: '1rem', color: '#22c55e', fontWeight: 600, whiteSpace: 'nowrap' }}>₱{order.totalAmount.toLocaleString()}</td>
-                <td style={{ padding: '1rem', whiteSpace: 'nowrap' }}><StatusBadge status={order.orderStatus} /></td>
+                <td style={{ padding: '1rem', whiteSpace: 'nowrap' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <StatusBadge status={order.orderStatus} />
+                    <RefundRequestBadge refundRequest={order.refundRequest} />
+                  </div>
+                </td>
                 <td style={{ padding: '1rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, justifyContent: 'flex-end' }}>
                     <button 
@@ -312,7 +530,7 @@ const OrderManagement = () => {
                       <ChevronRightIcon sx={{ fontSize: 15 }} />
                     </button>
 
-                    {order.orderStatus === 'pending' && (
+                    {order.orderStatus === 'pending' && order.refundRequest?.status !== 'pending' && (
                       <span style={{ display: 'inline-flex', gap: 6 }}>
                         <button 
                           onClick={() => handleApprove(order)} 
@@ -366,11 +584,15 @@ const OrderManagement = () => {
 
       {selectedOrder && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: '1rem' }}>
-          <div style={{ background: 'var(--bg-secondary)', width: '100%', maxWidth: 640, borderRadius: 16, border: '1px solid var(--border)', overflow: 'hidden', boxShadow: '0 20px 40px -10px rgba(0, 0, 0, 0.4)' }}>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ background: 'var(--bg-secondary)', width: '100%', maxWidth: 640, maxHeight: '90vh', overflowY: 'auto', borderRadius: 16, border: '1px solid var(--border)', boxShadow: '0 20px 40px -10px rgba(0, 0, 0, 0.4)' }}
+          >
             <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>Order Details {selectedOrder.id}</h3>
                 <StatusBadge status={selectedOrder.orderStatus} />
+                <RefundRequestBadge refundRequest={selectedOrder.refundRequest} />
               </div>
               <button 
                 onClick={() => setSelectedOrder(null)} 
@@ -425,6 +647,63 @@ const OrderManagement = () => {
                   </div>
                 );
               })()}
+
+              {selectedOrder.refundRequest && (
+                <div
+                  style={{
+                    background: selectedOrder.refundRequest.status === 'pending'
+                      ? 'rgba(234, 88, 12, 0.08)'
+                      : selectedOrder.refundRequest.status === 'approved'
+                        ? 'rgba(34, 197, 94, 0.08)'
+                        : 'rgba(148, 163, 184, 0.08)',
+                    border: selectedOrder.refundRequest.status === 'pending'
+                      ? '1px solid rgba(234, 88, 12, 0.35)'
+                      : selectedOrder.refundRequest.status === 'approved'
+                        ? '1px solid rgba(34, 197, 94, 0.35)'
+                        : '1px solid var(--border)',
+                    borderRadius: 12,
+                    padding: '14px 16px',
+                    marginBottom: '1.25rem'
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
+                    <span style={{ fontWeight: 800, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
+                      Customer Refund Request
+                    </span>
+                    <div style={{ textAlign: 'right' }}>
+                      <span style={{ fontWeight: 800, fontSize: '0.92rem', color: '#fb923c', display: 'block' }}>
+                        Net Refund Amount: ₱{Number(selectedOrder.refundRequest.requestedAmount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                      {Number(selectedOrder.refundRequest.gatewayFeeDeducted || 0) > 0 && (
+                        <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', display: 'block' }}>
+                          Paid ₱{Number(selectedOrder.refundRequest.grossPaidAmount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} less ₱{Number(selectedOrder.refundRequest.gatewayFeeDeducted || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} PayPal fee
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '0.86rem', color: 'var(--text-primary)', lineHeight: 1.5, marginBottom: 6 }}>
+                    <strong>Customer Reason:</strong> {selectedOrder.refundRequest.reason}
+                  </div>
+                  {selectedOrder.refundRequest.createdAt && (
+                    <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                      Submitted: {new Date(selectedOrder.refundRequest.createdAt).toLocaleString('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })} PHT
+                    </div>
+                  )}
+                  {selectedOrder.refundRequest.status !== 'pending' && (
+                    <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px dashed var(--border)', fontSize: '0.82rem', color: 'var(--text-primary)' }}>
+                      <div>
+                        <strong>Decision:</strong> {selectedOrder.refundRequest.status === 'approved' ? 'Approved' : 'Rejected'}
+                        {selectedOrder.refundRequest.reviewedByName ? ` by ${selectedOrder.refundRequest.reviewedByName}` : ''}
+                      </div>
+                      {selectedOrder.refundRequest.salesNotes && (
+                        <div style={{ marginTop: 4 }}>
+                          <strong>Sales Note:</strong> {selectedOrder.refundRequest.salesNotes}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div style={{ fontWeight: 700, fontSize: '0.9rem', marginBottom: 8, color: 'var(--text-primary)' }}>Products Ordered:</div>
               <div style={{ background: 'var(--bg-primary)', borderRadius: 10, border: '1px solid var(--border)', padding: '10px 14px', maxHeight: '180px', overflowY: 'auto' }}>
@@ -484,7 +763,50 @@ const OrderManagement = () => {
                 <span>Download Official Receipt (PDF)</span>
               </button>
 
-              {selectedOrder.orderStatus === 'pending' ? (
+              {selectedOrder.refundRequest?.status === 'pending' ? (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <button
+                    onClick={() => handleRejectRefundRequest(selectedOrder)}
+                    disabled={Boolean(processingId)}
+                    title="Reject refund request because the order is already being processed"
+                    style={{
+                      background: 'rgba(239, 68, 68, 0.08)',
+                      color: '#dc2626',
+                      border: '1px solid rgba(239, 68, 68, 0.35)',
+                      padding: '11px 16px',
+                      borderRadius: 10,
+                      cursor: processingId ? 'not-allowed' : 'pointer',
+                      fontWeight: 700,
+                      fontSize: '0.875rem',
+                      opacity: processingId ? 0.6 : 1,
+                      transition: 'all 0.2s ease'
+                    }}
+                  >
+                    {processingId === selectedOrder.rawId ? 'Processing...' : 'Reject Refund'}
+                  </button>
+
+                  <button
+                    onClick={() => handleApproveRefundRequest(selectedOrder)}
+                    disabled={Boolean(processingId)}
+                    title="Approve refund request, cancel order, and forward to Finance"
+                    style={{
+                      background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '11px 20px',
+                      borderRadius: 10,
+                      cursor: processingId ? 'not-allowed' : 'pointer',
+                      fontWeight: 700,
+                      fontSize: '0.875rem',
+                      opacity: processingId ? 0.6 : 1,
+                      boxShadow: '0 4px 12px rgba(34, 197, 94, 0.25)',
+                      transition: 'all 0.2s ease'
+                    }}
+                  >
+                    {processingId === selectedOrder.rawId ? 'Approving...' : 'Approve Refund'}
+                  </button>
+                </div>
+              ) : selectedOrder.orderStatus === 'pending' ? (
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.35fr', gap: 12 }}>
                   <button 
                     onClick={() => handleReject(selectedOrder.rawId)} 

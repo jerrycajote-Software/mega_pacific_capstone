@@ -300,7 +300,8 @@ const createPaypalRefund = async ({
   paymentMethodStr,
   amountPhp,
   noteToPayer = "",
-  requestId = null
+  requestId = null,
+  enforceNetCap = true
 }) => {
   const captureId = extractPaypalCaptureIdFromPaymentMethod(paymentMethodStr);
   if (!captureId) {
@@ -309,7 +310,10 @@ const createPaypalRefund = async ({
       refundId: null,
       captureId: null,
       refundedAmountPhp: null,
-      adjustedForRounding: false
+      paypalFeePhp: null,
+      netReceivedAmountPhp: null,
+      adjustedForRounding: false,
+      adjustedForPaypalFee: false
     };
   }
 
@@ -320,8 +324,9 @@ const createPaypalRefund = async ({
 
   const accessToken = await getPaypalAccessToken();
   let adjustedForRounding = false;
+  let adjustedForPaypalFee = false;
 
-  // Verify the actual captured amount on PayPal and reconcile 1-2 centavo 50% split rounding drift
+  // Verify the actual captured amount and net received amount on PayPal before sending the refund
   let captureDetails = null;
   try {
     captureDetails = await getPaypalCaptureDetails(captureId, accessToken);
@@ -336,6 +341,20 @@ const createPaypalRefund = async ({
 
     const currencyCode = String(captureDetails.currencyCode || "PHP").toUpperCase();
     if (currencyCode === "PHP" && typeof captureDetails.capturedAmountPhp === "number" && captureDetails.capturedAmountPhp > 0) {
+      // Cap PayPal refunds to the exact net received amount so the company never loses the non-refundable PayPal fee
+      if (
+        enforceNetCap &&
+        typeof captureDetails.netAmountPhp === "number" &&
+        captureDetails.netAmountPhp > 0 &&
+        refundAmountPhp > captureDetails.netAmountPhp
+      ) {
+        console.info(
+          `[PAYPAL NET REFUND CAP]: Aligned refund for capture ${captureId} from ₱${refundAmountPhp.toFixed(2)} to net received amount ₱${captureDetails.netAmountPhp.toFixed(2)} (PayPal fee: ₱${Number(captureDetails.paypalFeePhp || 0).toFixed(2)}).`
+        );
+        refundAmountPhp = captureDetails.netAmountPhp;
+        adjustedForPaypalFee = true;
+      }
+
       if (refundAmountPhp > captureDetails.capturedAmountPhp) {
         const overagePhp = roundCurrency(refundAmountPhp - captureDetails.capturedAmountPhp);
         if (overagePhp <= PAYPAL_REFUND_ROUNDING_TOLERANCE_PHP) {
@@ -390,7 +409,10 @@ const createPaypalRefund = async ({
     captureId,
     status: payload.status || "COMPLETED",
     refundedAmountPhp: refundAmountPhp,
-    adjustedForRounding
+    paypalFeePhp: captureDetails?.paypalFeePhp ?? null,
+    netReceivedAmountPhp: captureDetails?.netAmountPhp ?? null,
+    adjustedForRounding,
+    adjustedForPaypalFee
   };
 };
 

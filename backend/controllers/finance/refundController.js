@@ -3,7 +3,33 @@ const { createPaymongoRefund, extractPaymongoIdFromPaymentMethod } = require("..
 const { createPaypalRefund, extractPaypalCaptureIdFromPaymentMethod } = require("../../services/paypalService");
 const { notifyPaymentRefunded } = require("../../services/notificationManagerService");
 const { roundCurrency } = require("../../services/paymentCalculationService");
+const { computeOrderRefundBreakdown } = require("../../services/financialSummaryService");
+const { loadOrderGatewayFeeMap } = require("../../services/orderIdempotencyService");
 const { formatOrderNumber, formatRefundNumber } = require("../../utils/orderNumberFormatter");
+
+// Resolve the effective net refund amount for a refund row while protecting pending PayPal refunds
+const resolveRefundRowBreakdown = (refundRow, gatewayFeeMap = {}) => {
+  const orderLike = refundRow?.order || {
+    id: refundRow?.orderId,
+    total: refundRow?.amount || 0,
+    paymentMode: refundRow?.paymentMethod || "",
+    paymentStatus: "paid"
+  };
+  const breakdown = computeOrderRefundBreakdown(orderLike, gatewayFeeMap);
+  const storedAmount = roundCurrency(refundRow?.amount || 0);
+  const isPending = String(refundRow?.status || "").trim().toLowerCase() === "pending";
+
+  const effectiveAmount =
+    isPending && breakdown.isPaypal && breakdown.netRefundableAmount > 0 && storedAmount > breakdown.netRefundableAmount
+      ? breakdown.netRefundableAmount
+      : storedAmount;
+
+  return {
+    ...breakdown,
+    storedAmount,
+    effectiveAmount
+  };
+};
 
 
 const getRefunds = async (req, res) => {
@@ -47,6 +73,7 @@ const getRefunds = async (req, res) => {
     });
 
     const searchLower = (search || "").trim().toLowerCase();
+    const gatewayFeeMap = await loadOrderGatewayFeeMap(refunds.map((r) => r.orderId));
 
     const formattedRefunds = refunds
       .map(r => {
@@ -55,6 +82,7 @@ const getRefunds = async (req, res) => {
         const customerName = r.order?.customerName || r.order?.shippingName || r.user?.customerProfile?.name || "Customer";
         const customerEmail = r.order?.customerEmail || r.user?.email || "N/A";
         const contactNumber = r.order?.shippingContactNumber || r.user?.customerProfile?.contactNumber || "N/A";
+        const breakdown = resolveRefundRowBreakdown(r, gatewayFeeMap);
 
         const itemsSummary = (r.order?.items || []).map(item => {
           const variant = item.variantName || item.variant?.name;
@@ -70,7 +98,12 @@ const getRefunds = async (req, res) => {
           customerName,
           customerEmail,
           contactNumber,
-          amount: r.amount,
+          amount: breakdown.effectiveAmount,
+          grossPaidAmount: breakdown.grossPaidAmount,
+          gatewayFeeDeducted: breakdown.gatewayFeeDeducted,
+          netRefundAmount: breakdown.netRefundableAmount,
+          isPaypalRefund: breakdown.isPaypal,
+          feeSource: breakdown.feeSource,
           orderTotal: r.order?.total || 0,
           paymentMethod: r.paymentMethod,
           reason: r.reason || "Order rejected by Sales staff",
@@ -107,8 +140,25 @@ const getRefunds = async (req, res) => {
 const getRefundStats = async (req, res) => {
   try {
     const allRefunds = await prisma.refund.findMany({
-      select: { amount: true, status: true, refundedAt: true }
+      select: {
+        orderId: true,
+        amount: true,
+        paymentMethod: true,
+        status: true,
+        refundedAt: true,
+        order: {
+          select: {
+            id: true,
+            total: true,
+            paymentMode: true,
+            paymentStatus: true,
+            balanceConfirmedAt: true
+          }
+        }
+      }
     });
+
+    const gatewayFeeMap = await loadOrderGatewayFeeMap(allRefunds.map((r) => r.orderId));
 
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
@@ -121,15 +171,18 @@ const getRefundStats = async (req, res) => {
     let todayAmount = 0;
 
     allRefunds.forEach(r => {
+      const breakdown = resolveRefundRowBreakdown(r, gatewayFeeMap);
+      const effectiveAmount = breakdown.effectiveAmount;
+
       if (r.status === "pending") {
         pendingCount += 1;
-        pendingAmount += r.amount;
+        pendingAmount += effectiveAmount;
       } else if (r.status === "completed") {
         completedCount += 1;
-        completedAmount += r.amount;
+        completedAmount += effectiveAmount;
         if (r.refundedAt && new Date(r.refundedAt) >= startOfToday) {
           todayCount += 1;
-          todayAmount += r.amount;
+          todayAmount += effectiveAmount;
         }
       }
     });
@@ -220,9 +273,12 @@ const processRefund = async (req, res) => {
 
     lockClaimed = true;
 
+    const gatewayFeeMap = await loadOrderGatewayFeeMap([refund.orderId]);
+    const refundBreakdown = resolveRefundRowBreakdown(refund, gatewayFeeMap);
+
     let finalAmount = amount !== undefined && !isNaN(parseFloat(amount))
       ? roundCurrency(parseFloat(amount))
-      : roundCurrency(refund.amount);
+      : refundBreakdown.effectiveAmount;
 
     const finalMethod = returnMethod || refund.paymentMethod;
     let refNo = transactionReference && transactionReference.trim()
@@ -234,20 +290,32 @@ const processRefund = async (req, res) => {
     const paypalCaptureId = extractPaypalCaptureIdFromPaymentMethod(finalMethod);
     const paymongoLinked = extractPaymongoIdFromPaymentMethod(finalMethod);
 
+    // Always cap PayPal refunds to the net received amount so Mega Pacific does not absorb PayPal's non-refundable fee
+    if ((paypalCaptureId || refundBreakdown.isPaypal) && refundBreakdown.netRefundableAmount > 0) {
+      if (finalAmount > refundBreakdown.netRefundableAmount) {
+        finalAmount = refundBreakdown.netRefundableAmount;
+      }
+    }
+
     if (paypalCaptureId && finalAmount > 0) {
       try {
         const paypalRefundResult = await createPaypalRefund({
           paymentMethodStr: finalMethod,
           amountPhp: finalAmount,
-          noteToPayer: notes || `Refund for Order ${formatOrderNumber(refund.orderId)}`,
-          requestId: `mp-refund-${refund.id}-${paypalCaptureId}`
+          noteToPayer: notes || `Net refund for Order ${formatOrderNumber(refund.orderId)} (less non-refundable PayPal fee)`,
+          requestId: `mp-refund-${refund.id}-${paypalCaptureId}`,
+          enforceNetCap: true
         });
         if (paypalRefundResult?.refundId) {
           refNo = paypalRefundResult.refundId;
         }
-        // Persist the exact PHP amount refunded by PayPal when adjusted for 1-2 centavo 50% split rounding
+        // Persist the exact net PHP amount refunded by PayPal
         if (typeof paypalRefundResult?.refundedAmountPhp === "number" && paypalRefundResult.refundedAmountPhp > 0) {
           finalAmount = paypalRefundResult.refundedAmountPhp;
+        }
+        if (typeof paypalRefundResult?.paypalFeePhp === "number" && paypalRefundResult.paypalFeePhp >= 0) {
+          refundBreakdown.gatewayFeeDeducted = roundCurrency(paypalRefundResult.paypalFeePhp);
+          refundBreakdown.netRefundableAmount = finalAmount;
         }
       } catch (ppErr) {
         // Release the processing lock so Finance can retry after resolving the PayPal error
@@ -299,6 +367,16 @@ const processRefund = async (req, res) => {
             error: `PayMongo Refund API error: ${errMsg}`
           });
         }
+      }
+    }
+
+    // Include the non-refundable PayPal fee deduction in the saved refund audit note
+    if (refundBreakdown.isPaypal && refundBreakdown.gatewayFeeDeducted > 0) {
+      const feeSummary = `Net refund of ₱${finalAmount.toFixed(2)} (₱${refundBreakdown.grossPaidAmount.toFixed(2)} paid less ₱${refundBreakdown.gatewayFeeDeducted.toFixed(2)} non-refundable PayPal fee)`;
+      if (!finalNotes) {
+        finalNotes = feeSummary;
+      } else if (!finalNotes.toLowerCase().includes("paypal fee")) {
+        finalNotes = `${finalNotes} | ${feeSummary}`;
       }
     }
 
@@ -382,6 +460,7 @@ const processRefund = async (req, res) => {
         io: ioInstance,
         order: refund.order,
         refund: updatedRefund,
+        refundBreakdown,
         transactionReference: refNo,
         notes: finalNotes,
         processedAt,

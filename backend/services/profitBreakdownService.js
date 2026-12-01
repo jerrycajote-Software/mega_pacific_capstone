@@ -49,7 +49,6 @@ const computeOrderItemMetrics = (item) => {
     productId: item?.productId || product?.id || null,
     productName: product?.name || "Product",
     productType: product?.type || "Roofing",
-    productStock: product?.stock ?? 0,
     variantName: item?.variantName || item?.variant?.name || null,
     thickness: item?.thickness || item?.variant?.thickness || product?.thickness || null,
     color: item?.color || item?.variant?.color || product?.color || null,
@@ -200,7 +199,6 @@ const buildAllProductSalesBreakdown = (orders = [], gatewayFeeMap = {}) => {
           productId: item.productId,
           name: item.productName,
           type: item.productType,
-          stock: item.productStock,
           ordersCount: 0,
           unitsSold: 0,
           totalMeters: 0,
@@ -268,8 +266,7 @@ const buildTopProductsSummary = (orders = [], gatewayFeeMap = {}, limit = 5) => 
       sold: item.unitsSold,
       totalMeters: item.totalMeters,
       revenue: item.collectedRevenue,
-      revenueStr: `₱${item.collectedRevenue.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      stock: item.stock
+      revenueStr: `₱${item.collectedRevenue.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     }));
 };
 
@@ -346,7 +343,7 @@ const getProfitAndProductSalesReportData = async ({ period = "all" } = {}) => {
         items: {
           include: {
             product: {
-              select: { id: true, name: true, type: true, unit: true, isPreOrder: true, stock: true, thickness: true, color: true }
+              select: { id: true, name: true, type: true, unit: true, isPreOrder: true, thickness: true, color: true }
             },
             variant: {
               select: { id: true, name: true, thickness: true, color: true }

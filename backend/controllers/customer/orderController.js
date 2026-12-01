@@ -2,6 +2,8 @@ const prisma = require("../../config/db");
 const { calculateDeliveryFee } = require("../../services/deliveryFeeService");
 const { validateRealisticEmail } = require("../../utils/emailValidator");
 const { buildOrderPaymentSummary, roundCurrency } = require("../../services/paymentCalculationService");
+const { computeOrderRefundBreakdown } = require("../../services/financialSummaryService");
+const { formatRefundRequestRecord } = require("../../services/orderRefundRequestService");
 const { notifyOrderPlaced } = require("../../services/notificationManagerService");
 const {
   deductCoilsForOrderInTx,
@@ -10,7 +12,8 @@ const {
 const {
   findGatewayPaymentClaim,
   findExistingOrderByIdempotency,
-  recordOrderIdempotencyInTx
+  recordOrderIdempotencyInTx,
+  loadOrderGatewayFeeMap
 } = require("../../services/orderIdempotencyService");
 const {
   buildOrderGatewayIds,
@@ -304,16 +307,13 @@ const createOrder = async (req, res) => {
         return res.status(404).json({ success: false, error: "Product variant not found" });
       }
 
-      if (!isPreOrder && (variant.status === "out_of_stock" || variant.stock < parsedQuantity)) {
-        return res.status(400).json({ success: false, error: "Insufficient stock for selected variant" });
+      if (variant.status === "out_of_stock") {
+        return res.status(400).json({ success: false, error: "Selected product option is currently unavailable." });
       }
 
       unitPrice = variant.price;
-      variantName = variant.name; 
+      variantName = variant.name;
     } else {
-      if (!isPreOrder && product.stock < parsedQuantity) {
-        return res.status(400).json({ success: false, error: "Insufficient stock" });
-      }
       unitPrice = product.price;
     }
 
@@ -475,28 +475,6 @@ const createOrder = async (req, res) => {
         ]
       });
 
-      if (!isPreOrder) {
-        if (parsedVariantId) {
-          const updated = await tx.productVariant.updateMany({
-            where: { id: parsedVariantId, stock: { gte: parseInt(quantity) } },
-            data: { stock: { decrement: parseInt(quantity) } }
-          });
-          if (updated.count === 0) {
-            const current = await tx.productVariant.findUnique({ where: { id: parsedVariantId } });
-            throw { type: 'STOCK_ERROR', itemName: current.name, available: current.stock, requested: quantity };
-          }
-        } else {
-          const updated = await tx.product.updateMany({
-            where: { id: parseInt(productId), stock: { gte: parseInt(quantity) } },
-            data: { stock: { decrement: parseInt(quantity) } }
-          });
-          if (updated.count === 0) {
-            const current = await tx.product.findUnique({ where: { id: parseInt(productId) } });
-            throw { type: 'STOCK_ERROR', itemName: current.name, available: current.stock, requested: quantity };
-          }
-        }
-      }
-
       // Save idempotency keys and verified PayPal processing fee inside the order transaction
       await recordOrderIdempotencyInTx(tx, {
         orderId: order.id,
@@ -617,6 +595,17 @@ const getOrderById = async (req, res) => {
               select: { id: true, name: true, price: true }
             }
           }
+        },
+        refundRequest: {
+          include: {
+            reviewedBy: {
+              select: {
+                email: true,
+                salesProfile: { select: { name: true } },
+                adminProfile: { select: { name: true } }
+              }
+            }
+          }
         }
       }
     });
@@ -703,11 +692,15 @@ const getOrderById = async (req, res) => {
 
     const { checkAndExtendDeliveryDates } = require("../../utils/deliveryHelper");
     const updatedOrder = await checkAndExtendDeliveryDates(orderWithReviews);
+    const gatewayFeeMap = await loadOrderGatewayFeeMap([updatedOrder.id]);
+    const refundBreakdown = computeOrderRefundBreakdown(updatedOrder, gatewayFeeMap);
 
     res.status(200).json({
       success: true,
       data: {
         ...updatedOrder,
+        refundBreakdown,
+        refundRequest: formatRefundRequestRecord(order.refundRequest, updatedOrder, gatewayFeeMap),
         paymentSummary: buildOrderPaymentSummary(updatedOrder)
       }
     });
@@ -734,6 +727,17 @@ const getMyOrders = async (req, res) => {
             },
             variant: {
               select: { id: true, name: true, price: true }
+            }
+          }
+        },
+        refundRequest: {
+          include: {
+            reviewedBy: {
+              select: {
+                email: true,
+                salesProfile: { select: { name: true } },
+                adminProfile: { select: { name: true } }
+              }
             }
           }
         }
@@ -764,8 +768,11 @@ const getMyOrders = async (req, res) => {
 
     const { checkAndExtendDeliveryDates } = require("../../utils/deliveryHelper");
     const updatedOrders = await checkAndExtendDeliveryDates(ordersWithReviews);
+    const gatewayFeeMap = await loadOrderGatewayFeeMap(updatedOrders.map((ord) => ord.id));
     const enrichedOrders = updatedOrders.map((ord) => ({
       ...ord,
+      refundBreakdown: computeOrderRefundBreakdown(ord, gatewayFeeMap),
+      refundRequest: formatRefundRequestRecord(ord.refundRequest, ord, gatewayFeeMap),
       paymentSummary: buildOrderPaymentSummary(ord)
     }));
 
@@ -936,39 +943,14 @@ const createBulkOrder = async (req, res) => {
         if (parsedVariantId) {
           const variant = await tx.productVariant.findUnique({ where: { id: parsedVariantId } });
           if (!variant) throw new Error(`Variant ID ${parsedVariantId} not found`);
-          if (!isPreOrder && (variant.status === "out_of_stock" || variant.stock < parsedItemQty)) {
-            throw { type: 'STOCK_ERROR', itemName: variant.name, available: variant.stock, requested: parsedItemQty };
+          if (variant.status === "out_of_stock") {
+            throw { type: 'STOCK_ERROR', itemName: variant.name, available: 0, requested: parsedItemQty };
           }
 
           unitPrice = variant.price;
           variantName = variant.name;
-
-          if (!isPreOrder) {
-            const updated = await tx.productVariant.updateMany({
-              where: { id: parsedVariantId, stock: { gte: parsedItemQty } },
-              data: { stock: { decrement: parsedItemQty } }
-            });
-            if (updated.count === 0) {
-              const current = await tx.productVariant.findUnique({ where: { id: parsedVariantId } });
-              throw { type: 'STOCK_ERROR', itemName: current.name, available: current.stock, requested: parsedItemQty };
-            }
-          }
         } else {
-          if (!isPreOrder && product.stock < parsedItemQty) {
-            throw { type: 'STOCK_ERROR', itemName: product.name, available: product.stock, requested: parsedItemQty };
-          }
           unitPrice = product.price;
-
-          if (!isPreOrder) {
-            const updated = await tx.product.updateMany({
-              where: { id: parseInt(productId), stock: { gte: parsedItemQty } },
-              data: { stock: { decrement: parsedItemQty } }
-            });
-            if (updated.count === 0) {
-              const current = await tx.product.findUnique({ where: { id: parseInt(productId) } });
-              throw { type: 'STOCK_ERROR', itemName: current.name, available: current.stock, requested: parsedItemQty };
-            }
-          }
         }
 
         const isPerMeterItem = isCustomEligible && (product.unit === "per meter" || product.unit === "meter" || isPreOrder);

@@ -157,7 +157,6 @@ const SettingsPage = () => {
           <div className="mpi-admin-kpi-card" style={{
             background: 'var(--bg-secondary)',
             border: '1px solid var(--border-light)',
-            borderTop: '3px solid #4f772d',
             borderRadius: 18,
             padding: '1.75rem',
             boxShadow: '0 4px 20px -8px rgba(0,0,0,0.1)'
@@ -269,7 +268,6 @@ const SettingsPage = () => {
           <div className="mpi-admin-kpi-card" style={{
             background: 'var(--bg-secondary)',
             border: '1px solid var(--border-light)',
-            borderTop: '3px solid #005ce6',
             borderRadius: 18,
             padding: '1.75rem',
             boxShadow: '0 4px 20px -8px rgba(0,0,0,0.1)'
@@ -385,7 +383,6 @@ const SettingsPage = () => {
           <div className="mpi-admin-kpi-card" style={{
             background: 'var(--bg-secondary)',
             border: '1px solid var(--border-light)',
-            borderTop: '3px solid #2563eb',
             borderRadius: 18,
             padding: '1.75rem',
             boxShadow: '0 4px 20px -8px rgba(0,0,0,0.1)'
@@ -442,7 +439,6 @@ const SettingsPage = () => {
           <div className="mpi-admin-kpi-card" style={{
             background: 'var(--bg-secondary)',
             border: '1px solid var(--border-light)',
-            borderTop: '3px solid #f59e0b',
             borderRadius: 18,
             padding: '1.75rem',
             boxShadow: '0 4px 20px -8px rgba(0,0,0,0.1)'
@@ -496,7 +492,6 @@ const SettingsPage = () => {
           <div className="mpi-admin-kpi-card" style={{
             background: 'var(--bg-secondary)',
             border: '1px solid var(--border-light)',
-            borderTop: '3px solid #10b981',
             borderRadius: 18,
             padding: '1.75rem',
             boxShadow: '0 4px 20px -8px rgba(0,0,0,0.1)'

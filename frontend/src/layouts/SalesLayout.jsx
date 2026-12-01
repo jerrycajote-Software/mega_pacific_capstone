@@ -75,12 +75,14 @@ const SalesLayout = () => {
     const dashboardData = dashboardRes.status === 'fulfilled' ? (dashboardRes.value.data?.data || {}) : {};
 
     const pendingOrdersCount = orders.filter((o) => o.orderStatus === 'pending').length;
+    const pendingRefundRequestsCount = orders.filter((o) => o.refundRequest?.status === 'pending').length;
     const openInquiriesCount = inquiries.filter(
       (inq) => !['resolved', 'closed'].includes(String(inq.status || '').toLowerCase())
     ).length;
     const lowStockCount = Number(dashboardData?.lowStockCount ?? dashboardData?.inventorySummary?.lowStock ?? 0);
 
     const parts = [];
+    if (pendingRefundRequestsCount > 0) parts.push(`${pendingRefundRequestsCount} customer refund request(s) needing review`);
     if (pendingOrdersCount > 0) parts.push(`${pendingOrdersCount} pending order(s) needing approval`);
     if (openInquiriesCount > 0) parts.push(`${openInquiriesCount} open customer support inquiry(ies)`);
     if (lowStockCount > 0) parts.push(`${lowStockCount} low-stock steel coil(s)`);
@@ -89,10 +91,10 @@ const SalesLayout = () => {
 
     let targetUrl = '/sales/orders';
     let actionLabel = 'Review Orders';
-    if (pendingOrdersCount === 0 && openInquiriesCount > 0) {
+    if (pendingRefundRequestsCount === 0 && pendingOrdersCount === 0 && openInquiriesCount > 0) {
       targetUrl = '/sales/customer-service';
       actionLabel = 'Open Support';
-    } else if (pendingOrdersCount === 0 && openInquiriesCount === 0 && lowStockCount > 0) {
+    } else if (pendingRefundRequestsCount === 0 && pendingOrdersCount === 0 && openInquiriesCount === 0 && lowStockCount > 0) {
       targetUrl = '/sales/pre-order-products';
       actionLabel = 'Check Products';
     }
@@ -100,7 +102,7 @@ const SalesLayout = () => {
     return {
       title: 'Sales Reminder',
       body: `Needs attention: ${parts.join(', ')}.`,
-      severity: pendingOrdersCount > 0 || openInquiriesCount > 0 ? 'warning' : 'info',
+      severity: pendingRefundRequestsCount > 0 || pendingOrdersCount > 0 || openInquiriesCount > 0 ? 'warning' : 'info',
       url: targetUrl,
       actionLabel,
       tag: 'sales-session-reminder'

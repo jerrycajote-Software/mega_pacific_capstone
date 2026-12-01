@@ -326,7 +326,7 @@ export const generateReceiptPDF = (order) => {
   doc.setTextColor(148, 163, 184);
   doc.text('This is an official computer-generated receipt from Mega Pacific Manufacturing System.', 14, footerY);
   doc.text(`Document Reference: ${orderNum}`, pageWidth - 14, footerY, { align: 'right' });
-  doc.text('Genuine Mill Specs Guaranteed. Certified Industrial Roll-Forming.', 14, footerY + 3.8);
+  doc.text('Mega Pacific Metal and Steel Corp. • Imus City, Cavite', 14, footerY + 3.8);
   doc.text(`Generated: ${new Date().toLocaleString('en-PH')}`, pageWidth - 14, footerY + 3.8, { align: 'right' });
 
   doc.save(`MegaPacific_Receipt_${order.id || 'Order'}.pdf`);
@@ -355,31 +355,15 @@ export const generateQuotationPDF = (quoteData) => {
   doc.setFillColor(234, 179, 8); // Gold accent
   doc.rect(0, 28, pageWidth, 2, 'F');
 
-  const qBadgeW = 46;
-  const qBadgeH = 17;
-  const qBadgeX = pageWidth - 14 - qBadgeW;
-  const qBadgeY = 5.5;
-
-  doc.setFillColor(255, 255, 255);
-  doc.roundedRect(qBadgeX, qBadgeY, qBadgeW, qBadgeH, 2, 2, 'F');
-  doc.setTextColor(30, 58, 138);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
-  doc.text('PRICE QUOTATION', qBadgeX + (qBadgeW / 2), qBadgeY + 6.5, { align: 'center' });
-  doc.setFontSize(7.5);
-  doc.setTextColor(180, 83, 9);
-  doc.text('PRO-FORMA ESTIMATE', qBadgeX + (qBadgeW / 2), qBadgeY + 12, { align: 'center' });
-
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12.5);
-  doc.text('MEGA PACIFIC METAL AND STEEL CORP.', 14, 11.5);
+  doc.text('MEGA PACIFIC METAL AND STEEL CORP.', 14, 12);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(224, 231, 255);
-  doc.text('Direct Manufacturer • High-Tensile Prime Steel Coils • Cut-To-Size Roll Forming', 14, 17.5);
-  doc.text('Imus Cavite Plant | Tel. NO.: (046) 416 9217 | Cel. No.: 0917 277 7727', 14, 22.5);
+  doc.text('Imus Cavite Plant | Tel. NO.: (046) 416 9217 | Cel. No.: 0917 277 7727', 14, 19);
 
   let currentY = 38;
 
@@ -405,18 +389,6 @@ export const generateQuotationPDF = (quoteData) => {
   doc.text('Date Issued:', 18, currentY + 19);
   doc.setTextColor(15, 23, 42);
   doc.text(formatDate(new Date()), 54, currentY + 19);
-
-  doc.setTextColor(71, 85, 105);
-  doc.text('Price Validity:', 18, currentY + 25);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(22, 101, 52);
-  doc.text('30 Calendar Days', 54, currentY + 25);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(71, 85, 105);
-  doc.text('Lead Time:', 18, currentY + 31);
-  doc.setTextColor(15, 23, 42);
-  doc.text('2 to 3 Business Days', 54, currentY + 31);
 
   doc.setFillColor(248, 250, 252);
   doc.roundedRect(108, currentY, 88, 38, 2, 2, 'F');
@@ -509,7 +481,7 @@ export const generateQuotationPDF = (quoteData) => {
   });
 
   let finalTableY = doc.lastAutoTable.finalY + 8;
-  if (finalTableY + 82 > pageHeight - 16) {
+  if (finalTableY + 56 > pageHeight - 16) {
     doc.addPage();
     finalTableY = 20;
   }
@@ -535,7 +507,7 @@ export const generateQuotationPDF = (quoteData) => {
 
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(71, 85, 105);
-  doc.text('Estimated Logistics / Freight:', qSummaryBoxX + 4, finalTableY + 14);
+  doc.text('Estimated Logistics:', qSummaryBoxX + 4, finalTableY + 14);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(22, 101, 52);
   doc.text('To be finalized', qSummaryBoxX + qSummaryBoxW - 4, finalTableY + 14, { align: 'right' });
@@ -565,59 +537,6 @@ export const generateQuotationPDF = (quoteData) => {
   doc.setTextColor(180, 83, 9);
   doc.text(formatPHP(balance50), qSummaryBoxX + qSummaryBoxW - 4, finalTableY + 41.5, { align: 'right' });
 
-  const termsBoxX = 14;
-  const termsBoxW = 96;
-  doc.setFillColor(241, 245, 249);
-  doc.roundedRect(termsBoxX, finalTableY, termsBoxW, 48, 2, 2, 'F');
-  doc.setDrawColor(203, 213, 225);
-  doc.roundedRect(termsBoxX, finalTableY, termsBoxW, 48, 2, 2, 'S');
-
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(30, 58, 138);
-  doc.setFontSize(8);
-  doc.text('MANUFACTURING TERMS & CONDITIONS', 18, finalTableY + 6.5);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(6.8);
-  doc.setTextColor(51, 65, 85);
-  const termsText = [
-    '1. Prices are valid for 30 calendar days from issue date. Subject to coil mill price stability.',
-    '2. 50% downpayment confirms scheduling into factory roll-forming lines. Custom cut lengths are non-refundable once roll-forming starts.',
-    '3. Standard delivery lead time: 2 to 3 business days across CALABARZON and Metro Manila.',
-    '4. Official BIR compliant invoice issued upon final order settlement.'
-  ];
-
-  let currentTermY = finalTableY + 12;
-  const maxTermWidth = termsBoxW - 8;
-
-  termsText.forEach((term) => {
-    const lines = doc.splitTextToSize(term, maxTermWidth);
-    doc.text(lines, 18, currentTermY);
-    currentTermY += (lines.length * 3.0) + 1.4;
-  });
-
-  const sigY = finalTableY + 54;
-  if (sigY + 24 < pageHeight) {
-    doc.setDrawColor(148, 163, 184);
-
-    doc.line(18, sigY + 10, 88, sigY + 10);
-    doc.setFontSize(7.5);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(30, 58, 138);
-    doc.text('MEGA PACIFIC SALES ENGINEERING', 18, sigY + 15);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(100, 116, 139);
-    doc.text('Technical Estimation Team', 18, sigY + 19);
-
-    doc.line(pageWidth - 88, sigY + 10, pageWidth - 18, sigY + 10);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(30, 58, 138);
-    doc.text('CONFORME & ACCEPTANCE', pageWidth - 88, sigY + 15);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(100, 116, 139);
-    doc.text('Client Signature over Printed Name / Date', pageWidth - 88, sigY + 19);
-  }
-
   const footerY = pageHeight - 14;
   doc.setDrawColor(226, 232, 240);
   doc.line(14, footerY - 4, pageWidth - 14, footerY - 4);
@@ -625,9 +544,9 @@ export const generateQuotationPDF = (quoteData) => {
   doc.setFontSize(6.8);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(148, 163, 184);
-  doc.text('This pro-forma quotation is computer-generated by Mega Pacific Metal and Steel Roofing System.', 14, footerY);
+  doc.text('This quotation is computer-generated by Mega Pacific Metal and Steel Roofing System.', 14, footerY);
   doc.text(`Reference: ${quoteRef}`, pageWidth - 14, footerY, { align: 'right' });
-  doc.text('Genuine Prime Steel Coils Guaranteed. Certified Industrial Roll-Forming.', 14, footerY + 3.8);
+  doc.text('Mega Pacific Metal and Steel Corp. • Imus City, Cavite', 14, footerY + 3.8);
   doc.text(`Generated: ${new Date().toLocaleString('en-PH')}`, pageWidth - 14, footerY + 3.8, { align: 'right' });
 
   doc.save(`MegaPacific_Quotation_${quoteRef}.pdf`);
@@ -658,21 +577,6 @@ export const generateExpenseVoucherPDF = (expense) => {
   doc.setFillColor(163, 177, 138); // Sage Accent
   doc.rect(0, 28, pageWidth, 2, 'F');
 
-  const badgeW = 54;
-  const badgeH = 17;
-  const badgeX = pageWidth - 14 - badgeW;
-  const badgeY = 5.5;
-
-  doc.setFillColor(255, 255, 255);
-  doc.roundedRect(badgeX, badgeY, badgeW, badgeH, 2, 2, 'F');
-  doc.setTextColor(79, 119, 45);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.5);
-  doc.text('PAYMENT VOUCHER', badgeX + (badgeW / 2), badgeY + 6.5, { align: 'center' });
-  doc.setFontSize(7.5);
-  doc.setTextColor(100, 116, 139);
-  doc.text('OFFICIAL EXPENSE RECORD', badgeX + (badgeW / 2), badgeY + 12, { align: 'center' });
-
   // Company Information
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
@@ -683,18 +587,29 @@ export const generateExpenseVoucherPDF = (expense) => {
   doc.text('Steel Roofing Manufacturing & Distribution | Imus Plant, Cavite', 14, 18);
   doc.text('Finance & Treasury Operations • Official Payment Record', 14, 23);
 
-  // Voucher Information Box
+  // Voucher Information Box with wrapped category lines so long text never overlaps Column 2
   const infoY = 36;
+  const col2X = (pageWidth / 2) + 10;
+  const col1MaxWidth = col2X - 18 - 8;
+  const categoryText = String(expense.category || 'General Operations');
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  const wrappedCategoryLines = doc.splitTextToSize(categoryText, col1MaxWidth);
+  const categoryLineHeight = 4.2;
+  const extraCategoryLines = Math.max(0, wrappedCategoryLines.length - 1);
+  const infoBoxHeight = 27 + (extraCategoryLines * categoryLineHeight);
+
   doc.setFillColor(248, 250, 252);
-  doc.roundedRect(14, infoY, pageWidth - 28, 26, 2, 2, 'F');
+  doc.roundedRect(14, infoY, pageWidth - 28, infoBoxHeight, 2, 2, 'F');
   doc.setDrawColor(226, 232, 240);
-  doc.roundedRect(14, infoY, pageWidth - 28, 26, 2, 2, 'S');
+  doc.roundedRect(14, infoY, pageWidth - 28, infoBoxHeight, 2, 2, 'S');
 
   // Column 1: Reference & Category
   doc.setFontSize(7.5);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(71, 85, 105);
-  doc.text('VOUCHER REFERENCE:', 18, infoY + 7);
+  doc.text('REFERENCE NUMBER:', 18, infoY + 7);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
   doc.setTextColor(79, 119, 45);
@@ -707,10 +622,11 @@ export const generateExpenseVoucherPDF = (expense) => {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(15, 23, 42);
-  doc.text(expense.category || 'General Operations', 18, infoY + 24);
+  wrappedCategoryLines.forEach((line, idx) => {
+    doc.text(line, 18, infoY + 24 + (idx * categoryLineHeight));
+  });
 
   // Column 2: Date & Status
-  const col2X = (pageWidth / 2) + 10;
   doc.setFontSize(7.5);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(71, 85, 105);
@@ -734,14 +650,14 @@ export const generateExpenseVoucherPDF = (expense) => {
     [
       '1',
       voucherRef,
-      expense.category || 'Operational',
+      categoryText || 'Operational',
       expense.description || 'Approved company expense',
       formatPHP(expenseAmount)
     ]
   ];
 
   autoTable(doc, {
-    startY: 68,
+    startY: infoY + infoBoxHeight + 6,
     head: [['#', 'Reference', 'Category', 'Description / Details', 'Amount (PHP)']],
     body: tableData,
     theme: 'grid',
@@ -796,29 +712,6 @@ export const generateExpenseVoucherPDF = (expense) => {
   doc.text('Certified funds released from Operating Account', summaryBoxX + 4, finalTableY + 18);
   doc.text('Verified through Mega Pacific Finance Ledger', summaryBoxX + 4, finalTableY + 23);
 
-  // Signatures Section
-  const sigY = finalTableY + 40;
-  if (sigY + 24 < pageHeight) {
-    doc.setDrawColor(148, 163, 184);
-
-    doc.line(18, sigY + 10, 88, sigY + 10);
-    doc.setFontSize(7.5);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(79, 119, 45);
-    doc.text('PREPARED BY', 18, sigY + 15);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(100, 116, 139);
-    doc.text('Finance & Accounting Officer', 18, sigY + 19);
-
-    doc.line(pageWidth - 88, sigY + 10, pageWidth - 18, sigY + 10);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(79, 119, 45);
-    doc.text('APPROVED BY', pageWidth - 88, sigY + 15);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(100, 116, 139);
-    doc.text('Treasury / Plant Operations Lead', pageWidth - 88, sigY + 19);
-  }
-
   // Security & Legal Footer
   const footerY = pageHeight - 14;
   doc.setDrawColor(226, 232, 240);
@@ -827,24 +720,25 @@ export const generateExpenseVoucherPDF = (expense) => {
   doc.setFontSize(6.8);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(148, 163, 184);
-  doc.text('Official computer-generated Payment Voucher • Mega Pacific Finance.', 14, footerY);
+  doc.text('Official computer-generated Payment Record • Mega Pacific Finance.', 14, footerY);
   doc.text(`Doc Ref: ${voucherRef}`, pageWidth - 14, footerY, { align: 'right' });
-  doc.text('Mega Pacific Metal and Steel Roofing System. Genuine Specs Guaranteed.', 14, footerY + 3.8);
+  doc.text('Mega Pacific Metal and Steel Roofing System.', 14, footerY + 3.8);
   doc.text(`Generated: ${new Date().toLocaleString('en-PH')}`, pageWidth - 14, footerY + 3.8, { align: 'right' });
 
-  doc.save(`MegaPacific_Expense_Voucher_${voucherRef}.pdf`);
+  doc.save(`MegaPacific_Payment_Record_${voucherRef}.pdf`);
 };
 
-/**
- * Generate and download an Official Customer Refund Payment Voucher (PDF)
- * @param {Object} refund - Refund details including id, orderId, customerName, amount, etc.
- */
+// Generate and download an Official Customer Refund Payment Record (PDF)
 export const generateRefundVoucherPDF = (refund) => {
   if (!refund) return;
+  const hasPaypalFee = Number(refund.gatewayFeeDeducted || 0) > 0;
+  const feeSegment = hasPaypalFee
+    ? ` Gross Paid: ${formatPHP(refund.grossPaidAmount)}. Non-Refundable PayPal Fee Deducted: -${formatPHP(refund.gatewayFeeDeducted)}. Net Returned: ${formatPHP(refund.amount)}.`
+    : '';
   generateExpenseVoucherPDF({
     reference: refund.id,
     category: `Refund — ${refund.paymentMethod || 'Original Channel'}`,
-    description: `Customer Refund for Order ${refund.orderId}. Customer: ${refund.customerName} (${refund.customerEmail || 'N/A'}). Transaction Reference: ${refund.transactionReference || 'N/A'}. Reason: ${refund.reason || 'Order cancellation'}. Notes: ${refund.notes || 'Processed by Finance Department'}`,
+    description: `Customer Refund for Order ${refund.orderId}. Customer: ${refund.customerName} (${refund.customerEmail || 'N/A'}).${feeSegment} Transaction Reference: ${refund.transactionReference || 'N/A'}. Reason: ${refund.reason || 'Order cancellation'}. Notes: ${refund.notes || 'Processed by Finance Department'}`,
     amount: refund.amount,
     date: refund.refundedAt || refund.createdAt,
     status: 'Approved'

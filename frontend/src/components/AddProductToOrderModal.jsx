@@ -242,11 +242,7 @@ const AddProductToOrderModal = ({
 
     const existingMatch = currentItems.find((item) => isSameOrderItem(item, newItem));
     const existingQty = Math.max(0, parseInt(existingMatch?.quantity, 10) || 0);
-    const isMatchedPreOrder = existingMatch?.product?.isPreOrder ?? selectedProduct?.isPreOrder ?? true;
-    const stockCap = existingMatch?.variant?.stock ?? existingMatch?.product?.stock ?? 0;
-    const combinedQty = existingMatch
-      ? (!isMatchedPreOrder && stockCap > 0 ? Math.min(stockCap, existingQty + newItem.quantity) : existingQty + newItem.quantity)
-      : newItem.quantity;
+    const combinedQty = existingMatch ? existingQty + newItem.quantity : newItem.quantity;
 
     onAddProduct(newItem);
     setAddedAlert({

@@ -201,7 +201,7 @@ const OwnerExpenseLedgerPanel = ({
                 <th style={thStyle}>Description</th>
                 <th style={thStyle}>Status</th>
                 <th style={{ ...thStyle, textAlign: 'right' }}>Amount</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Voucher</th>
+                <th style={{ ...thStyle, textAlign: 'right' }}>Record</th>
               </tr>
             </thead>
             <tbody>
@@ -251,7 +251,7 @@ const OwnerExpenseLedgerPanel = ({
                           cursor: 'pointer'
                         }}
                       >
-                        <span>View Voucher</span>
+                        <span>View Record</span>
                         <ChevronRightIcon sx={{ fontSize: 15 }} />
                       </button>
                     </td>

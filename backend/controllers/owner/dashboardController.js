@@ -33,7 +33,7 @@ const getOwnerDashboardStats = async (req, res) => {
         items: {
           include: {
             product: {
-              select: { id: true, name: true, type: true, unit: true, isPreOrder: true, stock: true }
+              select: { id: true, name: true, type: true, unit: true, isPreOrder: true }
             }
           }
         }
@@ -125,38 +125,17 @@ const getOwnerDashboardStats = async (req, res) => {
     }));
 
     
-    const stockAlertsData = await prisma.product.findMany({
-      where: { stock: { lt: 20 } },
-      take: 10,
-      orderBy: { stock: "asc" }
-    });
-    const stockAlerts = stockAlertsData.map(p => ({
-      name: p.name,
-      stock: p.stock,
-      type: p.type
-    }));
-
-    const products = await prisma.product.findMany({ select: { type: true, stock: true, price: true } });
-    let totalStock = 0;
-    let totalInventoryValue = 0;
-    
-    products.forEach(p => {
-      totalStock += p.stock;
-      totalInventoryValue += (p.stock * p.price);
-    });
-
     const topProducts = buildTopProductsSummary(completedOrders, gatewayFeeMap, 5);
 
     if (topProducts.length === 0) {
-      const fallbackProducts = await prisma.product.findMany({ take: 5, orderBy: { stock: "desc" } });
+      const fallbackProducts = await prisma.product.findMany({ take: 5, orderBy: { createdAt: "desc" } });
       fallbackProducts.forEach(p => {
         topProducts.push({
           name: p.name,
           type: p.type,
           sold: 0,
           revenue: 0,
-          revenueStr: "₱0.00",
-          stock: p.stock
+          revenueStr: "₱0.00"
         });
       });
     }
@@ -168,6 +147,13 @@ const getOwnerDashboardStats = async (req, res) => {
     const uniqueColorCount = new Set(coils.map((c) => c.color).filter(Boolean)).size;
     const lowCoils = coils.filter(c => (c.coilCount != null ? c.coilCount : 0) <= (c.minAlertCount || 1) && (c.coilCount != null ? c.coilCount : 0) > 0);
     const criticalCoils = coils.filter(c => (c.coilCount != null ? c.coilCount : 0) === 0);
+
+    // Derive low-stock alerts exclusively from raw steel coil inventory
+    const stockAlerts = [...criticalCoils, ...lowCoils].slice(0, 10).map(c => ({
+      name: `${c.color} (${c.thickness})`,
+      stock: c.coilCount != null ? c.coilCount : 0,
+      type: "Steel Coil"
+    }));
 
     const avgOrderValue = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
 
@@ -199,8 +185,6 @@ const getOwnerDashboardStats = async (req, res) => {
           pendingBalanceTotal: `₱${pendingBalanceTotal.toLocaleString()}`,
           rawPendingBalanceTotal: pendingBalanceTotal,
           pending50OrdersCount,
-          inventoryValue: `₱${totalInventoryValue.toLocaleString()}`,
-          rawInventoryValue: totalInventoryValue,
           products: totalProducts,
           orders: totalOrders,
           users: totalUsers,
