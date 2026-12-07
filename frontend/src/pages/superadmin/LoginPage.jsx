@@ -58,7 +58,7 @@ const SuperAdminLoginPage = () => {
       } else {
         setError(result.error || 'Login failed. Please verify your root credentials.');
       }
-    } catch (err) {
+    } catch (_err) {
       setError('An unexpected system error occurred.');
     } finally {
       setLoading(false);

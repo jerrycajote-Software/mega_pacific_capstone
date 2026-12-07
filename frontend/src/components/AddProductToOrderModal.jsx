@@ -78,6 +78,24 @@ const AddProductToOrderModal = ({
       : ROOFING_COLORS.map(c => c.name);
   }, [selectedProduct]);
 
+  const selectProductForConfig = (prod, switchTabOnMobile = true, inventorySnapshot = coilInventory) => {
+    setSelectedProduct(prod);
+    setAddedAlert(null);
+    const options = buildProductOptions(prod);
+    const defOpt = getDefaultOption(options);
+    setSelectedOption(defOpt);
+
+    const availableColors = prod.colors && prod.colors.length > 0 ? prod.colors : ROOFING_COLORS.map(c => c.name);
+    const chosenColor = getFirstInStockColor(inventorySnapshot, defOpt?.thickness || defOpt?.name || prod.thickness || '0.35mm', availableColors, prod.color || availableColors[0]);
+    setSelectedColor(chosenColor);
+    setCustomLength(6.0);
+    setQuantity(1);
+
+    if (isMobile && switchTabOnMobile) {
+      setMobileTab('configure');
+    }
+  };
+
   useEffect(() => {
     if (!open) return;
 
@@ -89,10 +107,12 @@ const AddProductToOrderModal = ({
         const API_URL = import.meta.env.VITE_API_URL || '';
         const res = await axios.get(`${API_URL}/api/customer/products`);
 
+        let loadedCoilInventory = [];
         try {
           const coilRes = await axios.get(`${API_URL}/api/customer/products/coil-availability`);
           if (coilRes.data?.success && isMounted) {
-            setCoilInventory(coilRes.data.data);
+            loadedCoilInventory = coilRes.data.data || [];
+            setCoilInventory(loadedCoilInventory);
           }
         } catch (coilErr) {
           console.warn('Failed to load coil availability in modal:', coilErr);
@@ -106,12 +126,12 @@ const AddProductToOrderModal = ({
           if (initialProductId) {
             const pre = activeOnly.find(p => p.id === Number(initialProductId));
             if (pre) {
-              selectProductForConfig(pre, false);
+              selectProductForConfig(pre, false, loadedCoilInventory);
             } else if (activeOnly.length > 0) {
-              selectProductForConfig(activeOnly[0], false);
+              selectProductForConfig(activeOnly[0], false, loadedCoilInventory);
             }
           } else if (activeOnly.length > 0) {
-            selectProductForConfig(activeOnly[0], false);
+            selectProductForConfig(activeOnly[0], false, loadedCoilInventory);
           }
           setLoading(false);
         }
@@ -131,24 +151,6 @@ const AddProductToOrderModal = ({
     };
   }, [open, initialProductId]);
 
-  const selectProductForConfig = (prod, switchTabOnMobile = true) => {
-    setSelectedProduct(prod);
-    setAddedAlert(null);
-    const options = buildProductOptions(prod);
-    const defOpt = getDefaultOption(options);
-    setSelectedOption(defOpt);
-
-    const availableColors = prod.colors && prod.colors.length > 0 ? prod.colors : ROOFING_COLORS.map(c => c.name);
-    const chosenColor = getFirstInStockColor(coilInventory, defOpt?.thickness || defOpt?.name || prod.thickness || '0.35mm', availableColors, prod.color || availableColors[0]);
-    setSelectedColor(chosenColor);
-    setCustomLength(6.0);
-    setQuantity(1);
-
-    if (isMobile && switchTabOnMobile) {
-      setMobileTab('configure');
-    }
-  };
-
   const handleOptionChange = (opt) => {
     setSelectedOption(opt);
     const newThickness = opt?.thickness || opt?.name;
@@ -161,15 +163,17 @@ const AddProductToOrderModal = ({
   };
 
   useEffect(() => {
-    if (coilInventory && coilInventory.length > 0 && selectedOption) {
-      const activeThick = selectedOption.thickness || selectedOption.name || selectedProduct?.thickness || '0.35mm';
-      if (!isCoilInStock(coilInventory, activeThick, selectedColor)) {
-        const fallback = getFirstInStockColor(coilInventory, activeThick, availableColorsList, selectedColor);
-        if (fallback && fallback !== selectedColor) {
-          setSelectedColor(fallback);
-        }
-      }
-    }
+    if (!coilInventory || coilInventory.length === 0 || !selectedOption) return undefined;
+    const activeThick = selectedOption.thickness || selectedOption.name || selectedProduct?.thickness || '0.35mm';
+    if (isCoilInStock(coilInventory, activeThick, selectedColor)) return undefined;
+
+    const fallback = getFirstInStockColor(coilInventory, activeThick, availableColorsList, selectedColor);
+    if (!fallback || fallback === selectedColor) return undefined;
+
+    const timer = setTimeout(() => {
+      setSelectedColor(fallback);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [coilInventory, selectedOption, availableColorsList, selectedColor, selectedProduct]);
 
   const categories = useMemo(() => {

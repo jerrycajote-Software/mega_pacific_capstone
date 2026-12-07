@@ -8,12 +8,7 @@ import {
   CustomAdminPasswordGuardIcon,
   CustomAdminPlatformGuardIcon,
   CustomShieldIcon as ShieldIcon,
-  CustomLockIcon as LockIcon,
-  CustomDevicesIcon as DevicesIcon,
   CustomCheckCircleIcon as CheckCircleIcon,
-  CustomFactoryIcon as FactoryIcon,
-  CustomHubIcon as HubIcon,
-  CustomKeyIcon as KeyIcon,
   CustomPaymentIcon
 } from '../../components/icons';
 
@@ -24,15 +19,18 @@ const SettingsPage = () => {
   const [paypalMode, setPaypalMode] = useState('sandbox');
   const [paypalConfigured, setPaypalConfigured] = useState(false);
   const [togglingPaypal, setTogglingPaypal] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
-  const { token, user } = useAuth();
+  const { token } = useAuth();
 
   const API_URL = import.meta.env.VITE_API_URL || '';
 
   useEffect(() => {
-    fetchSettings();
+    const initTimer = setTimeout(() => {
+      fetchSettings();
+    }, 0);
+    return () => clearTimeout(initTimer);
   }, []);
 
   const fetchSettings = async () => {
@@ -60,7 +58,7 @@ const SettingsPage = () => {
         setPaypalMode(gatewayRes.data.data.paypalMode || 'sandbox');
         setPaypalConfigured(Boolean(gatewayRes.data.data.paypalConfigured));
       }
-    } catch (err) {
+    } catch (_err) {
       setMessage({ type: 'error', text: 'Failed to load system settings from server.' });
     } finally {
       setLoading(false);
@@ -87,7 +85,7 @@ const SettingsPage = () => {
           : 'PayPal Checkout payment gateway is paused.'
       });
       setTimeout(() => setMessage({ type: '', text: '' }), 5000);
-    } catch (err) {
+    } catch (_err) {
       setMessage({ type: 'error', text: 'Failed to update PayPal payment gateway switch.' });
     } finally {
       setTogglingPaypal(false);
@@ -108,7 +106,7 @@ const SettingsPage = () => {
       });
       setMessage({ type: 'success', text: 'Staff device session limit updated successfully.' });
       setTimeout(() => setMessage({ type: '', text: '' }), 4000);
-    } catch (err) {
+    } catch (_err) {
       setMessage({ type: 'error', text: 'Failed to update staff device session limit.' });
     } finally {
       setSaving(false);

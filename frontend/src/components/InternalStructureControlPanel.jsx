@@ -12,7 +12,6 @@ import {
 } from '@mui/material';
 import {
   getRoofStructuralLayers,
-  getStructuralMeshMetadata,
 } from '../constants/roofStructureSpecs';
 
 /**
@@ -34,23 +33,16 @@ const InternalStructureControlPanel = ({
   onChangeExplodeFactor,
   xraySheets,
   onToggleXraySheets,
-  selectedMeshName,
-  onClearSelectedMesh,
-  currentThickness,
-  currentColor,
-  sheetsPerSlope = 8,
-  currentLength = 3.8,
+  selectedMeshName: _selectedMeshName,
+  onClearSelectedMesh: _onClearSelectedMesh,
+  currentThickness: _currentThickness,
+  currentColor: _currentColor,
+  sheetsPerSlope: _sheetsPerSlope = 8,
+  currentLength: _currentLength = 3.8,
   productName = '',
   onFocusInternalCamera,
 }) => {
   const structuralLayers = getRoofStructuralLayers(productName);
-  const inspectedPart = getStructuralMeshMetadata(selectedMeshName, {
-    thickness: currentThickness,
-    color: currentColor,
-    sheetsPerSlope,
-    length: currentLength,
-    productName,
-  });
 
   const explodePercent = Math.round((Number(explodeFactor) || 0) * 100);
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
-import { getStoredAuthToken } from '../../context/AuthContext';
+import { getStoredAuthToken } from '../../utils/authApiHelper';
 import LogisticsPaymentProofModal from '../../components/LogisticsPaymentProofModal';
 import ProofImagePreviewModal from '../../components/ProofImagePreviewModal';
 import OrderStatusFilterSelect from '../../components/OrderStatusFilterSelect';
@@ -80,7 +80,6 @@ const StatusBadge = ({ status }) => {
 
 const DeliveriesPage = () => {
   const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [fulfillmentFilter, setFulfillmentFilter] = useState('all');
@@ -118,8 +117,6 @@ const DeliveriesPage = () => {
       }
     } catch (err) {
       console.error('Failed to fetch logistic orders', err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -132,7 +129,7 @@ const DeliveriesPage = () => {
     };
   }, []);
 
-  const handleUpdateStatus = async (id, newStatus, isSignal = false, paymentProofImage = null) => {
+  const handleUpdateStatus = async (id, newStatus, _isSignal = false, paymentProofImage = null) => {
     try {
       setUpdating(true);
       const token = getStoredAuthToken();

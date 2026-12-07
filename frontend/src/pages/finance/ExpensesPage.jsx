@@ -27,7 +27,6 @@ import { toast } from 'react-hot-toast';
 import {
   CustomChevronRightIcon as ChevronRightIcon,
   CustomCloseIcon as CloseIcon,
-  CustomDownloadIcon as DownloadIcon,
   CustomSearchIcon as SearchIcon
 } from '../../components/icons';
 import { generateExpenseVoucherPDF } from '../../utils/documentGenerator';
@@ -201,7 +200,7 @@ const Page = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {filteredExpenses.map((row, i) => (
+              {filteredExpenses.map((row) => (
                 <TableRow key={row.id} hover>
                   <TableCell sx={{ fontWeight: 500, color: 'text.secondary' }}>{row.reference}</TableCell>
                   <TableCell>{row.date.split('T')[0]}</TableCell>

@@ -19,8 +19,12 @@ export const usePortalNotificationManager = ({
   const extraEventsRef = useRef(extraEvents);
   const fetchPendingReminderRef = useRef(fetchPendingReminder);
 
-  extraEventsRef.current = extraEvents;
-  fetchPendingReminderRef.current = fetchPendingReminder;
+  extraEventsRef,
+  // Sync latest callbacks into refs outside render so socket handlers stay fresh
+  useEffect(() => {
+    extraEventsRef.current = extraEvents;
+    fetchPendingReminderRef.current = fetchPendingReminder;
+  }, [extraEvents, fetchPendingReminder]);
 
   const triggerAlert = (payload) => {
     if (!payload) return;

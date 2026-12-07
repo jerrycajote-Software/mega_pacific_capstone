@@ -1,5 +1,23 @@
 const LOCAL_HOST_NAMES = new Set(['localhost', '127.0.0.1']);
 
+// Decode a JWT payload safely without throwing on malformed tokens
+export const parseJwt = (token) => {
+  try {
+    return JSON.parse(atob(token.split('.')[1]));
+  } catch (_e) {
+    return null;
+  }
+};
+
+// Return the stored JWT string only when it has a valid 3-part token structure
+export const getStoredAuthToken = () => {
+  const stored = localStorage.getItem('appToken');
+  if (!stored || stored === 'null' || stored === 'undefined' || stored.split('.').length !== 3) {
+    return null;
+  }
+  return stored;
+};
+
 // Resolve the auth API base URL and fall back to the Vite proxy when accessed from a non-local dev host
 export const resolveAuthApiBaseUrl = () => {
   const configuredUrl = String(import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');

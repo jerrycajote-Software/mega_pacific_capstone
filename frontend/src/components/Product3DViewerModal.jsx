@@ -188,7 +188,9 @@ const Product3DViewerModal = ({
 
   // Sync state when opening with fresh product props
   useEffect(() => {
-    if (open) {
+    if (!open) return undefined;
+
+    const syncTimer = setTimeout(() => {
       const initialThick = selectedOption?.thickness || selectedOption?.name || '0.35mm';
       setCurrentThickness(initialThick);
 
@@ -228,7 +230,9 @@ const Product3DViewerModal = ({
       setShowSubstructure(true);
       setIsInspectEdgeActive(false);
       setInspectEdgeTrigger(0);
-    }
+    }, 0);
+
+    return () => clearTimeout(syncTimer);
   }, [open, initialColor, initialQuantity, initialLength, initialHouseModelId, selectedOption, coilInventory, colorList, modelsForProduct, isCurvedProfile]);
 
   const compatibility = getCompatibleRoofModel(currentLength, product?.name);
@@ -501,19 +505,11 @@ const Product3DViewerModal = ({
     }
   };
 
-  const handleDiscardChanges = () => {
-    onClose();
-  };
-
   const handleDialogBackdropClose = (_, reason) => {
     if (reason === 'backdropClick' || reason === 'escapeKeyDown') {
       return;
     }
     onClose();
-  };
-
-  const handleAdoptRecommendedLength = (recLength) => {
-    setCurrentLength(recLength);
   };
 
   // Mobile safety interception screen

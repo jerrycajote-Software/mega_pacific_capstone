@@ -154,7 +154,9 @@ const DashboardPage = ({ showHero = true }) => {
   };
 
   useEffect(() => {
-    fetchCatalogData();
+    const initTimer = setTimeout(() => {
+      fetchCatalogData();
+    }, 0);
     const API_URL = import.meta.env.VITE_API_URL || '';
     const socket = io(API_URL);
 
@@ -163,6 +165,7 @@ const DashboardPage = ({ showHero = true }) => {
     });
 
     return () => {
+      clearTimeout(initTimer);
       socket.close();
     };
   }, []);

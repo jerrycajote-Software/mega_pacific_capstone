@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import CircularProgress from '@mui/material/CircularProgress';
-import { getStoredAuthToken } from '../../context/AuthContext';
+import { getStoredAuthToken } from '../../utils/authApiHelper';
 import { CustomChevronRightIcon as ChevronRightIcon } from '../../components/icons';
 import OwnerSalesQuotaWidget from '../../components/owner/OwnerSalesQuotaWidget';
 

@@ -4,9 +4,9 @@ import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import {
   ProfilePhotoPreviewModal,
-  RemovePhotoConfirmDialog,
-  compressProfilePhoto
+  RemovePhotoConfirmDialog
 } from '../../components/profile/ProfilePhotoModal';
+import { compressProfilePhoto } from '../../utils/profilePhotoHelper';
 import AccountDeletionSection from '../../components/profile/AccountDeletionSection';
 import LogoutConfirmModal from '../../components/LogoutConfirmModal';
 import {

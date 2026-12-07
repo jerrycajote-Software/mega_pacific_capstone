@@ -9,8 +9,6 @@ import SupportMessageList from './support/SupportMessageList';
 import SupportComposer from './support/SupportComposer';
 import SupportDockTab from './support/SupportDockTab';
 
-export { openCustomerSupport } from '../utils/supportEvents';
-
 const CustomerServiceWidget = () => {
   const { user, token } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
@@ -205,10 +203,6 @@ const CustomerServiceWidget = () => {
     } finally {
       setSending(false);
     }
-  };
-
-  const handleSelectQuickPrompt = (promptText) => {
-    setNewMessage(promptText);
   };
 
   const handleClearDraft = () => {

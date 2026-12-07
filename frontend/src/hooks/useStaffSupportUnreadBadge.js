@@ -21,7 +21,9 @@ export const useStaffSupportUnreadBadge = (user, { onIncomingReply } = {}) => {
 
   useEffect(() => {
     if (!user?.id) return undefined;
-    refreshUnreadCount();
+    const initialTimer = setTimeout(() => {
+      refreshUnreadCount();
+    }, 0);
 
     const socket = createAppSocket(user);
 
@@ -46,6 +48,7 @@ export const useStaffSupportUnreadBadge = (user, { onIncomingReply } = {}) => {
     });
 
     return () => {
+      clearTimeout(initialTimer);
       socket.disconnect();
     };
   }, [user, refreshUnreadCount, onIncomingReply]);

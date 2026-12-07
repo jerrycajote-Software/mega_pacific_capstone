@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Box, Typography, Button, IconButton } from '@mui/material';
 import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import CloseIcon from '@mui/icons-material/Close';
@@ -26,10 +26,6 @@ const NotificationPermissionBanner = ({
   const [dismissed, setDismissed] = useState(() => isNotificationBannerDismissed(bannerKey));
   const [requesting, setRequesting] = useState(false);
   const supported = isBrowserNotificationSupported();
-
-  useEffect(() => {
-    setPermission(getBrowserNotificationPermission());
-  }, []);
 
   if (dismissed || permission === 'granted') {
     return null;

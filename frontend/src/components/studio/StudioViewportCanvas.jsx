@@ -2,7 +2,6 @@ import React, { useEffect, useState, useMemo, Suspense } from 'react';
 import { Box, Typography, Paper, Button, IconButton, Tooltip, CircularProgress } from '@mui/material';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, Environment, ContactShadows } from '@react-three/drei';
-import * as THREE from 'three';
 import ConfigurableRoofModel from '../ConfigurableRoofModel';
 import InternalStructureControlPanel from '../InternalStructureControlPanel';
 import FloatingStructuralMemberInspector from '../FloatingStructuralMemberInspector';
@@ -208,16 +207,13 @@ const StudioViewportCanvas = ({
   onExitStudio,
 }) => {
   const [contextLost, setContextLost] = useState(false);
-  const [hasRenderError, setHasRenderError] = useState(false);
+  const [renderErrorModelPath, setRenderErrorModelPath] = useState(null);
+  const hasRenderError = renderErrorModelPath === activeModel.modelPath;
 
   const orbitTarget = useMemo(
     () => [0, activeModel.cameraTargetY ?? 2.3, 0],
     [activeModel.cameraTargetY]
   );
-
-  useEffect(() => {
-    setHasRenderError(false);
-  }, [activeModel.modelPath]);
 
   return (
     <Box
@@ -263,8 +259,8 @@ const StudioViewportCanvas = ({
         <Studio3DErrorBoundary
           resetKey={activeModel.modelPath}
           onExitStudio={onExitStudio}
-          onError={() => setHasRenderError(true)}
-          onRetry={() => setHasRenderError(false)}
+          onError={() => setRenderErrorModelPath(activeModel.modelPath)}
+          onRetry={() => setRenderErrorModelPath(null)}
         >
           <Canvas
             shadows

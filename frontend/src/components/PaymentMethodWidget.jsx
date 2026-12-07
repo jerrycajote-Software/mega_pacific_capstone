@@ -11,7 +11,6 @@ import {
 } from '@mui/material';
 import {
   CustomCreditCardIcon,
-  CustomCashIcon,
   CustomInfoIcon,
   CustomLocalShippingIcon,
   CustomStorefrontIcon

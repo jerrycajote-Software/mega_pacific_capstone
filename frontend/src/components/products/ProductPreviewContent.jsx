@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Box,
   Typography,
@@ -104,21 +104,13 @@ export const ProductPreviewActions = ({
 };
 
 // Full product specification and media preview rendered inside quick-view containers
-const ProductPreviewContent = ({ product, coilInventory = [] }) => {
+const ProductPreviewContentBody = ({ product, coilInventory = [] }) => {
   const productOptions = useMemo(() => buildProductOptions(product), [product]);
   const defaultOption = useMemo(() => getDefaultOption(productOptions), [productOptions]);
   const productImages = useMemo(() => getProductImageList(product), [product]);
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(defaultOption);
-
-  // Reset image and thickness selection whenever a different product is previewed
-  useEffect(() => {
-    setActiveImageIndex(0);
-    setSelectedOption(defaultOption);
-  }, [product?.id, defaultOption]);
-
-  if (!product) return null;
 
   const activeOption = selectedOption || defaultOption;
   const discountPct = activeOption?.discountPercent ?? product.discountPercent ?? 30;
@@ -675,6 +667,17 @@ const ProductPreviewContent = ({ product, coilInventory = [] }) => {
         />
       </Box>
     </Box>
+  );
+};
+
+const ProductPreviewContent = ({ product, coilInventory = [] }) => {
+  if (!product) return null;
+  return (
+    <ProductPreviewContentBody
+      key={product.id ?? 'preview-product'}
+      product={product}
+      coilInventory={coilInventory}
+    />
   );
 };
 

@@ -45,7 +45,10 @@ const LogisticLayout = () => {
   });
 
   useEffect(() => {
-    setMobileMenuOpen(false);
+    const closeTimer = setTimeout(() => {
+      setMobileMenuOpen(false);
+    }, 0);
+    return () => clearTimeout(closeTimer);
   }, [location.pathname]);
 
   const handleToggleSidebarNavigation = () => {

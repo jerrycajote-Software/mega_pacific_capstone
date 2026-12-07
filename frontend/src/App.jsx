@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
-import { useAuth, parseJwt } from './context/AuthContext';
+import { useAuth } from './context/AuthContext';
+import { parseJwt } from './utils/authApiHelper';
 import axios from 'axios';
 import MaintenancePage from './pages/MaintenancePage';
 import { createAppSocket } from './utils/socketClient';

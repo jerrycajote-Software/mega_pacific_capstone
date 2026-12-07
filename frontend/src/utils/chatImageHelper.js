@@ -19,7 +19,7 @@ export const parseMessageContent = (content) => {
         if (typeof unescaped === 'string') {
           trimmed = unescaped.trim();
         }
-      } catch (err) {
+      } catch (_err) {
         // Continue with original trimmed string
       }
     }
@@ -34,7 +34,7 @@ export const parseMessageContent = (content) => {
             : (typeof parsed.content === 'string' ? parsed.content : (typeof parsed.message === 'string' ? parsed.message : ''));
           return { text, image };
         }
-      } catch (err) {
+      } catch (_err) {
         // Fall through to regex-based extraction
       }
     }
@@ -129,7 +129,7 @@ export const compressChatImage = (file, maxDimension = 1280, quality = 0.8) => {
           ctx.drawImage(img, 0, 0, width, height);
           const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
           resolve(compressedDataUrl);
-        } catch (err) {
+        } catch (_err) {
           resolve(e.target.result);
         }
       };

@@ -32,19 +32,14 @@ const GuideHiddenObjectsAssistant = ({
   const hasAnyHidden = hiddenLayers.length > 0 || isTimberFramingHidden;
   const needsTrimsHiddenForEdge = isInspectEdgeActive && !isTrimsFlashingHidden;
 
-  // Auto-expand whenever a structural element is hidden
+  // Auto-expand whenever a structural element is hidden or Inspect Sheet Edge is triggered
   useEffect(() => {
-    if (hasAnyHidden) {
+    if (!hasAnyHidden && inspectEdgeTrigger <= 0) return undefined;
+    const timer = setTimeout(() => {
       setIsExpanded(true);
-    }
-  }, [hasAnyHidden]);
-
-  // Auto-expand whenever Inspect Sheet Edge is triggered
-  useEffect(() => {
-    if (inspectEdgeTrigger > 0) {
-      setIsExpanded(true);
-    }
-  }, [inspectEdgeTrigger]);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [hasAnyHidden, inspectEdgeTrigger]);
 
   const handleMakeLayerVisible = (layerId) => {
     if (onToggleLayer) {

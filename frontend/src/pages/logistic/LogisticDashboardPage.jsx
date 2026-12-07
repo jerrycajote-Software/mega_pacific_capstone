@@ -22,7 +22,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { usePreventBackToLogin } from '../../hooks/usePreventBackToLogin';
-import { getStoredAuthToken } from '../../context/AuthContext';
+import { getStoredAuthToken } from '../../utils/authApiHelper';
 
 const CustomLogisticTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {

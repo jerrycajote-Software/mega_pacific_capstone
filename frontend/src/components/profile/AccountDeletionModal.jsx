@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -19,8 +19,7 @@ import {
   CustomVisibilityOffIcon as VisibilityOffIcon
 } from '../icons';
 
-const AccountDeletionModal = ({
-  open,
+const AccountDeletionModalForm = ({
   submitting,
   errorMessage,
   onCloseModal,
@@ -30,21 +29,6 @@ const AccountDeletionModal = ({
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState('');
-
-  useEffect(() => {
-    if (open) {
-      setReason('');
-      setPassword('');
-      setShowPassword(false);
-      setLocalError('');
-    }
-  }, [open]);
-
-  // Prevent accidental dismissal when clicking outside the dialog backdrop
-  const handleDialogClose = (event, closeReason) => {
-    if (closeReason === 'backdropClick' || submitting) return;
-    onCloseModal?.();
-  };
 
   const handleConfirmDeletionRequest = (e) => {
     e.preventDefault();
@@ -62,18 +46,7 @@ const AccountDeletionModal = ({
   const displayedError = localError || errorMessage;
 
   return (
-    <Dialog
-      open={open}
-      onClose={handleDialogClose}
-      maxWidth="sm"
-      fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: 3.5,
-          p: 0.5
-        }
-      }}
-    >
+    <>
       <DialogTitle sx={{ pr: 6, pb: 1 }}>
         <Typography variant="h6" fontWeight={900} color="text.primary">
           Request Account Deletion
@@ -178,6 +151,45 @@ const AccountDeletionModal = ({
           </Box>
         </DialogActions>
       </form>
+    </>
+  );
+};
+
+const AccountDeletionModal = ({
+  open,
+  submitting,
+  errorMessage,
+  onCloseModal,
+  onSubmitDeletionRequest
+}) => {
+  // Prevent accidental dismissal when clicking outside the dialog backdrop
+  const handleDialogClose = (_event, closeReason) => {
+    if (closeReason === 'backdropClick' || submitting) return;
+    onCloseModal?.();
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onClose={handleDialogClose}
+      maxWidth="sm"
+      fullWidth
+      PaperProps={{
+        sx: {
+          borderRadius: 3.5,
+          p: 0.5
+        }
+      }}
+    >
+      {open && (
+        <AccountDeletionModalForm
+          key="account-deletion-form"
+          submitting={submitting}
+          errorMessage={errorMessage}
+          onCloseModal={onCloseModal}
+          onSubmitDeletionRequest={onSubmitDeletionRequest}
+        />
+      )}
     </Dialog>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { CustomCloseIcon as CloseIcon } from '../icons';
 
 const QUICK_DISCOUNT_PRESETS = [0, 10, 15, 20, 25, 30, 40, 50];
@@ -9,9 +9,7 @@ const formatPercentText = (value) => {
   return Number.isInteger(num) ? String(num) : String(Math.round(num * 100) / 100);
 };
 
-// Focused modal allowing Sales staff to update one product's discount and preview all variant prices
-const ProductDiscountEditModal = ({
-  open,
+const ProductDiscountEditModalContent = ({
   product,
   globalDiscountPercent = 30,
   saving = false,
@@ -19,19 +17,9 @@ const ProductDiscountEditModal = ({
   onClose,
   onSaveProductDiscount
 }) => {
-  const [discountInput, setDiscountInput] = useState('30');
-
-  useEffect(() => {
-    if (open && product) {
-      const currentPct = product.discountPercent ?? globalDiscountPercent ?? 30;
-      setDiscountInput(formatPercentText(currentPct));
-    }
-  }, [open, product, globalDiscountPercent]);
-
-  if (!open || !product) return null;
-
   const rawInitialPct = Number(product.discountPercent ?? globalDiscountPercent ?? 30);
   const initialDiscountPct = Number.isNaN(rawInitialPct) ? 0 : Math.round(rawInitialPct * 100) / 100;
+  const [discountInput, setDiscountInput] = useState(() => formatPercentText(initialDiscountPct));
   const parsedValue = discountInput === '' ? NaN : Number(discountInput);
   const isValid = !Number.isNaN(parsedValue) && parsedValue >= 0 && parsedValue <= 95;
   const nextDiscountPct = isValid ? Math.round(parsedValue * 100) / 100 : 0;
@@ -345,6 +333,20 @@ const ProductDiscountEditModal = ({
         </form>
       </div>
     </div>
+  );
+};
+
+// Focused modal allowing Sales staff to update one product's discount and preview all variant prices
+const ProductDiscountEditModal = ({ open, product, globalDiscountPercent = 30, ...rest }) => {
+  if (!open || !product) return null;
+  const modalKey = `${product.id}-${product.discountPercent ?? globalDiscountPercent ?? 30}`;
+  return (
+    <ProductDiscountEditModalContent
+      key={modalKey}
+      product={product}
+      globalDiscountPercent={globalDiscountPercent}
+      {...rest}
+    />
   );
 };
 

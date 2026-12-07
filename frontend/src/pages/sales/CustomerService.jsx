@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import axios from 'axios';
-import { Avatar, CircularProgress, Dialog, IconButton } from '@mui/material';
+import { Avatar, CircularProgress, Dialog } from '@mui/material';
 import {
   CustomSearchIcon as SearchIcon,
   CustomSupportAgentIcon as SupportAgentIcon,

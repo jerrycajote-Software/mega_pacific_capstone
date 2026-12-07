@@ -106,10 +106,13 @@ const AdminLayout = () => {
 
   // Load initial sidebar badge counts when Admin signs in
   useEffect(() => {
-    if (!user?.id) return;
-    fetchOpenErrorReportsCount();
-    fetchPendingDeletionRequestsCount();
-    fetchUnreadStaffMessagesCount();
+    if (!user?.id) return undefined;
+    const initTimer = setTimeout(() => {
+      fetchOpenErrorReportsCount();
+      fetchPendingDeletionRequestsCount();
+      fetchUnreadStaffMessagesCount();
+    }, 0);
+    return () => clearTimeout(initTimer);
   }, [user?.id, fetchOpenErrorReportsCount, fetchPendingDeletionRequestsCount, fetchUnreadStaffMessagesCount]);
 
   // Remind Admin once per session about unread staff messages, deletion requests, and open error reports

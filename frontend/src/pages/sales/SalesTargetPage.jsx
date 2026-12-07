@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { createAppSocket } from '../../utils/socketClient';
 import { useNavigate } from 'react-router-dom';
-import { useAuth, getStoredAuthToken } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
+import { getStoredAuthToken } from '../../utils/authApiHelper';
 import SalesQuotaTrackerWidget from '../../components/sales/SalesQuotaTrackerWidget';
 import { CustomChevronRightIcon as ChevronRightIcon } from '../../components/icons';
 

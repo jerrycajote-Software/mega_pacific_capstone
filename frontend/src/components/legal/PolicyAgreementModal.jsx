@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Button,
@@ -20,9 +20,7 @@ import {
   TERMS_SECTIONS
 } from '../../data/policyContent';
 
-// In-page policy modal allowing customers to read Terms & Conditions and Privacy Policy without leaving a form
-const PolicyAgreementModal = ({
-  open,
+const PolicyAgreementModalBody = ({
   initialTab = 'terms',
   alreadyAccepted = false,
   onClose,
@@ -30,19 +28,7 @@ const PolicyAgreementModal = ({
 }) => {
   const [activeTab, setActiveTab] = useState(initialTab === 'privacy' ? 'privacy' : 'terms');
 
-  useEffect(() => {
-    if (open) {
-      setActiveTab(initialTab === 'privacy' ? 'privacy' : 'terms');
-    }
-  }, [open, initialTab]);
-
   const activeSections = activeTab === 'privacy' ? PRIVACY_SECTIONS : TERMS_SECTIONS;
-
-  const handleModalCloseRequest = (_event, reason) => {
-    // Prevent accidental dismissal when clicking outside the modal backdrop
-    if (reason === 'backdropClick') return;
-    onClose?.();
-  };
 
   const handleSwitchPolicyModalTab = (_event, nextTab) => {
     setActiveTab(nextTab);
@@ -53,22 +39,7 @@ const PolicyAgreementModal = ({
   };
 
   return (
-    <Dialog
-      open={open}
-      onClose={handleModalCloseRequest}
-      maxWidth="md"
-      fullWidth
-      scroll="paper"
-      aria-labelledby="policy-agreement-modal-title"
-      PaperProps={{
-        sx: {
-          borderRadius: 3,
-          maxHeight: { xs: '90vh', sm: '85vh' },
-          border: '1px solid',
-          borderColor: 'divider'
-        }
-      }}
-    >
+    <>
       <DialogTitle
         id="policy-agreement-modal-title"
         sx={{
@@ -164,6 +135,50 @@ const PolicyAgreementModal = ({
             I Agree to Terms & Privacy Policy
           </Button>
         </DialogActions>
+      )}
+    </>
+  );
+};
+
+// In-page policy modal allowing customers to read Terms & Conditions and Privacy Policy without leaving a form
+const PolicyAgreementModal = ({
+  open,
+  initialTab = 'terms',
+  alreadyAccepted = false,
+  onClose,
+  onAcceptPolicies
+}) => {
+  const handleModalCloseRequest = (_event, reason) => {
+    // Prevent accidental dismissal when clicking outside the modal backdrop
+    if (reason === 'backdropClick') return;
+    onClose?.();
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onClose={handleModalCloseRequest}
+      maxWidth="md"
+      fullWidth
+      scroll="paper"
+      aria-labelledby="policy-agreement-modal-title"
+      PaperProps={{
+        sx: {
+          borderRadius: 3,
+          maxHeight: { xs: '90vh', sm: '85vh' },
+          border: '1px solid',
+          borderColor: 'divider'
+        }
+      }}
+    >
+      {open && (
+        <PolicyAgreementModalBody
+          key={initialTab === 'privacy' ? 'privacy' : 'terms'}
+          initialTab={initialTab}
+          alreadyAccepted={alreadyAccepted}
+          onClose={onClose}
+          onAcceptPolicies={onAcceptPolicies}
+        />
       )}
     </Dialog>
   );

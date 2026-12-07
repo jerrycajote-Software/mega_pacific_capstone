@@ -164,41 +164,6 @@ const RegisterPage = () => {
     return { tier: 4, label: 'Strong', color: '#16a34a' };
   }, [passwordScore]);
 
-  const isFormValid = useMemo(() => {
-    return (
-      Boolean(firstName.trim()) &&
-      !/[0-9]/.test(firstName) &&
-      Boolean(lastName.trim()) &&
-      !/[0-9]/.test(lastName) &&
-      Boolean(email.trim()) &&
-      Boolean(password) &&
-      Boolean(confirmPassword) &&
-      Boolean(contactNumber.trim()) &&
-      Boolean(address.trim()) &&
-      Boolean(province) &&
-      Boolean(city) &&
-      Boolean(barangay) &&
-      Boolean(zipCode) &&
-      allPasswordChecksPassed &&
-      password === confirmPassword &&
-      acceptedTerms
-    );
-  }, [
-    firstName,
-    lastName,
-    email,
-    password,
-    confirmPassword,
-    contactNumber,
-    address,
-    province,
-    city,
-    barangay,
-    zipCode,
-    allPasswordChecksPassed,
-    acceptedTerms,
-  ]);
-
   const handleFirstNameChange = (e) => {
     const sanitizedValue = e.target.value.replace(/[0-9]/g, '');
     setFirstName(sanitizedValue);

@@ -72,7 +72,6 @@ const ProductQuickViewPopover = ({
 
   useEffect(() => {
     if (!open || !anchorEl) {
-      setPosition(null);
       return undefined;
     }
 
@@ -81,7 +80,7 @@ const ProductQuickViewPopover = ({
       setPosition(nextPos);
     };
 
-    updatePosition();
+    const rafId = requestAnimationFrame(updatePosition);
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape' && onClose) {
@@ -104,13 +103,16 @@ const ProductQuickViewPopover = ({
     window.addEventListener('scroll', handleWindowScroll, true);
 
     return () => {
+      cancelAnimationFrame(rafId);
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('scroll', handleWindowScroll, true);
     };
   }, [open, anchorEl, computePopoverPosition, onClose]);
 
-  if (!open || !product || !position || typeof document === 'undefined') {
+  const activePosition = open && anchorEl ? position : null;
+
+  if (!open || !product || !activePosition || typeof document === 'undefined') {
     return null;
   }
 
@@ -123,10 +125,10 @@ const ProductQuickViewPopover = ({
       onMouseLeave={onMouseLeave}
       sx={{
         position: 'fixed',
-        top: `${position.top}px`,
-        left: `${position.left}px`,
-        width: `${position.width}px`,
-        maxHeight: `${position.maxHeight}px`,
+        top: `${activePosition.top}px`,
+        left: `${activePosition.left}px`,
+        width: `${activePosition.width}px`,
+        maxHeight: `${activePosition.maxHeight}px`,
         zIndex: 1350,
         display: 'flex',
         flexDirection: 'column',

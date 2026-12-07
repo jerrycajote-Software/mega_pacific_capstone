@@ -23,8 +23,7 @@ const dialogStyles = `
   }
 `;
 
-const CustomMessageDialog = ({
-  open,
+const CustomMessageDialogContent = ({
   type = 'warning',
   title = 'Action Warning',
   message = '',
@@ -37,36 +36,25 @@ const CustomMessageDialog = ({
   onConfirm,
   onClose
 }) => {
-  const [inputValue, setInputValue] = useState('');
+  const [inputValue, setInputValue] = useState(inputConfig?.defaultValue || '');
 
   useEffect(() => {
-    if (open) {
-      document.body.style.overflow = 'hidden';
-      if (inputConfig?.defaultValue) {
-        setInputValue(inputConfig.defaultValue);
-      } else {
-        setInputValue('');
-      }
-    } else {
-      document.body.style.overflow = 'unset';
-    }
+    document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = 'unset';
     };
-  }, [open, inputConfig?.defaultValue]);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (!open || loading) return;
+      if (loading) return;
       if (e.key === 'Escape') {
         if (onClose) onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, loading, onClose]);
-
-  if (!open) return null;
+  }, [loading, onClose]);
 
   const getThemeMeta = () => {
     switch (type) {
@@ -410,6 +398,12 @@ const CustomMessageDialog = ({
       </div>
     </>
   );
+};
+
+const CustomMessageDialog = ({ open, ...props }) => {
+  if (!open) return null;
+  const dialogKey = props.inputConfig?.defaultValue ?? '__default';
+  return <CustomMessageDialogContent key={dialogKey} {...props} />;
 };
 
 export default CustomMessageDialog;

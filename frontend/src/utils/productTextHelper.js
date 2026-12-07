@@ -14,11 +14,22 @@ const BLOCKED_PRODUCT_HTML_TAGS = new Set([
 
 const SAFE_LINK_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 
+// Check if a URL string contains ASCII control characters
+const hasControlCharacters = (value) => {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+};
+
 // Validate link URLs so only safe web or email protocols can be rendered
 const getSafeLinkHref = (rawHref) => {
   if (!rawHref || typeof rawHref !== 'string') return null;
   const trimmed = rawHref.trim();
-  if (!trimmed || trimmed.startsWith('//') || /[\u0000-\u001f\u007f]/.test(trimmed)) {
+  if (!trimmed || trimmed.startsWith('//') || hasControlCharacters(trimmed)) {
     return null;
   }
 
