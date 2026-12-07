@@ -4,12 +4,66 @@ const http = require("http");
 const { Server } = require("socket.io");
 require("dotenv").config();
 
+const LOCAL_DEV_ORIGIN_PATTERN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+
+// Build a normalized allowlist of frontend origins from environment configuration
+const buildAllowedOrigins = () => {
+  const rawOrigins = [
+    process.env.FRONTEND_URL,
+    process.env.CORS_ALLOWED_ORIGINS
+  ]
+    .filter(Boolean)
+    .join(",");
+
+  return rawOrigins
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+};
+
+const allowedOrigins = buildAllowedOrigins();
+const isProductionEnv = process.env.NODE_ENV === "production";
+
+// Allow configured origins in all environments and localhost origins during local development
+const validateCorsOrigin = (origin, callback) => {
+  if (!origin) {
+    return callback(null, true);
+  }
+
+  const normalizedOrigin = origin.replace(/\/+$/, "");
+  if (allowedOrigins.includes(normalizedOrigin)) {
+    return callback(null, true);
+  }
+
+  if (!isProductionEnv && LOCAL_DEV_ORIGIN_PATTERN.test(normalizedOrigin)) {
+    return callback(null, true);
+  }
+
+  return callback(null, false);
+};
+
+// Apply defensive HTTP security headers on every Express response
+const securityHeadersMiddleware = (req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+};
+
+const corsOptions = {
+  origin: validateCorsOrigin,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  credentials: true
+};
+
 const app = express();
+app.disable("x-powered-by");
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: "*", 
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    origin: validateCorsOrigin,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    credentials: true
   },
 });
 
@@ -21,7 +75,8 @@ const { globalErrorMiddleware, registerProcessErrorTracers } = require("./middle
 
 registerProcessErrorTracers();
 
-app.use(cors());
+app.use(securityHeadersMiddleware);
+app.use(cors(corsOptions));
 app.use(express.json({ limit: "100mb" }));
 app.use(express.urlencoded({ limit: "100mb", extended: true }));
 app.use(requestMonitorMiddleware);

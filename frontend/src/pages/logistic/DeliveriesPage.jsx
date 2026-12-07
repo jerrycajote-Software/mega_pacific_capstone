@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
+import { CircularProgress } from '@mui/material';
 import { getStoredAuthToken } from '../../utils/authApiHelper';
 import LogisticsPaymentProofModal from '../../components/LogisticsPaymentProofModal';
 import ProofImagePreviewModal from '../../components/ProofImagePreviewModal';
@@ -55,7 +56,7 @@ const StatusBadge = ({ status }) => {
     icon = <CheckCircleIcon sx={{ fontSize: 13 }} />;
   }
 
-  const label = s === 'ready_for_pickup' ? 'Ready for Pick-up' : status.replace(/_/g, ' ');
+  const label = s === 'ready_for_pickup' ? 'Ready for Pick-up' : (status || 'Unknown').replace(/_/g, ' ');
 
   return (
     <span
@@ -80,6 +81,8 @@ const StatusBadge = ({ status }) => {
 
 const DeliveriesPage = () => {
   const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [fulfillmentFilter, setFulfillmentFilter] = useState('all');
@@ -100,34 +103,55 @@ const DeliveriesPage = () => {
     isRetroactiveProof: false
   });
 
-  const fetchOrders = async () => {
+  // Fetch logistics orders and track initial loading and error states
+  const fetchOrders = async ({ showLoader = false } = {}) => {
+    if (showLoader) {
+      setLoading(true);
+    }
     try {
       const token = getStoredAuthToken();
-      if (!token) return;
+      if (!token) {
+        setFetchError('Your session has expired. Please sign in again to view deliveries and pick-ups.');
+        return;
+      }
       const API_URL = import.meta.env.VITE_API_URL || '';
       const res = await axios.get(`${API_URL}/api/logistic/orders`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      if (res.data.success) {
+      if (res.data?.success) {
         setOrders(prev => {
           const next = res.data.data || [];
           if (JSON.stringify(prev) === JSON.stringify(next)) return prev;
           return next;
         });
+        setFetchError('');
+      } else {
+        setFetchError(res.data?.message || 'Unable to load deliveries and pick-ups right now.');
       }
     } catch (err) {
       console.error('Failed to fetch logistic orders', err);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        'Unable to load deliveries and pick-ups. Please check your connection and try again.';
+      setFetchError(errorMessage);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchOrders();
+    fetchOrders({ showLoader: true });
     const handleFocus = () => fetchOrders();
     window.addEventListener('focus', handleFocus);
     return () => {
       window.removeEventListener('focus', handleFocus);
     };
   }, []);
+
+  const handleRetryFetchOrders = () => {
+    fetchOrders({ showLoader: true });
+  };
 
   const handleUpdateStatus = async (id, newStatus, _isSignal = false, paymentProofImage = null) => {
     try {
@@ -295,6 +319,45 @@ const DeliveriesPage = () => {
         </div>
       </div>
 
+      {fetchError && (
+        <div
+          role="alert"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 12,
+            padding: '12px 16px',
+            borderRadius: 10,
+            background: 'rgba(220, 38, 38, 0.12)',
+            border: '1px solid rgba(220, 38, 38, 0.35)',
+            color: '#dc2626',
+            marginBottom: '1.25rem',
+            fontWeight: 700,
+            fontSize: '0.88rem'
+          }}
+        >
+          <span>{fetchError}</span>
+          <button
+            type="button"
+            onClick={handleRetryFetchOrders}
+            style={{
+              padding: '7px 14px',
+              borderRadius: 8,
+              border: '1px solid rgba(220, 38, 38, 0.4)',
+              background: 'rgba(220, 38, 38, 0.14)',
+              color: '#dc2626',
+              fontWeight: 700,
+              fontSize: '0.8rem',
+              cursor: 'pointer'
+            }}
+          >
+            Retry Loading Orders
+          </button>
+        </div>
+      )}
+
       {actionFeedback && (
         <div
           style={{
@@ -454,6 +517,15 @@ const DeliveriesPage = () => {
           </div>
         </div>
 
+        {loading ? (
+          <div style={{ padding: '3.5rem 1rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+            <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+              <CircularProgress size={32} sx={{ color: '#16a34a' }} />
+              <span style={{ fontSize: '0.92rem', fontWeight: 600 }}>Loading deliveries and pick-up orders...</span>
+            </div>
+          </div>
+        ) : (
+          <>
         {/* Desktop Table View */}
         <div className="logistics-desktop-table">
           <table style={{ width: '100%', minWidth: '760px', borderCollapse: 'collapse' }}>
@@ -614,7 +686,7 @@ const DeliveriesPage = () => {
               {filteredOrders.length === 0 && (
                 <tr>
                   <td colSpan="5" style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
-                    No orders found matching the filter criteria.
+                    {fetchError ? 'Unable to load deliveries and pick-up orders right now.' : 'No orders found matching the filter criteria.'}
                   </td>
                 </tr>
               )}
@@ -795,10 +867,12 @@ const DeliveriesPage = () => {
           })}
           {filteredOrders.length === 0 && (
             <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'var(--text-muted)' }}>
-              No orders found matching the filter criteria.
+              {fetchError ? 'Unable to load deliveries and pick-up orders right now.' : 'No orders found matching the filter criteria.'}
             </div>
           )}
         </div>
+          </>
+        )}
       </div>
 
       {selectedOrder && (() => {

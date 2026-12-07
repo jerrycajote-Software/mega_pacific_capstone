@@ -1,21 +1,42 @@
 const prisma = require('../../config/db');
 const { formatOrderNumber } = require('../../utils/orderNumberFormatter');
 
+// Compute midnight (00:00:00) in Asia/Manila (UTC+8) so daily counts stay accurate on UTC servers
+const getManilaStartOfToday = () => {
+  const manilaOffsetMs = 8 * 60 * 60 * 1000;
+  const nowManila = new Date(Date.now() + manilaOffsetMs);
+  const manilaMidnightUtcMs =
+    Date.UTC(nowManila.getUTCFullYear(), nowManila.getUTCMonth(), nowManila.getUTCDate()) -
+    manilaOffsetMs;
+  return new Date(manilaMidnightUtcMs);
+};
+
 const getDashboardData = async (req, res) => {
   try {
+    const startOfTodayManila = getManilaStartOfToday();
+
+    // Count Finance-verified and processing delivery orders waiting to be loaded onto a truck
     const readyToShip = await prisma.order.count({
-      where: { status: 'processing', fulfillmentType: 'Delivery' },
+      where: {
+        status: { in: ['finance_verified', 'processing'] },
+        fulfillmentType: 'Delivery'
+      },
     });
 
+    // Count active delivery orders currently loaded on a truck or out for delivery
     const outForDelivery = await prisma.order.count({
-      where: { status: 'shipped', fulfillmentType: 'Delivery' },
+      where: {
+        status: { in: ['shipped', 'out_for_delivery'] },
+        fulfillmentType: 'Delivery'
+      },
     });
 
+    // Count both completed and delivered orders finalized today in Manila time
     const completedToday = await prisma.order.count({
-      where: { 
-        status: 'delivered',
+      where: {
+        status: { in: ['completed', 'delivered'] },
         statusUpdatedAt: {
-          gte: new Date(new Date().setHours(0,0,0,0))
+          gte: startOfTodayManila
         }
       },
     });
