@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useAuth, parseJwt } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
+import { parseJwt } from '../utils/authApiHelper';
 
 export const getDashboardForRole = (role) => {
   switch (role) {

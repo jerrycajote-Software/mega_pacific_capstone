@@ -26,7 +26,6 @@ const SupportGreetingBubble = ({ isOpen = false, onOpenSupport }) => {
 
     if (isOpen) {
       clearTimers();
-      setIsVisible(false);
       return clearTimers;
     }
 

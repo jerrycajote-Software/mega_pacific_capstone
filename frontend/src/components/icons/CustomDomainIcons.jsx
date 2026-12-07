@@ -658,7 +658,7 @@ export const CustomChatBubbleOutlinedIcon = (props) => {
 };
 
 export const CustomCategoryIcon = (props) => {
-  const { width, height, viewBox, className, style, resolvedColor, ...rest } = resolveCustomIconProps(props);
+  const { width, height, viewBox, className, style, resolvedColor: _resolvedColor, ...rest } = resolveCustomIconProps(props);
   return (
     <svg width={width} height={height} viewBox={viewBox} className={className} style={style} role="img" aria-label="Category" {...rest}>
       <circle cx="6" cy="6" r="3.5" fill="#3b82f6" fillOpacity="0.25" stroke="#2563eb" strokeWidth="1.6" />

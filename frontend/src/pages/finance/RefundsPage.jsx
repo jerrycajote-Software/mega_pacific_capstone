@@ -25,12 +25,9 @@ import {
 } from '@mui/material';
 import {
   CustomSearchIcon as SearchIcon,
-  CustomCurrencyExchangeIcon as CurrencyExchangeIcon,
   CustomCheckCircleIcon as CheckCircleIcon,
   CustomHourglassEmptyIcon as HourglassEmptyIcon,
-  CustomVisibilityIcon as VisibilityIcon,
   CustomCloseIcon as CloseIcon,
-  CustomReceiptLongIcon as ReceiptLongIcon,
   CustomCreditCardIcon as CreditCardIcon,
   CustomEWalletIcon as EWalletIcon,
   CustomCashIcon as CashIcon,

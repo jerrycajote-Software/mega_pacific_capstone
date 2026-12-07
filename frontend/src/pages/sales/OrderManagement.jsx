@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import {
   CustomSearchIcon as SearchIcon,
-  CustomCheckCircleIcon as CheckCircleIcon,
   CustomCloseIcon as CloseIcon,
   CustomChevronRightIcon as ChevronRightIcon
 } from '../../components/icons';
@@ -77,7 +76,6 @@ const RefundRequestBadge = ({ refundRequest }) => {
 const OrderManagement = () => {
   const { user } = useAuth();
   const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -85,7 +83,6 @@ const OrderManagement = () => {
 
   const {
     dialogState,
-    showWarning,
     showSuccess,
     showError,
     showConfirm,
@@ -109,8 +106,6 @@ const OrderManagement = () => {
       }
     } catch (err) {
       console.error('Failed to fetch sales orders', err);
-    } finally {
-      setLoading(false);
     }
   };
 

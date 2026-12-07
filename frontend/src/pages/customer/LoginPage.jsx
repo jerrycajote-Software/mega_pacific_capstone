@@ -24,19 +24,19 @@ import {
 
 
 const CustomerLoginPage = () => {
-  const [email, setEmail] = useState('');
+  const { login, logout, token, user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [email, setEmail] = useState(() => location.state?.email || '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState(() => location.state?.message || '');
 
   const [requiresOtp, setRequiresOtp] = useState(false);
   const [otp, setOtp] = useState('');
-
-  const { login, logout, token, user } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
 
   useEffect(() => {
     if (token) {
@@ -47,12 +47,6 @@ const CustomerLoginPage = () => {
   }, [token, user, navigate]);
 
   useEffect(() => {
-    if (location.state?.message) {
-      setSuccessMessage(location.state.message);
-    }
-    if (location.state?.email) {
-      setEmail(location.state.email);
-    }
     if (location.state?.message || location.state?.email) {
       window.history.replaceState({}, document.title);
     }

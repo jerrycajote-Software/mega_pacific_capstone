@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import CircularProgress from '@mui/material/CircularProgress';
 import { CustomCloseIcon } from '../icons';
-import { getStoredAuthToken } from '../../context/AuthContext';
+import { getStoredAuthToken } from '../../utils/authApiHelper';
 import { useAdminTheme } from '../../context/ThemeContext';
 
 const PERIOD_OPTIONS = [

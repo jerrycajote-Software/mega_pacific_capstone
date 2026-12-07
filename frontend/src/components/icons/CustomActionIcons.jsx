@@ -195,7 +195,7 @@ export const CustomTuneIcon = (props) => {
 };
 
 export const CustomSwapHorizIcon = (props) => {
-  const { width, height, viewBox, className, style, resolvedColor, ...rest } = resolveCustomIconProps(props);
+  const { width, height, viewBox, className, style, resolvedColor: _resolvedColor, ...rest } = resolveCustomIconProps(props);
   return (
     <svg width={width} height={height} viewBox={viewBox} className={className} style={style} role="img" aria-label="Transfer" {...rest}>
       <path d="M19 8L15 4V7H5V9H15V12L19 8Z" fill="#0ea5e9" stroke="#0284c7" strokeWidth="0.8" />

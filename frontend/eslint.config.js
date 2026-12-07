@@ -55,4 +55,10 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^_', argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }],
     },
   },
+  {
+    files: ['src/context/**/*.{js,jsx}'],
+    rules: {
+      'react-refresh/only-export-components': ['error', { allowExportNames: ['useAuth', 'useAdminTheme'] }],
+    },
+  },
 ])

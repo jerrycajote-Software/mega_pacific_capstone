@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
-import { getStoredAuthToken } from '../../context/AuthContext';
+import { getStoredAuthToken } from '../../utils/authApiHelper';
 import {
   CircularProgress,
   Dialog,
@@ -17,8 +17,7 @@ import {
   CustomSearchIcon as SearchIcon,
   CustomViewModuleIcon as ViewModuleIcon,
   CustomViewListIcon as ViewListIcon,
-  CustomCheckCircleIcon as CheckCircleIcon,
-  CustomPaletteIcon as PaletteIcon
+  CustomCheckCircleIcon as CheckCircleIcon
 } from '../../components/icons';
 
 import {

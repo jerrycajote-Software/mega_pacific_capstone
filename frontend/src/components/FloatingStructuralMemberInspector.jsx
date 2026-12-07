@@ -12,48 +12,22 @@ import { getStructuralMeshMetadata } from '../constants/roofStructureSpecs';
 const TOTAL_DURATION_MS = 10000;
 const TICK_INTERVAL_MS = 100;
 
-const FloatingStructuralMemberInspector = ({
+const FloatingStructuralMemberInspectorCard = ({
   selectedMeshName,
+  inspectedPart,
   onClear,
-  currentThickness = '0.35mm',
-  currentColor = 'Marshall Dark Gray',
-  sheetsPerSlope = 8,
-  currentLength = 3.8,
-  productName = '',
 }) => {
   const [remainingMs, setRemainingMs] = useState(TOTAL_DURATION_MS);
   const [isHovered, setIsHovered] = useState(false);
-  const prevMeshNameRef = useRef(selectedMeshName);
   const onClearRef = useRef(onClear);
 
   useEffect(() => {
     onClearRef.current = onClear;
   }, [onClear]);
 
-  const inspectedPart = selectedMeshName
-    ? getStructuralMeshMetadata(selectedMeshName, {
-        thickness: currentThickness,
-        color: currentColor,
-        sheetsPerSlope,
-        length: currentLength,
-        productName,
-      })
-    : null;
-
-  // Reset timer whenever a new 3D mesh is clicked
-  useEffect(() => {
-    if (selectedMeshName) {
-      setRemainingMs(TOTAL_DURATION_MS);
-      setIsHovered(false);
-      prevMeshNameRef.current = selectedMeshName;
-    }
-  }, [selectedMeshName]);
-
   // Countdown timer with hover-to-hold pause
   useEffect(() => {
-    if (!selectedMeshName) return;
-
-    if (isHovered) return;
+    if (!selectedMeshName || isHovered) return undefined;
 
     const timer = setInterval(() => {
       setRemainingMs((prev) => {
@@ -71,10 +45,6 @@ const FloatingStructuralMemberInspector = ({
 
     return () => clearInterval(timer);
   }, [selectedMeshName, isHovered]);
-
-  if (!selectedMeshName || !inspectedPart) {
-    return null;
-  }
 
   const handleMouseEnterHolder = () => {
     setIsHovered(true);
@@ -349,6 +319,39 @@ const FloatingStructuralMemberInspector = ({
         />
       </Paper>
     </Box>
+  );
+};
+
+const FloatingStructuralMemberInspector = ({
+  selectedMeshName,
+  onClear,
+  currentThickness = '0.35mm',
+  currentColor = 'Marshall Dark Gray',
+  sheetsPerSlope = 8,
+  currentLength = 3.8,
+  productName = '',
+}) => {
+  const inspectedPart = selectedMeshName
+    ? getStructuralMeshMetadata(selectedMeshName, {
+        thickness: currentThickness,
+        color: currentColor,
+        sheetsPerSlope,
+        length: currentLength,
+        productName,
+      })
+    : null;
+
+  if (!selectedMeshName || !inspectedPart) {
+    return null;
+  }
+
+  return (
+    <FloatingStructuralMemberInspectorCard
+      key={selectedMeshName}
+      selectedMeshName={selectedMeshName}
+      inspectedPart={inspectedPart}
+      onClear={onClear}
+    />
   );
 };
 

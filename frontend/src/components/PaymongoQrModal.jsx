@@ -150,7 +150,7 @@ const PaymongoQrModal = ({
             });
           }
         }
-      } catch (err) {
+      } catch (_err) {
         // Silent background poll while waiting for payment or reconnection
       }
     };

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Box,
@@ -27,33 +27,18 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const resolveInitialTab = () => {
-    const queryTab = searchParams.get('tab');
-    if (queryTab === 'privacy' || queryTab === 'terms') {
-      return queryTab;
-    }
-    return defaultTab === 'privacy' ? 'privacy' : 'terms';
-  };
-
-  const [activeTab, setActiveTab] = useState(resolveInitialTab);
+  const queryTab = searchParams.get('tab');
+  const activeTab = (queryTab === 'privacy' || queryTab === 'terms')
+    ? queryTab
+    : (defaultTab === 'privacy' ? 'privacy' : 'terms');
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  useEffect(() => {
-    const queryTab = searchParams.get('tab');
-    if (queryTab === 'privacy' || queryTab === 'terms') {
-      setActiveTab(queryTab);
-    } else if (defaultTab === 'privacy' || defaultTab === 'terms') {
-      setActiveTab(defaultTab);
-    }
-  }, [searchParams, defaultTab]);
-
   const activeSections = activeTab === 'privacy' ? PRIVACY_SECTIONS : TERMS_SECTIONS;
 
   const handleSelectPolicyTab = (_event, nextTab) => {
-    setActiveTab(nextTab);
     setSearchParams({ tab: nextTab }, { replace: true });
   };
 

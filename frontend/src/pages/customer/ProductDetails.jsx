@@ -80,14 +80,6 @@ const getYouTubeEmbedUrl = (url) => {
 };
 
 const ImageGallery = ({ images, productName, videoUrl }) => {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [isZooming, setIsZooming] = useState(false);
-  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
-  const [imageError, setImageError] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState('image'); // 'image' | 'video'
-  const imageContainerRef = useRef(null);
-
   const imgs = useMemo(() => {
     if (!images) return [];
     const list = Array.isArray(images) ? images : [images];
@@ -97,15 +89,13 @@ const ImageGallery = ({ images, productName, videoUrl }) => {
   const hasVideo = Boolean(videoUrl && typeof videoUrl === 'string' && videoUrl.trim());
   const youtubeEmbedUrl = useMemo(() => hasVideo ? getYouTubeEmbedUrl(videoUrl) : null, [hasVideo, videoUrl]);
 
-  useEffect(() => {
-    setActiveIndex(0);
-    setImageError(false);
-    if (imgs.length === 0 && hasVideo) {
-      setSelectedMedia('video');
-    } else {
-      setSelectedMedia('image');
-    }
-  }, [images, hasVideo]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [isZooming, setIsZooming] = useState(false);
+  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
+  const [imageError, setImageError] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState(() => (imgs.length === 0 && hasVideo ? 'video' : 'image')); // 'image' | 'video'
+  const imageContainerRef = useRef(null);
 
   const hasImages = imgs.length > 0 && !imageError;
   const currentImg = imgs[activeIndex] || imgs[0] || null;
@@ -1109,7 +1099,12 @@ const ProductDetails = () => {
                 }}
               />
             )}
-            <ImageGallery images={productImages} productName={product.name} videoUrl={product.videoUrl} />
+            <ImageGallery
+              key={`${product.id}-${productImages.join('|')}-${Boolean(product.videoUrl)}`}
+              images={productImages}
+              productName={product.name}
+              videoUrl={product.videoUrl}
+            />
           </Box>
 
           <ProductDimensionsCard

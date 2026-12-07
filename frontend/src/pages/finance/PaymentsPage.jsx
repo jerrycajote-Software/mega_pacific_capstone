@@ -24,7 +24,6 @@ const StatusBadge = ({ status }) => {
 
 const PaymentsPage = () => {
   const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [processingId, setProcessingId] = useState(null);
@@ -32,8 +31,7 @@ const PaymentsPage = () => {
   const {
     dialogState,
     showSuccess,
-    showError,
-    showConfirm
+    showError
   } = useCustomDialog();
 
   const fetchOrders = async () => {
@@ -48,8 +46,6 @@ const PaymentsPage = () => {
       }
     } catch (err) {
       console.error('Failed to fetch finance orders', err);
-    } finally {
-      setLoading(false);
     }
   };
 

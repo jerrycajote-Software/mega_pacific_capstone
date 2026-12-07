@@ -1,24 +1,13 @@
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { resolveAuthApiBaseUrl, formatAuthRequestError } from '../utils/authApiHelper';
+import {
+  resolveAuthApiBaseUrl,
+  formatAuthRequestError,
+  parseJwt,
+  getStoredAuthToken
+} from '../utils/authApiHelper';
 
 const AuthContext = createContext();
-
-export const parseJwt = (token) => {
-  try {
-    return JSON.parse(atob(token.split('.')[1]));
-  } catch (e) {
-    return null;
-  }
-};
-
-export const getStoredAuthToken = () => {
-  const stored = localStorage.getItem('appToken');
-  if (!stored || stored === 'null' || stored === 'undefined' || stored.split('.').length !== 3) {
-    return null;
-  }
-  return stored;
-};
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
@@ -30,7 +19,7 @@ export const AuthProvider = ({ children }) => {
         parsed.avatarUrl = '/default-profile.png';
       }
       return parsed;
-    } catch (e) {
+    } catch (_e) {
       return null;
     }
   });

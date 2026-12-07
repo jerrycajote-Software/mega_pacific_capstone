@@ -85,7 +85,7 @@ const SuperAdminDashboardPage = () => {
   const [logsStatusFilter, setLogsStatusFilter] = useState('all');
   const [logsRoleFilter, setLogsRoleFilter] = useState('all');
   const [logsPage, setLogsPage] = useState(1);
-  const [logsPerPage, setLogsPerPage] = useState(10);
+  const [logsPerPage] = useState(10);
 
   const [countdown, setCountdown] = useState(120);
   const [refreshing, setRefreshing] = useState(false);
@@ -250,7 +250,7 @@ const SuperAdminDashboardPage = () => {
       const duration = Math.round(performance.now() - start);
       setLatencyMs(duration);
       toast.success(`Server latency: ${duration}ms`);
-    } catch (err) {
+    } catch (_err) {
       setLatencyMs(null);
       toast.error('Latency measurement failed');
     } finally {
