@@ -14,7 +14,6 @@ import {
   IconButton,
 } from '@mui/material';
 import {
-  CustomPreOrderIcon,
   CustomAddCircleIcon as AddCircleIcon,
   CustomEditIcon as EditIcon,
   CustomDeleteIcon as DeleteIcon,
@@ -22,13 +21,10 @@ import {
   CustomCloseIcon as CloseIcon,
   CustomCloudUploadIcon as CloudUploadIcon,
   CustomLayersIcon as LayersIcon,
-  CustomStraightenIcon as StraightenIcon,
   CustomPaletteIcon as PaletteIcon,
   CustomWarehouseIcon as WarehouseIcon,
-  CustomSaveIcon as SaveIcon,
   CustomVideocamIcon as VideocamIcon,
   CustomErrorOutlineIcon as ErrorOutlineIcon,
-  CustomAddCircleOutlineIcon as AddCircleOutlineIcon,
   CustomExpandMoreIcon as ExpandMoreIcon
 } from '../../components/icons';
 import ReactQuill from 'react-quill-new';
@@ -43,6 +39,9 @@ import { io } from 'socket.io-client';
 import CustomMessageDialog from '../../components/CustomMessageDialog';
 import GlobalDiscountCard from '../../components/sales/GlobalDiscountCard';
 import ProductDiscountEditModal from '../../components/sales/ProductDiscountEditModal';
+import ArchivedProductsTable from '../../components/sales/ArchivedProductsTable';
+import RestoreArchivedProductModal from '../../components/sales/RestoreArchivedProductModal';
+import { fetchArchivedProducts, restoreArchivedProduct } from '../../services/archivedProductApi';
 import { useCustomDialog } from '../../hooks/useCustomDialog';
 
 const normalizeThickness = (val) => {
@@ -98,6 +97,12 @@ const PreOrderProductsPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [archivedProducts, setArchivedProducts] = useState([]);
+  const [loadingArchived, setLoadingArchived] = useState(false);
+  const [archivedError, setArchivedError] = useState('');
+  const [restoreTargetProduct, setRestoreTargetProduct] = useState(null);
+  const [isRestoring, setIsRestoring] = useState(false);
+  const [restoreError, setRestoreError] = useState('');
   const [togglingId, setTogglingId] = useState(null);
   const [globalDiscountPercent, setGlobalDiscountPercent] = useState(30);
   const [discountRefreshKey, setDiscountRefreshKey] = useState(0);
@@ -160,6 +165,25 @@ const PreOrderProductsPage = () => {
       console.error('Failed to load pre-order products:', err);
     } finally {
       if (showLoadingSpinner) setLoading(false);
+    }
+  };
+
+  // Load products archived after deletion when customer order history exists
+  const loadArchivedProducts = async (showSpinner = false) => {
+    try {
+      if (showSpinner) setLoadingArchived(true);
+      setArchivedError('');
+      const token = localStorage.getItem('appToken');
+      const res = await fetchArchivedProducts(token);
+      if (res?.success) {
+        const nextList = Array.isArray(res.data) ? res.data : [];
+        setArchivedProducts(nextList);
+      }
+    } catch (err) {
+      console.error('Failed to load archived products:', err);
+      setArchivedError(err.response?.data?.message || 'Failed to load archived products. Please try again.');
+    } finally {
+      if (showSpinner) setLoadingArchived(false);
     }
   };
 
@@ -227,7 +251,10 @@ const PreOrderProductsPage = () => {
   }, [customThicknesses, products, formData?.thickness, variants]);
 
   const baseNorm = normalizeThickness(formData?.thickness || '0.35mm');
-  const safeVariants = Array.isArray(variants) ? variants : [];
+  const safeVariants = useMemo(
+    () => (Array.isArray(variants) ? variants : []),
+    [variants]
+  );
   const baseConflictVariantIndex = safeVariants.findIndex(
     v => normalizeThickness(v?.thickness) === baseNorm
   );
@@ -265,6 +292,7 @@ const PreOrderProductsPage = () => {
 
   useEffect(() => {
     fetchProducts(true);
+    loadArchivedProducts(false);
     fetchCoilSummary();
     fetchCoils();
 
@@ -275,10 +303,12 @@ const PreOrderProductsPage = () => {
     });
     socket.on('product_catalog_updated', () => {
       fetchProducts(false);
+      loadArchivedProducts(false);
     });
 
     const handleFocus = () => {
       fetchProducts(false);
+      loadArchivedProducts(false);
       fetchCoilSummary();
       fetchCoils();
     };
@@ -812,11 +842,58 @@ const PreOrderProductsPage = () => {
         severity: res.data?.archived ? 'info' : 'success'
       });
       fetchProducts();
+      loadArchivedProducts(false);
     } catch (err) {
       console.error('Delete error:', err);
       setDeleteError(err.response?.data?.error || 'Failed to delete pre-order product.');
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  const handleOpenRestoreArchivedModal = (product) => {
+    setRestoreError('');
+    setRestoreTargetProduct(product);
+  };
+
+  const handleCloseRestoreArchivedModal = () => {
+    if (isRestoring) return;
+    setRestoreTargetProduct(null);
+    setRestoreError('');
+  };
+
+  const handleConfirmRestoreArchivedProduct = async () => {
+    if (!restoreTargetProduct) return;
+    setIsRestoring(true);
+    setRestoreError('');
+    try {
+      const token = localStorage.getItem('appToken');
+      const res = await restoreArchivedProduct(restoreTargetProduct.id, token);
+      const restoredName = restoreTargetProduct.name;
+      setRestoreTargetProduct(null);
+      setToast({
+        open: true,
+        message: res?.message || `${restoredName} has been restored to the active pre-order catalog.`,
+        severity: 'success'
+      });
+      await Promise.all([fetchProducts(false), loadArchivedProducts(false)]);
+    } catch (err) {
+      console.error('Failed to restore archived product:', err);
+      setRestoreError(err.response?.data?.message || 'Failed to restore archived product. Please try again.');
+    } finally {
+      setIsRestoring(false);
+    }
+  };
+
+  const handleSelectStatusFilter = (nextFilter) => {
+    setStatusFilter(nextFilter);
+    const sourceList = nextFilter === 'ARCHIVED' ? archivedProducts : products;
+    const nextCategories = ['ALL', ...Array.from(new Set(sourceList.map((p) => p.type).filter(Boolean)))];
+    if (!nextCategories.includes(selectedType)) {
+      setSelectedType('ALL');
+    }
+    if (nextFilter === 'ARCHIVED') {
+      loadArchivedProducts(false);
     }
   };
 
@@ -831,7 +908,8 @@ const PreOrderProductsPage = () => {
     return matchesSearch && matchesType && matchesStatus;
   });
 
-  const categories = ['ALL', ...Array.from(new Set(products.map(p => p.type).filter(Boolean)))];
+  const categorySourceList = statusFilter === 'ARCHIVED' ? archivedProducts : products;
+  const categories = ['ALL', ...Array.from(new Set(categorySourceList.map(p => p.type).filter(Boolean)))];
 
   return (
     <div style={{ padding: '2rem 2.5rem', color: 'var(--text-primary)', fontFamily: "'Inter', system-ui, sans-serif" }}>
@@ -877,13 +955,17 @@ const PreOrderProductsPage = () => {
           <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: 4 }}>
             {products.length}
           </div>
-          <div style={{ fontSize: '0.75rem', marginTop: 4, display: 'flex', gap: 8 }}>
+          <div style={{ fontSize: '0.75rem', marginTop: 4, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <span style={{ color: '#10b981', fontWeight: 600 }}>
               {products.filter(p => p.isActive !== false).length} Active
             </span>
             <span style={{ color: 'var(--text-muted)' }}>·</span>
             <span style={{ color: products.filter(p => p.isActive === false).length > 0 ? '#ef4444' : 'var(--text-muted)', fontWeight: 600 }}>
               {products.filter(p => p.isActive === false).length} Disabled
+            </span>
+            <span style={{ color: 'var(--text-muted)' }}>·</span>
+            <span style={{ color: archivedProducts.length > 0 ? '#d97706' : 'var(--text-muted)', fontWeight: 600 }}>
+              {archivedProducts.length} Archived
             </span>
           </div>
         </div>
@@ -968,9 +1050,9 @@ const PreOrderProductsPage = () => {
             />
           </div>
 
-          <div style={{ display: 'inline-flex', background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 10, padding: 3 }}>
+          <div style={{ display: 'inline-flex', background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 10, padding: 3, flexWrap: 'wrap' }}>
             <button
-              onClick={() => setStatusFilter('ALL')}
+              onClick={() => handleSelectStatusFilter('ALL')}
               style={{
                 padding: '0.35rem 0.75rem',
                 borderRadius: 7,
@@ -986,7 +1068,7 @@ const PreOrderProductsPage = () => {
               All ({products.length})
             </button>
             <button
-              onClick={() => setStatusFilter('ACTIVE')}
+              onClick={() => handleSelectStatusFilter('ACTIVE')}
               style={{
                 padding: '0.35rem 0.75rem',
                 borderRadius: 7,
@@ -1002,7 +1084,7 @@ const PreOrderProductsPage = () => {
               Active ({products.filter(p => p.isActive !== false).length})
             </button>
             <button
-              onClick={() => setStatusFilter('DISABLED')}
+              onClick={() => handleSelectStatusFilter('DISABLED')}
               style={{
                 padding: '0.35rem 0.75rem',
                 borderRadius: 7,
@@ -1016,6 +1098,22 @@ const PreOrderProductsPage = () => {
               }}
             >
               Disabled ({products.filter(p => p.isActive === false).length})
+            </button>
+            <button
+              onClick={() => handleSelectStatusFilter('ARCHIVED')}
+              style={{
+                padding: '0.35rem 0.75rem',
+                borderRadius: 7,
+                fontSize: '0.76rem',
+                fontWeight: 600,
+                border: 'none',
+                cursor: 'pointer',
+                background: statusFilter === 'ARCHIVED' ? '#d97706' : 'transparent',
+                color: statusFilter === 'ARCHIVED' ? '#ffffff' : 'var(--text-muted)',
+                transition: 'all 0.15s ease'
+              }}
+            >
+              Archived ({archivedProducts.length})
             </button>
           </div>
         </div>
@@ -1043,7 +1141,18 @@ const PreOrderProductsPage = () => {
       </div>
 
       <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 16, overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}>
-        {loading ? (
+        {statusFilter === 'ARCHIVED' ? (
+          <ArchivedProductsTable
+            products={archivedProducts}
+            searchTerm={searchTerm}
+            selectedType={selectedType}
+            loading={loadingArchived}
+            error={archivedError}
+            restoringId={isRestoring ? restoreTargetProduct?.id : null}
+            onRetry={() => loadArchivedProducts(true)}
+            onRequestRestore={handleOpenRestoreArchivedModal}
+          />
+        ) : loading ? (
           <div style={{ padding: '4rem', textAlign: 'center', color: 'var(--text-muted)' }}>
             <CircularProgress size={32} />
             <div style={{ marginTop: 12, fontSize: '0.85rem' }}>Loading pre-order profiles...</div>
@@ -2701,6 +2810,15 @@ const PreOrderProductsPage = () => {
         errorMessage={discountModalError}
         onClose={handleCloseProductDiscountModal}
         onSaveProductDiscount={handleSaveSingleProductDiscount}
+      />
+
+      <RestoreArchivedProductModal
+        open={Boolean(restoreTargetProduct)}
+        product={restoreTargetProduct}
+        isRestoring={isRestoring}
+        error={restoreError}
+        onClose={handleCloseRestoreArchivedModal}
+        onConfirmRestore={handleConfirmRestoreArchivedProduct}
       />
 
       <CustomMessageDialog {...dialogState} />

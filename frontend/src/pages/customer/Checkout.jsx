@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
-import { generateReceiptPDF, generateQuotationPDF } from '../../utils/documentGenerator';
+import { generateQuotationPDF } from '../../utils/documentGenerator';
 import { getZipCodeForLocation } from '../../utils/locationService';
 import CheckoutPageHeader from '../../components/checkout/CheckoutPageHeader';
 import CheckoutItemsSection from '../../components/checkout/CheckoutItemsSection';
@@ -81,7 +81,6 @@ const Checkout = () => {
   const [orderItems, setOrderItems] = useState(initialOrderItems);
   const [addProductModalOpen, setAddProductModalOpen] = useState(false);
   const [modalInitialProductId, setModalInitialProductId] = useState(null);
-  const [createdOrder, setCreatedOrder] = useState(null);
   const submittingRef = useRef(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const isLeavingRef = useRef(false);
@@ -620,7 +619,6 @@ const Checkout = () => {
         isLeavingRef.current = true;
         setPaypalModalOpen(false);
         setSuccess(res.data.data.id);
-        setCreatedOrder(res.data.data);
       }
     } catch (err) {
       console.error('Failed to submit order', err);
@@ -721,7 +719,6 @@ const Checkout = () => {
             isLeavingRef.current = true;
             setPaypalModalOpen(false);
             setSuccess(orderRes.data.data.id);
-            setCreatedOrder(orderRes.data.data);
           }
         }
       } catch (recoveryErr) {
@@ -842,26 +839,7 @@ const Checkout = () => {
             mx: 'auto' 
           }}
         >
-          <Button variant="outlined" color="inherit" onClick={() => navigate('/dashboard')}>
-            Browse Other Product
-          </Button>
-          <Button 
-            variant="outlined" 
-            color="primary" 
-            onClick={() => {
-              if (createdOrder) {
-                generateReceiptPDF(createdOrder);
-              } else {
-                navigate(`/order/${success}`);
-              }
-            }} 
-            
-            sx={{ fontWeight: 700 }}
-          >
-            Download Official Receipt (PDF)
-          </Button>
           <Button variant="contained" color="primary" onClick={() => navigate(`/order/${success}`)} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            
             View Order
           </Button>
         </Box>

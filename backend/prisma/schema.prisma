@@ -43,6 +43,8 @@ model User {
   staffSupportThreads      StaffSupportThread[]     @relation("StaffSupportAuthor")
   resolvedSupportThreads   StaffSupportThread[]     @relation("AdminResolvedStaffSupport")
   staffSupportMessages     StaffSupportMessage[]    @relation("StaffSupportMessageSender")
+  confirmedBalanceOrders   Order[]                  @relation("LogisticsConfirmedOrders")
+  resolvedErrorReports     ErrorReport[]            @relation("AdminResolvedErrorReports")
   
   customerProfile    CustomerProfile?
   adminProfile       AdminProfile?
@@ -51,6 +53,8 @@ model User {
   salesProfile       SalesProfile?
   logisticProfile    LogisticProfile?
   financeProfile     FinanceProfile?
+
+  @@index([role, status])
 }
 
 model CustomerProfile {
@@ -146,6 +150,8 @@ model Address {
   isDefault     Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+
+  @@index([userId])
 }
 
 model Product {
@@ -180,6 +186,8 @@ model Product {
   orderItems       OrderItem[]
   reviews          Review[]
   inventoryLogs    InventoryLog[]
+
+  @@index([isActive, type])
 }
 
 model ProductVariant {
@@ -198,6 +206,8 @@ model ProductVariant {
   updatedAt       DateTime       @updatedAt
   orderItems      OrderItem[]
   inventoryLogs   InventoryLog[]
+
+  @@index([productId])
 }
 
 model Review {
@@ -214,6 +224,10 @@ model Review {
   orderId   Int?
   order     Order?       @relation(fields: [orderId], references: [id])
   reply     ReviewReply?
+
+  @@index([productId])
+  @@index([userId])
+  @@index([orderId])
 }
 
 model Order {
@@ -239,6 +253,7 @@ model Order {
   paymentProofUrl       String?     // Photo proof uploaded by Logistics when confirming 50% balance payment
   balanceConfirmedAt    DateTime?   // Timestamp when Logistics confirmed full payment receipt
   balanceConfirmedById  Int?        // User ID of the Logistics operator who confirmed balance payment
+  balanceConfirmedBy    User?       @relation("LogisticsConfirmedOrders", fields: [balanceConfirmedById], references: [id], onDelete: SetNull)
   balanceConfirmedByName String?    // Display name of the Logistics operator who confirmed balance payment
   createdAt             DateTime    @default(now())
   items                 OrderItem[]
@@ -246,6 +261,11 @@ model Order {
   coilLogs              CoilInventoryLog[]
   refund                Refund?
   refundRequest         OrderRefundRequest?
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([paymentStatus])
+  @@index([balanceConfirmedById])
 }
 
 model OrderItem {
@@ -262,8 +282,13 @@ model OrderItem {
   color       String?
   customLength Float?
   thickness   String?
+
+  @@index([orderId])
+  @@index([productId])
+  @@index([variantId])
 }
 
+// Legacy table kept for backward compatibility; product types are stored directly on Product.type
 model ProductType {
   id          Int      @id @default(autoincrement())
   name        String   @unique
@@ -280,6 +305,8 @@ model Inquiry {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   messages    Message[]
+
+  @@index([customerId, status])
 }
 
 model Message {
@@ -290,6 +317,8 @@ model Message {
   sender      User      @relation(fields: [senderId], references: [id])
   content     String
   createdAt   DateTime  @default(now())
+
+  @@index([inquiryId, createdAt])
 }
 
 model ReviewReply {
@@ -302,6 +331,7 @@ model ReviewReply {
   createdAt DateTime @default(now())
 }
 
+// Legacy unit-stock log kept for historical records; raw material stock is tracked in CoilInventoryLog
 model InventoryLog {
   id            Int             @id @default(autoincrement())
   productId     Int
@@ -315,6 +345,8 @@ model InventoryLog {
   newStock      Int
   reason        String?         @default("Restock")
   createdAt     DateTime        @default(now())
+
+  @@index([productId])
 }
 
 model UserSession {
@@ -328,6 +360,8 @@ model UserSession {
   lastActive   DateTime @default(now())
   isActive     Boolean  @default(true)
   loggedOutAt  DateTime?
+
+  @@index([userId, isActive])
 }
 
 model SystemSetting {
@@ -384,6 +418,9 @@ model CoilInventoryLog {
   actionType      String         @default("deduction") // "deduction", "restock", "adjustment"
   reason          String?
   createdAt       DateTime       @default(now())
+
+  @@index([coilId, createdAt])
+  @@index([orderId])
 }
 
 model Refund {
@@ -403,6 +440,9 @@ model Refund {
   refundedAt           DateTime?
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([status, createdAt])
 }
 
 // Tracks customer-initiated refund requests while an order is still in Order Placed and Sales decisions
@@ -447,6 +487,7 @@ model ErrorReport {
   status          String    @default("open")
   adminNotes      String?
   resolvedById    Int?
+  resolvedBy      User?     @relation("AdminResolvedErrorReports", fields: [resolvedById], references: [id], onDelete: SetNull)
   resolvedAt      DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -454,6 +495,7 @@ model ErrorReport {
   @@index([status, createdAt])
   @@index([portal])
   @@index([traceId])
+  @@index([resolvedById])
 }
 
 // Tracks customer-initiated account deletion requests and Admin approval decisions

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CustomCloseIcon as CloseIcon } from './icons';
 
@@ -8,55 +8,17 @@ const ProofImagePreviewModal = ({
   imageUrl = '',
   title = 'Uploaded Proof Photo',
   subtitle = '',
-  downloadFileName = 'proof-photo.jpg',
   onClose,
 }) => {
-  const [hasImageError, setHasImageError] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
+  const [failedImageUrl, setFailedImageUrl] = useState('');
+  const hasImageError = Boolean(imageUrl) && failedImageUrl === imageUrl;
 
-  // Reset image error and download flags whenever a new image or modal session opens
-  useEffect(() => {
-    setHasImageError(false);
-    setIsDownloading(false);
-  }, [imageUrl, open]);
+  const handleClosePreviewModal = () => {
+    setFailedImageUrl('');
+    if (onClose) onClose();
+  };
 
   if (!open || !imageUrl) return null;
-
-  const triggerFileDownload = (href) => {
-    const link = document.createElement('a');
-    link.href = href;
-    link.download = downloadFileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  // Download data URIs directly or fetch remote CDN images as a blob so browsers save instead of navigating away
-  const handleDownloadProofImage = async () => {
-    if (isDownloading) return;
-    setIsDownloading(true);
-    try {
-      const trimmedUrl = String(imageUrl || '').trim();
-      if (trimmedUrl.startsWith('data:') || trimmedUrl.startsWith('blob:')) {
-        triggerFileDownload(trimmedUrl);
-        return;
-      }
-
-      const response = await fetch(trimmedUrl);
-      if (!response.ok) {
-        throw new Error(`Image download failed with status ${response.status}`);
-      }
-      const blob = await response.blob();
-      const objectUrl = URL.createObjectURL(blob);
-      triggerFileDownload(objectUrl);
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-    } catch (err) {
-      console.error('Failed to download proof image directly, opening in new tab:', err);
-      window.open(imageUrl, '_blank', 'noopener,noreferrer');
-    } finally {
-      setIsDownloading(false);
-    }
-  };
 
   const modalContent = (
     <div
@@ -127,7 +89,7 @@ const ProofImagePreviewModal = ({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClosePreviewModal}
             aria-label="Close proof image preview"
             style={{
               width: 34,
@@ -161,13 +123,13 @@ const ProofImagePreviewModal = ({
         >
           {hasImageError ? (
             <div style={{ textAlign: 'center', padding: '24px 12px', color: 'var(--text-muted, #64748b)', fontSize: '0.88rem' }}>
-              Unable to display this proof photo. Please contact support or try downloading the image below.
+              Unable to display this proof photo. Please try again later or contact support.
             </div>
           ) : (
             <img
               src={imageUrl}
               alt={title}
-              onError={() => setHasImageError(true)}
+              onError={() => setFailedImageUrl(imageUrl)}
               style={{
                 maxWidth: '100%',
                 maxHeight: '68vh',
@@ -179,36 +141,6 @@ const ProofImagePreviewModal = ({
               }}
             />
           )}
-        </div>
-
-        {/* Footer action bar */}
-        <div
-          style={{
-            padding: '14px 20px',
-            borderTop: '1px solid var(--border, #e2e8f0)',
-            backgroundColor: 'var(--bg-secondary, #ffffff)',
-            display: 'flex',
-            justifyContent: 'flex-end',
-          }}
-        >
-          <button
-            type="button"
-            onClick={handleDownloadProofImage}
-            disabled={isDownloading}
-            style={{
-              padding: '9px 18px',
-              borderRadius: '10px',
-              border: 'none',
-              backgroundColor: '#1e3a8a',
-              color: '#ffffff',
-              fontSize: '0.84rem',
-              fontWeight: 700,
-              cursor: isDownloading ? 'not-allowed' : 'pointer',
-              opacity: isDownloading ? 0.7 : 1,
-            }}
-          >
-            {isDownloading ? 'Downloading Proof Image...' : 'Download Proof Image'}
-          </button>
         </div>
       </div>
     </div>

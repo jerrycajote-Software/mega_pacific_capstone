@@ -4,6 +4,13 @@ const jwt = require("jsonwebtoken");
 const { validateRealisticEmail } = require("../utils/emailValidator");
 const { generateOtp, verifyOtpMatch } = require("../utils/otpHelper");
 const { consumeEmailSpamQuota, buildSpamPolicyErrorResponse } = require("../services/emailSpamPolicyService");
+const {
+  extractClientIp,
+  checkLoginAttemptPolicy,
+  recordFailedLoginAttempt,
+  clearFailedLoginAttempts,
+  buildLoginLockoutErrorResponse
+} = require("../services/loginRateLimitService");
 const { lockUserRowById, isUniqueConstraintError } = require("../utils/concurrencyHelper");
 
 
@@ -193,8 +200,19 @@ const login = async (req, res) => {
     }
   }
 
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  if (!normalizedEmail || typeof password !== "string" || !password) {
+    return res.status(400).json({ error: "Please enter both your email address and password." });
+  }
+
+  const clientIp = extractClientIp(req);
+  const lockoutCheck = checkLoginAttemptPolicy(normalizedEmail, clientIp);
+  if (!lockoutCheck.allowed) {
+    res.set("Retry-After", String(lockoutCheck.remainingSeconds));
+    return res.status(429).json(buildLoginLockoutErrorResponse(lockoutCheck));
+  }
+
   try {
-    const normalizedEmail = (email || "").trim().toLowerCase();
     const user = await prisma.user.findFirst({
       where: { email: { equals: normalizedEmail, mode: "insensitive" } },
       include: {
@@ -207,14 +225,21 @@ const login = async (req, res) => {
         financeProfile: true
       }
     });
-    if (!user) {
-      return res.status(401).json({ error: "Invalid credentials" });
+    const isMatch = user ? await bcrypt.compare(password, user.password) : false;
+    if (!user || !isMatch) {
+      const failureResult = recordFailedLoginAttempt(normalizedEmail, clientIp);
+      if (failureResult.locked) {
+        res.set("Retry-After", String(failureResult.remainingSeconds));
+        return res.status(429).json(buildLoginLockoutErrorResponse(failureResult));
+      }
+      return res.status(401).json({
+        error: failureResult.message,
+        remainingAttempts: failureResult.remainingAttempts
+      });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(401).json({ error: "Invalid credentials" });
-    }
+    // Reset failed password attempts once the password is verified
+    clearFailedLoginAttempts(normalizedEmail, clientIp);
 
     
     if (expectedRoles && expectedRoles.length > 0) {
