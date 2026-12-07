@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
+import { CircularProgress } from '@mui/material';
 import {
   CustomSearchIcon as SearchIcon,
   CustomCloseIcon as CloseIcon,
@@ -40,7 +41,7 @@ const StatusBadge = ({ status }) => {
 
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', padding: '4px 10px', borderRadius: 99, background: bg, color, fontSize: '0.75rem', fontWeight: 600 }}>
-      <span style={{ textTransform: 'capitalize' }}>{status.replace(/_/g, ' ')}</span>
+      <span style={{ textTransform: 'capitalize' }}>{(status || 'Unknown').replace(/_/g, ' ')}</span>
     </span>
   );
 };
@@ -76,6 +77,8 @@ const RefundRequestBadge = ({ refundRequest }) => {
 const OrderManagement = () => {
   const { user } = useAuth();
   const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -89,28 +92,42 @@ const OrderManagement = () => {
     showPrompt
   } = useCustomDialog();
 
-  const fetchOrders = async () => {
+  // Fetch Sales orders and track initial loading and error states
+  const fetchOrders = async ({ showLoader = false } = {}) => {
+    if (showLoader) {
+      setLoading(true);
+    }
     try {
       const token = localStorage.getItem('appToken');
       const API_URL = import.meta.env.VITE_API_URL || '';
       const res = await axios.get(`${API_URL}/api/sales/orders`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      if (res.data.success) {
+      if (res.data?.success) {
         const loadedOrders = res.data.data || [];
         setOrders(loadedOrders);
         setSelectedOrder((prev) => {
           if (!prev) return null;
           return loadedOrders.find((o) => o.rawId === prev.rawId) || prev;
         });
+        setFetchError('');
+      } else {
+        setFetchError(res.data?.message || 'Unable to load sales orders right now.');
       }
     } catch (err) {
       console.error('Failed to fetch sales orders', err);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        'Unable to load sales orders. Please check your connection and try again.';
+      setFetchError(errorMessage);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchOrders();
+    fetchOrders({ showLoader: true });
     const handleFocus = () => fetchOrders();
     window.addEventListener('focus', handleFocus);
 
@@ -124,6 +141,10 @@ const OrderManagement = () => {
       socket.close();
     };
   }, [user]);
+
+  const handleRetryFetchOrders = () => {
+    fetchOrders({ showLoader: true });
+  };
 
   const handleApprove = (orderOrId) => {
     if (processingId) return;
@@ -363,8 +384,8 @@ const OrderManagement = () => {
     const query = searchTerm.toLowerCase();
     return orders.filter((o) => {
       const matchesSearch =
-        o.id.toLowerCase().includes(query) ||
-        o.customerName.toLowerCase().includes(query);
+        (o.id || '').toLowerCase().includes(query) ||
+        (o.customerName || '').toLowerCase().includes(query);
 
       if (!matchesSearch) return false;
       return activeStatusOption.matches((o.orderStatus || '').toLowerCase(), o);
@@ -377,6 +398,45 @@ const OrderManagement = () => {
         <h2 style={{ margin: 0, fontSize: '1.75rem', fontWeight: 800 }}>Sales Order Approval</h2>
         <p style={{ margin: '6px 0 0', color: 'var(--text-muted)' }}>Review customer orders and approve them to forward to Finance.</p>
       </div>
+
+      {fetchError && (
+        <div
+          role="alert"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 12,
+            padding: '12px 16px',
+            borderRadius: 12,
+            background: 'rgba(220, 38, 38, 0.1)',
+            border: '1px solid rgba(220, 38, 38, 0.35)',
+            color: '#ef4444',
+            marginBottom: '1.25rem',
+            fontWeight: 600,
+            fontSize: '0.9rem'
+          }}
+        >
+          <span>{fetchError}</span>
+          <button
+            type="button"
+            onClick={handleRetryFetchOrders}
+            style={{
+              padding: '7px 14px',
+              borderRadius: 8,
+              border: '1px solid rgba(220, 38, 38, 0.4)',
+              background: 'rgba(220, 38, 38, 0.15)',
+              color: '#ef4444',
+              fontWeight: 700,
+              fontSize: '0.8rem',
+              cursor: 'pointer'
+            }}
+          >
+            Retry Loading Orders
+          </button>
+        </div>
+      )}
 
       <div style={{ background: 'var(--bg-secondary)', borderRadius: 16, border: '1px solid var(--border)', padding: '1.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '1rem' }}>
@@ -472,106 +532,123 @@ const OrderManagement = () => {
             </tr>
           </thead>
           <tbody>
-            {filteredOrders.map(order => (
-              <tr 
-                key={order.id} 
-                style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.15s ease' }}
-                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.02)'; }}
-                onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
-              >
-                <td style={{ padding: '1rem', fontWeight: 600, color: '#4ade80', whiteSpace: 'nowrap' }}>{order.id}</td>
-                <td style={{ padding: '1rem' }}>{order.customerName}</td>
-                <td style={{ padding: '1rem', color: '#22c55e', fontWeight: 600, whiteSpace: 'nowrap' }}>₱{order.totalAmount.toLocaleString()}</td>
-                <td style={{ padding: '1rem', whiteSpace: 'nowrap' }}>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                    <StatusBadge status={order.orderStatus} />
-                    <RefundRequestBadge refundRequest={order.refundRequest} />
-                  </div>
-                </td>
-                <td style={{ padding: '1rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, justifyContent: 'flex-end' }}>
-                    <button 
-                      onClick={() => handleViewOrderDetails(order)} 
-                      title="View Order Details"
-                      style={{ 
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        padding: '6px 14px',
-                        borderRadius: 8,
-                        background: 'var(--bg-primary)',
-                        border: '1px solid var(--border-light, var(--border))',
-                        color: 'var(--text-primary)',
-                        fontSize: '0.78rem',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        transition: 'all 0.18s cubic-bezier(0.4, 0, 0.2, 1)',
-                        boxShadow: '0 1px 2px rgba(0,0,0,0.03)'
-                      }}
-                      onMouseEnter={e => {
-                        e.currentTarget.style.borderColor = 'var(--green, #22c55e)';
-                        e.currentTarget.style.color = 'var(--green, #22c55e)';
-                        e.currentTarget.style.background = 'rgba(34, 197, 94, 0.08)';
-                        e.currentTarget.style.transform = 'translateX(2px)';
-                      }}
-                      onMouseLeave={e => {
-                        e.currentTarget.style.borderColor = 'var(--border-light, var(--border))';
-                        e.currentTarget.style.color = 'var(--text-primary)';
-                        e.currentTarget.style.background = 'var(--bg-primary)';
-                        e.currentTarget.style.transform = 'translateX(0)';
-                      }}
-                    >
-                      <span>View Details</span>
-                      <ChevronRightIcon sx={{ fontSize: 15 }} />
-                    </button>
-
-                    {order.orderStatus === 'pending' && order.refundRequest?.status !== 'pending' && (
-                      <span style={{ display: 'inline-flex', gap: 6 }}>
-                        <button 
-                          onClick={() => handleApprove(order)} 
-                          disabled={Boolean(processingId)}
-                          style={{ 
-                            background: processingId === order.rawId ? 'rgba(34,197,94,0.3)' : 'rgba(34,197,94,0.1)', 
-                            color: '#4ade80', 
-                            border: '1px solid rgba(74,222,128,0.3)', 
-                            padding: '6px 12px', 
-                            borderRadius: 8, 
-                            cursor: processingId ? 'not-allowed' : 'pointer', 
-                            fontWeight: 600, 
-                            fontSize: '0.78rem',
-                            opacity: processingId && processingId !== order.rawId ? 0.6 : 1,
-                            transition: 'all 0.18s ease'
-                          }}
-                        >
-                          {processingId === order.rawId ? 'Approving...' : 'Approve'}
-                        </button>
-                        <button 
-                          onClick={() => handleReject(order)} 
-                          disabled={Boolean(processingId)}
-                          title="Reject / Cancel Duplicate Order" 
-                          style={{ 
-                            background: processingId === order.rawId ? 'rgba(239,68,68,0.3)' : 'rgba(239,68,68,0.1)', 
-                            color: '#ef4444', 
-                            border: '1px solid rgba(239,68,68,0.3)', 
-                            padding: '6px 10px', 
-                            borderRadius: 8, 
-                            cursor: processingId ? 'not-allowed' : 'pointer', 
-                            fontWeight: 600, 
-                            fontSize: '0.78rem',
-                            opacity: processingId && processingId !== order.rawId ? 0.6 : 1,
-                            transition: 'all 0.18s ease'
-                          }}
-                        >
-                          {processingId === order.rawId ? 'Rejecting...' : 'Reject'}
-                        </button>
-                      </span>
-                    )}
+            {loading ? (
+              <tr>
+                <td colSpan="5" style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--text-muted)' }}>
+                  <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                    <CircularProgress size={30} sx={{ color: '#22c55e' }} />
+                    <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>Loading sales orders...</span>
                   </div>
                 </td>
               </tr>
-            ))}
-            {filteredOrders.length === 0 && (
-              <tr><td colSpan="5" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>No orders found.</td></tr>
+            ) : (
+              <>
+                {filteredOrders.map(order => (
+                  <tr 
+                    key={order.id} 
+                    style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.15s ease' }}
+                    onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.02)'; }}
+                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                  >
+                    <td style={{ padding: '1rem', fontWeight: 600, color: '#4ade80', whiteSpace: 'nowrap' }}>{order.id}</td>
+                    <td style={{ padding: '1rem' }}>{order.customerName}</td>
+                    <td style={{ padding: '1rem', color: '#22c55e', fontWeight: 600, whiteSpace: 'nowrap' }}>₱{order.totalAmount.toLocaleString()}</td>
+                    <td style={{ padding: '1rem', whiteSpace: 'nowrap' }}>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <StatusBadge status={order.orderStatus} />
+                        <RefundRequestBadge refundRequest={order.refundRequest} />
+                      </div>
+                    </td>
+                    <td style={{ padding: '1rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, justifyContent: 'flex-end' }}>
+                        <button 
+                          onClick={() => handleViewOrderDetails(order)} 
+                          title="View Order Details"
+                          style={{ 
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '6px 14px',
+                            borderRadius: 8,
+                            background: 'var(--bg-primary)',
+                            border: '1px solid var(--border-light, var(--border))',
+                            color: 'var(--text-primary)',
+                            fontSize: '0.78rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            transition: 'all 0.18s cubic-bezier(0.4, 0, 0.2, 1)',
+                            boxShadow: '0 1px 2px rgba(0,0,0,0.03)'
+                          }}
+                          onMouseEnter={e => {
+                            e.currentTarget.style.borderColor = 'var(--green, #22c55e)';
+                            e.currentTarget.style.color = 'var(--green, #22c55e)';
+                            e.currentTarget.style.background = 'rgba(34, 197, 94, 0.08)';
+                            e.currentTarget.style.transform = 'translateX(2px)';
+                          }}
+                          onMouseLeave={e => {
+                            e.currentTarget.style.borderColor = 'var(--border-light, var(--border))';
+                            e.currentTarget.style.color = 'var(--text-primary)';
+                            e.currentTarget.style.background = 'var(--bg-primary)';
+                            e.currentTarget.style.transform = 'translateX(0)';
+                          }}
+                        >
+                          <span>View Details</span>
+                          <ChevronRightIcon sx={{ fontSize: 15 }} />
+                        </button>
+
+                        {order.orderStatus === 'pending' && order.refundRequest?.status !== 'pending' && (
+                          <span style={{ display: 'inline-flex', gap: 6 }}>
+                            <button 
+                              onClick={() => handleApprove(order)} 
+                              disabled={Boolean(processingId)}
+                              style={{ 
+                                background: processingId === order.rawId ? 'rgba(34,197,94,0.3)' : 'rgba(34,197,94,0.1)', 
+                                color: '#4ade80', 
+                                border: '1px solid rgba(74,222,128,0.3)', 
+                                padding: '6px 12px', 
+                                borderRadius: 8, 
+                                cursor: processingId ? 'not-allowed' : 'pointer', 
+                                fontWeight: 600, 
+                                fontSize: '0.78rem',
+                                opacity: processingId && processingId !== order.rawId ? 0.6 : 1,
+                                transition: 'all 0.18s ease'
+                              }}
+                            >
+                              {processingId === order.rawId ? 'Approving...' : 'Approve'}
+                            </button>
+                            <button 
+                              onClick={() => handleReject(order)} 
+                              disabled={Boolean(processingId)}
+                              title="Reject / Cancel Duplicate Order" 
+                              style={{ 
+                                background: processingId === order.rawId ? 'rgba(239,68,68,0.3)' : 'rgba(239,68,68,0.1)', 
+                                color: '#ef4444', 
+                                border: '1px solid rgba(239,68,68,0.3)', 
+                                padding: '6px 10px', 
+                                borderRadius: 8, 
+                                cursor: processingId ? 'not-allowed' : 'pointer', 
+                                fontWeight: 600, 
+                                fontSize: '0.78rem',
+                                opacity: processingId && processingId !== order.rawId ? 0.6 : 1,
+                                transition: 'all 0.18s ease'
+                              }}
+                            >
+                              {processingId === order.rawId ? 'Rejecting...' : 'Reject'}
+                            </button>
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {filteredOrders.length === 0 && (
+                  <tr>
+                    <td colSpan="5" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+                      {fetchError ? 'Unable to load sales orders right now.' : 'No orders found.'}
+                    </td>
+                  </tr>
+                )}
+              </>
             )}
           </tbody>
         </table>
