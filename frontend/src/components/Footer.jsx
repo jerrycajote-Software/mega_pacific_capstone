@@ -215,9 +215,9 @@ const Footer = () => {
           <Typography variant="body2" color="text.secondary" align="center">
             © {new Date().getFullYear()} Mega Pacific Metal and Steel Roofing Systems. All rights reserved.
           </Typography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {/* <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <PayPalBadge />
-          </Box>
+          </Box> */}
         </Box>
       </Container>
     </Box>

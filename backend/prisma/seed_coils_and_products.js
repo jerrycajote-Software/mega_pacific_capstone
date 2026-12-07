@@ -205,9 +205,10 @@ const SEED_PROFILES = [
 
 async function seed() {
   console.log("Seeding raw material Coil Inventory...");
+  // Use a deterministic default count only when creating new coil records so re-seeding never overwrites real stock
+  const DEFAULT_INITIAL_COIL_COUNT = 2;
   for (const thickness of THICKNESSES) {
     for (const color of COIL_COLORS) {
-      const initialCount = Math.floor(Math.random() * 3) + 1; 
       await prisma.coilInventory.upsert({
         where: {
           thickness_color: {
@@ -215,17 +216,14 @@ async function seed() {
             color
           }
         },
-        update: {
-          coilCount: initialCount,
-          minAlertCount: 1
-        },
+        update: {},
         create: {
           name: "Steel Coil",
           thickness,
           color,
-          coilCount: initialCount,
+          coilCount: DEFAULT_INITIAL_COIL_COUNT,
           minAlertCount: 1,
-          availableMeters: initialCount * 4100,
+          availableMeters: DEFAULT_INITIAL_COIL_COUNT * 4100,
           minAlertMeters: 250
         }
       });

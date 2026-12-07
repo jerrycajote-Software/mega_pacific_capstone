@@ -52,6 +52,15 @@ const GlobalDiscountCard = ({ onGlobalDiscountApplied, refreshKey = 0 }) => {
   const sampleOriginalPrice = 1000;
   const sampleSellingPrice = Math.round(sampleOriginalPrice * (1 - previewDiscount / 100) * 100) / 100;
 
+  const currentGlobalPct = overview?.globalDiscountPercent ?? 30;
+  const totalProducts = overview?.totalProducts ?? 0;
+  const customOverrideCount = overview?.customDiscountCount ?? 0;
+  const hasPendingChanges =
+    overview !== null &&
+    isInputValid &&
+    (Math.abs(previewDiscount - currentGlobalPct) >= 0.001 || customOverrideCount > 0);
+  const isApplyDisabled = saving || !isInputValid || !hasPendingChanges;
+
   const handleSelectDiscountPreset = (presetValue) => {
     setDiscountInput(String(presetValue));
     setFeedback({ type: '', message: '' });
@@ -71,6 +80,9 @@ const GlobalDiscountCard = ({ onGlobalDiscountApplied, refreshKey = 0 }) => {
         type: 'error',
         message: 'Please enter a valid discount percentage between 0% and 95%.'
       });
+      return;
+    }
+    if (!hasPendingChanges) {
       return;
     }
 
@@ -106,10 +118,6 @@ const GlobalDiscountCard = ({ onGlobalDiscountApplied, refreshKey = 0 }) => {
       setSaving(false);
     }
   };
-
-  const currentGlobalPct = overview?.globalDiscountPercent ?? 30;
-  const totalProducts = overview?.totalProducts ?? 0;
-  const customOverrideCount = overview?.customDiscountCount ?? 0;
 
   return (
     <div
@@ -244,19 +252,19 @@ const GlobalDiscountCard = ({ onGlobalDiscountApplied, refreshKey = 0 }) => {
 
             <button
               type="submit"
-              disabled={saving || !isInputValid}
+              disabled={isApplyDisabled}
               style={{
                 padding: '0.62rem 1.25rem',
                 borderRadius: 10,
                 border: 'none',
-                background: saving || !isInputValid
+                background: isApplyDisabled
                   ? '#64748b'
                   : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
                 color: '#ffffff',
                 fontSize: '0.82rem',
                 fontWeight: 700,
-                cursor: saving || !isInputValid ? 'not-allowed' : 'pointer',
-                boxShadow: saving || !isInputValid ? 'none' : '0 4px 12px rgba(37, 99, 235, 0.3)',
+                cursor: isApplyDisabled ? 'not-allowed' : 'pointer',
+                boxShadow: isApplyDisabled ? 'none' : '0 4px 12px rgba(37, 99, 235, 0.3)',
                 whiteSpace: 'nowrap'
               }}
             >

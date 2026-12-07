@@ -69,14 +69,15 @@ const SupportComposer = ({
   onRemoveAttachedImage
 }) => {
   const fileInputRef = useRef(null);
+  const faqTriggerRef = useRef(null);
   const [compressing, setCompressing] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [faqAnchorEl, setFaqAnchorEl] = useState(null);
 
   const isFaqOpen = Boolean(faqAnchorEl);
 
-  const handleToggleFaqMenu = (e) => {
-    setFaqAnchorEl((prev) => (prev ? null : e.currentTarget));
+  const handleToggleFaqMenu = () => {
+    setFaqAnchorEl((prev) => (prev ? null : faqTriggerRef.current));
   };
 
   const handleCloseFaqMenu = () => {
@@ -237,7 +238,10 @@ const SupportComposer = ({
       )}
 
       {/* Quick Questions hamburger button function before the message bar */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.25 }}>
+      <Box
+        ref={faqTriggerRef}
+        sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.25, width: 'fit-content' }}
+      >
         <Tooltip title="Quick Questions (FAQs)">
           <Box
             component="button"
@@ -288,37 +292,70 @@ const SupportComposer = ({
           vertical: 'bottom',
           horizontal: 'left'
         }}
-        PaperProps={{
-          sx: {
-            p: 1.75,
-            mb: 1,
-            borderRadius: 3,
-            width: { xs: '92vw', sm: 460 },
-            maxWidth: '100%',
-            maxHeight: 340,
-            overflowY: 'auto',
-            border: '1px solid',
-            borderColor: 'divider',
-            bgcolor: 'background.paper',
-            boxShadow: '0 8px 30px rgba(0, 0, 0, 0.16)'
+        slotProps={{
+          paper: {
+            sx: {
+              p: { xs: 2, sm: 2.5 },
+              mt: -1.25,
+              borderRadius: '16px',
+              width: { xs: 'calc(100vw - 32px)', sm: 480 },
+              maxWidth: 'calc(100vw - 32px)',
+              maxHeight: 420,
+              overflowY: 'auto',
+              border: '1px solid',
+              borderColor: 'divider',
+              bgcolor: 'background.paper',
+              boxShadow: (theme) =>
+                theme.palette.mode === 'dark'
+                  ? '0 12px 36px rgba(0, 0, 0, 0.45)'
+                  : '0 12px 36px rgba(15, 23, 42, 0.14)'
+            }
           }
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.25 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: 2,
+            pb: 1.5,
+            mb: 1.75,
+            borderBottom: '1px solid',
+            borderColor: 'divider'
+          }}
+        >
           <Box>
-            <Typography variant="subtitle2" sx={{ fontWeight: 800, fontSize: '0.85rem' }}>
+            <Typography
+              variant="subtitle2"
+              sx={{ fontWeight: 800, fontSize: '0.95rem', lineHeight: 1.3, mb: 0.35, color: 'text.primary' }}
+            >
               Frequently Asked Questions
             </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
+            <Typography
+              variant="caption"
+              sx={{ color: 'text.secondary', fontSize: '0.78rem', lineHeight: 1.45, display: 'block' }}
+            >
               Click any question to ask and receive an instant automatic answer:
             </Typography>
           </Box>
-          <IconButton size="small" onClick={handleCloseFaqMenu} aria-label="Close questions menu">
+          <IconButton
+            size="small"
+            onClick={handleCloseFaqMenu}
+            aria-label="Close questions menu"
+            sx={{
+              mt: -0.5,
+              mr: -0.5,
+              flexShrink: 0,
+              color: 'text.secondary',
+              '&:hover': { color: 'error.main', bgcolor: 'action.hover' }
+            }}
+          >
             <CloseIcon sx={{ fontSize: 16 }} />
           </IconButton>
         </Box>
 
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.15 }}>
           {FAQ_QUESTIONS.map((faq) => (
             <Box
               key={faq.id}
@@ -328,31 +365,38 @@ const SupportComposer = ({
               disabled={sending}
               sx={{
                 width: '100%',
+                minHeight: 46,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                p: 1.25,
-                px: 1.5,
-                borderRadius: 2,
+                py: 1.35,
+                px: 1.75,
+                borderRadius: '12px',
                 border: '1px solid',
-                borderColor: 'divider',
-                bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : '#f8fafc',
+                borderColor: (theme) =>
+                  theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.1)' : '#e2e8f0',
+                bgcolor: (theme) =>
+                  theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.04)' : '#f8fafc',
                 cursor: 'pointer',
                 textAlign: 'left',
                 gap: 1.5,
                 transition: 'all 0.15s ease',
                 '&:hover': {
-                  borderColor: '#0066ff',
-                  bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(0, 102, 255, 0.15)' : '#eff6ff',
-                  color: '#0066ff'
+                  borderColor: 'primary.main',
+                  bgcolor: (theme) =>
+                    theme.palette.mode === 'dark' ? 'rgba(37, 99, 235, 0.16)' : '#eff6ff',
+                  color: 'primary.main'
                 }
               }}
             >
-              <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.8rem', color: 'inherit' }}>
+              <Typography
+                variant="body2"
+                sx={{ fontWeight: 600, fontSize: '0.84rem', lineHeight: 1.45, color: 'inherit' }}
+              >
                 {faq.question}
               </Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, color: 'inherit' }}>
-                <ChevronRightIcon sx={{ fontSize: 15 }} />
+                <ChevronRightIcon sx={{ fontSize: 16 }} />
               </Box>
             </Box>
           ))}
