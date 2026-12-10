@@ -644,8 +644,39 @@ const rejectCustomerDeletionRequest = async ({ requestId, adminUserId, adminNote
   };
 };
 
+// Check whether an email matches an approved deletion request or an archived soft-deleted user
+const hasDeletedAccountForEmail = async (email, dbClient = prisma) => {
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  if (!normalizedEmail) return false;
+
+  const approvedRequest = await dbClient.accountDeletionRequest.findFirst({
+    where: {
+      customerEmail: { equals: normalizedEmail, mode: "insensitive" },
+      status: "approved"
+    },
+    select: { id: true }
+  });
+
+  if (approvedRequest) {
+    return true;
+  }
+
+  // Fetch soft-deleted user records and decrypt their archived email in JS since encrypted strings cannot match SQL endsWith
+  const archivedCandidates = await dbClient.user.findMany({
+    where: {
+      status: "deleted"
+    },
+    select: { email: true }
+  });
+
+  return archivedCandidates.some(
+    (candidate) => stripDeletedEmailPrefix(candidate.email).toLowerCase() === normalizedEmail
+  );
+};
+
 module.exports = {
   TERMINAL_ORDER_STATUSES,
+  hasDeletedAccountForEmail,
   checkCustomerDeletionEligibility,
   getCustomerDeletionStatus,
   createCustomerDeletionRequest,

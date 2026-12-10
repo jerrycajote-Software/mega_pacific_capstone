@@ -1,6 +1,7 @@
 const prisma = require("../config/db");
 const bcrypt = require("bcryptjs");
 const { seedCoilsAndProducts } = require("./seed_coils_and_products");
+const { maskEmail } = require("../utils/emailPrivacy");
 
 async function main() {
   console.log("Starting database initialization...");
@@ -17,7 +18,7 @@ async function main() {
   });
 
   if (existingSuperAdmin) {
-    console.log(`Super Admin account already exists with email: ${existingSuperAdmin.email}. Skipping creation.`);
+    console.log(`Super Admin account already exists with email: ${maskEmail(existingSuperAdmin.email)}. Skipping creation.`);
   } else {
     console.log("No super admin account found. Creating default Super Admin account...");
     const superAdminEmail = process.env.SEED_SUPERADMIN_EMAIL || "superadmin@megapacific.com";
@@ -40,7 +41,7 @@ async function main() {
       },
     });
 
-    console.log(`Super Admin account created successfully with email: ${superAdmin.email}`);
+    console.log(`Super Admin account created successfully with email: ${maskEmail(superAdmin.email)}`);
   }
 
   
@@ -49,7 +50,7 @@ async function main() {
   });
 
   if (existingAdmin) {
-    console.log(`Admin account already exists with email: ${existingAdmin.email}. Skipping creation.`);
+    console.log(`Admin account already exists with email: ${maskEmail(existingAdmin.email)}. Skipping creation.`);
   } else {
     console.log("No admin account found. Creating default admin account...");
     const defaultAdminEmail = process.env.SEED_ADMIN_EMAIL || "admin@megapacific.com";
@@ -72,7 +73,7 @@ async function main() {
       },
     });
 
-    console.log(`Default admin account created successfully with email: ${admin.email}`);
+    console.log(`Default admin account created successfully with email: ${maskEmail(admin.email)}`);
   }
 
   

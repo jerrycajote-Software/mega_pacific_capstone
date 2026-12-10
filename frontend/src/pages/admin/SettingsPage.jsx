@@ -421,7 +421,7 @@ const SettingsPage = () => {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--text-primary)' }}>
                 <CheckCircleIcon sx={{ fontSize: 16, color: '#22c55e' }} />
-                <span>Special character required: <code>!@#$%^&*~</code> (including tilde)</span>
+                <span>Special character required: <code>!@#$%^&*~_</code> (including tilde)</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--text-primary)' }}>
                 <CheckCircleIcon sx={{ fontSize: 16, color: '#22c55e' }} />
