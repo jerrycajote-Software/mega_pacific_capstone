@@ -49,7 +49,7 @@ const getPasswordChecks = (password) => ({
   hasUpper: /[A-Z]/.test(password),
   hasLower: /[a-z]/.test(password),
   hasNumber: /[0-9]/.test(password),
-  hasSpecial: /[!@#$%^&*~]/.test(password),
+  hasSpecial: /[!@#$%^&*~_]/.test(password),
 });
 
 const PasswordCheckItem = ({ passed, label }) => (
@@ -725,7 +725,7 @@ const RegisterPage = () => {
                         <PasswordCheckItem passed={passwordChecks.hasNumber} label="One number (0–9)" />
                       </Grid>
                       <Grid size={{ xs: 12, sm: 6 }}>
-                        <PasswordCheckItem passed={passwordChecks.hasSpecial} label="One special character (!@#$%^&*~)" />
+                        <PasswordCheckItem passed={passwordChecks.hasSpecial} label="One special character (!@#$%^&*~_)" />
                       </Grid>
                     </Grid>
                   </Box>

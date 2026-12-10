@@ -1,5 +1,6 @@
 const prisma = require("../config/db");
 const { generateTraceId } = require("../utils/terminalLogger");
+const { hashEmail } = require("../utils/emailPrivacy");
 
 const ALLOWED_PORTALS = new Set(["customer", "sales", "finance", "logistic", "owner", "admin", "superadmin", "guest"]);
 const ALLOWED_SOURCES = new Set(["frontend_crash", "frontend_runtime", "api_error", "backend_error", "user_reported"]);
@@ -139,33 +140,42 @@ const listErrorReports = async ({ status, portal, source, search } = {}) => {
   if (source && source !== "all" && ALLOWED_SOURCES.has(source.toLowerCase())) {
     where.source = source.toLowerCase();
   }
-  if (search && search.trim()) {
-    const keyword = search.trim();
-    where.OR = [
-      { traceId: { contains: keyword, mode: "insensitive" } },
-      { errorMessage: { contains: keyword, mode: "insensitive" } },
-      { userDescription: { contains: keyword, mode: "insensitive" } },
-      { reporterName: { contains: keyword, mode: "insensitive" } },
-      { reporterEmail: { contains: keyword, mode: "insensitive" } },
-      { pageUrl: { contains: keyword, mode: "insensitive" } },
-      { apiEndpoint: { contains: keyword, mode: "insensitive" } }
-    ];
-  }
+  const keyword = typeof search === "string" ? search.trim() : "";
+  const keywordLower = keyword.toLowerCase();
 
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
 
-  const [reports, openCount, investigatingCount, resolvedCount, todayCount] = await Promise.all([
+  const [candidateReports, openCount, investigatingCount, resolvedCount, todayCount] = await Promise.all([
     prisma.errorReport.findMany({
       where,
       orderBy: { createdAt: "desc" },
-      take: 200
+      take: keyword ? 500 : 200
     }),
     prisma.errorReport.count({ where: { status: "open" } }),
     prisma.errorReport.count({ where: { status: "investigating" } }),
     prisma.errorReport.count({ where: { status: "resolved" } }),
     prisma.errorReport.count({ where: { createdAt: { gte: startOfToday } } })
   ]);
+
+  // Filter search keywords after Prisma decrypts reporterEmail so partial email searches continue working
+  const reports = keyword
+    ? candidateReports
+        .filter((item) => {
+          const haystacks = [
+            item.traceId,
+            item.errorMessage,
+            item.userDescription,
+            item.reporterName,
+            item.reporterEmail,
+            item.pageUrl,
+            item.apiEndpoint
+          ];
+          return haystacks.some((val) => val && String(val).toLowerCase().includes(keywordLower)) ||
+            (keyword.includes("@") && item.reporterEmailHash === hashEmail(keyword));
+        })
+        .slice(0, 200)
+    : candidateReports;
 
   return {
     reports,

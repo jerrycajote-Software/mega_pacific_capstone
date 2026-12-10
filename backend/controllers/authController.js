@@ -12,6 +12,7 @@ const {
   buildLoginLockoutErrorResponse
 } = require("../services/loginRateLimitService");
 const { lockUserRowById, isUniqueConstraintError } = require("../utils/concurrencyHelper");
+const { hasDeletedAccountForEmail } = require("../services/accountDeletionService");
 
 
 const register = async (req, res) => {
@@ -206,11 +207,6 @@ const login = async (req, res) => {
   }
 
   const clientIp = extractClientIp(req);
-  const lockoutCheck = checkLoginAttemptPolicy(normalizedEmail, clientIp);
-  if (!lockoutCheck.allowed) {
-    res.set("Retry-After", String(lockoutCheck.remainingSeconds));
-    return res.status(429).json(buildLoginLockoutErrorResponse(lockoutCheck));
-  }
 
   try {
     const user = await prisma.user.findFirst({
@@ -225,8 +221,39 @@ const login = async (req, res) => {
         financeProfile: true
       }
     });
-    const isMatch = user ? await bcrypt.compare(password, user.password) : false;
-    if (!user || !isMatch) {
+
+    // Skip rate-limit counting when no active account matches the email address
+    if (!user) {
+      clearFailedLoginAttempts(normalizedEmail, clientIp);
+      const isDeletedAccount = await hasDeletedAccountForEmail(normalizedEmail);
+      if (isDeletedAccount) {
+        return res.status(403).json({
+          error: "Your account has been deleted. Please register again if you would like to create a new account.",
+          code: "ACCOUNT_DELETED"
+        });
+      }
+      return res.status(404).json({
+        error: "No account found with this email address. Please check your email or sign up for a new account.",
+        code: "ACCOUNT_NOT_FOUND"
+      });
+    }
+
+    if (user.status === "deleted") {
+      clearFailedLoginAttempts(normalizedEmail, clientIp);
+      return res.status(403).json({
+        error: "Your account has been deleted. Please register again if you would like to create a new account.",
+        code: "ACCOUNT_DELETED"
+      });
+    }
+
+    const lockoutCheck = checkLoginAttemptPolicy(normalizedEmail, clientIp);
+    if (!lockoutCheck.allowed) {
+      res.set("Retry-After", String(lockoutCheck.remainingSeconds));
+      return res.status(429).json(buildLoginLockoutErrorResponse(lockoutCheck));
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
       const failureResult = recordFailedLoginAttempt(normalizedEmail, clientIp);
       if (failureResult.locked) {
         res.set("Retry-After", String(failureResult.remainingSeconds));
@@ -241,19 +268,16 @@ const login = async (req, res) => {
     // Reset failed password attempts once the password is verified
     clearFailedLoginAttempts(normalizedEmail, clientIp);
 
-    
     if (expectedRoles && expectedRoles.length > 0) {
       if (!expectedRoles.includes(user.role)) {
         return res.status(403).json({ error: "This is not your Portal!" });
       }
     }
 
-    
     if (user.status !== "active") {
       let statusMsg = "Your account is currently disabled.";
       if (user.status === "pending") statusMsg = "Your account is pending approval by a Super Admin.";
       else if (user.status === "suspended") statusMsg = "Your account has been suspended.";
-      else if (user.status === "deleted") statusMsg = "Your account has been deleted.";
       return res.status(403).json({ error: statusMsg });
     }
 

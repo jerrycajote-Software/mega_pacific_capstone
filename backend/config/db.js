@@ -3,6 +3,7 @@ const { Pool } = require("pg");
 const { PrismaPg } = require("@prisma/adapter-pg");
 const { PrismaClient } = require("../generated/prisma");
 const { parse } = require("pg-connection-string");
+const { applyEmailEncryptionExtension } = require("./prismaEmailExtension");
 
 const config = parse(process.env.DATABASE_URL);
 config.password = String(config.password);
@@ -16,6 +17,7 @@ config.connectionTimeoutMillis = 10000;
 const pool = new Pool(config);
 const adapter = new PrismaPg(pool);
 
-const prisma = new PrismaClient({ adapter });
+const basePrisma = new PrismaClient({ adapter });
+const prisma = applyEmailEncryptionExtension(basePrisma);
 
 module.exports = prisma;

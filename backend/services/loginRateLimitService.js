@@ -189,7 +189,7 @@ const recordFailedLoginAttempt = (email, ipAddress, now = Date.now()) => {
     locked: false,
     failedAttempts: record.failedCount,
     remainingAttempts,
-    message: `Invalid email or password. You have ${remainingAttempts} ${attemptWord} left before a 10-minute wait is required.`
+    message: `Incorrect password. You have ${remainingAttempts} ${attemptWord} left before a 10-minute wait is required.`
   };
 };
 

@@ -13,6 +13,7 @@ datasource db {
 model User {
   id                 Int      @id @default(autoincrement())
   email              String   @unique
+  emailHash          String?  @unique // Deterministic HMAC-SHA256 hash for case-insensitive lookups when email is encrypted
   password           String
   role               String   @default("customer")
   status             String   @default("active") // active, pending, suspended, deleted
@@ -241,6 +242,7 @@ model Order {
   fulfillmentType       String      @default("Delivery") // "Delivery" | "Pickup"
   customerName          String?
   customerEmail         String?
+  customerEmailHash     String?     // Deterministic HMAC-SHA256 hash of customerEmail for indexed lookups
   shippingName          String?
   shippingContactNumber String?
   shippingAddress       String?
@@ -266,6 +268,7 @@ model Order {
   @@index([status, createdAt])
   @@index([paymentStatus])
   @@index([balanceConfirmedById])
+  @@index([customerEmailHash])
 }
 
 model OrderItem {
@@ -473,6 +476,7 @@ model ErrorReport {
   user            User?     @relation("ReportedByUser", fields: [userId], references: [id], onDelete: SetNull)
   reporterName    String?
   reporterEmail   String?
+  reporterEmailHash String? // Deterministic HMAC-SHA256 hash of reporterEmail for exact lookups
   reporterRole    String    @default("guest")
   portal          String    @default("customer")
   source          String    @default("frontend_runtime")
@@ -496,6 +500,7 @@ model ErrorReport {
   @@index([portal])
   @@index([traceId])
   @@index([resolvedById])
+  @@index([reporterEmailHash])
 }
 
 // Tracks customer-initiated account deletion requests and Admin approval decisions
@@ -503,8 +508,9 @@ model AccountDeletionRequest {
   id            Int       @id @default(autoincrement())
   userId        Int
   user          User      @relation("CustomerDeletionRequests", fields: [userId], references: [id], onDelete: Cascade)
-  customerName  String?
-  customerEmail String
+  customerName      String?
+  customerEmail     String
+  customerEmailHash String?   // Deterministic HMAC-SHA256 hash of customerEmail for deleted-account lookups
   reason        String?
   status        String    @default("pending") // pending, approved, rejected, cancelled
   reviewedById  Int?
@@ -517,6 +523,7 @@ model AccountDeletionRequest {
 
   @@index([userId, status])
   @@index([status, createdAt])
+  @@index([customerEmailHash, status])
 }
 
 // Tracks internal support and feature-request conversations between operational staff and Admin
@@ -527,6 +534,7 @@ model StaffSupportThread {
   staffRole          String                // logistic, finance, sales, owner
   staffName          String?
   staffEmail         String
+  staffEmailHash     String?               // Deterministic HMAC-SHA256 hash of staffEmail for indexed lookups
   category           String                @default("system_problem") // system_problem, feature_request, general_help
   priority           String                @default("normal") // normal, urgent
   subject            String
@@ -545,6 +553,7 @@ model StaffSupportThread {
   @@index([staffId, lastMessageAt])
   @@index([status, lastMessageAt])
   @@index([staffRole, category])
+  @@index([staffEmailHash])
 }
 
 // Individual text or screenshot messages inside a StaffSupportThread

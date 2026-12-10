@@ -1,5 +1,6 @@
 const nodemailer = require("nodemailer");
 const { formatOrderNumber, formatRefundNumber } = require("./orderNumberFormatter");
+const { maskEmail } = require("./emailPrivacy");
 const {
   escapeHtml,
   formatEmailPeso,
@@ -79,7 +80,7 @@ const deliverMail = async (mailOptions) => {
     const senderEmail = extractCleanEmail(rawSender) || "noreply@megapacific.com";
     const senderName = extractSenderName(rawSender) || "Mega Pacific Metal and Steel Corp";
 
-    console.log(`[EMAIL DISPATCH] Sending via Brevo REST API from: ${senderEmail} to: ${mailOptions.to}`);
+    console.log(`[EMAIL DISPATCH] Sending via Brevo REST API from: ${maskEmail(senderEmail)} to: ${maskEmail(mailOptions.to)}`);
 
     let res;
     try {
@@ -124,7 +125,7 @@ const deliverMail = async (mailOptions) => {
 
   if (resendApiKey) {
     const rawSender = process.env.SMTP_FROM || "Mega Pacific <onboarding@resend.dev>";
-    console.log(`[EMAIL DISPATCH] Sending via Resend API from: ${rawSender} to: ${mailOptions.to}`);
+    console.log(`[EMAIL DISPATCH] Sending via Resend API from: ${maskEmail(extractCleanEmail(rawSender))} to: ${maskEmail(mailOptions.to)}`);
 
     let res;
     try {
@@ -234,10 +235,10 @@ const formatEmailOtpCode = (otp) => String(otp ?? '').replace(/^(REG|LOG)-/i, ''
 
 const sendOtpEmail = async (email, otp) => {
   const displayOtp = formatEmailOtpCode(otp);
-  console.log(`[OTP DISPATCH] [REGISTRATION] Recipient: ${email} | OTP Code: ${displayOtp}`);
+  console.log(`[OTP DISPATCH] [REGISTRATION] Recipient: ${maskEmail(email)} | OTP Code: ${displayOtp}`);
 
   if (!isEmailConfigured()) {
-    console.log(`[EMAIL FALLBACK] Registration OTP for ${email}: ${displayOtp} (valid 10m)`);
+    console.log(`[EMAIL FALLBACK] Registration OTP for ${maskEmail(email)}: ${displayOtp} (valid 10m)`);
     return { success: true, message: "Logged to console (SMTP not configured)" };
   }
 
@@ -282,10 +283,10 @@ const sendOtpEmail = async (email, otp) => {
 
 const sendLoginOtpEmail = async (email, otp) => {
   const displayOtp = formatEmailOtpCode(otp);
-  console.log(`[OTP DISPATCH] [LOGIN] Recipient: ${email} | OTP Code: ${displayOtp}`);
+  console.log(`[OTP DISPATCH] [LOGIN] Recipient: ${maskEmail(email)} | OTP Code: ${displayOtp}`);
 
   if (!isEmailConfigured()) {
-    console.log(`[EMAIL FALLBACK] Login OTP for ${email}: ${displayOtp} (valid 10m)`);
+    console.log(`[EMAIL FALLBACK] Login OTP for ${maskEmail(email)}: ${displayOtp} (valid 10m)`);
     return { success: true, message: "Logged to console (SMTP not configured)" };
   }
 
@@ -329,10 +330,10 @@ const sendLoginOtpEmail = async (email, otp) => {
 };
 
 const sendForgotPasswordEmail = async (email, otp) => {
-  console.log(`[OTP DISPATCH] [PASSWORD_RESET] Recipient: ${email} | OTP Code: ${otp}`);
+  console.log(`[OTP DISPATCH] [PASSWORD_RESET] Recipient: ${maskEmail(email)} | OTP Code: ${otp}`);
 
   if (!isEmailConfigured()) {
-    console.log(`[EMAIL FALLBACK] Password Reset OTP for ${email}: ${otp} (valid 10m)`);
+    console.log(`[EMAIL FALLBACK] Password Reset OTP for ${maskEmail(email)}: ${otp} (valid 10m)`);
     return { success: true, message: "Logged to console (SMTP not configured)" };
   }
 
@@ -495,7 +496,7 @@ const sendOrderReceiptEmail = async (email, order) => {
   if (!isEmailConfigured()) {
     console.log(`\n======================================================`);
     console.log(`[EMAIL FALLBACK - Order Receipt]`);
-    console.log(`To: ${email}`);
+    console.log(`To: ${maskEmail(email)}`);
     console.log(`Order: ${orderNum}`);
     console.log(`Total: ₱${totalAmount}`);
     console.log(`Payment: ${order.paymentMode} (${order.paymentStatus})`);
@@ -627,10 +628,10 @@ const sendOrderReceiptEmail = async (email, order) => {
 
   try {
     const info = await deliverMail(mailOptions);
-    console.log(`[EMAIL RECEIPT SUCCESS] Sent order receipt for ${orderNum} to ${email} (Message ID: ${info.messageId})`);
+    console.log(`[EMAIL RECEIPT SUCCESS] Sent order receipt for ${orderNum} to ${maskEmail(email)} (Message ID: ${info.messageId})`);
     return { success: true, messageId: info.messageId };
   } catch (error) {
-    console.error(`[EMAIL RECEIPT ERROR] Failed to send receipt for ${orderNum} to ${email}:`, error.message);
+    console.error(`[EMAIL RECEIPT ERROR] Failed to send receipt for ${orderNum} to ${maskEmail(email)}:`, error.message);
     return { success: false, error: error.message };
   }
 };
@@ -667,7 +668,7 @@ const sendReadyForPickupEmail = async (email, order) => {
 
   if (!isEmailConfigured()) {
     console.log(`[EMAIL FALLBACK - Order Ready for Pick-up]`);
-    console.log(`To: ${email}`);
+    console.log(`To: ${maskEmail(email)}`);
     console.log(`Order: ${orderNum}`);
     console.log(`Customer: ${customerName}`);
     console.log(`Plant: Mega Pacific Metal and Steel — Imus / Cavite Main Branch`);
@@ -735,7 +736,7 @@ const sendReadyForPickupEmail = async (email, order) => {
 
   try {
     const info = await deliverMail(mailOptions);
-    console.log(`[EMAIL PICKUP SUCCESS] Sent ready for pickup alert for ${orderNum} to ${email}`);
+    console.log(`[EMAIL PICKUP SUCCESS] Sent ready for pickup alert for ${orderNum} to ${maskEmail(email)}`);
     return { success: true, messageId: info.messageId };
   } catch (error) {
     console.error(`[EMAIL PICKUP ERROR] Failed to send pickup email for ${orderNum}:`, error.message);
@@ -763,7 +764,7 @@ const sendRefundNotificationEmail = async (email, { order, refund, refundBreakdo
 
   if (!isEmailConfigured()) {
     console.log(`\n[EMAIL FALLBACK - Customer Payment Refunded]`);
-    console.log(`To: ${email}`);
+    console.log(`To: ${maskEmail(email)}`);
     console.log(`Customer: ${name}`);
     console.log(`Order: ${orderNum}`);
     console.log(`Refund Reference: ${refundNum}`);
@@ -852,7 +853,7 @@ const sendRefundNotificationEmail = async (email, { order, refund, refundBreakdo
 
   try {
     const info = await deliverMail(mailOptions);
-    console.log(`[EMAIL REFUND SUCCESS] Sent refund receipt for ${orderNum} (${refundNum}) to ${email}`);
+    console.log(`[EMAIL REFUND SUCCESS] Sent refund receipt for ${orderNum} (${refundNum}) to ${maskEmail(email)}`);
     return { success: true, messageId: info.messageId };
   } catch (error) {
     console.error(`[EMAIL REFUND ERROR] Failed to send refund receipt for ${orderNum}:`, error.message);
@@ -877,7 +878,7 @@ const sendOutForDeliveryEmail = async (email, order) => {
   const balanceDue = isPending50 ? Math.round((Number(order?.total || 0) * 0.5) * 100) / 100 : 0;
 
   if (!isEmailConfigured()) {
-    console.log(`[EMAIL FALLBACK - Out for Delivery] To: ${email} | Order: ${orderNum}`);
+    console.log(`[EMAIL FALLBACK - Out for Delivery] To: ${maskEmail(email)} | Order: ${orderNum}`);
     return { success: true, message: "Logged to console (SMTP not configured)" };
   }
 
@@ -951,7 +952,7 @@ const sendOrderDeliveredEmail = async (email, order) => {
   const confirmedAtText = formatPhilippineDateTime(order?.balanceConfirmedAt || new Date());
 
   if (!isEmailConfigured()) {
-    console.log(`[EMAIL FALLBACK - Order Completed/Delivered] To: ${email} | Order: ${orderNum}`);
+    console.log(`[EMAIL FALLBACK - Order Completed/Delivered] To: ${maskEmail(email)} | Order: ${orderNum}`);
     return { success: true, message: "Logged to console (SMTP not configured)" };
   }
 
@@ -1027,7 +1028,7 @@ const sendOrderRejectedEmail = async (email, order, { reason, refundableAmount, 
     : "No charge was collected for this order.";
 
   if (!isEmailConfigured()) {
-    console.log(`[EMAIL FALLBACK - Order Rejected] To: ${email} | Order: ${orderNum}`);
+    console.log(`[EMAIL FALLBACK - Order Rejected] To: ${maskEmail(email)} | Order: ${orderNum}`);
     return { success: true, message: "Logged to console (SMTP not configured)" };
   }
 
@@ -1102,7 +1103,7 @@ const sendAccountDeletionRequestedEmail = async (email, { customerName, reason, 
   const formattedDate = formatPhilippineDateTime(submittedAt || Date.now());
 
   if (!isEmailConfigured()) {
-    console.log(`[EMAIL FALLBACK - Account Deletion Requested] To: ${email} | Customer: ${name} | Date: ${formattedDate}`);
+    console.log(`[EMAIL FALLBACK - Account Deletion Requested] To: ${maskEmail(email)} | Customer: ${name} | Date: ${formattedDate}`);
     return { success: true, message: "Logged to console (SMTP not configured)" };
   }
 
@@ -1163,7 +1164,7 @@ const sendAccountDeletionApprovedEmail = async (email, { customerName, approvedA
   const formattedDate = formatPhilippineDateTime(approvedAt || Date.now());
 
   if (!isEmailConfigured()) {
-    console.log(`[EMAIL FALLBACK - Account Deletion Approved] To: ${email} | Customer: ${name} | Date: ${formattedDate}`);
+    console.log(`[EMAIL FALLBACK - Account Deletion Approved] To: ${maskEmail(email)} | Customer: ${name} | Date: ${formattedDate}`);
     return { success: true, message: "Logged to console (SMTP not configured)" };
   }
 
@@ -1225,7 +1226,7 @@ const sendAccountDeletionRejectedEmail = async (email, { customerName, rejectedA
   const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
 
   if (!isEmailConfigured()) {
-    console.log(`[EMAIL FALLBACK - Account Deletion Rejected] To: ${email} | Customer: ${name} | Note: ${adminNotes || "N/A"}`);
+    console.log(`[EMAIL FALLBACK - Account Deletion Rejected] To: ${maskEmail(email)} | Customer: ${name} | Note: ${adminNotes || "N/A"}`);
     return { success: true, message: "Logged to console (SMTP not configured)" };
   }
 
@@ -1298,7 +1299,7 @@ const sendRefundRequestApprovedEmail = async (email, { order, refundRequest, ref
     : "Your order has been cancelled. No payment return is needed since no amount was paid yet.";
 
   if (!isEmailConfigured()) {
-    console.log(`[EMAIL FALLBACK - Refund Request Approved] To: ${email} | Order: ${orderNum} | Amount: ₱${formattedAmount}`);
+    console.log(`[EMAIL FALLBACK - Refund Request Approved] To: ${maskEmail(email)} | Order: ${orderNum} | Amount: ₱${formattedAmount}`);
     return { success: true, message: "Logged to console (SMTP not configured)" };
   }
 
@@ -1375,7 +1376,7 @@ const sendRefundRequestRejectedEmail = async (email, { order, refundRequest, sal
   const reasonText = salesNotes || refundRequest?.salesNotes || "The order is already being processed.";
 
   if (!isEmailConfigured()) {
-    console.log(`[EMAIL FALLBACK - Refund Request Rejected] To: ${email} | Order: ${orderNum} | Reason: ${reasonText}`);
+    console.log(`[EMAIL FALLBACK - Refund Request Rejected] To: ${maskEmail(email)} | Order: ${orderNum} | Reason: ${reasonText}`);
     return { success: true, message: "Logged to console (SMTP not configured)" };
   }
 

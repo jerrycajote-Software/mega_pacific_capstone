@@ -3,6 +3,7 @@ const {
   analyzeBackendError,
   readSourceCodeContext
 } = require("./errorSolutionAdvisor");
+const { maskEmail, maskEmailsInText } = require("./emailPrivacy");
 
 const ANSI = {
   reset: "\x1b[0m",
@@ -41,6 +42,15 @@ const SENSITIVE_KEYS = new Set([
   "apikey"
 ]);
 
+const EMAIL_LOG_KEYS = new Set([
+  "email",
+  "customeremail",
+  "reporteremail",
+  "staffemail",
+  "targetemail",
+  "useremail"
+]);
+
 // Format local timestamp in readable Philippines time for terminal monitoring logs
 const formatTimestamp = () => {
   const now = new Date();
@@ -63,13 +73,14 @@ const generateTraceId = (prefix = "ERR") => {
   return `${prefix}-${datePart}-${randomPart}`;
 };
 
-// Recursively redact passwords, tokens, OTPs, and card fields before printing to terminal
+// Recursively redact passwords, tokens, OTPs, and mask email fields before printing to terminal
 const sanitizeForLog = (value, depth = 0) => {
   if (value === null || value === undefined) return value;
   if (depth > 3) return "[Nested Object]";
 
   if (typeof value === "string") {
-    return value.length > 350 ? `${value.slice(0, 350)}... [truncated]` : value;
+    const maskedText = maskEmailsInText(value);
+    return maskedText.length > 350 ? `${maskedText.slice(0, 350)}... [truncated]` : maskedText;
   }
 
   if (typeof value !== "object") return value;
@@ -88,6 +99,8 @@ const sanitizeForLog = (value, depth = 0) => {
     const normalizedKey = key.toLowerCase().replace(/[^a-z0-9]/g, "");
     if (SENSITIVE_KEYS.has(normalizedKey)) {
       output[key] = "[REDACTED]";
+    } else if (EMAIL_LOG_KEYS.has(normalizedKey) && typeof val === "string") {
+      output[key] = maskEmail(val);
     } else {
       output[key] = sanitizeForLog(val, depth + 1);
     }
@@ -204,8 +217,10 @@ const logHttpRequest = ({
   }
 
   const statusText = `${statusColor}${ANSI.bold}${statusCode}${ANSI.reset}`;
+  const safeUrl = maskEmailsInText(url);
+  const safeErrorMessage = maskEmailsInText(errorMessage);
   console.log(
-    `${time} ${levelTag} ${traceTag} ${ANSI.bold}${method}${ANSI.reset} ${url} -> ${statusText} (${durationMs}ms) | ${userTag}`
+    `${time} ${levelTag} ${traceTag} ${ANSI.bold}${method}${ANSI.reset} ${safeUrl} -> ${statusText} (${durationMs}ms) | ${userTag}`
   );
 
   if (statusCode >= 500) {
@@ -221,10 +236,10 @@ const logHttpRequest = ({
     if (sourceFile) {
       console.error(`${ANSI.yellow}${ANSI.bold}  File       :${ANSI.reset} ${ANSI.yellow}${ANSI.bold}${sourceFile}${ANSI.reset}`);
     }
-    console.error(`${ANSI.red}  Route      :${ANSI.reset} ${method} ${url} (IP: ${ip || "unknown"})`);
+    console.error(`${ANSI.red}  Route      :${ANSI.reset} ${method} ${safeUrl} (IP: ${ip || "unknown"})`);
     console.error(`${ANSI.red}  Actor      :${ANSI.reset} ${formatUserLabel(user)}`);
-    if (errorMessage) {
-      console.error(`${ANSI.red}  Message    :${ANSI.reset} ${errorMessage}`);
+    if (safeErrorMessage) {
+      console.error(`${ANSI.red}  Message    :${ANSI.reset} ${safeErrorMessage}`);
     }
     if (queryStr) {
       console.error(`${ANSI.red}  Query      :${ANSI.reset} ${queryStr}`);
@@ -233,8 +248,8 @@ const logHttpRequest = ({
       console.error(`${ANSI.red}  Body       :${ANSI.reset} ${bodyStr}`);
     }
     printCodeContextAndSolutions({ sourceFile, diagnosis });
-  } else if (statusCode >= 400 && errorMessage) {
-    console.warn(`${ANSI.yellow}  Reason     :${ANSI.reset} ${errorMessage}`);
+  } else if (statusCode >= 400 && safeErrorMessage) {
+    console.warn(`${ANSI.yellow}  Reason     :${ANSI.reset} ${safeErrorMessage}`);
   }
 };
 
@@ -260,9 +275,9 @@ const logBackendErrorTrace = ({ traceId, req, error, contextLabel = "UNHANDLED R
   if (sourceFile) {
     console.error(`${ANSI.yellow}${ANSI.bold}  File       :${ANSI.reset} ${ANSI.yellow}${ANSI.bold}${sourceFile}${ANSI.reset}`);
   }
-  console.error(`${ANSI.red}  Route      :${ANSI.reset} ${method} ${url}`);
+  console.error(`${ANSI.red}  Route      :${ANSI.reset} ${method} ${maskEmailsInText(url)}`);
   console.error(`${ANSI.red}  Actor      :${ANSI.reset} ${formatUserLabel(req?.user)}`);
-  console.error(`${ANSI.red}  Message    :${ANSI.reset} ${error?.message || String(error)}`);
+  console.error(`${ANSI.red}  Message    :${ANSI.reset} ${maskEmailsInText(error?.message || String(error))}`);
   if (error?.code) {
     console.error(`${ANSI.red}  Error Code :${ANSI.reset} ${error.code}`);
   }
@@ -327,8 +342,9 @@ const logFrontendErrorTrace = ({
   console.error(
     `${ANSI.bgMagenta}${ANSI.white}${ANSI.bold} FRONTEND ERROR TRACE ${ANSI.reset} ${ANSI.gray}[${time}]${ANSI.reset} ${ANSI.cyan}[${traceId}]${ANSI.reset}`
   );
+  const maskedReporterEmail = reporterEmail ? maskEmail(reporterEmail) : "";
   console.error(
-    `${ANSI.magenta}  Portal     :${ANSI.reset} ${portal || "unknown"} | Role: ${reporterRole || "guest"}${reporterEmail ? ` (${reporterEmail})` : ""}`
+    `${ANSI.magenta}  Portal     :${ANSI.reset} ${portal || "unknown"} | Role: ${reporterRole || "guest"}${maskedReporterEmail ? ` (${maskedReporterEmail})` : ""}`
   );
   console.error(`${ANSI.magenta}  Source     :${ANSI.reset} ${source || "frontend_runtime"}`);
   if (sourceFile) {
@@ -337,13 +353,13 @@ const logFrontendErrorTrace = ({
   if (Array.isArray(sourceFiles) && sourceFiles.length > 1) {
     console.error(`${ANSI.yellow}  Call Chain :${ANSI.reset} ${sourceFiles.slice(1).join("  <-  ")}`);
   }
-  console.error(`${ANSI.magenta}  Page URL   :${ANSI.reset} ${pageUrl || "unknown"}`);
+  console.error(`${ANSI.magenta}  Page URL   :${ANSI.reset} ${maskEmailsInText(pageUrl || "unknown")}`);
   if (apiEndpoint) {
     console.error(
-      `${ANSI.magenta}  API Failed :${ANSI.reset} ${apiEndpoint}${httpStatus ? ` (HTTP ${httpStatus})` : ""}`
+      `${ANSI.magenta}  API Failed :${ANSI.reset} ${maskEmailsInText(apiEndpoint)}${httpStatus ? ` (HTTP ${httpStatus})` : ""}`
     );
   }
-  console.error(`${ANSI.magenta}  Message    :${ANSI.reset} ${errorMessage || "Unknown frontend error"}`);
+  console.error(`${ANSI.magenta}  Message    :${ANSI.reset} ${maskEmailsInText(errorMessage || "Unknown frontend error")}`);
   printCodeContextAndSolutions({
     sourceFile,
     diagnosis: resolvedDiagnosis,
@@ -373,13 +389,14 @@ const logUserErrorReportSubmitted = (report) => {
   console.log(
     `${ANSI.bgYellow}${ANSI.black}${ANSI.bold} USER ERROR REPORT #${report.id} ${ANSI.reset} ${ANSI.gray}[${time}]${ANSI.reset} ${ANSI.cyan}[${report.traceId}]${ANSI.reset}`
   );
+  const maskedReporterEmail = report.reporterEmail ? maskEmail(report.reporterEmail) : "";
   console.log(
-    `${ANSI.yellow}  Reporter   :${ANSI.reset} ${report.reporterName || "Unknown"} (${report.reporterRole}${report.reporterEmail ? ` - ${report.reporterEmail}` : ""})`
+    `${ANSI.yellow}  Reporter   :${ANSI.reset} ${report.reporterName || "Unknown"} (${report.reporterRole}${maskedReporterEmail ? ` - ${maskedReporterEmail}` : ""})`
   );
-  console.log(`${ANSI.yellow}  Portal/URL :${ANSI.reset} ${report.portal} -> ${report.pageUrl}`);
-  console.log(`${ANSI.yellow}  Error      :${ANSI.reset} ${report.errorMessage}`);
+  console.log(`${ANSI.yellow}  Portal/URL :${ANSI.reset} ${report.portal} -> ${maskEmailsInText(report.pageUrl)}`);
+  console.log(`${ANSI.yellow}  Error      :${ANSI.reset} ${maskEmailsInText(report.errorMessage)}`);
   if (report.userDescription) {
-    console.log(`${ANSI.yellow}  User Note  :${ANSI.reset} ${report.userDescription}`);
+    console.log(`${ANSI.yellow}  User Note  :${ANSI.reset} ${maskEmailsInText(report.userDescription)}`);
   }
   console.log("");
 };

@@ -13,6 +13,7 @@ const {
   sendRefundRequestApprovedEmail,
   sendRefundRequestRejectedEmail
 } = require("../utils/emailService");
+const { maskEmail } = require("../utils/emailPrivacy");
 const { consumeEmailSpamQuota } = require("./emailSpamPolicyService");
 const { formatOrderNumber } = require("../utils/orderNumberFormatter");
 
@@ -98,7 +99,7 @@ const notifyOrderPlaced = async ({ io, order, customerEmail }) => {
 
   if (targetEmail) {
     if (!spamCheck.allowed) {
-      console.warn(`[EMAIL SPAM POLICY] Skipped order receipt email for ${targetEmail}: ${spamCheck.message}`);
+      console.warn(`[EMAIL SPAM POLICY] Skipped order receipt email for ${maskEmail(targetEmail)}: ${spamCheck.message}`);
       return;
     }
     sendOrderReceiptEmail(targetEmail, order).catch((err) => {
