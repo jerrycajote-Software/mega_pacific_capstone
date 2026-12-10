@@ -19,15 +19,16 @@ const FloatingStructuralMemberInspectorCard = ({
 }) => {
   const [remainingMs, setRemainingMs] = useState(TOTAL_DURATION_MS);
   const [isHovered, setIsHovered] = useState(false);
+  const [isPinned, setIsPinned] = useState(false);
   const onClearRef = useRef(onClear);
 
   useEffect(() => {
     onClearRef.current = onClear;
   }, [onClear]);
 
-  // Countdown timer with hover-to-hold pause
+  // Countdown timer with hover-to-hold and tap-to-pin pause
   useEffect(() => {
-    if (!selectedMeshName || isHovered) return undefined;
+    if (!selectedMeshName || isHovered || isPinned) return undefined;
 
     const timer = setInterval(() => {
       setRemainingMs((prev) => {
@@ -44,7 +45,7 @@ const FloatingStructuralMemberInspectorCard = ({
     }, TICK_INTERVAL_MS);
 
     return () => clearInterval(timer);
-  }, [selectedMeshName, isHovered]);
+  }, [selectedMeshName, isHovered, isPinned]);
 
   const handleMouseEnterHolder = () => {
     setIsHovered(true);
@@ -52,6 +53,10 @@ const FloatingStructuralMemberInspectorCard = ({
 
   const handleMouseLeaveResumer = () => {
     setIsHovered(false);
+  };
+
+  const handleTogglePinInspector = () => {
+    setIsPinned((prev) => !prev);
   };
 
   const handleDismissCard = () => {
@@ -62,18 +67,20 @@ const FloatingStructuralMemberInspectorCard = ({
 
   const progressPercent = Math.max(0, Math.min(100, (remainingMs / TOTAL_DURATION_MS) * 100));
   const remainingSeconds = Math.max(1, Math.ceil(remainingMs / 1000));
+  const isPaused = isHovered || isPinned;
 
   return (
     <Box
       onMouseEnter={handleMouseEnterHolder}
       onMouseLeave={handleMouseLeaveResumer}
+      onTouchStart={() => setIsPinned(true)}
       sx={{
         position: 'absolute',
-        bottom: { xs: 80, sm: 28 },
-        right: { xs: 16, sm: 28 },
+        bottom: { xs: 68, sm: 24 },
+        right: { xs: 12, sm: 24 },
         zIndex: 40,
         pointerEvents: 'auto',
-        width: { xs: 'calc(100% - 32px)', sm: 380 },
+        width: { xs: 'calc(100% - 24px)', sm: 380 },
         maxWidth: 420,
         animation: 'fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
         '@keyframes fadeInUp': {
@@ -91,9 +98,9 @@ const FloatingStructuralMemberInspectorCard = ({
           p: 2,
           bgcolor: 'rgba(15, 23, 42, 0.94)',
           border: '1.5px solid',
-          borderColor: isHovered ? 'rgba(74, 222, 128, 0.7)' : 'rgba(74, 222, 128, 0.4)',
+          borderColor: isPaused ? 'rgba(74, 222, 128, 0.7)' : 'rgba(74, 222, 128, 0.4)',
           backdropFilter: 'blur(16px)',
-          boxShadow: isHovered
+          boxShadow: isPaused
             ? '0 24px 48px rgba(0, 0, 0, 0.65), 0 0 20px rgba(74, 222, 128, 0.2)'
             : '0 20px 40px rgba(0, 0, 0, 0.55)',
           color: '#f8fafc',
@@ -139,21 +146,42 @@ const FloatingStructuralMemberInspectorCard = ({
             />
           </Box>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
             <Chip
-              label={isHovered ? 'Timer Paused' : `Auto-closes in ${remainingSeconds}s`}
+              label={isPinned ? 'Pinned Open' : isHovered ? 'Timer Paused' : `Auto-closes in ${remainingSeconds}s`}
               size="small"
               sx={{
                 height: 20,
                 fontSize: '0.65rem',
                 fontWeight: 800,
-                bgcolor: isHovered ? 'rgba(250, 204, 21, 0.2)' : 'rgba(255, 255, 255, 0.1)',
-                color: isHovered ? '#fde047' : '#cbd5e1',
-                border: isHovered ? '1px solid rgba(250, 204, 21, 0.4)' : 'none',
+                bgcolor: isPaused ? 'rgba(250, 204, 21, 0.2)' : 'rgba(255, 255, 255, 0.1)',
+                color: isPaused ? '#fde047' : '#cbd5e1',
+                border: isPaused ? '1px solid rgba(250, 204, 21, 0.4)' : 'none',
                 borderRadius: 1,
                 '& .MuiChip-label': { px: 0.8 },
               }}
             />
+
+            <Button
+              size="small"
+              onClick={handleTogglePinInspector}
+              sx={{
+                minWidth: 0,
+                px: 1,
+                py: 0.2,
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                color: isPinned ? '#4ade80' : '#38bdf8',
+                textTransform: 'none',
+                bgcolor: isPinned ? 'rgba(74, 222, 128, 0.16)' : 'rgba(56, 189, 248, 0.14)',
+                borderRadius: 1,
+                '&:hover': {
+                  bgcolor: isPinned ? 'rgba(74, 222, 128, 0.26)' : 'rgba(56, 189, 248, 0.24)',
+                },
+              }}
+            >
+              {isPinned ? 'Pinned' : 'Keep Open'}
+            </Button>
 
             <Button
               size="small"
@@ -281,25 +309,27 @@ const FloatingStructuralMemberInspectorCard = ({
           <Typography
             variant="caption"
             sx={{
-              color: isHovered ? '#86efac' : '#64748b',
+              color: isPaused ? '#86efac' : '#94a3b8',
               fontSize: '0.66rem',
               fontWeight: 600,
             }}
           >
-            {isHovered
+            {isPinned
+              ? 'Card kept open — tap Pinned to resume timer'
+              : isHovered
               ? 'Cursor hovering: timer paused'
-              : 'Hover cursor over this card to hold timer'}
+              : 'Tap Keep Open or hover to pause timer'}
           </Typography>
 
           <Typography
             variant="caption"
             sx={{
-              color: '#64748b',
+              color: '#94a3b8',
               fontSize: '0.66rem',
               fontWeight: 600,
             }}
           >
-            {remainingSeconds}s remaining
+            {isPinned ? 'Paused' : `${remainingSeconds}s remaining`}
           </Typography>
         </Box>
 
@@ -312,8 +342,8 @@ const FloatingStructuralMemberInspectorCard = ({
             borderRadius: 1.5,
             bgcolor: 'rgba(255, 255, 255, 0.1)',
             '& .MuiLinearProgress-bar': {
-              bgcolor: isHovered ? '#facc15' : '#4ade80',
-              transition: isHovered ? 'none' : 'transform 0.1s linear',
+              bgcolor: isPaused ? '#facc15' : '#4ade80',
+              transition: isPaused ? 'none' : 'transform 0.1s linear',
             },
           }}
         />

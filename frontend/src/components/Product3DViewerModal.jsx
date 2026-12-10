@@ -381,13 +381,17 @@ const Product3DViewerModal = ({
 
     const targetY = matchedModel?.cameraTargetY ?? 2.3;
     const [defX, defY, defZ] = matchedModel?.cameraDefaultPos ?? [5.6, 3.8, 5.6];
+    const defaultMaxPolar =
+      layerVisibility?.base_house === false || isCurvedProfile ? Math.PI - 0.1 : Math.PI / 2 + 0.08;
 
     if (viewType === 'default') {
       setIsInspectEdgeActive(false);
+      controls.maxPolarAngle = defaultMaxPolar;
       camera.position.set(defX, defY, defZ);
       controls.target.set(0, targetY, 0);
     } else if (viewType === 'top') {
       setIsInspectEdgeActive(false);
+      controls.maxPolarAngle = defaultMaxPolar;
       if (matchedModel?.roofTopCameraPos && matchedModel?.roofTopTarget) {
         camera.position.set(...matchedModel.roofTopCameraPos);
         controls.target.set(...matchedModel.roofTopTarget);
@@ -397,11 +401,13 @@ const Product3DViewerModal = ({
       }
     } else if (viewType === 'front') {
       setIsInspectEdgeActive(false);
+      controls.maxPolarAngle = defaultMaxPolar;
       camera.position.set(0, defY, defZ + 2.2);
       controls.target.set(0, targetY, 0);
     } else if (viewType === 'edge') {
       setIsInspectEdgeActive(true);
       setInspectEdgeTrigger((prev) => prev + 1);
+      controls.maxPolarAngle = defaultMaxPolar;
       let targetPos = matchedModel?.sheetEdgeTarget;
       let cameraPos = matchedModel?.sheetEdgeCameraPos;
 
@@ -438,11 +444,13 @@ const Product3DViewerModal = ({
         top_plate: true,
         base_house: false,
       }));
+      // Allow upward orbit immediately before React re-renders so looking up into trusses is never clamped
+      controls.maxPolarAngle = Math.PI - 0.1;
       if (matchedModel?.internalTrussCameraPos && matchedModel?.internalTrussTarget) {
         camera.position.set(...matchedModel.internalTrussCameraPos);
         controls.target.set(...matchedModel.internalTrussTarget);
       } else {
-        camera.position.set(3.2, targetY + 0.25, 2.8);
+        camera.position.set(3.6, Math.max(1.2, targetY - 0.4), 3.2);
         controls.target.set(0, targetY + 1.35, 0);
       }
     }
@@ -890,8 +898,11 @@ const Product3DViewerModal = ({
                 makeDefault
                 enableDamping
                 dampingFactor={0.06}
-                target={[0, matchedModel?.cameraTargetY ?? 2.3, 0]}
-                maxPolarAngle={Math.PI / 2 - 0.05}
+                maxPolarAngle={
+                  layerVisibility?.base_house === false || isCurvedProfile
+                    ? Math.PI - 0.1
+                    : Math.PI / 2 + 0.08
+                }
                 minDistance={0.35}
                 maxDistance={matchedModel?.maxCameraDistance || 24}
               />

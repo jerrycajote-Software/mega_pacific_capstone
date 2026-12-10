@@ -19,9 +19,10 @@ import { isCoilInStock, getFirstInStockColor } from '../../utils/coilAvailabilit
 import {
   buildProductNavigationFromStudio,
   readStudioInitialSelection,
+  saveStudioSessionSelection,
   markStudioMobileNoticeConfirmed,
 } from '../../utils/roof3DNavigation';
-import { buildProductOptions } from './buildProductOptions';
+import { buildProductOptions, isCustomLengthProfile } from './buildProductOptions';
 import useIsMobileBrowser from '../../hooks/useDeviceDetect';
 
 const DEFAULT_THICKNESSES = ['0.35mm', '0.40mm', '0.50mm', '0.60mm'];
@@ -48,10 +49,9 @@ const FULLSCREEN_SHELL_SX = {
 const RoofStudio3DPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isMobile = useIsMobileBrowser();
   const orbitControlsRef = useRef(null);
-  const allowNavigationRef = useRef(false);
   const lastFramedHouseRef = useRef('');
 
   // Read incoming house, roof, and order selections once on mount for seamless return restoration
@@ -92,41 +92,6 @@ const RoofStudio3DPage = () => {
   const [touchpadControlsEnabled, setTouchpadControlsEnabled] = useState(true);
   const [isInspectEdgeActive, setIsInspectEdgeActive] = useState(false);
   const [inspectEdgeTrigger, setInspectEdgeTrigger] = useState(0);
-
-  // Prevent browser refresh, keyboard reload (F5 / Ctrl+R), and accidental Back navigation inside 3D Customization
-  useEffect(() => {
-    window.history.pushState({ studioLock: true }, '', window.location.href);
-
-    const handleBeforeUnload = (e) => {
-      if (allowNavigationRef.current) return;
-      e.preventDefault();
-      e.returnValue = '';
-    };
-
-    const handleReloadShortcutBlock = (e) => {
-      const key = e.key?.toLowerCase();
-      if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && key === 'r')) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
-
-    const handlePopStateGuard = () => {
-      if (!allowNavigationRef.current) {
-        window.history.pushState({ studioLock: true }, '', window.location.href);
-      }
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    window.addEventListener('keydown', handleReloadShortcutBlock, true);
-    window.addEventListener('popstate', handlePopStateGuard);
-
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-      window.removeEventListener('keydown', handleReloadShortcutBlock, true);
-      window.removeEventListener('popstate', handlePopStateGuard);
-    };
-  }, []);
 
   const fetchStudioCatalog = useCallback(async () => {
     try {
@@ -175,6 +140,37 @@ const RoofStudio3DPage = () => {
     return resolveStudioHouseRoofModel(selectedHouseId, activeRoofEntry.id);
   }, [selectedHouseId, activeRoofEntry]);
 
+  // Keep URL query params and session backup in sync so browser Back works normally and refresh keeps selections
+  useEffect(() => {
+    if (loading || !activeRoofEntry?.id || !selectedHouseId) return;
+    saveStudioSessionSelection({
+      houseId: selectedHouseId,
+      roofId: activeRoofEntry.id,
+      color: currentColor,
+      thickness: currentThickness,
+      quantity: currentQty,
+      viewFullRoof,
+    });
+    const currentHouseParam = searchParams.get('house');
+    const currentRoofParam = searchParams.get('roof');
+    if (currentHouseParam !== selectedHouseId || currentRoofParam !== activeRoofEntry.id) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set('house', selectedHouseId);
+      nextParams.set('roof', activeRoofEntry.id);
+      setSearchParams(nextParams, { replace: true });
+    }
+  }, [
+    loading,
+    selectedHouseId,
+    activeRoofEntry?.id,
+    currentColor,
+    currentThickness,
+    currentQty,
+    viewFullRoof,
+    searchParams,
+    setSearchParams,
+  ]);
+
   // Preload initial 3D model GLB asset cleanly before mounting the Three.js Canvas
   useEffect(() => {
     if (loading || !activeModel?.modelPath || preloadReady) return;
@@ -205,15 +201,19 @@ const RoofStudio3DPage = () => {
     };
   }, [loading, activeModel?.modelPath, activeModel?.shortLabel, activeModel?.profileName, preloadReady]);
 
+  const availableOptions = useMemo(
+    () => (activeRoofProduct ? buildProductOptions(activeRoofProduct) : []),
+    [activeRoofProduct]
+  );
+
   const availableThicknesses = useMemo(() => {
-    const opts = activeRoofProduct ? buildProductOptions(activeRoofProduct) : [];
     const list = [];
-    opts.forEach((opt) => {
+    availableOptions.forEach((opt) => {
       const thick = opt.thickness || opt.name;
       if (thick && !list.includes(thick)) list.push(thick);
     });
     return list.length > 0 ? list : DEFAULT_THICKNESSES;
-  }, [activeRoofProduct]);
+  }, [availableOptions]);
 
   const colorList = useMemo(() => {
     if (activeRoofProduct?.colors?.length > 0) return activeRoofProduct.colors;
@@ -267,8 +267,37 @@ const RoofStudio3DPage = () => {
     : 1;
   const colorHex = getColorHex(currentColor);
 
+  // Compute live estimated subtotal matching ProductDetails pricing logic
+  const estimatedPriceData = useMemo(() => {
+    if (!activeRoofProduct || !activeModel) return null;
+    const matchedOpt =
+      availableOptions.find((opt) => {
+        const optLabel = (opt.thickness || opt.name || '').toLowerCase().trim();
+        return optLabel === currentThickness.toLowerCase().trim();
+      }) || availableOptions[0];
+    const unitRate = Number(matchedOpt?.price ?? activeRoofProduct.price ?? 0);
+    if (!Number.isFinite(unitRate) || unitRate <= 0) return null;
+
+    const isCustomLength = isCustomLengthProfile(activeRoofProduct?.type);
+    const isPerMeter =
+      isCustomLength &&
+      (activeRoofProduct?.unit === 'per meter' ||
+        !activeRoofProduct?.unit ||
+        activeRoofProduct?.unit?.toLowerCase().includes('meter'));
+    const cutLength = Number(activeModel.recommendedLength) || 1;
+    const perSheetPrice = isPerMeter ? unitRate * cutLength : unitRate;
+    const totalEstimatedPrice = perSheetPrice * effectiveSheetQty;
+
+    return {
+      unitRate,
+      isPerMeter,
+      cutLength,
+      perSheetPrice,
+      totalEstimatedPrice,
+    };
+  }, [activeRoofProduct, activeModel, availableOptions, currentThickness, effectiveSheetQty]);
+
   const handleExitStudio = () => {
-    allowNavigationRef.current = true;
     navigate('/dashboard', { replace: true });
   };
 
@@ -308,13 +337,31 @@ const RoofStudio3DPage = () => {
 
   const handleIncreaseSheets = () => {
     if (!activeModel) return;
-    setViewFullRoof(false);
-    setCurrentQty((prev) => Math.min(activeModel.totalSheets, prev + 1));
+    const nextQty = Math.min(activeModel.totalSheets, effectiveSheetQty + 1);
+    setCurrentQty(nextQty);
+    setViewFullRoof(nextQty >= activeModel.totalSheets);
   };
 
   const handleDecreaseSheets = () => {
-    setViewFullRoof(false);
-    setCurrentQty((prev) => Math.max(1, prev - 1));
+    if (!activeModel) return;
+    const nextQty = Math.max(1, effectiveSheetQty - 1);
+    setCurrentQty(nextQty);
+    setViewFullRoof(nextQty >= activeModel.totalSheets);
+  };
+
+  const handleSetSheetQuantity = (rawQuantity) => {
+    if (!activeModel) return;
+    const parsed = parseInt(rawQuantity, 10);
+    if (Number.isNaN(parsed)) return;
+    const clamped = Math.max(1, Math.min(activeModel.totalSheets, parsed));
+    setCurrentQty(clamped);
+    setViewFullRoof(clamped >= activeModel.totalSheets);
+  };
+
+  const handleSelectFullRoof = () => {
+    if (!activeModel) return;
+    setCurrentQty(activeModel.totalSheets);
+    setViewFullRoof(true);
   };
 
   const handleToggleFullRoofPreview = () => {
@@ -380,22 +427,27 @@ const RoofStudio3DPage = () => {
 
     const targetY = activeModel.cameraTargetY ?? 2.3;
     const [defX, defY, defZ] = activeModel.cameraDefaultPos ?? [5.6, 3.8, 5.6];
+    const defaultMaxPolar = layerVisibility?.base_house === false ? Math.PI - 0.1 : Math.PI / 2 + 0.08;
 
     if (viewType === 'default') {
       setIsInspectEdgeActive(false);
+      controls.maxPolarAngle = defaultMaxPolar;
       camera.position.set(defX, defY, defZ);
       controls.target.set(0, targetY, 0);
     } else if (viewType === 'front') {
       setIsInspectEdgeActive(false);
+      controls.maxPolarAngle = defaultMaxPolar;
       camera.position.set(0, defY, defZ + 2.2);
       controls.target.set(0, targetY, 0);
     } else if (viewType === 'top') {
       setIsInspectEdgeActive(false);
+      controls.maxPolarAngle = defaultMaxPolar;
       camera.position.set(...(activeModel.roofTopCameraPos || [0, defY + 5.2, 1.4]));
       controls.target.set(...(activeModel.roofTopTarget || [0, targetY, 0]));
     } else if (viewType === 'edge') {
       setIsInspectEdgeActive(true);
       setInspectEdgeTrigger((prev) => prev + 1);
+      controls.maxPolarAngle = defaultMaxPolar;
       let targetPos = activeModel.sheetEdgeTarget;
       let cameraPos = activeModel.sheetEdgeCameraPos;
       if (!targetPos && camera.parent) {
@@ -417,7 +469,9 @@ const RoofStudio3DPage = () => {
       setIsInspectEdgeActive(false);
       setShowSubstructure(true);
       setLayerVisibility((prev) => ({ ...prev, purlins: true, trusses: true, top_plate: true, base_house: false }));
-      camera.position.set(...(activeModel.internalTrussCameraPos || [3.2, targetY + 0.25, 2.8]));
+      // Allow upward orbit immediately before React re-renders so looking up into trusses is never clamped
+      controls.maxPolarAngle = Math.PI - 0.1;
+      camera.position.set(...(activeModel.internalTrussCameraPos || [3.6, Math.max(1.2, targetY - 0.4), 3.2]));
       controls.target.set(...(activeModel.internalTrussTarget || [0, targetY + 1.35, 0]));
     }
     controls.update();
@@ -426,7 +480,6 @@ const RoofStudio3DPage = () => {
   // Navigate straight to the selected roof product page with 3D Customization origin and selection context
   const handleNavigateToSelectedRoofProduct = () => {
     if (!activeRoofProduct?.id || !activeModel) return;
-    allowNavigationRef.current = true;
     const productNavigation = buildProductNavigationFromStudio({
       productId: activeRoofProduct.id,
       houseId: selectedHouseId,
@@ -452,7 +505,7 @@ const RoofStudio3DPage = () => {
         <Paper elevation={0} sx={{ maxWidth: 480, p: 4, textAlign: 'center', borderRadius: 3.5, bgcolor: '#1e293b', color: '#f8fafc' }}>
           <Typography variant="h6" fontWeight={800} gutterBottom>3D Graphics Not Supported</Typography>
           <Typography variant="body2" sx={{ color: '#94a3b8', mb: 3 }}>
-            Your browser or device does not have 3D WebGL acceleration enabled. Please enable hardware acceleration or use a modern desktop browser.
+            Your browser does not support 3D graphics right now. Please turn on hardware acceleration in your browser settings or open this page on another device.
           </Typography>
           <Button variant="contained" color="primary" onClick={handleExitStudio} sx={{ borderRadius: 2, fontWeight: 700, textTransform: 'none' }}>
             Exit 3D Customization
@@ -526,7 +579,7 @@ const RoofStudio3DPage = () => {
         <Paper elevation={0} sx={{ maxWidth: 420, p: 4, borderRadius: 3.5, bgcolor: '#1e293b', color: '#f8fafc', textAlign: 'center' }}>
           <Typography variant="h6" fontWeight={800} gutterBottom>Desktop Device Recommended</Typography>
           <Typography variant="body2" sx={{ color: '#94a3b8', mb: 3 }}>
-            Interactive 3D Customization runs best on desktop computers or high-spec tablets. Mobile browsers may experience slower frame rates.
+            3D Customization works smoothest on a computer or tablet. Phones can still use it, though 3D movement may feel a little slower.
           </Typography>
           <Stack spacing={1.5}>
             <Button variant="contained" color="primary" fullWidth onClick={handleConfirmMobileStudioProceed} sx={{ fontWeight: 700, borderRadius: 2, textTransform: 'none' }}>
@@ -597,13 +650,17 @@ const RoofStudio3DPage = () => {
         currentThickness={currentThickness}
         onSelectRoofThickness={handleSelectRoofThickness}
         currentQty={effectiveSheetQty}
+        maxSheets={activeModel.totalSheets}
         onIncreaseSheets={handleIncreaseSheets}
         onDecreaseSheets={handleDecreaseSheets}
+        onSetSheetQuantity={handleSetSheetQuantity}
+        onSelectFullRoof={handleSelectFullRoof}
         colorList={colorList}
         currentColor={currentColor}
         onSelectRoofColor={handleSelectRoofColor}
         coilInventory={coilInventory}
         activeRoofProduct={activeRoofProduct}
+        estimatedPriceData={estimatedPriceData}
         onNavigateToSelectedRoofProduct={handleNavigateToSelectedRoofProduct}
       />
     </Box>

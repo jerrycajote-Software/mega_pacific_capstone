@@ -18,6 +18,7 @@ const GuideHiddenObjectsAssistant = ({
   isInspectEdgeActive = false,
   inspectEdgeTrigger = 0,
   productName = '',
+  inlineLayout = false,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -63,12 +64,21 @@ const GuideHiddenObjectsAssistant = ({
   return (
     <Box
       sx={{
-        position: 'absolute',
-        top: { xs: 62, sm: 64 },
-        right: 16,
+        ...(inlineLayout
+          ? {
+              position: 'relative',
+              width: { xs: '100%', sm: 340, md: 360 },
+              maxWidth: '100%',
+              alignSelf: { xs: 'stretch', md: 'flex-end' },
+            }
+          : {
+              position: 'absolute',
+              top: { xs: 62, sm: 64 },
+              right: 16,
+              width: { xs: 'calc(100% - 32px)', sm: 'auto' },
+              maxWidth: { xs: 'calc(100% - 32px)', sm: 340, md: 360 },
+            }),
         zIndex: 25,
-        width: { xs: 'calc(100% - 32px)', sm: 'auto' },
-        maxWidth: { xs: 'calc(100% - 32px)', sm: 340, md: 360 },
         pointerEvents: 'auto',
         animation: 'fadeInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
         '@keyframes fadeInRight': {
@@ -285,7 +295,7 @@ const GuideHiddenObjectsAssistant = ({
                     mb: 1.0,
                   }}
                 >
-                  Ridge Cap, Flashings & Gutters are now hidden. You can now clearly inspect the cut edge, corrugation ribs, and thickness gauge.
+                  Ridge Cap, Flashings & Gutters are now hidden. You can clearly inspect the cut edge, roofing ribs, and sheet thickness.
                 </Typography>
 
                 <Button
@@ -458,7 +468,7 @@ const GuideHiddenObjectsAssistant = ({
                         mb: 1.2,
                       }}
                     >
-                      Trusses, purlins, and wall top plates are currently suppressed. Click below to show the timber framework again.
+                      Roof trusses, purlins, and wall beams are currently hidden. Click below to show the timber framework again.
                     </Typography>
 
                     <Button

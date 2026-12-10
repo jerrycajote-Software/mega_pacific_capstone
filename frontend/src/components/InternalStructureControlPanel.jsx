@@ -56,8 +56,8 @@ const InternalStructureControlPanel = ({
       <Box
         sx={{
           position: 'absolute',
-          bottom: 16,
-          left: 16,
+          bottom: { xs: 12, sm: 16 },
+          left: { xs: 12, sm: 16 },
           zIndex: 6,
           display: 'flex',
           flexDirection: 'column',
@@ -73,10 +73,10 @@ const InternalStructureControlPanel = ({
             color: '#38bdf8',
             border: '1px solid rgba(56, 189, 248, 0.4)',
             fontWeight: 800,
-            fontSize: '0.78rem',
+            fontSize: { xs: '0.74rem', sm: '0.78rem' },
             borderRadius: 2.5,
-            px: 2,
-            py: 1,
+            px: { xs: 1.5, sm: 2 },
+            py: { xs: 0.75, sm: 1 },
             textTransform: 'none',
             backdropFilter: 'blur(8px)',
             boxShadow: '0 8px 20px rgba(0,0,0,0.4)',
@@ -86,7 +86,7 @@ const InternalStructureControlPanel = ({
             },
           }}
         >
-          Explore Internal Roof Structure
+          Explore Roof Layers & Framing
         </Button>
       </Box>
     );
@@ -97,11 +97,11 @@ const InternalStructureControlPanel = ({
       elevation={0}
       sx={{
         position: 'absolute',
-        bottom: 16,
-        left: 16,
-        zIndex: 6,
-        width: { xs: 'calc(100% - 32px)', sm: 360 },
-        maxHeight: 'calc(100% - 175px)',
+        bottom: { xs: 12, sm: 16 },
+        left: { xs: 12, sm: 16 },
+        zIndex: 30,
+        width: { xs: 'calc(100% - 24px)', sm: 360 },
+        maxHeight: { xs: 'calc(100% - 140px)', sm: 'calc(100% - 175px)' },
         overflowY: 'auto',
         p: 2,
         borderRadius: 3,
@@ -116,10 +116,10 @@ const InternalStructureControlPanel = ({
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
         <Box>
           <Typography variant="caption" sx={{ color: '#38bdf8', fontWeight: 800, letterSpacing: '0.05em' }}>
-            3D STRUCTURAL ENGINEERING
+            INSIDE THE ROOF
           </Typography>
           <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#ffffff' }}>
-            Internal Roof Structure Explorer
+            Roof Layers & Framing
           </Typography>
         </Box>
         <Button
@@ -159,7 +159,7 @@ const InternalStructureControlPanel = ({
             '&:hover': { bgcolor: 'rgba(251, 191, 36, 0.22)' },
           }}
         >
-          Isolate Internal Framing
+          Show Framing Only
         </Button>
         <Button
           size="small"
@@ -178,7 +178,7 @@ const InternalStructureControlPanel = ({
             '&:hover': { bgcolor: 'rgba(56, 189, 248, 0.22)' },
           }}
         >
-          View Inside Attic Trusses
+          Look Inside Attic
         </Button>
         <Button
           size="small"
@@ -213,7 +213,7 @@ const InternalStructureControlPanel = ({
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
           <Box>
             <Typography variant="caption" fontWeight={800} sx={{ color: '#e2e8f0', display: 'block' }}>
-              X-Ray Translucent Roof Mode
+              See-Through Roof Mode
             </Typography>
             <Typography variant="caption" sx={{ color: '#94a3b8', fontSize: '0.67rem' }}>
               See purlins & trusses through installed sheets
@@ -223,7 +223,7 @@ const InternalStructureControlPanel = ({
             size="small"
             checked={Boolean(xraySheets)}
             onChange={onToggleXraySheets}
-            inputProps={{ 'aria-label': 'Toggle X-Ray Translucent Roof Mode' }}
+            inputProps={{ 'aria-label': 'Toggle See-Through Roof Mode' }}
           />
         </Box>
 
@@ -231,7 +231,7 @@ const InternalStructureControlPanel = ({
 
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography variant="caption" fontWeight={800} sx={{ color: '#e2e8f0' }}>
-            Explode 3D Roof Assembly
+            Separate Roof Layers
           </Typography>
           <Typography variant="caption" fontWeight={800} sx={{ color: '#38bdf8' }}>
             {explodePercent}%
@@ -330,7 +330,7 @@ const InternalStructureControlPanel = ({
         }}
       >
         <Typography variant="caption" sx={{ color: '#94a3b8', display: 'block', lineHeight: 1.45 }}>
-          Tip: Click directly on any 3D truss rafter, king post, purlin, underlayment, or roof sheet in the 3D viewport to inspect its floating specifications.
+          Tip: Tap or click directly on any 3D truss, purlin, insulation layer, or roof sheet to view its size and material details.
         </Typography>
       </Box>
     </Paper>

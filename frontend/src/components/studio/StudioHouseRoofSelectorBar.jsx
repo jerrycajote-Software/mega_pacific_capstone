@@ -16,13 +16,13 @@ const StudioHouseRoofSelectorBar = ({
   return (
     <Box
       sx={{
-        px: { xs: 2, md: 3 },
-        py: 1.5,
+        px: { xs: 1.5, md: 3 },
+        py: { xs: 1, md: 1.5 },
         borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
         bgcolor: 'rgba(15, 23, 42, 0.96)',
         display: 'flex',
         flexDirection: 'column',
-        gap: 1.25,
+        gap: { xs: 0.9, md: 1.25 },
         zIndex: 10,
       }}
     >
@@ -32,24 +32,29 @@ const StudioHouseRoofSelectorBar = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 1.5,
+          gap: 1,
           flexWrap: 'wrap',
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
-          <Typography variant="subtitle1" fontWeight={800} sx={{ color: '#f8fafc' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', minWidth: 0 }}>
+          <Typography variant="subtitle1" fontWeight={800} sx={{ color: '#f8fafc', fontSize: { xs: '0.95rem', md: '1rem' } }}>
             3D Customization
           </Typography>
           {activeModel && (
             <Chip
-              label={`${activeModel.name} • ${activeModel.profileName} • ${activeModel.recommendedLength}m Cut • ${currentThickness}`}
+              label={`${activeModel.shortLabel} • ${activeModel.floorArea.split('(')[0].trim()} • ${activeModel.profileName} • ${activeModel.recommendedLength}m Cut • ${currentThickness}`}
               size="small"
               sx={{
                 bgcolor: 'rgba(79, 119, 45, 0.28)',
                 color: '#86efac',
                 border: '1px solid rgba(74, 222, 128, 0.35)',
                 fontWeight: 700,
-                fontSize: '0.72rem',
+                fontSize: { xs: '0.68rem', md: '0.72rem' },
+                maxWidth: '100%',
+                '& .MuiChip-label': {
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                },
               }}
             />
           )}
@@ -85,20 +90,47 @@ const StudioHouseRoofSelectorBar = ({
         sx={{
           display: 'flex',
           flexDirection: { xs: 'column', lg: 'row' },
-          alignItems: { xs: 'flex-start', lg: 'center' },
+          alignItems: { xs: 'stretch', lg: 'center' },
           justifyContent: 'space-between',
-          gap: 1.25,
+          gap: { xs: 0.75, md: 1.25 },
         }}
       >
-        {/* 6 Residential House Models */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+        {/* 6 Residential House Models (single-line scrollable strip on mobile/tablet) */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.8,
+            minWidth: 0,
+            overflowX: { xs: 'auto', lg: 'visible' },
+            flexWrap: { xs: 'nowrap', lg: 'wrap' },
+            pb: { xs: 0.25, lg: 0 },
+            '&::-webkit-scrollbar': { height: 4 },
+            '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(148, 163, 184, 0.35)', borderRadius: 2 },
+          }}
+        >
           <Typography
             variant="caption"
-            sx={{ color: '#94a3b8', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', mr: 0.5 }}
+            sx={{
+              color: '#94a3b8',
+              fontWeight: 800,
+              textTransform: 'uppercase',
+              letterSpacing: '0.04em',
+              mr: 0.25,
+              flexShrink: 0,
+              fontSize: { xs: '0.66rem', md: '0.72rem' },
+            }}
           >
-            House Model:
+            House:
           </Typography>
-          <Stack direction="row" spacing={0.6} sx={{ flexWrap: 'wrap', gap: 0.6 }}>
+          <Stack
+            direction="row"
+            spacing={0.6}
+            sx={{
+              flexWrap: { xs: 'nowrap', lg: 'wrap' },
+              gap: 0.6,
+            }}
+          >
             {houseArchitectures.map((house) => {
               const isSelected = house.id === selectedHouseId;
               return (
@@ -112,8 +144,10 @@ const StudioHouseRoofSelectorBar = ({
                     onClick={() => onSelectHouseModel(house.id)}
                     sx={{
                       py: 0.35,
-                      px: 1.2,
+                      px: 1.15,
                       minWidth: 0,
+                      flexShrink: 0,
+                      whiteSpace: 'nowrap',
                       fontSize: '0.72rem',
                       fontWeight: 700,
                       borderRadius: 1.5,
@@ -135,15 +169,42 @@ const StudioHouseRoofSelectorBar = ({
           </Stack>
         </Box>
 
-        {/* Active Catalog Roof Types (strictly filtered to existing Pre-Order products) */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+        {/* Active Catalog Roof Types (single-line scrollable strip on mobile/tablet) */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.8,
+            minWidth: 0,
+            overflowX: { xs: 'auto', lg: 'visible' },
+            flexWrap: { xs: 'nowrap', lg: 'wrap' },
+            pb: { xs: 0.25, lg: 0 },
+            '&::-webkit-scrollbar': { height: 4 },
+            '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(148, 163, 184, 0.35)', borderRadius: 2 },
+          }}
+        >
           <Typography
             variant="caption"
-            sx={{ color: '#94a3b8', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', mr: 0.5 }}
+            sx={{
+              color: '#94a3b8',
+              fontWeight: 800,
+              textTransform: 'uppercase',
+              letterSpacing: '0.04em',
+              mr: 0.25,
+              flexShrink: 0,
+              fontSize: { xs: '0.66rem', md: '0.72rem' },
+            }}
           >
-            Roof Type:
+            Roof:
           </Typography>
-          <Stack direction="row" spacing={0.75} sx={{ flexWrap: 'wrap', gap: 0.6 }}>
+          <Stack
+            direction="row"
+            spacing={0.6}
+            sx={{
+              flexWrap: { xs: 'nowrap', lg: 'wrap' },
+              gap: 0.6,
+            }}
+          >
             {availableRoofs.map((roof) => {
               const isSelected = roof.id === selectedRoofId;
               return (
@@ -156,10 +217,12 @@ const StudioHouseRoofSelectorBar = ({
                     size="small"
                     onClick={() => onSelectRoofType(roof.id)}
                     sx={{
-                      py: 0.4,
-                      px: 1.4,
+                      py: 0.38,
+                      px: 1.3,
                       minWidth: 0,
-                      fontSize: '0.75rem',
+                      flexShrink: 0,
+                      whiteSpace: 'nowrap',
+                      fontSize: '0.74rem',
                       fontWeight: 800,
                       borderRadius: 1.5,
                       textTransform: 'none',
