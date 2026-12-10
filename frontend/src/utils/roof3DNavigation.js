@@ -39,6 +39,26 @@ const writeSessionJson = (key, payload) => {
   }
 };
 
+// Save active 3D Customization selections so a browser refresh preserves user progress
+export const saveStudioSessionSelection = ({
+  houseId,
+  roofId,
+  color,
+  thickness,
+  quantity,
+  viewFullRoof,
+}) => {
+  if (!houseId && !roofId) return;
+  writeSessionJson(STUDIO_RETURN_STORAGE_KEY, {
+    houseId: houseId || STUDIO_HOUSE_ARCHITECTURES[0].id,
+    roofId: roofId || null,
+    color: color || null,
+    thickness: thickness || null,
+    quantity: quantity || null,
+    viewFullRoof: typeof viewFullRoof === 'boolean' ? viewFullRoof : true,
+  });
+};
+
 // Record that a mobile customer already accepted the 3D Customization notice in this session
 export const markStudioMobileNoticeConfirmed = () => {
   writeSessionJson(STUDIO_MOBILE_CONFIRMED_KEY, { confirmed: true });
