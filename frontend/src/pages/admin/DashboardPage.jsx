@@ -1,34 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import CircularProgress from '@mui/material/CircularProgress';
+import { Box, CircularProgress } from '@mui/material';
 import {
-  CustomAdminCustomersIcon,
-  CustomAdminStaffIcon,
-  CustomAdminVerificationIcon,
-  CustomAdminSecurityFlagsIcon,
   CustomChevronRightIcon as ChevronRightIcon,
   CustomLocationOnIcon as LocationOnIcon
 } from '../../components/icons';
-
-const th = {
-  padding: '0.875rem 1.25rem',
-  fontSize: '0.72rem',
-  fontWeight: 600,
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
-  color: 'var(--text-muted)',
-  background: 'rgba(255,255,255,0.02)',
-  borderBottom: '1px solid var(--border-light)',
-  whiteSpace: 'nowrap'
-};
-
-const td = {
-  padding: '0.95rem 1.25rem',
-  fontSize: '0.85rem',
-  color: 'var(--text-primary)',
-  borderBottom: '1px solid var(--border-light)',
-};
 
 const DashboardPage = () => {
   const navigate = useNavigate();
@@ -42,7 +19,7 @@ const DashboardPage = () => {
     try {
       const token = localStorage.getItem('appToken');
       const res = await axios.get(`${API_URL}/api/admin/dashboard`, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (res.data.success) {
         setData(res.data.data);
@@ -66,9 +43,9 @@ const DashboardPage = () => {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '65vh', gap: 16 }}>
-        <CircularProgress size={42} color="primary" />
-        <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Loading administrative metrics...</span>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '65vh', gap: 14 }}>
+        <CircularProgress size={32} sx={{ color: 'var(--erp-accent)' }} />
+        <span style={{ fontSize: 13, color: 'var(--erp-text-muted)' }}>Loading administrative metrics...</span>
       </div>
     );
   }
@@ -84,178 +61,127 @@ const DashboardPage = () => {
     verificationRate: 100,
     totalStaff: 0,
     activeStaff: 0,
-    flagsCount: 0
+    flagsCount: 0,
   };
 
   const recentCustomers = data?.recentCustomers || [];
 
-  // Open User Management pre-filtered to customer accounts waiting for email OTP verification
   const handleViewPendingOtpCustomers = () => {
     navigate('/admin/users?verification=pending_otp');
   };
 
-  // Open User Management pre-filtered to suspended customer accounts
   const handleViewSuspendedCustomers = () => {
     navigate('/admin/users?status=suspended');
   };
 
-  // Open User Management directly on the customer account deletion requests tab
   const handleViewDeletionRequests = () => {
     navigate('/admin/users?tab=deletion-requests');
   };
 
   return (
-    <div style={{ padding: '1.75rem 2rem', maxWidth: 1400, margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.75rem', flexWrap: 'wrap', gap: 16 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 1.5 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-              Backoffice Operations & Technical Support
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--erp-text)', letterSpacing: '-0.02em' }}>
+              Backoffice Operations &amp; Support
             </h1>
-            <span className="role-identity-pill">
-              <span className="role-identity-dot" />
+            <span
+              style={{
+                display: 'inline-flex',
+                padding: '2px 8px',
+                borderRadius: 4,
+                background: 'var(--erp-accent-soft)',
+                border: '1px solid var(--erp-accent-border)',
+                color: 'var(--erp-accent-text)',
+                fontSize: 11,
+                fontWeight: 600,
+              }}
+            >
               System Administration
             </span>
-            <span style={{
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              padding: '3px 8px',
-              borderRadius: 6,
-              background: 'var(--green-glow)',
-              color: 'var(--green)',
-              border: '1px solid var(--green-border)',
-              textTransform: 'uppercase'
-            }}>
-              Live System
-            </span>
           </div>
-          <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            Manage customer accounts, staff roles, and system security settings.
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
+            Manage customer accounts, staff roles, deletion requests, and system security settings.
           </p>
         </div>
 
-      </div>
+        <button
+          type="button"
+          className="erp-btn-secondary"
+          onClick={() => navigate('/admin/users')}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+        >
+          <span>View All Customers</span>
+          <ChevronRightIcon sx={{ fontSize: 15 }} />
+        </button>
+      </Box>
 
       {error && (
-        <div style={{ padding: '0.9rem 1.25rem', borderRadius: 12, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', color: '#ef4444', fontSize: '0.85rem', marginBottom: '1.5rem' }}>
+        <div
+          style={{
+            padding: '12px 16px',
+            borderRadius: 6,
+            background: 'var(--erp-danger-soft)',
+            border: '1px solid rgba(185, 28, 28, 0.3)',
+            color: 'var(--erp-danger)',
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
           {error}
         </div>
       )}
 
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-        gap: '1.25rem',
-        marginBottom: '1.75rem'
-      }}>
-        {/* Registered Customers KPI */}
-        <div className="mpi-admin-kpi-card" style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 16,
-          padding: '1.35rem',
-          position: 'relative',
+      {/* Joined 4-column Admin KPI strip */}
+      <Box
+        className="erp-surface"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
           overflow: 'hidden',
-          boxShadow: '0 4px 20px -8px rgba(0,0,0,0.1)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-              Registered Customers
-            </span>
-            <div className="mpi-admin-badge" style={{
-              width: 46,
-              height: 46,
-              borderRadius: 13,
-              background: 'rgba(37,99,235,0.08)',
-              border: '1px solid rgba(37,99,235,0.18)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 2px 8px rgba(37,99,235,0.1)'
-            }}>
-              <CustomAdminCustomersIcon size={28} />
-            </div>
+        }}
+      >
+        <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
+          <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+            Registered Customers
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>
+          <div className="erp-tabular" style={{ fontSize: 24, fontWeight: 700, color: 'var(--erp-text)', marginTop: 6 }}>
             {kpi.totalCustomers.toLocaleString()}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: '0.75rem' }}>
-            <span style={{ color: '#22c55e', fontWeight: 700 }}>+{kpi.newCustomersThisWeek} this week</span>
-            <span style={{ color: 'var(--text-muted)' }}>• {kpi.activeCustomers} active</span>
-          </div>
-        </div>
-
-        {/* Operational Staff KPI */}
-        <div className="mpi-admin-kpi-card" style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 16,
-          padding: '1.35rem',
-          position: 'relative',
-          overflow: 'hidden',
-          boxShadow: '0 4px 20px -8px rgba(0,0,0,0.1)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-              Staff Accounts
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 12 }}>
+            <span className="erp-tabular" style={{ padding: '2px 7px', borderRadius: 4, background: 'var(--erp-success-soft)', color: 'var(--erp-success)', fontSize: 11, fontWeight: 600 }}>
+              +{kpi.newCustomersThisWeek} this week
             </span>
-            <div className="mpi-admin-badge" style={{
-              width: 46,
-              height: 46,
-              borderRadius: 13,
-              background: 'rgba(79,119,45,0.09)',
-              border: '1px solid rgba(79,119,45,0.22)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 2px 8px rgba(79,119,45,0.12)'
-            }}>
-              <CustomAdminStaffIcon size={28} />
-            </div>
+            <span style={{ color: 'var(--erp-text-muted)' }}>{kpi.activeCustomers} active</span>
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>
+        </Box>
+
+        <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' }, borderRight: { lg: '1px solid var(--erp-border)' } }}>
+          <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+            Staff Accounts
+          </div>
+          <div className="erp-tabular" style={{ fontSize: 24, fontWeight: 700, color: 'var(--erp-text)', marginTop: 6 }}>
             {kpi.activeStaff} / {kpi.totalStaff}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: '0.75rem' }}>
-            <span style={{ color: '#22c55e', fontWeight: 700 }}>One account per role</span>
-            <span style={{ color: 'var(--text-muted)' }}>• All roles filled</span>
-          </div>
-        </div>
-
-        {/* Verification Health KPI */}
-        <div className="mpi-admin-kpi-card" style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 16,
-          padding: '1.35rem',
-          position: 'relative',
-          overflow: 'hidden',
-          boxShadow: '0 4px 20px -8px rgba(0,0,0,0.1)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-              Verified Accounts
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 12 }}>
+            <span style={{ padding: '2px 7px', borderRadius: 4, background: 'var(--erp-accent-soft)', color: 'var(--erp-accent-text)', fontSize: 11, fontWeight: 600 }}>
+              One account per role
             </span>
-            <div className="mpi-admin-badge" style={{
-              width: 46,
-              height: 46,
-              borderRadius: 13,
-              background: 'rgba(16,185,129,0.09)',
-              border: '1px solid rgba(16,185,129,0.22)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 2px 8px rgba(16,185,129,0.12)'
-            }}>
-              <CustomAdminVerificationIcon size={28} />
-            </div>
+            <span style={{ color: 'var(--erp-text-muted)' }}>All roles filled</span>
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>
+        </Box>
+
+        <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
+          <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+            Verified Accounts
+          </div>
+          <div className="erp-tabular" style={{ fontSize: 24, fontWeight: 700, color: 'var(--erp-text)', marginTop: 6 }}>
             {kpi.verificationRate}%
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: '0.75rem', flexWrap: 'wrap' }}>
-            <span style={{ color: '#10b981', fontWeight: 700 }}>{kpi.verifiedCustomers} verified</span>
-            <span style={{ color: 'var(--text-muted)' }}>•</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 12, flexWrap: 'wrap' }}>
+            <span style={{ color: 'var(--erp-success)', fontWeight: 600 }}>{kpi.verifiedCustomers} verified</span>
+            <span style={{ color: 'var(--erp-text-muted)' }}>·</span>
             <button
               type="button"
               onClick={handleViewPendingOtpCustomers}
@@ -267,52 +193,28 @@ const DashboardPage = () => {
                 padding: 0,
                 background: 'none',
                 border: 'none',
-                color: kpi.unverifiedCustomers > 0 ? '#f59e0b' : 'var(--text-muted)',
-                fontSize: '0.75rem',
-                fontWeight: kpi.unverifiedCustomers > 0 ? 700 : 500,
-                cursor: 'pointer'
+                color: kpi.unverifiedCustomers > 0 ? 'var(--erp-warning)' : 'var(--erp-text-muted)',
+                fontSize: 12,
+                fontWeight: kpi.unverifiedCustomers > 0 ? 600 : 500,
+                cursor: 'pointer',
               }}
             >
               <span style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
                 {kpi.unverifiedCustomers} pending OTP
               </span>
-              <ChevronRightIcon sx={{ fontSize: 14 }} />
+              <ChevronRightIcon sx={{ fontSize: 13 }} />
             </button>
           </div>
-        </div>
+        </Box>
 
-        {/* Security Flags KPI */}
-        <div className="mpi-admin-kpi-card" style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 16,
-          padding: '1.35rem',
-          position: 'relative',
-          overflow: 'hidden',
-          boxShadow: '0 4px 20px -8px rgba(0,0,0,0.1)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-              Account Alerts
-            </span>
-            <div className="mpi-admin-badge" style={{
-              width: 46,
-              height: 46,
-              borderRadius: 13,
-              background: kpi.flagsCount > 0 ? 'rgba(245,158,11,0.1)' : 'rgba(34,197,94,0.1)',
-              border: `1px solid ${kpi.flagsCount > 0 ? 'rgba(245,158,11,0.25)' : 'rgba(34,197,94,0.25)'}`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: `0 2px 8px ${kpi.flagsCount > 0 ? 'rgba(245,158,11,0.15)' : 'rgba(34,197,94,0.15)'}`
-            }}>
-              <CustomAdminSecurityFlagsIcon size={28} />
-            </div>
+        <Box sx={{ p: '16px 20px' }}>
+          <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+            Account Alerts
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>
+          <div className="erp-tabular" style={{ fontSize: 24, fontWeight: 700, color: kpi.flagsCount > 0 ? 'var(--erp-warning)' : 'var(--erp-text)', marginTop: 6 }}>
             {kpi.flagsCount}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: '0.75rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 12, flexWrap: 'wrap' }}>
             <button
               type="button"
               onClick={handleViewSuspendedCustomers}
@@ -324,18 +226,18 @@ const DashboardPage = () => {
                 padding: 0,
                 background: 'none',
                 border: 'none',
-                color: kpi.suspendedCustomers > 0 ? '#ef4444' : '#22c55e',
-                fontSize: '0.75rem',
-                fontWeight: 700,
-                cursor: 'pointer'
+                color: kpi.suspendedCustomers > 0 ? 'var(--erp-danger)' : 'var(--erp-success)',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
               }}
             >
               <span style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
                 {kpi.suspendedCustomers} suspended
               </span>
-              <ChevronRightIcon sx={{ fontSize: 14 }} />
+              <ChevronRightIcon sx={{ fontSize: 13 }} />
             </button>
-            <span style={{ color: 'var(--text-muted)' }}>•</span>
+            <span style={{ color: 'var(--erp-text-muted)' }}>·</span>
             <button
               type="button"
               onClick={handleViewDeletionRequests}
@@ -347,126 +249,117 @@ const DashboardPage = () => {
                 padding: 0,
                 background: 'none',
                 border: 'none',
-                color: kpi.pendingDeletionRequests > 0 ? '#f59e0b' : 'var(--text-muted)',
-                fontSize: '0.75rem',
-                fontWeight: kpi.pendingDeletionRequests > 0 ? 700 : 500,
-                cursor: 'pointer'
+                color: kpi.pendingDeletionRequests > 0 ? 'var(--erp-warning)' : 'var(--erp-text-muted)',
+                fontSize: 12,
+                fontWeight: kpi.pendingDeletionRequests > 0 ? 600 : 500,
+                cursor: 'pointer',
               }}
             >
               <span style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
                 {kpi.pendingDeletionRequests} deletion {kpi.pendingDeletionRequests === 1 ? 'request' : 'requests'}
               </span>
-              <ChevronRightIcon sx={{ fontSize: 14 }} />
+              <ChevronRightIcon sx={{ fontSize: 13 }} />
             </button>
           </div>
-        </div>
-      </div>
+        </Box>
+      </Box>
 
-      <div style={{
-        background: 'var(--bg-secondary)',
-        border: '1px solid var(--border-light)',
-        borderRadius: 16,
-        padding: '1.5rem',
-        boxShadow: '0 4px 20px -8px rgba(0,0,0,0.1)'
-      }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+      {/* Recent Customer Registrations Ledger */}
+      <div className="erp-surface" style={{ overflow: 'hidden' }}>
+        <div
+          style={{
+            padding: '14px 18px',
+            borderBottom: '1px solid var(--erp-border)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
           <div>
-            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+            <h2 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--erp-text)' }}>
               Recent Customer Registrations
-            </h3>
-            <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              Latest customer signups and verification status.
+            </h2>
+            <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--erp-text-muted)' }}>
+              Latest customer signups and email verification status.
             </p>
           </div>
-          <button
-            onClick={() => navigate('/admin/users')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              background: 'none',
-              border: 'none',
-              color: '#4f772d',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              cursor: 'pointer'
-            }}
-          >
-            <span>View All Customers</span>
-            <ChevronRightIcon sx={{ fontSize: 16 }} />
-          </button>
         </div>
 
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
             <thead>
-              <tr>
-                <th style={{ ...th, minWidth: 160, whiteSpace: 'nowrap' }}>Customer Name</th>
-                <th style={{ ...th, minWidth: 180, whiteSpace: 'nowrap' }}>Official Email</th>
-                <th style={{ ...th, minWidth: 130, whiteSpace: 'nowrap' }}>Contact Number</th>
-                <th style={{ ...th, minWidth: 170, whiteSpace: 'nowrap' }}>Registered Location</th>
-                <th style={{ ...th, minWidth: 140, whiteSpace: 'nowrap' }}>Email Verification</th>
-                <th style={{ ...th, minWidth: 120, whiteSpace: 'nowrap' }}>Joined Date</th>
+              <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
+                <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Customer Name</th>
+                <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Official Email</th>
+                <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Contact Number</th>
+                <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Registered Location</th>
+                <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Email Verification</th>
+                <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Joined Date</th>
               </tr>
             </thead>
             <tbody>
               {recentCustomers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ ...td, textAlign: 'center', color: 'var(--text-muted)' }}>
+                  <td colSpan={6} style={{ padding: '36px 16px', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
                     No customer registrations recorded yet.
                   </td>
                 </tr>
               ) : (
                 recentCustomers.map((cust) => (
-                  <tr key={cust.id}>
-                    <td style={{ ...td, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                  <tr key={cust.id} style={{ borderBottom: '1px solid var(--erp-border)' }}>
+                    <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--erp-text)', whiteSpace: 'nowrap' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <div style={{
-                          width: 28,
-                          height: 28,
-                          borderRadius: '50%',
-                          background: 'rgba(79,119,45,0.15)',
-                          color: '#4f772d',
-                          fontSize: '0.75rem',
-                          fontWeight: 700,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center'
-                        }}>
+                        <div
+                          style={{
+                            width: 28,
+                            height: 28,
+                            borderRadius: 6,
+                            background: 'var(--erp-accent-soft)',
+                            color: 'var(--erp-accent-text)',
+                            fontSize: 12,
+                            fontWeight: 700,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                          }}
+                        >
                           {(cust.name || 'C').charAt(0).toUpperCase()}
                         </div>
                         <span>{cust.name}</span>
                       </div>
                     </td>
-                    <td style={{ ...td, fontFamily: 'monospace', fontSize: '0.8rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                    <td className="erp-mono" style={{ padding: '12px 14px', fontSize: 12.5, color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>
                       {cust.email}
                     </td>
-                    <td style={{ ...td, fontFamily: 'monospace', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
+                    <td className="erp-mono" style={{ padding: '12px 14px', fontSize: 12.5, color: 'var(--erp-text)', whiteSpace: 'nowrap' }}>
                       {cust.contactNumber || '—'}
                     </td>
-                    <td style={{ ...td, fontSize: '0.8rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>
-                        <LocationOnIcon sx={{ fontSize: 14, color: '#3b82f6', flexShrink: 0 }} />
-                        <span style={{ whiteSpace: 'nowrap' }}>{cust.location}</span>
+                    <td style={{ padding: '12px 14px', fontSize: 12.5, color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <LocationOnIcon sx={{ fontSize: 14, color: 'var(--erp-accent-text)', flexShrink: 0 }} />
+                        <span>{cust.location}</span>
                       </div>
                     </td>
-                    <td style={{ ...td, whiteSpace: 'nowrap' }}>
-                      <span style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        fontSize: '0.72rem',
-                        fontWeight: 700,
-                        padding: '3px 8px',
-                        borderRadius: 6,
-                        background: cust.isEmailVerified ? 'rgba(34,197,94,0.12)' : 'rgba(245,158,11,0.12)',
-                        color: cust.isEmailVerified ? '#22c55e' : '#f59e0b',
-                        whiteSpace: 'nowrap'
-                      }}>
-                        {cust.isEmailVerified ? '✓ Verified' : 'Pending OTP'}
+                    <td style={{ padding: '12px 14px', whiteSpace: 'nowrap' }}>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          fontSize: 11.5,
+                          fontWeight: 600,
+                          padding: '2px 8px',
+                          borderRadius: 4,
+                          background: cust.isEmailVerified ? 'var(--erp-success-soft)' : 'var(--erp-warning-soft)',
+                          color: cust.isEmailVerified ? 'var(--erp-success)' : 'var(--erp-warning)',
+                        }}
+                      >
+                        {cust.isEmailVerified ? 'Verified' : 'Pending OTP'}
                       </span>
                     </td>
-                    <td style={{ ...td, fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                    <td className="erp-tabular" style={{ padding: '12px 16px', fontSize: 12.5, color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>
                       {new Date(cust.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </td>
                   </tr>
@@ -476,7 +369,7 @@ const DashboardPage = () => {
           </table>
         </div>
       </div>
-    </div>
+    </Box>
   );
 };
 

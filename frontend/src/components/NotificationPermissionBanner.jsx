@@ -56,7 +56,7 @@ const NotificationPermissionBanner = ({
         mb: 2.5,
         px: { xs: 2, sm: 2.5 },
         py: 1.5,
-        borderRadius: '14px',
+        borderRadius: '12px',
         bgcolor: permission === 'denied' ? '#FFFBEB' : '#EFF6FF',
         border: permission === 'denied' ? '1px solid #FDE68A' : '1px solid #BFDBFE',
         display: 'flex',
@@ -70,14 +70,14 @@ const NotificationPermissionBanner = ({
       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, flex: 1 }}>
         <NotificationsActiveIcon
           sx={{
-            color: permission === 'denied' ? '#D97706' : '#0B3574',
+            color: permission === 'denied' ? '#D97706' : '#1E3A8A',
             fontSize: 22,
             mt: 0.25,
             flexShrink: 0
           }}
         />
         <Box>
-          <Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: '#0F172A' }}>
+          <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '0.88rem', color: '#0F172A' }}>
             {!supported
               ? 'Email Order Alerts Are Active'
               : permission === 'denied'
@@ -102,16 +102,18 @@ const NotificationPermissionBanner = ({
             disabled={requesting}
             onClick={handleEnableBrowserAlerts}
             sx={{
-              bgcolor: '#0B3574',
+              background: 'none',
+              bgcolor: '#1E3A8A',
               color: '#FFFFFF',
+              fontFamily: '"Montserrat", sans-serif',
               textTransform: 'none',
               fontWeight: 700,
               fontSize: '0.78rem',
-              borderRadius: '10px',
+              borderRadius: '8px',
               px: 2,
               py: 0.75,
               boxShadow: 'none',
-              '&:hover': { bgcolor: '#08285A', boxShadow: 'none' }
+              '&:hover': { background: 'none', bgcolor: '#172554', boxShadow: 'none' }
             }}
           >
             {requesting ? 'Waiting for Permission...' : 'Allow Browser Alerts'}

@@ -3,7 +3,7 @@ import { Box, Button, Chip, IconButton, Typography } from '@mui/material';
 
 const PRESET_CUT_LENGTHS = [1.0, 2.0, 3.0, 3.8, 4.2, 4.8, 6.0, 8.0, 10.0, 12.0, 18.0, 21.0];
 
-// Compact card combining Custom Cut Length (Meters) and Quantity of Sheets side by side
+// Cut length & sheet quantity selector aligned with the Navy & Slate architectural product card
 const ProductLengthAndQuantityCard = ({
   isPerMeter = false,
   customLength = 3.0,
@@ -22,16 +22,21 @@ const ProductLengthAndQuantityCard = ({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 2,
-        bgcolor: 'background.paper',
-        height: 40,
+        border: '1px solid #cbd5e1',
+        borderRadius: '8px',
+        bgcolor: '#ffffff',
+        height: 42,
         px: 0.5,
-        width: { xs: '100%', sm: 136 },
+        width: { xs: '100%', sm: 140 },
       }}
     >
-      <IconButton onClick={onDecreaseQuantity} disabled={quantity <= 1} size="small" aria-label="Decrease quantity">
+      <IconButton
+        onClick={onDecreaseQuantity}
+        disabled={quantity <= 1}
+        size="small"
+        aria-label="Decrease quantity"
+        sx={{ color: '#0f172a', '&.Mui-disabled': { color: '#cbd5e1' } }}
+      >
         <i className="fi fi-rr-minus" style={{ fontSize: '12px' }} />
       </IconButton>
       <Box
@@ -42,15 +47,16 @@ const ProductLengthAndQuantityCard = ({
         onBlur={onQuantityInputBlur}
         aria-label="Quantity"
         sx={{
-          width: 48,
+          width: 52,
           textAlign: 'center',
+          fontFamily: '"Montserrat", sans-serif',
           fontWeight: 800,
-          fontSize: '0.95rem',
-          color: 'text.primary',
+          fontSize: '15px',
+          fontVariantNumeric: 'tabular-nums',
+          color: '#0f172a',
           border: 'none',
           outline: 'none',
           bgcolor: 'transparent',
-          fontFamily: 'inherit',
           MozAppearance: 'textfield',
           '&::-webkit-outer-spin-button, &::-webkit-inner-spin-button': {
             WebkitAppearance: 'none',
@@ -58,7 +64,12 @@ const ProductLengthAndQuantityCard = ({
           },
         }}
       />
-      <IconButton onClick={onIncreaseQuantity} size="small" aria-label="Increase quantity">
+      <IconButton
+        onClick={onIncreaseQuantity}
+        size="small"
+        aria-label="Increase quantity"
+        sx={{ color: '#0f172a' }}
+      >
         <i className="fi fi-rr-plus" style={{ fontSize: '12px' }} />
       </IconButton>
     </Box>
@@ -70,17 +81,16 @@ const ProductLengthAndQuantityCard = ({
         sx={{
           mb: 2.5,
           p: 2,
-          borderRadius: 3,
-          bgcolor: 'background.default',
-          border: '1px solid',
-          borderColor: 'divider',
+          borderRadius: '12px',
+          bgcolor: '#f8fafc',
+          border: '1px solid #e2e8f0',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           gap: 2,
         }}
       >
-        <Typography variant="subtitle2" fontWeight={800}>
+        <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 700, fontSize: '13.5px', color: '#0f172a' }}>
           Quantity
         </Typography>
         {quantityControl}
@@ -93,10 +103,9 @@ const ProductLengthAndQuantityCard = ({
       sx={{
         mb: 2.5,
         p: 2.25,
-        borderRadius: 3,
-        bgcolor: 'background.default',
-        border: '1px solid',
-        borderColor: 'divider',
+        borderRadius: '12px',
+        bgcolor: '#f8fafc',
+        border: '1px solid #e2e8f0',
       }}
     >
       <Box
@@ -110,15 +119,22 @@ const ProductLengthAndQuantityCard = ({
       >
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 0.75 }}>
-            <Typography variant="subtitle2" fontWeight={800}>
+            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 700, fontSize: '13px', color: '#0f172a' }}>
               Custom Cut Length
             </Typography>
             <Chip
-              label="Max 21.0m"
+              label="0.5m – 21.0m"
               size="small"
-              color="primary"
-              variant="outlined"
-              sx={{ fontWeight: 700, fontSize: '0.68rem', height: 20 }}
+              sx={{
+                bgcolor: '#eff6ff',
+                color: '#1e3a8a',
+                border: '1px solid #bfdbfe',
+                fontFamily: '"Inter", sans-serif',
+                fontWeight: 700,
+                fontSize: '11px',
+                height: 22,
+                borderRadius: '6px',
+              }}
             />
           </Box>
 
@@ -129,36 +145,39 @@ const ProductLengthAndQuantityCard = ({
               step="0.1"
               min="0.5"
               max="21.0"
+              aria-label="Custom cut length in meters"
               value={customLength}
-              onChange={(e) => {
-                const val = e.target.value;
+              onChange={(event) => {
+                const val = event.target.value;
                 if (val === '') onChangeCustomLength('');
                 else {
                   const num = parseFloat(val);
-                  if (!isNaN(num)) onChangeCustomLength(Math.min(21.0, Math.max(0.5, num)));
+                  if (!Number.isNaN(num)) onChangeCustomLength(Math.min(21.0, Math.max(0.5, num)));
                 }
               }}
               onBlur={() => {
                 if (!customLength || parseFloat(customLength) < 0.5) onChangeCustomLength(0.5);
               }}
               sx={{
-                width: 86,
-                height: 40,
+                width: 88,
+                height: 42,
                 px: 1.25,
-                borderRadius: 2,
-                border: '1px solid',
-                borderColor: 'divider',
-                bgcolor: 'background.paper',
-                color: 'text.primary',
+                borderRadius: '8px',
+                border: '1px solid #cbd5e1',
+                bgcolor: '#ffffff',
+                color: '#0f172a',
+                fontFamily: '"Montserrat", sans-serif',
                 fontWeight: 800,
-                fontSize: '0.95rem',
+                fontSize: '15px',
+                fontVariantNumeric: 'tabular-nums',
                 textAlign: 'center',
                 outline: 'none',
                 boxSizing: 'border-box',
+                '&:focus': { borderColor: '#1e3a8a' },
               }}
             />
-            <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ lineHeight: 1.3 }}>
-              meters / sheet
+            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12px', color: '#475569', fontWeight: 600, lineHeight: 1.35 }}>
+              meters per sheet
               <br />
               ({feetEquivalent} ft)
             </Typography>
@@ -166,7 +185,7 @@ const ProductLengthAndQuantityCard = ({
         </Box>
 
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: { xs: 'flex-start', sm: 'flex-end' } }}>
-          <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.75 }}>
+          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 700, fontSize: '13px', color: '#0f172a', mb: 0.75 }}>
             Quantity of Sheets
           </Typography>
           {quantityControl}
@@ -176,8 +195,8 @@ const ProductLengthAndQuantityCard = ({
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: 'repeat(4, 1fr)', sm: 'repeat(6, 1fr)' },
-          gap: 0.75,
+          gridTemplateColumns: { xs: 'repeat(4, minmax(0, 1fr))', sm: 'repeat(6, minmax(0, 1fr))' },
+          gap: '6px',
         }}
       >
         {PRESET_CUT_LENGTHS.map((len) => {
@@ -187,16 +206,27 @@ const ProductLengthAndQuantityCard = ({
               key={len}
               type="button"
               size="small"
-              variant={isSelected ? 'contained' : 'outlined'}
               onClick={() => onChangeCustomLength(len)}
               sx={{
-                py: 0.35,
+                py: 0.5,
                 px: 0.75,
                 minWidth: 0,
-                fontSize: '0.74rem',
+                fontFamily: '"Inter", sans-serif',
+                fontSize: '12px',
                 fontWeight: 700,
-                borderRadius: 1.5,
+                fontVariantNumeric: 'tabular-nums',
+                borderRadius: '6px',
                 textTransform: 'none',
+                boxShadow: 'none',
+                border: '1px solid',
+                borderColor: isSelected ? '#1e3a8a' : '#cbd5e1',
+                bgcolor: isSelected ? '#1e3a8a' : '#ffffff',
+                color: isSelected ? '#ffffff' : '#0f172a',
+                '&:hover': {
+                  bgcolor: isSelected ? '#172554' : '#f1f5f9',
+                  borderColor: '#1e3a8a',
+                  boxShadow: 'none',
+                },
               }}
             >
               {len}m
@@ -205,8 +235,8 @@ const ProductLengthAndQuantityCard = ({
         })}
       </Box>
 
-      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.25, fontSize: '0.72rem', lineHeight: 1.45 }}>
-        <strong>3D House Presets:</strong> 3.8m (Starter 6×6m • 16 sheets) • 4.2m (2-Storey 8×6m • 18 sheets) • 4.8m (Single-Storey 8×8m • 20 sheets) • 6.0m (Large 2-Storey 10×6m • 20 sheets)
+      <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '11.5px', color: '#64748b', display: 'block', mt: 1.25, lineHeight: 1.45 }}>
+        <Box component="strong" sx={{ color: '#475569' }}>3D House Presets:</Box> 3.8m (Starter 6×6m · 16 sheets) · 4.2m (2-Storey 8×6m · 18 sheets) · 4.8m (Single-Storey 8×8m · 20 sheets) · 6.0m (Large 2-Storey 10×6m · 20 sheets)
       </Typography>
     </Box>
   );

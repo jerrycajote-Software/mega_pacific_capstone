@@ -113,16 +113,16 @@ const StudioCustomizerFooter = ({
                     py: 0.35,
                     px: 1,
                     fontSize: '0.75rem',
-                    fontWeight: 800,
-                    borderRadius: 1.5,
+                    fontWeight: 700,
+                    borderRadius: '6px',
                     minWidth: 0,
                     textTransform: 'none',
                     color: isThickSelected ? '#ffffff' : '#94a3b8',
-                    bgcolor: isThickSelected ? 'primary.main' : 'rgba(30, 41, 59, 0.8)',
+                    bgcolor: isThickSelected ? '#1e3a8a' : 'rgba(30, 41, 59, 0.8)',
                     border: '1px solid',
-                    borderColor: isThickSelected ? 'primary.light' : 'rgba(255, 255, 255, 0.1)',
+                    borderColor: isThickSelected ? '#60a5fa' : 'rgba(255, 255, 255, 0.1)',
                     '&:hover': {
-                      bgcolor: isThickSelected ? 'primary.dark' : 'rgba(51, 65, 85, 0.8)',
+                      bgcolor: isThickSelected ? '#172554' : 'rgba(51, 65, 85, 0.8)',
                     },
                   }}
                 >
@@ -142,7 +142,7 @@ const StudioCustomizerFooter = ({
               display: 'flex',
               alignItems: 'center',
               bgcolor: 'rgba(30, 41, 59, 0.8)',
-              borderRadius: 2,
+              borderRadius: '8px',
               border: '1px solid rgba(255, 255, 255, 0.14)',
             }}
           >
@@ -189,17 +189,17 @@ const StudioCustomizerFooter = ({
               size="small"
               onClick={onSelectFullRoof}
               sx={{
-                color: '#86efac',
-                bgcolor: 'rgba(74, 222, 128, 0.12)',
-                border: '1px solid rgba(74, 222, 128, 0.3)',
-                borderRadius: 1.5,
+                color: '#bfdbfe',
+                bgcolor: 'rgba(30, 58, 138, 0.35)',
+                border: '1px solid rgba(96, 165, 250, 0.4)',
+                borderRadius: '6px',
                 px: 1,
                 py: 0.25,
                 minWidth: 0,
                 fontSize: '0.7rem',
                 fontWeight: 700,
                 textTransform: 'none',
-                '&:hover': { bgcolor: 'rgba(74, 222, 128, 0.22)' },
+                '&:hover': { bgcolor: 'rgba(30, 58, 138, 0.55)' },
               }}
             >
               Full ({maxSheets})
@@ -320,7 +320,7 @@ const StudioCustomizerFooter = ({
               Estimated Total ({currentQty} {currentQty === 1 ? 'sheet' : 'sheets'}
               {estimatedPriceData.isPerMeter ? ` × ${estimatedPriceData.cutLength}m` : ''})
             </Typography>
-            <Typography variant="subtitle1" sx={{ color: '#4ade80', fontWeight: 900, lineHeight: 1.2 }}>
+            <Typography variant="subtitle1" sx={{ fontFamily: '"Montserrat", sans-serif', color: '#93c5fd', fontWeight: 800, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>
               ₱{estimatedPriceData.totalEstimatedPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </Typography>
           </Box>
@@ -332,14 +332,22 @@ const StudioCustomizerFooter = ({
             color="primary"
             onClick={onNavigateToSelectedRoofProduct}
             sx={{
-              fontWeight: 800,
-              borderRadius: 2,
+              background: 'none',
+              bgcolor: '#1e3a8a',
+              fontFamily: '"Montserrat", sans-serif',
+              fontWeight: 700,
+              borderRadius: '8px',
               px: 3,
-              py: 1,
+              minHeight: 42,
               textTransform: 'none',
               fontSize: '0.88rem',
               whiteSpace: 'nowrap',
-              boxShadow: '0 4px 16px rgba(30, 58, 138, 0.4)',
+              boxShadow: 'none',
+              '&:hover': {
+                background: 'none',
+                bgcolor: '#172554',
+                boxShadow: 'none',
+              },
             }}
           >
             View Product Page

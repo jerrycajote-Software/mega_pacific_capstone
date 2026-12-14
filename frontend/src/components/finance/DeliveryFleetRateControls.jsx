@@ -11,7 +11,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Chip,
   CircularProgress,
   Button,
   TextField,
@@ -21,11 +20,7 @@ import {
   Collapse,
   Divider
 } from '@mui/material';
-import {
-  CustomInfoIcon,
-  CustomLocalGasStationIcon,
-  CustomLocationOnIcon
-} from '../icons';
+import { CustomLocationOnIcon } from '../icons';
 import { DEFAULT_VEHICLE_RULES } from '../../utils/deliveryFeeCalculator';
 
 const formatTopLoadSummary = (vehicle) => {
@@ -34,10 +29,7 @@ const formatTopLoadSummary = (vehicle) => {
     const surcharge = topTiers[0]?.tla ?? 8000;
     return `Case-to-case / Heavy Rigging: ₱${Number(surcharge).toLocaleString()}`;
   }
-  const tierLabels = topTiers.map((t) => {
-    const minStr = Number.isInteger(t.minLength) ? t.minLength : t.minLength;
-    return `${minStr}–${t.maxLength}m: ₱${Number(t.tla || 0).toLocaleString()}`;
-  });
+  const tierLabels = topTiers.map((t) => `${t.minLength}–${t.maxLength}m: ₱${Number(t.tla || 0).toLocaleString()}`);
   return `${tierLabels.join(' | ')} (Max ${vehicle?.maxTopWeight ?? 0} mt)`;
 };
 
@@ -61,54 +53,58 @@ const DeliveryFleetRateControls = ({
   return (
     <Paper
       elevation={0}
+      className="erp-surface"
       sx={{
-        p: 3,
-        mb: 4,
-        borderRadius: 3.5,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        boxShadow: '0 4px 20px -8px rgba(0,0,0,0.05)'
+        p: '18px 20px',
+        bgcolor: 'var(--erp-surface)',
+        border: '1px solid var(--erp-border)',
+        borderRadius: '8px',
+        backgroundImage: 'none',
       }}
     >
-      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' }, gap: 2, mb: 3 }}>
-        <Box>
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <CustomLocalGasStationIcon size={26} color="#16a34a" />
-            <Box>
-              <Typography variant="h6" fontWeight={800} sx={{ letterSpacing: '-0.01em' }}>
-                Delivery Fee & Fuel Rate Controls
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Origin: <strong>Mega Pacific Imus Plant</strong> • Live formula parameters for all customer orders
-              </Typography>
-            </Box>
-          </Stack>
-        </Box>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          justifyContent: 'space-between',
+          alignItems: { xs: 'flex-start', md: 'center' },
+          gap: 1.5,
+          pb: 2,
+          mb: 2,
+          borderBottom: '1px solid var(--erp-border)',
+        }}
+      >
+        <div>
+          <Typography variant="subtitle1" fontWeight={700} sx={{ color: 'var(--erp-text)', letterSpacing: '-0.01em' }}>
+            Delivery Fuel &amp; Fleet Rate Controls
+          </Typography>
+          <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)' }}>
+            Origin: <strong style={{ color: 'var(--erp-text)' }}>Mega Pacific Imus Plant</strong> · Live delivery fee parameters applied at customer checkout
+          </Typography>
+        </div>
 
-        <Stack direction="row" spacing={1.5} alignItems="center">
-          <Button
-            variant="outlined"
-            size="small"
+        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+          <button
+            type="button"
+            className="erp-btn-secondary"
             onClick={handleToggleVehicleMatrix}
-            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, fontSize: '0.8rem' }}
           >
-            {showVehicleRatesModal ? 'Hide Vehicle Rates' : 'View Vehicle Rates'}
-          </Button>
-          <Button
-            variant="contained"
-            size="small"
+            {showVehicleRatesModal ? 'Hide Truck Rates' : 'Configure Truck Rates'}
+          </button>
+          <button
+            type="button"
+            className="erp-btn-primary"
             onClick={handleSaveDeliverySettings}
             disabled={savingDelivery}
-            startIcon={savingDelivery ? <CircularProgress size={14} color="inherit" /> : undefined}
-            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, px: 2.5, bgcolor: 'primary.main' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
           >
-            {savingDelivery ? 'Saving Settings...' : 'Save Delivery Settings'}
-          </Button>
+            {savingDelivery && <CircularProgress size={13} color="inherit" />}
+            <span>{savingDelivery ? 'Saving Settings...' : 'Save Delivery Settings'}</span>
+          </button>
         </Stack>
       </Box>
 
-      <Grid container spacing={2.5} alignItems="center">
+      <Grid container spacing={2} alignItems="center">
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <TextField
             fullWidth
@@ -118,9 +114,9 @@ const DeliveryFleetRateControls = ({
             onChange={(e) => setDeliverySettings((prev) => ({ ...prev, dieselPrice: e.target.value }))}
             InputProps={{
               startAdornment: <InputAdornment position="start">₱</InputAdornment>,
-              endAdornment: <InputAdornment position="end">/ Liter</InputAdornment>
+              endAdornment: <InputAdornment position="end">/ Liter</InputAdornment>,
             }}
-            helperText="Gas station unit price (Guidelines: ₱105.00)"
+            helperText="Fuel unit rate (Guideline: ₱105.00)"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
@@ -131,9 +127,9 @@ const DeliveryFleetRateControls = ({
             value={deliverySettings?.adminCostPct ?? 20}
             onChange={(e) => setDeliverySettings((prev) => ({ ...prev, adminCostPct: e.target.value }))}
             InputProps={{
-              endAdornment: <InputAdornment position="end">%</InputAdornment>
+              endAdornment: <InputAdornment position="end">%</InputAdornment>,
             }}
-            helperText="Operation cost & PMS (Guidelines: 20%)"
+            helperText="Overhead & PMS rate (Guideline: 20%)"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
@@ -144,9 +140,13 @@ const DeliveryFleetRateControls = ({
             label="Manufacturing Plant Origin"
             value={deliverySettings?.plantOrigin ?? 'Mega Pacific Imus Plant (Imus, Cavite)'}
             InputProps={{
-              startAdornment: <InputAdornment position="start"><CustomLocationOnIcon size={14} color="#64748b" /></InputAdornment>
+              startAdornment: (
+                <InputAdornment position="start">
+                  <CustomLocationOnIcon size={14} color="var(--erp-text-muted)" />
+                </InputAdornment>
+              ),
             }}
-            helperText="Origin for CALABARZON route calculations"
+            helperText="Origin for CALABARZON route quotes"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
@@ -160,8 +160,12 @@ const DeliveryFleetRateControls = ({
             }
             label={
               <Box>
-                <Typography variant="body2" fontWeight={600}>Vehicle Wear & Tear</Typography>
-                <Typography variant="caption" color="text.secondary">Include in base subtotal</Typography>
+                <Typography variant="body2" fontWeight={600} sx={{ color: 'var(--erp-text)' }}>
+                  Vehicle Wear &amp; Tear
+                </Typography>
+                <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)' }}>
+                  Include depreciation in base subtotal
+                </Typography>
               </Box>
             }
           />
@@ -169,26 +173,28 @@ const DeliveryFleetRateControls = ({
       </Grid>
 
       <Collapse in={showVehicleRatesModal} timeout="auto" unmountOnExit>
-        <Divider sx={{ my: 2.5 }} />
+        <Divider sx={{ my: 2.5, borderColor: 'var(--erp-border)' }} />
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 1.5, mb: 2 }}>
-          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-            <CustomInfoIcon size={15} color="#2563EB" />
-            <Typography variant="subtitle2" fontWeight={700}>
+          <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap">
+            <Typography variant="subtitle2" fontWeight={700} sx={{ color: 'var(--erp-text)' }}>
               {useDefault
-                ? 'Delivery Truck Rate Reference Table (from Guidelines)'
+                ? 'Delivery Truck Rate Reference Table (Guideline Rates)'
                 : 'Delivery Truck Rate Table (Custom Editable Mode)'}
             </Typography>
-            <Chip
-              size="small"
-              label={useDefault ? 'Default Guidelines Active' : 'Custom Truck Rates Active'}
-              sx={{
-                height: 22,
-                fontSize: '0.68rem',
-                fontWeight: 700,
-                bgcolor: useDefault ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.14)',
-                color: useDefault ? '#059669' : '#d97706'
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '2px 8px',
+                borderRadius: 4,
+                fontSize: 11,
+                fontWeight: 600,
+                background: useDefault ? 'var(--erp-success-soft)' : 'var(--erp-warning-soft)',
+                color: useDefault ? 'var(--erp-success)' : 'var(--erp-warning)',
               }}
-            />
+            >
+              {useDefault ? 'Default Guidelines Active' : 'Custom Truck Rates Active'}
+            </span>
           </Stack>
 
           <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
@@ -198,7 +204,7 @@ const DeliveryFleetRateControls = ({
                 size="small"
                 color="warning"
                 onClick={handleRestoreDefaultFleetRates}
-                sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600, fontSize: '0.75rem' }}
+                sx={{ borderRadius: '6px', textTransform: 'none', fontWeight: 600, fontSize: '0.75rem' }}
               >
                 Restore Default Truck Rates
               </Button>
@@ -215,10 +221,10 @@ const DeliveryFleetRateControls = ({
               }
               label={
                 <Box sx={{ ml: 0.5 }}>
-                  <Typography variant="caption" fontWeight={700} sx={{ display: 'block', lineHeight: 1.2 }}>
+                  <Typography variant="caption" fontWeight={700} sx={{ display: 'block', lineHeight: 1.2, color: 'var(--erp-text)' }}>
                     Use Default Guideline Rates
                   </Typography>
-                  <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.68rem' }}>
+                  <Typography variant="caption" sx={{ fontSize: '0.68rem', color: 'var(--erp-text-muted)' }}>
                     {useDefault ? 'Turn off to edit truck rates' : 'Turn on to lock default rates'}
                   </Typography>
                 </Box>
@@ -227,23 +233,27 @@ const DeliveryFleetRateControls = ({
           </Stack>
         </Box>
 
-        <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+        <TableContainer
+          component={Paper}
+          elevation={0}
+          sx={{ border: '1px solid var(--erp-border)', borderRadius: '6px', bgcolor: 'var(--erp-surface)', backgroundImage: 'none' }}
+        >
           <Table size="small">
-            <TableHead sx={{ bgcolor: (theme) => theme.palette.mode === 'dark' ? '#141d2e' : '#f8fafc' }}>
-              <TableRow sx={{ '& th': { borderBottom: '1px solid', borderColor: 'divider', color: 'text.secondary' } }}>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem' }}>Truck Type</TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem' }}>Fuel Economy (KL)</TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem' }}>Manpower (TM)</TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem' }}>Bed Load Capacity</TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem' }}>Top Load Capacity & Surcharge (TLA)</TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem' }}>Depreciation (VD)</TableCell>
+            <TableHead sx={{ bgcolor: 'var(--erp-surface-muted)' }}>
+              <TableRow sx={{ '& th': { borderBottom: '1px solid var(--erp-border)', color: 'var(--erp-text-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' } }}>
+                <TableCell>Truck Type</TableCell>
+                <TableCell>Fuel Economy (KL)</TableCell>
+                <TableCell>Manpower (TM)</TableCell>
+                <TableCell>Bed Load Capacity</TableCell>
+                <TableCell>Top Load Capacity &amp; Surcharge (TLA)</TableCell>
+                <TableCell>Depreciation (VD)</TableCell>
               </TableRow>
             </TableHead>
-            <TableBody sx={{ fontSize: '0.75rem' }}>
+            <TableBody sx={{ fontSize: '0.75rem', '& td': { borderBottom: '1px solid var(--erp-border)', color: 'var(--erp-text)' } }}>
               {displayedVehicles.map((vehicle, vIdx) => (
                 <TableRow key={vehicle.code || vIdx} hover>
                   <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{vehicle.type}</TableCell>
-                  <TableCell>
+                  <TableCell className="erp-tabular">
                     {useDefault ? (
                       `${vehicle.kl} km/L`
                     ) : (
@@ -257,7 +267,7 @@ const DeliveryFleetRateControls = ({
                       />
                     )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="erp-tabular">
                     {useDefault ? (
                       `₱${Number(vehicle.manpower || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                     ) : (
@@ -271,7 +281,7 @@ const DeliveryFleetRateControls = ({
                       />
                     )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="erp-tabular">
                     {useDefault ? (
                       `Up to ${vehicle.maxBedLength}m, ${vehicle.maxBedWeight} mt`
                     ) : (
@@ -297,7 +307,7 @@ const DeliveryFleetRateControls = ({
                       </Stack>
                     )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="erp-tabular">
                     {useDefault ? (
                       formatTopLoadSummary(vehicle)
                     ) : (
@@ -334,7 +344,7 @@ const DeliveryFleetRateControls = ({
                       </Stack>
                     )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="erp-tabular">
                     {useDefault ? (
                       `₱${Number(vehicle.depreciation || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                     ) : (
@@ -359,4 +369,3 @@ const DeliveryFleetRateControls = ({
 };
 
 export default DeliveryFleetRateControls;
-

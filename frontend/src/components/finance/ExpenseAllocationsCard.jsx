@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
-import { Box, Paper, Typography, Stack, Chip, LinearProgress, useTheme } from '@mui/material';
+import { Box, Paper, Typography, Stack } from '@mui/material';
 
-const ALLOCATION_COLORS = ['#2563EB', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4'];
+const ALLOCATION_COLORS = ['#1E3A8A', '#0369A1', '#15803D', '#B45309', '#64748B', '#4338CA'];
 
 // Format peso amounts consistently with two decimal places
 const formatPesoExact = (value) => {
@@ -9,10 +9,8 @@ const formatPesoExact = (value) => {
   return `₱${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 };
 
-// Display full-width Expense Allocations card showing department spending shares
+// Display Expense Allocations card showing department spending shares
 const ExpenseAllocationsCard = ({ expenseCategoryBreakdown = [], totalExpenses = 0 }) => {
-  const theme = useTheme();
-
   // Normalize and sort expense categories from highest spend to lowest
   const categories = useMemo(() => {
     if (!Array.isArray(expenseCategoryBreakdown)) return [];
@@ -21,7 +19,7 @@ const ExpenseAllocationsCard = ({ expenseCategoryBreakdown = [], totalExpenses =
       .map((item, idx) => ({
         name: item?.name || 'Uncategorized',
         value: Number(item?.value || 0),
-        color: ALLOCATION_COLORS[idx % ALLOCATION_COLORS.length]
+        color: ALLOCATION_COLORS[idx % ALLOCATION_COLORS.length],
       }))
       .sort((a, b) => b.value - a.value);
   }, [expenseCategoryBreakdown]);
@@ -35,148 +33,119 @@ const ExpenseAllocationsCard = ({ expenseCategoryBreakdown = [], totalExpenses =
   return (
     <Paper
       elevation={0}
+      className="erp-surface"
       sx={{
-        p: 3,
-        borderRadius: 3.5,
-        border: '1px solid',
-        borderColor: 'divider'
+        bgcolor: 'var(--erp-surface)',
+        border: '1px solid var(--erp-border)',
+        borderRadius: '8px',
+        backgroundImage: 'none',
+        overflow: 'hidden',
       }}
     >
       <Box
         sx={{
+          px: '18px',
+          py: '14px',
+          borderBottom: '1px solid var(--erp-border)',
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'space-between',
           alignItems: 'center',
           gap: 1.5,
-          mb: 2.5
         }}
       >
-        <Box>
-          <Typography variant="h6" fontWeight={700} sx={{ letterSpacing: '-0.01em' }}>
+        <div>
+          <Typography variant="subtitle1" fontWeight={700} sx={{ color: 'var(--erp-text)', letterSpacing: '-0.01em' }}>
             Expense Allocations
           </Typography>
-          <Typography variant="caption" color="text.secondary">
-            Expenses by department
+          <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)' }}>
+            Operating expenses grouped by category
           </Typography>
-        </Box>
+        </div>
 
-        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-          {categories.length > 0 && (
-            <Chip
-              label={`${categories.length} ${categories.length === 1 ? 'Category' : 'Categories'}`}
-              size="small"
-              variant="outlined"
-              sx={{ fontWeight: 600, fontSize: '0.72rem' }}
-            />
-          )}
-          <Chip
-            label={`Total Expenses: ${formatPesoExact(computedTotal)}`}
-            size="small"
-            sx={{
-              fontWeight: 700,
-              fontSize: '0.74rem',
-              fontVariantNumeric: 'tabular-nums',
-              bgcolor: theme.palette.mode === 'dark' ? 'rgba(239, 68, 68, 0.14)' : 'rgba(239, 68, 68, 0.1)',
-              color: theme.palette.mode === 'dark' ? '#F87171' : '#DC2626'
-            }}
-          />
-        </Stack>
-      </Box>
-
-      {categories.length === 0 ? (
-        <Box
-          sx={{
-            minHeight: 140,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderRadius: 2,
-            border: '1px dashed',
-            borderColor: 'divider',
-            p: 3
+        <span
+          className="erp-tabular"
+          style={{
+            padding: '2px 8px',
+            borderRadius: 4,
+            background: 'var(--erp-danger-soft)',
+            color: 'var(--erp-danger)',
+            fontSize: 11.5,
+            fontWeight: 600,
           }}
         >
-          <Typography variant="body2" color="text.secondary">
-            No expense allocations recorded yet.
-          </Typography>
-        </Box>
-      ) : (
-        <Stack spacing={2.25}>
-          {categories.map((cat) => {
-            const pct = computedTotal > 0 ? (cat.value / computedTotal) * 100 : 0;
-            const pctLabel = `${pct.toFixed(1)}%`;
+          Total: {formatPesoExact(computedTotal)}
+        </span>
+      </Box>
 
-            return (
-              <Box key={cat.name}>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 1,
-                    mb: 0.75
-                  }}
-                >
-                  <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0 }}>
+      <Box sx={{ p: '18px' }}>
+        {categories.length === 0 ? (
+          <Box
+            sx={{
+              minHeight: 140,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: '6px',
+              border: '1px dashed var(--erp-border)',
+              p: 3,
+            }}
+          >
+            <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)' }}>
+              No expense allocations recorded yet.
+            </Typography>
+          </Box>
+        ) : (
+          <Stack spacing={2}>
+            {categories.map((cat) => {
+              const pct = computedTotal > 0 ? (cat.value / computedTotal) * 100 : 0;
+
+              return (
+                <Box key={cat.name}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 1,
+                      mb: 0.75,
+                    }}
+                  >
+                    <Stack direction="row" spacing={1.25} alignItems="center">
+                      <Box sx={{ width: 9, height: 9, borderRadius: '2px', bgcolor: cat.color, flexShrink: 0 }} />
+                      <Typography variant="body2" fontWeight={600} sx={{ color: 'var(--erp-text)' }}>
+                        {cat.name}
+                      </Typography>
+                    </Stack>
+
+                    <Stack direction="row" spacing={1.25} alignItems="center" sx={{ ml: 'auto' }}>
+                      <Typography variant="body2" fontWeight={700} className="erp-tabular" sx={{ color: 'var(--erp-text)' }}>
+                        {formatPesoExact(cat.value)}
+                      </Typography>
+                      <Typography variant="caption" className="erp-tabular" sx={{ color: 'var(--erp-text-muted)', minWidth: 44, textAlign: 'right' }}>
+                        {pct.toFixed(1)}%
+                      </Typography>
+                    </Stack>
+                  </Box>
+
+                  <Box sx={{ width: '100%', height: 7, borderRadius: '4px', bgcolor: 'var(--erp-surface-muted)', overflow: 'hidden' }}>
                     <Box
                       sx={{
-                        width: 10,
-                        height: 10,
-                        borderRadius: '50%',
+                        width: '100%',
+                        height: '100%',
                         bgcolor: cat.color,
-                        flexShrink: 0
+                        transform: `scaleX(${Math.max(0.02, Math.min(1, pct / 100))})`,
+                        transformOrigin: 'left',
                       }}
                     />
-                    <Typography variant="body2" fontWeight={700} color="text.primary">
-                      {cat.name}
-                    </Typography>
-                  </Stack>
-
-                  <Stack direction="row" spacing={1.25} alignItems="center" sx={{ ml: 'auto' }}>
-                    <Typography
-                      variant="body2"
-                      fontWeight={800}
-                      color="text.primary"
-                      sx={{ fontVariantNumeric: 'tabular-nums' }}
-                    >
-                      {formatPesoExact(cat.value)}
-                    </Typography>
-                    <Chip
-                      label={pctLabel}
-                      size="small"
-                      sx={{
-                        height: 21,
-                        minWidth: 52,
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        fontVariantNumeric: 'tabular-nums',
-                        bgcolor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.06)' : 'grey.100',
-                        color: 'text.secondary'
-                      }}
-                    />
-                  </Stack>
+                  </Box>
                 </Box>
-
-                <LinearProgress
-                  variant="determinate"
-                  value={Math.min(100, Math.max(pct > 0 ? 2 : 0, pct))}
-                  sx={{
-                    height: 8,
-                    borderRadius: 4,
-                    bgcolor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'grey.100',
-                    '& .MuiLinearProgress-bar': {
-                      bgcolor: cat.color,
-                      borderRadius: 4
-                    }
-                  }}
-                />
-              </Box>
-            );
-          })}
-        </Stack>
-      )}
+              );
+            })}
+          </Stack>
+        )}
+      </Box>
     </Paper>
   );
 };

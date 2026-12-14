@@ -27,6 +27,9 @@ export const getDashboardForRole = (role) => {
 
 export const LOGIN_ROUTES = [
   '/login',
+  '/staff/login',
+  '/staff/forgot-password',
+  '/staff/reset-password',
   '/admin-1megapacific/login',
   '/sales-1megapacific/login',
   '/finance-1megapacific/login',

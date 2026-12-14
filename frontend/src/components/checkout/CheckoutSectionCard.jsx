@@ -1,63 +1,69 @@
 import React from 'react';
-import { Avatar, Box, Paper, Typography } from '@mui/material';
+import { Box, Paper, Typography } from '@mui/material';
+import { CUSTOMER_COLORS, CUSTOMER_FONTS, customerSurfaceCardSx } from '../../config/customerThemeTokens';
 
-// Shared numbered section card used across the left checkout column
-const CheckoutSectionCard = ({ stepNumber, title, subtitle, action, children }) => {
-  return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: 2.5, md: 3 },
-        borderRadius: 3.5,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-      }}
-    >
+// Section wrapper supporting either standalone card or hairline-divided unified sheet mode
+const CheckoutSectionCard = ({ title, subtitle, action, embedded = false, children }) => {
+  const content = (
+    <>
       <Box
         sx={{
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: { xs: 'flex-start', sm: 'center' },
+          alignItems: 'center',
           flexWrap: 'wrap',
           gap: 1.5,
-          mb: 2.5,
+          mb: 2,
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
-          <Avatar
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            component="h2"
             sx={{
-              bgcolor: 'primary.main',
-              color: '#ffffff',
-              width: 32,
-              height: 32,
+              fontFamily: CUSTOMER_FONTS.heading,
               fontWeight: 800,
-              fontSize: '0.88rem',
-              flexShrink: 0,
+              letterSpacing: '-0.015em',
+              color: CUSTOMER_COLORS.inkPrimary,
+              fontSize: { xs: '1rem', md: '1.08rem' },
+              lineHeight: 1.25,
             }}
           >
-            {stepNumber}
-          </Avatar>
-          <Box sx={{ minWidth: 0 }}>
+            {title}
+          </Typography>
+          {subtitle && (
             <Typography
-              variant="h6"
-              fontWeight={800}
-              sx={{ letterSpacing: '-0.01em', fontSize: { xs: '1.05rem', md: '1.15rem' }, lineHeight: 1.25 }}
+              sx={{
+                fontFamily: CUSTOMER_FONTS.body,
+                color: CUSTOMER_COLORS.inkMuted,
+                fontSize: '13px',
+                mt: 0.25,
+              }}
             >
-              {title}
+              {subtitle}
             </Typography>
-            {subtitle && (
-              <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.82rem', mt: 0.25 }}>
-                {subtitle}
-              </Typography>
-            )}
-          </Box>
+          )}
         </Box>
 
         {action && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
       </Box>
 
       {children}
+    </>
+  );
+
+  if (embedded) {
+    return <Box sx={{ p: { xs: 2.25, md: 3 } }}>{content}</Box>;
+  }
+
+  return (
+    <Paper
+      elevation={0}
+      sx={{
+        ...customerSurfaceCardSx,
+        p: { xs: 2.25, md: 3 },
+      }}
+    >
+      {content}
     </Paper>
   );
 };

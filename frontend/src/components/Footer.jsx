@@ -1,225 +1,286 @@
 import React from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { Box, Container, Grid, Typography, Link, IconButton, Divider, Stack } from '@mui/material';
+import { Box, Link, Stack, Typography } from '@mui/material';
 import { openCustomerSupport } from '../utils/supportEvents';
 
-const PayPalBadge = () => (
-  <Box
-    sx={{
-      display: 'inline-flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      px: 1,
-      height: 22,
-      borderRadius: '4px',
-      bgcolor: '#003087',
-      flexShrink: 0
-    }}
-  >
-    <Typography
+const QUICK_LINKS = [
+  { label: 'Home', to: '/dashboard' },
+  { label: 'All Products', to: '/products' },
+  { label: '3D Roof Customizer', to: '/3d-customization' },
+  { label: 'My Account', to: '/profile' },
+  { label: 'Order History', to: '/orders' },
+];
+
+const LEGAL_LINKS = [
+  { label: 'Terms & Conditions', to: '/terms' },
+  { label: 'Privacy Policy', to: '/privacy' },
+];
+
+// Dark architectural slate footer matching the approved Figma Customer Home Page close
+const Footer = () => {
+  const handleOpenFooterSupport = () => {
+    openCustomerSupport();
+  };
+
+  return (
+    <Box
+      component="footer"
       sx={{
-        color: '#ffffff',
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontWeight: 900,
-        fontStyle: 'italic',
-        fontSize: '10px',
-        letterSpacing: '0.2px',
-        lineHeight: 1
+        bgcolor: '#0f172a',
+        color: '#cbd5e1',
+        px: { xs: 2.5, sm: 4, lg: '80px' },
+        pt: { xs: 6, md: '56px' },
+        pb: { xs: 11, md: '36px' },
+        mt: 'auto',
       }}
     >
-      Pay<Box component="span" sx={{ color: '#009cde' }}>Pal</Box>
-    </Typography>
-  </Box>
-);
-
-const Footer = () => {
-  return (
-    <Box component="footer" sx={{ bgcolor: 'background.paper', pt: 6, pb: 3, borderTop: '1px solid', borderColor: 'divider', mt: 'auto' }}>
-      <Container maxWidth="lg">
-        <Grid container spacing={4}>
-          <Grid item xs={12} md={4}>
-            <Box sx={{ mb: 2 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', fontFamily: 'Arial, sans-serif', fontWeight: 900, fontSize: 24, letterSpacing: '0.05em', lineHeight: 1 }}>
-                <Typography component="span" sx={{ color: '#1e3a8a', fontSize: 'inherit', fontWeight: 'inherit' }}>MEGA</Typography>
-                <Typography component="span" sx={{ color: (theme) => theme.palette.mode === 'dark' ? '#f8fafc' : '#0f172a', fontSize: 'inherit', fontWeight: 'inherit' }}>PACIFIC</Typography>
-              </Box>
-              <Typography sx={{ color: '#64748b', fontSize: '10px', fontWeight: 800, letterSpacing: '0.2em', lineHeight: 1, mt: '-2px', fontFamily: 'Arial, sans-serif' }}>
-                METAL AND STEEL CORP
-              </Typography>
-            </Box>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2, maxWidth: 300 }}>
-              Providing top-quality roofing systems, construction materials, and durable steel solutions since 1998. Your trusted partner in building the future.
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 1 }}>
-              <IconButton size="small" color="primary"><i className="fi fi-brands-facebook" style={{ fontSize: '16px' }}></i></IconButton>
-            </Box>
-          </Grid>
-
-          <Grid item xs={12} sm={6} md={3}>
-            <Typography variant="h6" color="text.primary" gutterBottom>
-              Contact Us
-            </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'flex-start', mb: 1, gap: 1 }}>
-              <i className="fi fi-rr-marker" style={{ fontSize: '14px', color: '#64748b', marginTop: '4px' }}></i>
-              <Typography variant="body2" color="text.secondary">
-                #379 Aguinaldo Highway, Anabu 1-C,<br /> Imus City, Cavite
-              </Typography>
-            </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 1, gap: 1 }}>
-              <i className="fi fi-rr-phone-call" style={{ fontSize: '14px', color: '#64748b' }}></i>
-              <Typography variant="body2" color="text.secondary">
-                Tel. NO.: (046) 416 9217
-              </Typography>
-            </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 1, gap: 1 }}>
-              <i className="fi fi-rr-phone-call" style={{ fontSize: '14px', color: '#64748b' }}></i>
-              <Typography variant="body2" color="text.secondary">
-                Cel. No.: 0917 277 7727
-              </Typography>
-            </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <i className="fi fi-rr-envelope" style={{ fontSize: '14px', color: '#64748b' }}></i>
-              <Typography variant="body2" color="text.secondary">
-                megapacificmetal@gmail.com
-              </Typography>
-            </Box>
-          </Grid>
-
-          <Grid item xs={6} sm={6} md={2}>
-            <Typography variant="h6" color="text.primary" gutterBottom>
-              Quick Links
-            </Typography>
-            <Stack spacing={1} alignItems="flex-start">
-              <Link
-                component={RouterLink}
-                to="/dashboard"
-                color="text.secondary"
-                variant="body2"
-                sx={{ display: 'block', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
-              >
-                Home
-              </Link>
-              <Link
-                component={RouterLink}
-                to="/profile"
-                color="text.secondary"
-                variant="body2"
-                sx={{ display: 'block', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
-              >
-                My Account
-              </Link>
-              <Link
-                component={RouterLink}
-                to="/orders"
-                color="text.secondary"
-                variant="body2"
-                sx={{ display: 'block', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
-              >
-                Order History
-              </Link>
-              <Typography
-                component="button"
-                type="button"
-                onClick={() => openCustomerSupport()}
-                sx={{
-                  display: 'block',
-                  border: 'none',
-                  bgcolor: 'transparent',
-                  p: 0,
-                  cursor: 'pointer',
-                  color: 'text.secondary',
-                  fontSize: '0.875rem',
-                  fontFamily: 'inherit',
-                  textAlign: 'left',
-                  '&:hover': { color: 'primary.main' }
-                }}
-              >
-                Customer Support
-              </Typography>
-              <Link
-                component={RouterLink}
-                to="/terms"
-                color="text.secondary"
-                variant="body2"
-                sx={{ display: 'block', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
-              >
-                Terms & Conditions
-              </Link>
-              <Link
-                component={RouterLink}
-                to="/privacy"
-                color="text.secondary"
-                variant="body2"
-                sx={{ display: 'block', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
-              >
-                Privacy Policy
-              </Link>
-            </Stack>
-          </Grid>
-
-          <Grid item xs={12} sm={6} md={3}>
-            <Typography variant="h6" color="text.primary" gutterBottom sx={{ fontSize: '1rem', fontWeight: 700 }}>
-              Payment Methods
-            </Typography>
-
-            <Box sx={{ mb: 2 }}>
-              <Typography
-                variant="caption"
-                sx={{
-                  color: 'text.secondary',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                  display: 'block',
-                  mb: 1
-                }}
-              >
-                Online Payment
-              </Typography>
+      <Box sx={{ maxWidth: 1280, mx: 'auto' }}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: 'repeat(2, minmax(0, 1fr))',
+              lg: 'minmax(0, 340px) minmax(0, 300px) minmax(0, 200px) minmax(0, 280px)',
+            },
+            justifyContent: 'space-between',
+            gap: { xs: 4, md: '40px' },
+          }}
+        >
+          {/* Brand Summary */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
               <Box
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 1,
-                  px: 1.25,
-                  py: 0.7,
-                  borderRadius: 2,
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : '#f8fafc',
-                  width: 'fit-content'
+                  fontFamily: '"Montserrat", sans-serif',
+                  fontWeight: 900,
+                  fontSize: '22px',
+                  letterSpacing: '0.8px',
+                  lineHeight: 1,
                 }}
               >
-                <PayPalBadge />
-                <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary', fontSize: '0.8rem' }}>
+                <Box component="span" sx={{ color: '#60a5fa' }}>
+                  MEGA
+                </Box>
+                <Box component="span" sx={{ color: '#ffffff' }}>
+                  PACIFIC
+                </Box>
+              </Box>
+              <Typography
+                sx={{
+                  color: '#94a3b8',
+                  fontSize: '9px',
+                  fontWeight: 700,
+                  letterSpacing: '1.9px',
+                  fontFamily: '"Montserrat", sans-serif',
+                  lineHeight: 1,
+                }}
+              >
+                METAL AND STEEL CORP
+              </Typography>
+            </Box>
+
+            <Typography
+              sx={{
+                fontFamily: '"Inter", sans-serif',
+                fontSize: '13px',
+                lineHeight: '21px',
+                color: '#cbd5e1',
+                maxWidth: 340,
+              }}
+            >
+              Custom-cut metal roofing systems, construction steel accessories, and 3D roof visualization serving homeowners and contractors since 1998.
+            </Typography>
+          </Box>
+
+          {/* Contact & Store Pick-Up */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <Typography
+              sx={{
+                fontFamily: '"Montserrat", sans-serif',
+                fontWeight: 700,
+                fontSize: '14px',
+                color: '#ffffff',
+              }}
+            >
+              Contact &amp; Store Pick-Up
+            </Typography>
+            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
+              #379 Aguinaldo Highway, Anabu 1-C, Imus City, Cavite
+            </Typography>
+            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
+              Landline: (046) 416 9217
+            </Typography>
+            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
+              Mobile: 0917 277 7727
+            </Typography>
+            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
+              Email: megapacificmetal@gmail.com
+            </Typography>
+          </Box>
+
+          {/* Quick Links */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <Typography
+              sx={{
+                fontFamily: '"Montserrat", sans-serif',
+                fontWeight: 700,
+                fontSize: '14px',
+                color: '#ffffff',
+              }}
+            >
+              Quick Links
+            </Typography>
+            <Stack spacing="10px" alignItems="flex-start">
+              {QUICK_LINKS.map((item) => (
+                <Link
+                  key={item.to}
+                  component={RouterLink}
+                  to={item.to}
+                  sx={{
+                    fontFamily: '"Inter", sans-serif',
+                    fontSize: '13px',
+                    lineHeight: '20px',
+                    color: '#cbd5e1',
+                    textDecoration: 'none',
+                    transition: 'color 0.18s ease',
+                    '&:hover': { color: '#93c5fd' },
+                  }}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <Box
+                component="button"
+                type="button"
+                onClick={handleOpenFooterSupport}
+                sx={{
+                  border: 'none',
+                  bgcolor: 'transparent',
+                  p: 0,
+                  cursor: 'pointer',
+                  fontFamily: '"Inter", sans-serif',
+                  fontSize: '13px',
+                  lineHeight: '20px',
+                  color: '#cbd5e1',
+                  textAlign: 'left',
+                  transition: 'color 0.18s ease',
+                  '&:hover': { color: '#93c5fd' },
+                }}
+              >
+                Customer Support
+              </Box>
+              {LEGAL_LINKS.map((item) => (
+                <Link
+                  key={item.to}
+                  component={RouterLink}
+                  to={item.to}
+                  sx={{
+                    fontFamily: '"Inter", sans-serif',
+                    fontSize: '13px',
+                    lineHeight: '20px',
+                    color: '#cbd5e1',
+                    textDecoration: 'none',
+                    transition: 'color 0.18s ease',
+                    '&:hover': { color: '#93c5fd' },
+                  }}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </Stack>
+          </Box>
+
+          {/* Payment Methods */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <Typography
+              sx={{
+                fontFamily: '"Montserrat", sans-serif',
+                fontWeight: 700,
+                fontSize: '14px',
+                color: '#ffffff',
+              }}
+            >
+              Payment Methods
+            </Typography>
+
+            <Box
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '10px',
+                pl: '12px',
+                pr: '14px',
+                py: '8px',
+                borderRadius: '8px',
+                bgcolor: '#1e293b',
+                border: '1px solid #334155',
+                width: 'fit-content',
+              }}
+            >
+              <Box
+                sx={{
+                  px: '8px',
+                  py: '4px',
+                  borderRadius: '6px',
+                  bgcolor: '#003087',
+                }}
+              >
+                <Typography
+                  sx={{
+                    fontFamily: '"Montserrat", sans-serif',
+                    fontWeight: 900,
+                    fontSize: '11px',
+                    lineHeight: 1.2,
+                    color: '#ffffff',
+                  }}
+                >
                   PayPal
                 </Typography>
               </Box>
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, lineHeight: 1.45 }}>
-                Supports PayPal Wallet and Debit / Credit Cards (Visa & Mastercard) via PayPal Checkout.
+              <Typography
+                sx={{
+                  fontFamily: '"Inter", sans-serif',
+                  fontWeight: 600,
+                  fontSize: '13px',
+                  color: '#ffffff',
+                }}
+              >
+                PayPal &amp; Card Checkout
               </Typography>
             </Box>
 
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              <i className="fi fi-rr-shield-check" style={{ fontSize: '14px', color: '#16a34a' }}></i>
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.74rem' }}>
-                Encrypted & Secure Payment
-              </Typography>
-            </Box>
-          </Grid>
-        </Grid>
-
-        <Divider sx={{ my: 3 }} />
-        
-        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'center', justifyContent: 'space-between', gap: 1.5 }}>
-          <Typography variant="body2" color="text.secondary" align="center">
-            © {new Date().getFullYear()} Mega Pacific Metal and Steel Roofing Systems. All rights reserved.
-          </Typography>
-          {/* <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <PayPalBadge />
-          </Box> */}
+            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
+              Supports PayPal Wallet plus Visa &amp; Mastercard Debit or Credit Cards.
+            </Typography>
+            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
+              50% downpayment option available for custom-cut roofing orders.
+            </Typography>
+          </Box>
         </Box>
-      </Container>
+
+        <Box
+          sx={{
+            mt: '40px',
+            pt: '24px',
+            borderTop: '1px solid #334155',
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: { xs: 'flex-start', sm: 'center' },
+            justifyContent: 'space-between',
+            gap: 1.5,
+          }}
+        >
+          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12px', color: '#94a3b8' }}>
+            © {new Date().getFullYear()} Mega Pacific Metal and Steel Corporation. All rights reserved.
+          </Typography>
+          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 500, fontSize: '12px', color: '#94a3b8' }}>
+            Anabu 1-C, Imus City, Cavite
+          </Typography>
+        </Box>
+      </Box>
     </Box>
   );
 };

@@ -3,9 +3,10 @@ import { Box, Button, Chip, IconButton, Stack, Typography } from '@mui/material'
 import { CustomAddIcon, CustomDeleteIcon, CustomInventory2Icon, CustomRemoveIcon } from '../icons';
 import { isCustomLengthProfile } from '../../pages/customer/buildProductOptions';
 import { getColorHex } from '../../constants/roofingSpecs';
+import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 import { formatPeso } from './formatPeso';
 
-// Single order line item row for the wide checkout items section
+// Single linear order line item row for the Option C unified checkout sheet
 const CheckoutItemRow = ({
   item,
   unitPrice,
@@ -30,15 +31,16 @@ const CheckoutItemRow = ({
   const quantityControl = (
     <Stack
       direction="row"
-      spacing={0.5}
+      spacing={0.25}
       alignItems="center"
       sx={{
-        bgcolor: 'grey.50',
-        borderRadius: 2,
-        p: 0.25,
-        border: '1px solid',
-        borderColor: 'divider',
+        bgcolor: '#f8fafc',
+        borderRadius: '999px',
+        px: 0.5,
+        py: 0.2,
+        border: '1px solid #cbd5e1',
         width: 'fit-content',
+        flexShrink: 0,
       }}
     >
       <IconButton
@@ -46,14 +48,14 @@ const CheckoutItemRow = ({
         onClick={onDecreaseQuantity}
         aria-label="Decrease quantity"
         title="Decrease quantity"
-        sx={{ width: 32, height: 32, p: 0 }}
+        sx={{ width: 28, height: 28, p: 0 }}
       >
-        <CustomRemoveIcon size={12} color="#64748b" />
+        <CustomRemoveIcon size={11} color="#64748b" />
       </IconButton>
       <Typography
         variant="body2"
         fontWeight={800}
-        sx={{ minWidth: 28, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}
+        sx={{ minWidth: 24, textAlign: 'center', fontSize: '0.84rem', fontVariantNumeric: 'tabular-nums' }}
       >
         {quantity}
       </Typography>
@@ -62,68 +64,37 @@ const CheckoutItemRow = ({
         onClick={onIncreaseQuantity}
         aria-label="Increase quantity"
         title="Increase quantity"
-        sx={{ width: 32, height: 32, p: 0 }}
+        sx={{ width: 28, height: 28, p: 0 }}
       >
-        <CustomAddIcon size={12} color="#16a34a" />
+        <CustomAddIcon size={11} color="#1e3a8a" />
       </IconButton>
     </Stack>
-  );
-
-  const unitPriceBlock = (
-    <Box>
-      <Typography variant="body2" fontWeight={700} sx={{ fontVariantNumeric: 'tabular-nums' }}>
-        {formatPeso(unitPrice)}
-      </Typography>
-      {hasItemDiscount && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap', mt: 0.25 }}>
-          <Typography
-            variant="caption"
-            sx={{ textDecoration: 'line-through', color: 'text.secondary', fontSize: '0.72rem' }}
-          >
-            {formatPeso(originalPrice)}
-          </Typography>
-          <Chip
-            label={`-${discountPercent}%`}
-            size="small"
-            sx={{
-              height: 18,
-              fontSize: '0.7rem',
-              fontWeight: 800,
-              bgcolor: 'rgba(239, 68, 68, 0.1)',
-              color: '#dc2626',
-              borderRadius: 1,
-            }}
-          />
-        </Box>
-      )}
-    </Box>
   );
 
   return (
     <Box
       sx={{
-        py: 2,
-        display: { xs: 'flex', md: 'grid' },
-        flexDirection: { xs: 'column', md: 'row' },
-        gridTemplateColumns: { md: '72px 1fr 120px 128px 120px 40px' },
-        alignItems: { xs: 'stretch', md: 'center' },
-        gap: { xs: 1.5, md: 2 },
+        py: 1.5,
+        display: 'flex',
+        flexDirection: { xs: 'column', sm: 'row' },
+        alignItems: { xs: 'stretch', sm: 'center' },
+        justifyContent: 'space-between',
+        gap: 1.5,
       }}
     >
-      <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', gridColumn: { md: '1 / 3' }, minWidth: 0 }}>
+      <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', minWidth: 0, flex: 1 }}>
         <Box
           sx={{
-            width: 72,
-            height: 72,
-            bgcolor: 'grey.100',
-            borderRadius: 2,
+            width: 54,
+            height: 54,
+            bgcolor: CUSTOMER_COLORS.surfaceMuted,
+            borderRadius: '10px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             overflow: 'hidden',
             flexShrink: 0,
-            border: '1px solid',
-            borderColor: 'divider',
+            border: `1px solid ${CUSTOMER_COLORS.border}`,
           }}
         >
           {productImage ? (
@@ -134,21 +105,19 @@ const CheckoutItemRow = ({
               sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           ) : (
-            <CustomInventory2Icon size={24} color="#94a3b8" />
+            <CustomInventory2Icon size={22} color="#94a3b8" />
           )}
         </Box>
 
-        <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
             <Typography
-              variant="body1"
-              fontWeight={700}
               sx={{
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
-                lineHeight: 1.35,
+                fontFamily: CUSTOMER_FONTS.heading,
+                fontWeight: 700,
+                fontSize: '0.96rem',
+                color: CUSTOMER_COLORS.inkPrimary,
+                lineHeight: 1.3,
               }}
             >
               {item?.product?.name || 'Roofing Item'}
@@ -159,8 +128,9 @@ const CheckoutItemRow = ({
               aria-label="Remove from order"
               title="Remove from order"
               sx={{
-                display: { xs: 'inline-flex', md: 'none' },
+                display: { xs: 'inline-flex', sm: 'none' },
                 color: '#94a3b8',
+                p: 0.25,
                 '&:hover': { color: '#ef4444' },
               }}
             >
@@ -168,58 +138,70 @@ const CheckoutItemRow = ({
             </IconButton>
           </Box>
 
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mt: 0.5 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: 0.75,
+              mt: 0.45,
+              color: CUSTOMER_COLORS.inkMuted,
+              fontSize: '0.8rem',
+            }}
+          >
             {showCustomLength && (
-              <Chip
-                label={`${item.customLength}m Cut`}
-                size="small"
-                variant="outlined"
-                sx={{
-                  height: 22,
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                  color: 'primary.main',
-                  borderColor: 'primary.main',
-                }}
-              />
+              <Typography component="span" sx={{ fontSize: '0.8rem', fontWeight: 600, color: CUSTOMER_COLORS.inkBody }}>
+                {item.customLength}m Cut
+              </Typography>
+            )}
+            {showCustomLength && (showThickness || item?.color) && (
+              <Typography component="span" sx={{ color: CUSTOMER_COLORS.inkDisabled }}>
+                ·
+              </Typography>
             )}
             {showThickness && (
-              <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.82rem' }}>
+              <Typography component="span" sx={{ fontSize: '0.8rem', color: CUSTOMER_COLORS.inkMuted }}>
                 {thicknessLabel}
               </Typography>
             )}
+            {showThickness && item?.color && (
+              <Typography component="span" sx={{ color: CUSTOMER_COLORS.inkDisabled }}>
+                ·
+              </Typography>
+            )}
             {item?.color && (
-              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6 }}>
+              <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
                 <Box
                   sx={{
-                    width: 10,
-                    height: 10,
+                    width: 9,
+                    height: 9,
                     borderRadius: '50%',
                     bgcolor: getColorHex(item.color),
                     border: '1px solid rgba(15, 23, 42, 0.18)',
                     flexShrink: 0,
                   }}
                 />
-                <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.82rem' }}>
+                <Typography component="span" sx={{ fontSize: '0.8rem', color: CUSTOMER_COLORS.inkMuted }}>
                   {item.color}
                 </Typography>
               </Box>
             )}
-          </Box>
-
-          <Box sx={{ mt: 0.75 }}>
+            <Typography component="span" sx={{ color: CUSTOMER_COLORS.inkDisabled }}>
+              ·
+            </Typography>
             <Button
               type="button"
               size="small"
               variant="text"
               onClick={onAddAnotherLength}
               sx={{
-                fontSize: '0.8rem',
+                fontSize: '0.78rem',
                 fontWeight: 700,
                 textTransform: 'none',
                 p: 0,
                 minWidth: 'auto',
-                color: 'primary.main',
+                lineHeight: 1.2,
+                color: CUSTOMER_COLORS.navy,
                 '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' },
               }}
             >
@@ -229,41 +211,67 @@ const CheckoutItemRow = ({
         </Box>
       </Box>
 
-      {/* Desktop aligned columns for price, quantity, total, and remove */}
-      <Box sx={{ display: { xs: 'none', md: 'block' } }}>{unitPriceBlock}</Box>
-      <Box sx={{ display: { xs: 'none', md: 'flex' }, justifyContent: 'center' }}>{quantityControl}</Box>
-      <Box sx={{ display: { xs: 'none', md: 'block' }, textAlign: 'right' }}>
-        <Typography variant="body1" fontWeight={800} sx={{ fontVariantNumeric: 'tabular-nums' }}>
-          {formatPeso(unitPrice * quantity)}
-        </Typography>
-      </Box>
-      <Box sx={{ display: { xs: 'none', md: 'flex' }, justifyContent: 'flex-end' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: { xs: 'space-between', sm: 'flex-end' },
+          gap: 1.5,
+          flexShrink: 0,
+          pl: { xs: 0, sm: 1 },
+        }}
+      >
+        {quantityControl}
+
+        <Box sx={{ textAlign: 'right', minWidth: 88 }}>
+          <Typography
+            sx={{
+              fontFamily: CUSTOMER_FONTS.heading,
+              fontWeight: 800,
+              fontSize: '0.96rem',
+              color: CUSTOMER_COLORS.inkPrimary,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {formatPeso(unitPrice * quantity)}
+          </Typography>
+          {hasItemDiscount && (
+            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, justifyContent: 'flex-end' }}>
+              <Typography
+                variant="caption"
+                sx={{ textDecoration: 'line-through', color: 'text.secondary', fontSize: '0.7rem' }}
+              >
+                {formatPeso(originalPrice * quantity)}
+              </Typography>
+              <Chip
+                label={`-${discountPercent}%`}
+                size="small"
+                sx={{
+                  height: 17,
+                  fontSize: '0.66rem',
+                  fontWeight: 800,
+                  bgcolor: 'rgba(239, 68, 68, 0.1)',
+                  color: '#dc2626',
+                  borderRadius: 1,
+                }}
+              />
+            </Box>
+          )}
+        </Box>
+
         <IconButton
           size="small"
           onClick={onRemoveItem}
           aria-label="Remove from order"
           title="Remove from order"
-          sx={{ color: '#94a3b8', '&:hover': { color: '#ef4444' } }}
+          sx={{
+            display: { xs: 'none', sm: 'inline-flex' },
+            color: '#94a3b8',
+            '&:hover': { color: '#ef4444' },
+          }}
         >
           <CustomDeleteIcon size={16} />
         </IconButton>
-      </Box>
-
-      {/* Mobile bottom row for unit price, quantity, and line total */}
-      <Box
-        sx={{
-          display: { xs: 'flex', md: 'none' },
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 1.5,
-          pt: 0.5,
-        }}
-      >
-        {unitPriceBlock}
-        {quantityControl}
-        <Typography variant="body1" fontWeight={800} sx={{ fontVariantNumeric: 'tabular-nums' }}>
-          {formatPeso(unitPrice * quantity)}
-        </Typography>
       </Box>
     </Box>
   );

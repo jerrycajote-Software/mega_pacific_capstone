@@ -269,7 +269,39 @@ export const ThemeProvider = ({ children }) => {
     return localStorage.getItem('mega_pacific_admin_theme') || 'dark';
   });
 
-  const mode = isCustomerRoute ? 'light' : storedMode;
+  // Sales, Finance, Logistics, Admin, and Owner use Light-first Industrial ERP defaults while preserving Dark Mode toggles
+  const [salesMode, setSalesMode] = useState(() => {
+    return localStorage.getItem('mega_pacific_sales_theme') || 'light';
+  });
+  const [financeMode, setFinanceMode] = useState(() => {
+    return localStorage.getItem('mega_pacific_finance_theme') || 'light';
+  });
+  const [logisticMode, setLogisticMode] = useState(() => {
+    return localStorage.getItem('mega_pacific_logistic_theme') || 'light';
+  });
+  const [adminMode, setAdminMode] = useState(() => {
+    return localStorage.getItem('mega_pacific_admin_erp_theme') || 'light';
+  });
+  const [ownerMode, setOwnerMode] = useState(() => {
+    return localStorage.getItem('mega_pacific_owner_theme') || 'light';
+  });
+
+  const isSalesPortal = portalRole === 'sales';
+  const isFinancePortal = portalRole === 'finance';
+  const isLogisticPortal = portalRole === 'logistic';
+  const isAdminPortal = portalRole === 'admin';
+  const isOwnerPortal = portalRole === 'owner';
+  const mode = isCustomerRoute
+    ? 'light'
+    : (isSalesPortal
+        ? salesMode
+        : (isFinancePortal
+            ? financeMode
+            : (isLogisticPortal
+                ? logisticMode
+                : (isAdminPortal
+                    ? adminMode
+                    : (isOwnerPortal ? ownerMode : storedMode)))));
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', mode);
@@ -281,6 +313,51 @@ export const ThemeProvider = ({ children }) => {
   }, [portalRole]);
 
   const toggleTheme = () => {
+    if (isSalesPortal) {
+      setSalesMode((prev) => {
+        const next = prev === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('mega_pacific_sales_theme', next);
+        return next;
+      });
+      return;
+    }
+
+    if (isFinancePortal) {
+      setFinanceMode((prev) => {
+        const next = prev === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('mega_pacific_finance_theme', next);
+        return next;
+      });
+      return;
+    }
+
+    if (isLogisticPortal) {
+      setLogisticMode((prev) => {
+        const next = prev === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('mega_pacific_logistic_theme', next);
+        return next;
+      });
+      return;
+    }
+
+    if (isAdminPortal) {
+      setAdminMode((prev) => {
+        const next = prev === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('mega_pacific_admin_erp_theme', next);
+        return next;
+      });
+      return;
+    }
+
+    if (isOwnerPortal) {
+      setOwnerMode((prev) => {
+        const next = prev === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('mega_pacific_owner_theme', next);
+        return next;
+      });
+      return;
+    }
+
     setStoredMode((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
       localStorage.setItem('mega_pacific_admin_theme', next);

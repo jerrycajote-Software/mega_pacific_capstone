@@ -1,5 +1,4 @@
 
-
 export const normalizeThickness = (rawThickness) => {
   if (!rawThickness) return '0.35mm';
   const str = String(rawThickness).trim();

@@ -1,54 +1,34 @@
-import React, { useState, useRef, useMemo, useEffect } from 'react';
-import { useNavigate, useLocation, Link as RouterLink } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import {
-  Box,
-  Typography,
-  TextField,
-  Button,
   Alert,
+  Box,
+  Button,
   CircularProgress,
-  Link,
-  Stack,
-  InputAdornment,
-  IconButton,
   Dialog,
-  DialogContent,
   DialogActions,
-  Paper,
+  DialogContent,
+  Typography,
 } from '@mui/material';
+import AuthPageShell from '../../components/auth/AuthPageShell';
+import AuthTextField from '../../components/auth/AuthTextField';
+import OtpCodeInput from '../../components/auth/OtpCodeInput';
+import PasswordStrengthPanel from '../../components/auth/PasswordStrengthPanel';
 import {
-  CustomCheckCircleIcon as CheckCircleIcon,
-  CustomCancelIcon as CancelIcon,
-  CustomVisibilityIcon as Visibility,
-  CustomVisibilityOffIcon as VisibilityOff
-} from '../../components/icons';
-
+  authNoticeBoxSx,
+  authPrimaryButtonSx,
+  authSecondaryButtonSx,
+} from '../../components/auth/authStyles';
+import { CustomCheckCircleIcon } from '../../components/icons';
+import { getPasswordChecks, getStrengthDetails } from '../../hooks/useRegistrationForm';
 import { validateRealisticEmail } from '../../utils/emailValidator';
 
-const getPasswordChecks = (password) => ({
-  minLength:  password.length >= 8,
-  hasUpper:   /[A-Z]/.test(password),
-  hasLower:   /[a-z]/.test(password),
-  hasNumber:  /[0-9]/.test(password),
-  hasSpecial: /[!@#$%^&*~_]/.test(password),
-});
-
-const PasswordCheckItem = ({ passed, label }) => (
-  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-    {passed
-      ? <CheckCircleIcon sx={{ fontSize: 14, color: 'success.main' }} />
-      : <CancelIcon     sx={{ fontSize: 14, color: 'text.disabled' }} />}
-    <Typography variant="caption" sx={{ color: passed ? 'success.main' : 'text.disabled' }}>
-      {label}
-    </Typography>
-  </Box>
-);
-
+// Customer password reset page matching the unified Navy & Slate auth design
 const ResetPasswordPage = () => {
-  const navigate  = useNavigate();
-  const location  = useLocation();
-  const email     = (location.state?.email || '').trim();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const email = (location.state?.email || '').trim();
 
   useEffect(() => {
     if (!email || !validateRealisticEmail(email).isValid) {
@@ -56,68 +36,46 @@ const ResetPasswordPage = () => {
     }
   }, [email, navigate]);
 
-  const [otp, setOtp]                               = useState(['', '', '', '', '', '']);
-  const [newPassword, setNewPassword]               = useState('');
-  const [confirmPassword, setConfirmPassword]       = useState('');
-  const [showPassword, setShowPassword]             = useState(false);
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [loading, setLoading]                       = useState(false);
-  const [error, setError]                           = useState('');
-  const [successDialogOpen, setSuccessDialogOpen]   = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [error, setError] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
+  const [successDialogOpen, setSuccessDialogOpen] = useState(false);
 
-  const inputRefs = useRef([]);
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
-  const passwordChecks        = useMemo(() => getPasswordChecks(newPassword), [newPassword]);
+  const passwordChecks = useMemo(() => getPasswordChecks(newPassword), [newPassword]);
   const allPasswordChecksPassed = Object.values(passwordChecks).every(Boolean);
-  const otpComplete             = otp.every((d) => d !== '');
-  const canSubmit               = otpComplete && allPasswordChecksPassed && newPassword === confirmPassword;
+  const strengthDetails = useMemo(
+    () => getStrengthDetails(Object.values(passwordChecks).filter(Boolean).length),
+    [passwordChecks]
+  );
 
-  const handleOtpChange = (element, index) => {
-    const val = element.value.replace(/\D/g, '');
-    if (element.value !== '' && !val) return;
-    const newOtp = [...otp];
-    newOtp[index] = val.substring(val.length - 1);
-    setOtp(newOtp);
-    if (val && index < 5) inputRefs.current[index + 1].focus();
-  };
+  const otpComplete = otp.every((digit) => digit !== '');
+  const canSubmit = otpComplete && allPasswordChecksPassed && newPassword === confirmPassword;
 
-  const handleOtpKeyDown = (e, index) => {
-    if (e.key === 'Backspace') {
-      const newOtp = [...otp];
-      if (!otp[index] && index > 0) {
-        newOtp[index - 1] = '';
-        setOtp(newOtp);
-        inputRefs.current[index - 1].focus();
-      } else {
-        newOtp[index] = '';
-        setOtp(newOtp);
-      }
-    }
-  };
-
-  const handleOtpPaste = (e) => {
-    e.preventDefault();
-    let pasteData = e.clipboardData.getData('text').trim().toUpperCase();
-    if (pasteData.startsWith('RST-')) pasteData = pasteData.slice(4);
-    else if (pasteData.startsWith('RST')) pasteData = pasteData.slice(3);
-    pasteData = pasteData.replace(/\D/g, '');
-    if (pasteData.length >= 6) {
-      setOtp(pasteData.slice(0, 6).split(''));
-      inputRefs.current[5]?.focus();
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleConfirmPasswordReset = async (event) => {
+    event.preventDefault();
     setError('');
+    setStatusMessage('');
 
     const otpDigits = otp.join('');
     if (otpDigits.length < 6) {
-      setError('Please enter the full 6-digit reset code.');
+      setError('Please enter the full 6-digit verification code.');
       return;
     }
     if (!allPasswordChecksPassed) {
-      setError('Password does not meet all security requirements.');
+      setError('Your new password does not meet all the requirements below.');
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -128,263 +86,272 @@ const ResetPasswordPage = () => {
     setLoading(true);
     try {
       const API_URL = import.meta.env.VITE_API_URL || '';
-      await axios.post(`${API_URL}/api/auth/reset-password`, { 
-        email, 
-        otp: otpDigits, 
-        newPassword 
+      await axios.post(`${API_URL}/api/auth/reset-password`, {
+        email,
+        otp: otpDigits,
+        newPassword,
       });
       setSuccessDialogOpen(true);
     } catch (err) {
       console.error(err);
-      setError(err.response?.data?.error || 'Failed to reset password. Please try again.');
+      setError(err.response?.data?.error || 'Could not reset your password. Please check the code and try again.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleGoToLogin = () => {
+  const handleResendResetCode = async () => {
+    if (!email || cooldown > 0 || resending) return;
+    setError('');
+    setStatusMessage('');
+    setResending(true);
+    try {
+      const API_URL = import.meta.env.VITE_API_URL || '';
+      await axios.post(`${API_URL}/api/auth/forgot-password`, { email });
+      setStatusMessage(`A new 6-digit verification code was sent to ${email}.`);
+      setCooldown(60);
+    } catch (err) {
+      console.error(err);
+      setError(err.response?.data?.error || 'Could not send a new verification code. Please try again.');
+    } finally {
+      setResending(false);
+    }
+  };
+
+  const handleContinueToLogin = () => {
     setSuccessDialogOpen(false);
-    navigate('/login', { state: { message: 'Password updated successfully! You can now sign in with your new password.' } });
+    navigate('/login', {
+      state: {
+        email,
+        message: 'Password updated successfully! You can now sign in with your new password.',
+      },
+    });
+  };
+
+  const handleUseAnotherEmail = () => {
+    navigate('/forgot-password');
   };
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        bgcolor: 'background.default',
-        px: { xs: 2.5, sm: 4 },
-        py: { xs: 4, sm: 6 },
-      }}
+    <AuthPageShell
+      promptText="Remembered your password?"
+      actionLabel="Back to Sign In"
+      actionTo="/login"
+      sheetMaxWidth={500}
     >
-      <Box sx={{ width: '100%', maxWidth: 460 }}>
-        <Box sx={{ textAlign: 'center', mb: 3.5 }}>
-          <Box
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <Typography
+            component="h1"
             sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontFamily: 'Arial, sans-serif',
-              fontWeight: 900,
-              fontSize: { xs: 28, sm: 32 },
-              letterSpacing: '0.05em',
-              lineHeight: 1,
-              mb: 0.5,
+              fontFamily: '"Montserrat", sans-serif',
+              fontWeight: 800,
+              fontSize: { xs: '1.5rem', sm: '26px' },
+              lineHeight: '34px',
+              letterSpacing: '-0.6px',
+              color: '#0f172a',
             }}
           >
-            <Typography component="span" sx={{ color: '#1e3a8a', fontSize: 'inherit', fontWeight: 'inherit' }}>MEGA</Typography>
-            <Typography component="span" sx={{ color: (theme) => theme.palette.mode === 'dark' ? '#f8fafc' : '#0f172a', fontSize: 'inherit', fontWeight: 'inherit' }}>PACIFIC</Typography>
-          </Box>
+            Create a new password
+          </Typography>
           <Typography
             sx={{
-              color: '#64748b',
-              fontSize: '10px',
-              fontWeight: 800,
-              letterSpacing: '0.2em',
-              fontFamily: 'Arial, sans-serif',
+              fontFamily: '"Inter", sans-serif',
+              fontSize: '14px',
+              lineHeight: '21px',
+              color: '#475569',
             }}
           >
-            METAL AND STEEL CORP
+            Enter the 6-digit verification code sent to{' '}
+            <Box component="span" sx={{ fontWeight: 700, color: '#0f172a' }}>
+              {email}
+            </Box>{' '}
+            and choose your new password.
           </Typography>
         </Box>
 
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 3, sm: 4.5 },
-            borderRadius: 3,
-            border: '1px solid',
-            borderColor: 'divider',
-            bgcolor: 'background.paper',
-            boxShadow: (theme) =>
-              theme.palette.mode === 'dark'
-                ? '0 12px 36px rgba(0,0,0,0.45)'
-                : '0 12px 36px rgba(15,23,42,0.06)',
-          }}
+        {statusMessage && (
+          <Alert severity="success" sx={{ borderRadius: '8px' }}>
+            {statusMessage}
+          </Alert>
+        )}
+        {error && (
+          <Alert severity="error" sx={{ borderRadius: '8px' }}>
+            {error}
+          </Alert>
+        )}
+
+        <Box
+          component="form"
+          onSubmit={handleConfirmPasswordReset}
+          noValidate
+          sx={{ display: 'flex', flexDirection: 'column', gap: '18px' }}
         >
+          <OtpCodeInput
+            idPrefix="reset-password-otp"
+            label="6-Digit Reset Code"
+            value={otp}
+            onChange={(nextOtp) => {
+              setOtp(nextOtp);
+              if (error) setError('');
+            }}
+            stripPrefix="RST"
+            helperText="Paste the code from your email (ex. 123456 or RST-123456) into the first box."
+          />
 
-          <Typography variant="h5" component="h1" fontWeight={700} color="text.primary" gutterBottom>
-            Reset password
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 3.5, lineHeight: 1.7 }}>
-            Enter the 6-digit reset code sent to <strong>{email}</strong>, then set your new password.
-          </Typography>
+          <AuthTextField
+            id="reset-new-password"
+            label="New Password"
+            type={showPassword ? 'text' : 'password'}
+            required
+            value={newPassword}
+            onChange={(event) => {
+              setNewPassword(event.target.value);
+              if (error) setError('');
+            }}
+            isTextVisible={showPassword}
+            onToggleVisibility={() => setShowPassword((prev) => !prev)}
+            placeholder="Create a strong password"
+            slotProps={{ htmlInput: { autoComplete: 'new-password' } }}
+            sx={{ '& input::-ms-reveal, & input::-ms-clear': { display: 'none' } }}
+          />
 
-          {error && (
-            <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
-              {error}
-            </Alert>
-          )}
+          <PasswordStrengthPanel
+            passwordChecks={passwordChecks}
+            strengthDetails={strengthDetails}
+            password={newPassword}
+            confirmPassword={confirmPassword}
+          />
 
-          <Box component="form" onSubmit={handleSubmit} noValidate>
-            <Typography variant="body2" fontWeight={600} color="text.secondary" sx={{ mb: 1.5 }}>
-              Reset Code
-            </Typography>
-            <Stack direction="row" spacing={{ xs: 1, sm: 1.5 }} alignItems="center" justifyContent="center" sx={{ mb: 3 }} onPaste={handleOtpPaste}>
-              {otp.map((data, index) => (
-                <Box
-                  key={index}
-                  component="input"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  autoComplete="one-time-code"
-                  maxLength="1"
-                  ref={(el) => (inputRefs.current[index] = el)}
-                  value={data}
-                  onChange={(e) => handleOtpChange(e.target, index)}
-                  onKeyDown={(e) => handleOtpKeyDown(e, index)}
-                  sx={{
-                    width: { xs: 44, sm: 52 },
-                    height: { xs: 48, sm: 56 },
-                    borderRadius: 2,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    bgcolor: 'background.paper',
-                    textAlign: 'center',
-                    fontSize: '1.5rem',
-                    fontWeight: 'bold',
-                    color: 'text.primary',
-                    outline: 'none',
-                    transition: 'all 0.2s',
-                    '&:focus': {
-                      borderColor: 'primary.main',
-                      boxShadow: '0 0 0 2px rgba(79,119,45,0.2)',
-                    },
-                  }}
-                />
-              ))}
-            </Stack>
+          <AuthTextField
+            id="reset-confirm-password"
+            label="Confirm New Password"
+            type={showConfirmPassword ? 'text' : 'password'}
+            required
+            value={confirmPassword}
+            onChange={(event) => {
+              setConfirmPassword(event.target.value);
+              if (error) setError('');
+            }}
+            isTextVisible={showConfirmPassword}
+            onToggleVisibility={() => setShowConfirmPassword((prev) => !prev)}
+            error={
+              confirmPassword && newPassword !== confirmPassword
+                ? 'Passwords do not match.'
+                : ''
+            }
+            placeholder="Re-enter your new password"
+            slotProps={{ htmlInput: { autoComplete: 'new-password' } }}
+            sx={{ '& input::-ms-reveal, & input::-ms-clear': { display: 'none' } }}
+          />
 
-            <TextField
-              fullWidth
-              label="New Password"
-              type={showPassword ? 'text' : 'password'}
-              required
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              sx={{ 
-                mb: newPassword.length > 0 ? 1 : 2,
-                '& input::-ms-reveal, & input::-ms-clear': { display: 'none' } 
-              }}
-              slotProps={{
-                input: {
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton onClick={() => setShowPassword(!showPassword)} onMouseDown={(e) => e.preventDefault()} edge="end" size="small">
-                        {showPassword ? <Visibility fontSize="small" /> : <VisibilityOff fontSize="small" />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }
-              }}
-            />
-            {newPassword.length > 0 && (
-              <Box sx={{ mb: 2, pl: 0.5, display: 'flex', flexDirection: 'column', gap: 0.4 }}>
-                <PasswordCheckItem passed={passwordChecks.minLength}  label="At least 8 characters" />
-                <PasswordCheckItem passed={passwordChecks.hasUpper}   label="One uppercase letter (A–Z)" />
-                <PasswordCheckItem passed={passwordChecks.hasLower}   label="One lowercase letter (a–z)" />
-                <PasswordCheckItem passed={passwordChecks.hasNumber}  label="One number (0–9)" />
-                <PasswordCheckItem passed={passwordChecks.hasSpecial} label="One special character (!@#$%^&*~_)" />
-              </Box>
-            )}
+          <Button type="submit" fullWidth disabled={loading || !canSubmit} sx={authPrimaryButtonSx}>
+            {loading ? <CircularProgress size={22} color="inherit" /> : 'Save New Password'}
+          </Button>
 
-            <TextField
-              fullWidth
-              label="Confirm New Password"
-              type={showConfirmPassword ? 'text' : 'password'}
-              required
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              sx={{ 
-                mb: 3,
-                '& input::-ms-reveal, & input::-ms-clear': { display: 'none' } 
-              }}
-              error={!!confirmPassword && newPassword !== confirmPassword}
-              helperText={confirmPassword && newPassword !== confirmPassword ? 'Passwords do not match.' : ''}
-              slotProps={{
-                input: {
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton onClick={() => setShowConfirmPassword(!showConfirmPassword)} onMouseDown={(e) => e.preventDefault()} edge="end" size="small">
-                        {showConfirmPassword ? <Visibility fontSize="small" /> : <VisibilityOff fontSize="small" />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }
-              }}
-            />
-
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+              gap: '10px',
+              alignItems: 'stretch',
+            }}
+          >
             <Button
-              type="submit"
+              type="button"
               fullWidth
-              variant="contained"
-              color="primary"
-              size="large"
-              disabled={loading || !canSubmit}
-              sx={{ py: 1.6, borderRadius: 2, fontSize: '1rem', fontWeight: 700, mb: 2 }}
+              disabled={cooldown > 0 || resending}
+              onClick={handleResendResetCode}
+              sx={authSecondaryButtonSx}
             >
-              {loading ? <CircularProgress size={24} color="inherit" /> : 'Reset Password'}
+              {resending ? (
+                <CircularProgress size={18} color="inherit" />
+              ) : cooldown > 0 ? (
+                `Resend in ${cooldown}s`
+              ) : (
+                'Resend Reset Code'
+              )}
+            </Button>
+            <Button
+              type="button"
+              fullWidth
+              onClick={handleUseAnotherEmail}
+              sx={authSecondaryButtonSx}
+            >
+              Change Email Address
             </Button>
           </Box>
+        </Box>
 
-          <Box textAlign="center" sx={{ mt: 1 }}>
-            <Typography variant="body2" color="text.secondary">
-              Remembered your password?{' '}
-              <Link component={RouterLink} to="/login" color="primary" fontWeight={700} underline="hover">
-                Back to Sign In
-              </Link>
-            </Typography>
-          </Box>
-        </Paper>
+        <Box sx={authNoticeBoxSx}>
+          Your new password takes effect right away and protects your saved 3D roof designs and order records.
+        </Box>
       </Box>
 
       <Dialog
         open={successDialogOpen}
+        onClose={(_event, reason) => {
+          if (reason !== 'backdropClick') handleContinueToLogin();
+        }}
         maxWidth="xs"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3, p: 1 } }}
+        PaperProps={{
+          sx: {
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 20px 44px rgba(15, 23, 42, 0.14)',
+            p: { xs: 1, sm: 1.5 },
+            mx: 2,
+          },
+        }}
       >
         <DialogContent sx={{ textAlign: 'center', pt: 4, pb: 2 }}>
           <Box
             sx={{
-              width: 72,
-              height: 72,
+              width: 68,
+              height: 68,
               borderRadius: '50%',
-              background: 'linear-gradient(135deg, #4f772d 0%, #3d5c22 100%)',
+              bgcolor: '#eff6ff',
+              border: '1px solid #bfdbfe',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               mx: 'auto',
-              mb: 3,
-              boxShadow: '0 8px 24px rgba(79,119,45,0.3)',
+              mb: 2.5,
             }}
           >
-            <i className="fi fi-sr-check-circle" style={{ color: '#ffffff', fontSize: '36px' }}></i>
+            <CustomCheckCircleIcon sx={{ fontSize: 34, color: '#1e3a8a' }} />
           </Box>
-          <Typography variant="h5" fontWeight={700} gutterBottom>
-            Password Updated Successfully
+          <Typography
+            component="h2"
+            sx={{
+              fontFamily: '"Montserrat", sans-serif',
+              fontWeight: 800,
+              fontSize: '1.25rem',
+              color: '#0f172a',
+              mb: 1,
+            }}
+          >
+            Password Updated
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-            Your password has been changed successfully. You can now log in using your new password.
+          <Typography
+            sx={{
+              fontFamily: '"Inter", sans-serif',
+              fontSize: '14px',
+              lineHeight: 1.65,
+              color: '#475569',
+            }}
+          >
+            Your password has been updated. You can now sign in with your new password.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ flexDirection: 'column', px: 3, pb: 3, gap: 1 }}>
-          <Button
-            fullWidth
-            variant="contained"
-            color="primary"
-            size="large"
-            onClick={handleGoToLogin}
-            sx={{ borderRadius: 2, fontWeight: 700, py: 1.3 }}
-          >
-            Go to Login
+        <DialogActions sx={{ px: 3, pb: 3 }}>
+          <Button fullWidth onClick={handleContinueToLogin} sx={authPrimaryButtonSx}>
+            Continue to Sign In
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </AuthPageShell>
   );
 };
 

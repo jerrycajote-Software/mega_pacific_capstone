@@ -89,12 +89,11 @@ const DeletionRequestReviewModal = ({
         position: 'fixed',
         inset: 0,
         zIndex: 1200,
-        background: 'rgba(0,0,0,0.78)',
-        backdropFilter: 'blur(4px)',
+        background: 'rgba(15, 23, 42, 0.5)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '1.25rem'
+        padding: '1.25rem',
       }}
     >
       <div
@@ -102,15 +101,15 @@ const DeletionRequestReviewModal = ({
         aria-modal="true"
         aria-labelledby="deletion-review-modal-title"
         style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 18,
+          background: 'var(--erp-surface)',
+          border: '1px solid var(--erp-border)',
+          borderRadius: 8,
           width: '100%',
           maxWidth: 620,
           maxHeight: '90vh',
           overflowY: 'auto',
-          boxShadow: '0 24px 60px rgba(0,0,0,0.55)',
-          position: 'relative'
+          boxShadow: '0 20px 50px rgba(15, 23, 42, 0.25)',
+          position: 'relative',
         }}
       >
         <div
@@ -118,15 +117,15 @@ const DeletionRequestReviewModal = ({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-start',
-            padding: '1.4rem 1.6rem',
-            borderBottom: '1px solid var(--border-light)'
+            padding: '16px 20px',
+            borderBottom: '1px solid var(--erp-border)',
           }}
         >
           <div>
-            <h3 id="deletion-review-modal-title" style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <h3 id="deletion-review-modal-title" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--erp-text)' }}>
               Review Account Deletion Request
             </h3>
-            <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            <p style={{ margin: '4px 0 0', fontSize: 12.5, color: 'var(--erp-text-muted)' }}>
               Verify that the customer has no ongoing orders or unreturned refunds before approving deletion.
             </p>
           </div>
@@ -136,16 +135,16 @@ const DeletionRequestReviewModal = ({
             disabled={Boolean(processingAction)}
             onClick={onCloseModal}
             style={{
-              background: 'transparent',
-              border: '1px solid var(--border-light)',
-              color: 'var(--text-muted)',
-              width: 34,
-              height: 34,
-              borderRadius: 10,
+              background: 'var(--erp-surface)',
+              border: '1px solid var(--erp-border)',
+              color: 'var(--erp-text-muted)',
+              width: 32,
+              height: 32,
+              borderRadius: 6,
               cursor: processingAction ? 'not-allowed' : 'pointer',
               fontWeight: 700,
-              fontSize: '0.95rem',
-              flexShrink: 0
+              fontSize: 14,
+              flexShrink: 0,
             }}
           >
             ✕
@@ -310,27 +309,23 @@ const DeletionRequestReviewModal = ({
         {isPending && (
           <div
             style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
               gap: 10,
-              flexWrap: 'wrap',
-              padding: '1.1rem 1.6rem',
-              borderTop: '1px solid var(--border-light)'
+              padding: '14px 20px',
+              borderTop: '1px solid var(--erp-border)',
             }}
           >
             <button
               type="button"
               disabled={Boolean(processingAction)}
               onClick={handleClickRejectRequest}
+              className="erp-btn-secondary"
               style={{
-                padding: '0.65rem 1.25rem',
-                borderRadius: 10,
-                border: '1px solid rgba(245,158,11,0.45)',
-                background: 'rgba(245,158,11,0.1)',
-                color: '#d97706',
-                fontSize: '0.83rem',
-                fontWeight: 700,
-                cursor: processingAction ? 'not-allowed' : 'pointer'
+                minHeight: 40,
+                width: '100%',
+                color: 'var(--erp-warning)',
+                borderColor: 'rgba(180, 83, 9, 0.35)',
               }}
             >
               {processingAction === 'reject' ? 'Rejecting...' : 'Reject Deletion Request'}
@@ -341,15 +336,15 @@ const DeletionRequestReviewModal = ({
               disabled={!canApprove}
               onClick={handleClickApproveRequest}
               style={{
-                padding: '0.65rem 1.35rem',
-                borderRadius: 10,
+                minHeight: 40,
+                width: '100%',
+                borderRadius: 6,
                 border: 'none',
-                background: canApprove ? '#dc2626' : 'rgba(148,163,184,0.35)',
-                color: '#ffffff',
-                fontSize: '0.83rem',
-                fontWeight: 700,
+                background: canApprove ? '#dc2626' : 'var(--erp-surface-muted)',
+                color: canApprove ? '#ffffff' : 'var(--erp-text-muted)',
+                fontSize: 13,
+                fontWeight: 600,
                 cursor: canApprove ? 'pointer' : 'not-allowed',
-                opacity: canApprove ? 1 : 0.65
               }}
             >
               {processingAction === 'approve' ? 'Approving...' : 'Approve Account Deletion'}

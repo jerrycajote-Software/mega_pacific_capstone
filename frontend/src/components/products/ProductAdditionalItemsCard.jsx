@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Button, IconButton, Paper, Stack, Typography } from '@mui/material';
 
-// Card placed under the product gallery allowing customers to bundle other roofing profiles
+// Card under the product gallery allowing customers to combine multiple roofing profiles into one order
 const ProductAdditionalItemsCard = ({
   additionalItems = [],
   totalCalculatedPrice = 0,
@@ -17,10 +17,11 @@ const ProductAdditionalItemsCard = ({
       elevation={0}
       sx={{
         p: 2.25,
-        borderRadius: 3,
+        borderRadius: '12px',
         border: '1px solid',
-        borderColor: additionalItems.length > 0 ? 'primary.light' : 'divider',
-        bgcolor: 'background.paper',
+        borderColor: additionalItems.length > 0 ? '#1e3a8a' : '#e2e8f0',
+        bgcolor: '#ffffff',
+        boxShadow: 'none',
       }}
     >
       <Box
@@ -33,33 +34,47 @@ const ProductAdditionalItemsCard = ({
         }}
       >
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography variant="subtitle2" fontWeight={800} color="text.primary">
-            Need another profile in this order?
+          <Typography
+            sx={{
+              fontFamily: '"Montserrat", sans-serif',
+              fontWeight: 700,
+              fontSize: '14px',
+              color: '#0f172a',
+            }}
+          >
+            Need another item in this order?
           </Typography>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
-            Combine multiple roofing profiles or cut lengths into one order.
+          <Typography
+            sx={{
+              fontFamily: '"Inter", sans-serif',
+              fontSize: '12.5px',
+              color: '#64748b',
+              display: 'block',
+              mt: 0.25,
+            }}
+          >
+            Combine multiple roofing profiles, gutters, or cut lengths into one order.
           </Typography>
         </Box>
 
         <Button
           type="button"
-          variant="outlined"
-          color="primary"
-          size="small"
           onClick={onOpenAddProductModal}
           sx={{
-            borderRadius: 2,
-            fontWeight: 800,
-            fontSize: '0.78rem',
+            borderRadius: '8px',
+            fontFamily: '"Montserrat", sans-serif',
+            fontWeight: 700,
+            fontSize: '12.5px',
             textTransform: 'none',
             px: 2,
-            py: 0.75,
-            borderStyle: 'dashed',
-            borderWidth: '1.5px',
-            bgcolor: 'rgba(30, 58, 138, 0.04)',
+            py: 0.9,
+            border: '1px solid #1e3a8a',
+            bgcolor: '#eff6ff',
+            color: '#1e3a8a',
+            boxShadow: 'none',
             '&:hover': {
-              borderStyle: 'solid',
-              bgcolor: 'rgba(30, 58, 138, 0.1)',
+              bgcolor: '#dbeafe',
+              boxShadow: 'none',
             },
           }}
         >
@@ -68,29 +83,37 @@ const ProductAdditionalItemsCard = ({
       </Box>
 
       {additionalItems.length > 0 && (
-        <Box sx={{ mt: 2, pt: 1.75, borderTop: '1px solid', borderColor: 'divider' }}>
+        <Box sx={{ mt: 2, pt: 1.75, borderTop: '1px solid #e2e8f0' }}>
           <Typography
-            variant="caption"
-            fontWeight={700}
-            color="text.secondary"
-            sx={{ textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 1.25 }}
+            sx={{
+              fontFamily: '"Inter", sans-serif',
+              fontWeight: 700,
+              fontSize: '11.5px',
+              color: '#64748b',
+              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+              display: 'block',
+              mb: 1.25,
+            }}
           >
-            Additional Products ({additionalItems.length})
+            Additional Items ({additionalItems.length})
           </Typography>
 
           <Stack spacing={1.25}>
             {additionalItems.map((item, idx) => (
               <Paper
                 key={item.orderItemId || idx}
-                variant="outlined"
+                elevation={0}
                 sx={{
                   p: 1.25,
-                  borderRadius: 2.5,
+                  borderRadius: '8px',
+                  border: '1px solid #e2e8f0',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 1.25,
-                  bgcolor: 'grey.50',
+                  bgcolor: '#f8fafc',
+                  boxShadow: 'none',
                 }}
               >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
@@ -98,7 +121,7 @@ const ProductAdditionalItemsCard = ({
                     sx={{
                       width: 40,
                       height: 40,
-                      borderRadius: 1.5,
+                      borderRadius: '6px',
                       bgcolor: '#ffffff',
                       border: '1px solid #e2e8f0',
                       overflow: 'hidden',
@@ -116,33 +139,59 @@ const ProductAdditionalItemsCard = ({
                         sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
                     ) : (
-                      <i className="fi fi-rr-box" style={{ fontSize: 16, color: '#94a3b8' }} />
+                      <i className="fi fi-rr-box" style={{ fontSize: 16, color: '#64748b' }} />
                     )}
                   </Box>
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="body2" fontWeight={800} color="text.primary" noWrap>
+                    <Typography
+                      noWrap
+                      sx={{
+                        fontFamily: '"Montserrat", sans-serif',
+                        fontWeight: 700,
+                        fontSize: '13px',
+                        color: '#0f172a',
+                      }}
+                    >
                       {item.product?.name || item.name}
                     </Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                      {item.thickness} • {item.color || 'Standard'}
-                      {item.customLength ? ` • ${item.customLength}m` : ''} • Qty: {item.quantity}
+                    <Typography
+                      sx={{
+                        fontFamily: '"Inter", sans-serif',
+                        fontSize: '12px',
+                        color: '#64748b',
+                        display: 'block',
+                      }}
+                    >
+                      {item.thickness} · {item.color || 'Standard'}
+                      {item.customLength ? ` · ${item.customLength}m` : ''} · Qty: {item.quantity}
                     </Typography>
                   </Box>
                 </Box>
 
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
-                  <Typography variant="body2" fontWeight={800} sx={{ color: '#16a34a', fontVariantNumeric: 'tabular-nums' }}>
+                  <Typography
+                    sx={{
+                      fontFamily: '"Montserrat", sans-serif',
+                      fontWeight: 800,
+                      fontSize: '13.5px',
+                      color: '#0f172a',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
                     ₱{item.total?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Typography>
                   <IconButton
                     size="small"
                     onClick={() => onRemoveAdditionalProduct(idx)}
+                    aria-label={`Remove ${item.product?.name || 'item'}`}
                     sx={{
-                      color: 'error.main',
-                      bgcolor: 'rgba(239, 68, 68, 0.08)',
-                      '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.16)' },
+                      color: '#b91c1c',
+                      bgcolor: '#fef2f2',
+                      border: '1px solid #fecaca',
+                      borderRadius: '6px',
+                      '&:hover': { bgcolor: '#fee2e2' },
                     }}
-                    title="Remove product"
+                    title="Remove item"
                   >
                     <i className="fi fi-rr-trash" style={{ fontSize: 12 }} />
                   </IconButton>
@@ -158,14 +207,21 @@ const ProductAdditionalItemsCard = ({
               alignItems: 'center',
               mt: 1.75,
               pt: 1.25,
-              borderTop: '1px dashed',
-              borderColor: 'divider',
+              borderTop: '1px solid #e2e8f0',
             }}
           >
-            <Typography variant="caption" fontWeight={700} color="text.secondary">
-              Combined Total ({1 + additionalItems.length} products)
+            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 600, fontSize: '12.5px', color: '#475569' }}>
+              Combined Total ({1 + additionalItems.length} items)
             </Typography>
-            <Typography variant="subtitle2" fontWeight={900} sx={{ color: '#16a34a', fontVariantNumeric: 'tabular-nums' }}>
+            <Typography
+              sx={{
+                fontFamily: '"Montserrat", sans-serif',
+                fontWeight: 800,
+                fontSize: '15px',
+                color: '#0f172a',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
               ₱{combinedTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </Typography>
           </Box>

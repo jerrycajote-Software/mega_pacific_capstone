@@ -7,7 +7,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Chip,
   TextField,
   InputAdornment,
   Typography
@@ -40,7 +39,7 @@ const FinanceOrderSettlementTable = ({ orders = [] }) => {
         collectedAmount: acc.collectedAmount + (Number(ord.collectedAmount) || 0),
         gatewayFee: acc.gatewayFee + (Number(ord.gatewayFee) || 0),
         netReceivedAmount: acc.netReceivedAmount + (Number(ord.netReceivedAmount) || 0),
-        pendingBalance: acc.pendingBalance + (Number(ord.pendingBalance) || 0)
+        pendingBalance: acc.pendingBalance + (Number(ord.pendingBalance) || 0),
       }),
       {
         productSubtotal: 0,
@@ -49,14 +48,24 @@ const FinanceOrderSettlementTable = ({ orders = [] }) => {
         collectedAmount: 0,
         gatewayFee: 0,
         netReceivedAmount: 0,
-        pendingBalance: 0
+        pendingBalance: 0,
       }
     );
   }, [filteredOrders]);
 
   return (
     <Box>
-      <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
+      <Box
+        sx={{
+          p: '14px 18px',
+          borderBottom: '1px solid var(--erp-border)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 1.5,
+        }}
+      >
         <TextField
           size="small"
           placeholder="Search order ID, customer, or payment mode..."
@@ -65,22 +74,37 @@ const FinanceOrderSettlementTable = ({ orders = [] }) => {
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
+                <SearchIcon sx={{ fontSize: 16, color: 'var(--erp-text-muted)' }} />
               </InputAdornment>
             ),
-            sx: { borderRadius: 2, minWidth: { xs: 240, sm: 320 } }
+            sx: { borderRadius: '6px', minWidth: { xs: 240, sm: 300 }, bgcolor: 'var(--erp-surface)' },
           }}
         />
-        <Typography variant="caption" color="text.secondary" fontWeight={600}>
-          Showing {filteredOrders.length} {filteredOrders.length === 1 ? 'order' : 'orders'} • Collected Total:{' '}
-          <strong style={{ color: '#059669' }}>{formatPesoCurrency(totals.collectedAmount)}</strong>
+        <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>
+          Showing {filteredOrders.length} {filteredOrders.length === 1 ? 'order' : 'orders'} · Collected Total:{' '}
+          <strong className="erp-tabular" style={{ color: 'var(--erp-success)' }}>
+            {formatPesoCurrency(totals.collectedAmount)}
+          </strong>
         </Typography>
       </Box>
 
       <TableContainer>
         <Table size="small">
-          <TableHead sx={{ bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#141d2e' : '#f8fafc') }}>
-            <TableRow sx={{ '& th': { borderBottom: '1px solid', borderColor: 'divider', color: 'text.secondary', fontWeight: 700, fontSize: '0.73rem', whiteSpace: 'nowrap', py: 1.4 } }}>
+          <TableHead sx={{ bgcolor: 'var(--erp-surface-muted)' }}>
+            <TableRow
+              sx={{
+                '& th': {
+                  borderBottom: '1px solid var(--erp-border)',
+                  color: 'var(--erp-text-muted)',
+                  fontWeight: 600,
+                  fontSize: 11,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  whiteSpace: 'nowrap',
+                  py: 1.4,
+                },
+              }}
+            >
               <TableCell>Order ID</TableCell>
               <TableCell>Date</TableCell>
               <TableCell>Customer</TableCell>
@@ -93,37 +117,50 @@ const FinanceOrderSettlementTable = ({ orders = [] }) => {
               <TableCell align="right">Pending 50%</TableCell>
             </TableRow>
           </TableHead>
-          <TableBody>
+          <TableBody sx={{ '& td': { borderBottom: '1px solid var(--erp-border)', color: 'var(--erp-text)' } }}>
             {filteredOrders.map((ord) => (
               <TableRow key={ord.id} hover>
-                <TableCell sx={{ fontWeight: 700, color: 'primary.main', fontSize: '0.82rem', whiteSpace: 'nowrap', fontFamily: 'monospace' }}>
+                <TableCell className="erp-mono" sx={{ fontWeight: 700, color: 'var(--erp-accent-text)', fontSize: 12.5, whiteSpace: 'nowrap' }}>
                   {ord.id}
                 </TableCell>
-                <TableCell sx={{ fontSize: '0.79rem', color: 'text.secondary', whiteSpace: 'nowrap' }}>
+                <TableCell className="erp-tabular" sx={{ fontSize: 12.5, color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>
                   {ord.date}
                 </TableCell>
-                <TableCell sx={{ fontSize: '0.82rem', fontWeight: 600 }}>
+                <TableCell sx={{ fontSize: 13, fontWeight: 600 }}>
                   {ord.customer}
                 </TableCell>
-                <TableCell sx={{ fontSize: '0.76rem' }}>
-                  <Chip label={ord.paymentChannel || ord.paymentMode} size="small" variant="outlined" sx={{ fontSize: '0.68rem', fontWeight: 600 }} />
+                <TableCell sx={{ fontSize: 12 }}>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      padding: '2px 7px',
+                      borderRadius: 4,
+                      background: 'var(--erp-surface-muted)',
+                      border: '1px solid var(--erp-border)',
+                      color: 'var(--erp-text-secondary)',
+                      fontSize: 11,
+                      fontWeight: 600,
+                    }}
+                  >
+                    {ord.paymentChannel || ord.paymentMode}
+                  </span>
                 </TableCell>
-                <TableCell align="right" sx={{ fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                <TableCell align="right" className="erp-tabular" sx={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>
                   {formatPesoCurrency(ord.productSubtotal)}
                 </TableCell>
-                <TableCell align="right" sx={{ fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                <TableCell align="right" className="erp-tabular" sx={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>
                   {formatPesoCurrency(ord.deliveryFee)}
                 </TableCell>
-                <TableCell align="right" sx={{ fontWeight: 800, fontSize: '0.82rem', color: 'success.main', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                <TableCell align="right" className="erp-tabular" sx={{ fontWeight: 700, fontSize: 12.5, color: 'var(--erp-success)', whiteSpace: 'nowrap' }}>
                   {formatPesoCurrency(ord.collectedAmount)}
                 </TableCell>
-                <TableCell align="right" sx={{ fontWeight: 700, fontSize: '0.8rem', color: ord.gatewayFee > 0 ? 'warning.main' : 'text.secondary', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                <TableCell align="right" className="erp-tabular" sx={{ fontWeight: 600, fontSize: 12.5, color: ord.gatewayFee > 0 ? 'var(--erp-warning)' : 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>
                   {formatPesoCurrency(ord.gatewayFee)}
                 </TableCell>
-                <TableCell align="right" sx={{ fontWeight: 800, fontSize: '0.82rem', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                <TableCell align="right" className="erp-tabular" sx={{ fontWeight: 700, fontSize: 12.5, whiteSpace: 'nowrap' }}>
                   {formatPesoCurrency(ord.netReceivedAmount)}
                 </TableCell>
-                <TableCell align="right" sx={{ fontWeight: 600, fontSize: '0.8rem', color: ord.pendingBalance > 0 ? 'warning.main' : 'text.secondary', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                <TableCell align="right" className="erp-tabular" sx={{ fontWeight: 600, fontSize: 12.5, color: ord.pendingBalance > 0 ? 'var(--erp-warning)' : 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>
                   {formatPesoCurrency(ord.pendingBalance)}
                 </TableCell>
               </TableRow>
@@ -131,21 +168,21 @@ const FinanceOrderSettlementTable = ({ orders = [] }) => {
 
             {filteredOrders.length === 0 && (
               <TableRow>
-                <TableCell colSpan={10} align="center" sx={{ py: 5, color: 'text.secondary' }}>
+                <TableCell colSpan={10} align="center" sx={{ py: 5, color: 'var(--erp-text-muted)' }}>
                   No settled orders recorded for this period.
                 </TableCell>
               </TableRow>
             )}
 
             {filteredOrders.length > 0 && (
-              <TableRow sx={{ bgcolor: 'rgba(16, 185, 129, 0.06)', '& td': { fontWeight: 800, borderTop: '2px solid', borderColor: 'divider', py: 1.5, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' } }}>
+              <TableRow sx={{ bgcolor: 'var(--erp-surface-muted)', '& td': { fontWeight: 700, borderTop: '2px solid var(--erp-border)', py: 1.5, whiteSpace: 'nowrap' } }}>
                 <TableCell colSpan={4}>Total ({filteredOrders.length} {filteredOrders.length === 1 ? 'Order' : 'Orders'})</TableCell>
-                <TableCell align="right">{formatPesoCurrency(totals.productSubtotal)}</TableCell>
-                <TableCell align="right">{formatPesoCurrency(totals.deliveryFee)}</TableCell>
-                <TableCell align="right" sx={{ color: 'success.main' }}>{formatPesoCurrency(totals.collectedAmount)}</TableCell>
-                <TableCell align="right" sx={{ color: 'warning.main' }}>{formatPesoCurrency(totals.gatewayFee)}</TableCell>
-                <TableCell align="right">{formatPesoCurrency(totals.netReceivedAmount)}</TableCell>
-                <TableCell align="right" sx={{ color: 'warning.main' }}>{formatPesoCurrency(totals.pendingBalance)}</TableCell>
+                <TableCell align="right" className="erp-tabular">{formatPesoCurrency(totals.productSubtotal)}</TableCell>
+                <TableCell align="right" className="erp-tabular">{formatPesoCurrency(totals.deliveryFee)}</TableCell>
+                <TableCell align="right" className="erp-tabular" sx={{ color: 'var(--erp-success)' }}>{formatPesoCurrency(totals.collectedAmount)}</TableCell>
+                <TableCell align="right" className="erp-tabular" sx={{ color: 'var(--erp-warning)' }}>{formatPesoCurrency(totals.gatewayFee)}</TableCell>
+                <TableCell align="right" className="erp-tabular">{formatPesoCurrency(totals.netReceivedAmount)}</TableCell>
+                <TableCell align="right" className="erp-tabular" sx={{ color: 'var(--erp-warning)' }}>{formatPesoCurrency(totals.pendingBalance)}</TableCell>
               </TableRow>
             )}
           </TableBody>

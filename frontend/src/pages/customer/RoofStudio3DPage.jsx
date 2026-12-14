@@ -5,9 +5,14 @@ import { io } from 'socket.io-client';
 import { useGLTF } from '@react-three/drei';
 import { Box, Typography, Button, Paper, CircularProgress, Alert, Stack } from '@mui/material';
 import * as THREE from 'three';
-import StudioHouseRoofSelectorBar from '../../components/studio/StudioHouseRoofSelectorBar';
+import StudioTopBar from '../../components/studio/StudioTopBar';
 import StudioViewportCanvas from '../../components/studio/StudioViewportCanvas';
-import StudioCustomizerFooter from '../../components/studio/StudioCustomizerFooter';
+import StudioInspectorSidebar from '../../components/studio/StudioInspectorSidebar';
+import {
+  getStudioThemeTokens,
+  readStoredStudioTheme,
+  saveStoredStudioTheme,
+} from '../../components/studio/studioThemeTokens';
 import {
   STUDIO_HOUSE_ARCHITECTURES,
   getAvailableStudioRoofs,
@@ -36,16 +41,7 @@ const checkWebGLSupport = () => {
   }
 };
 
-const FULLSCREEN_SHELL_SX = {
-  position: 'fixed',
-  inset: 0,
-  zIndex: 1300,
-  display: 'flex',
-  flexDirection: 'column',
-  overflow: 'hidden',
-  bgcolor: '#0b1120',
-};
-
+// Interactive 3D Roof Customizer using Option A (Right Tabbed Configurator Sidebar + Light/Dark Studio toggle)
 const RoofStudio3DPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -54,7 +50,6 @@ const RoofStudio3DPage = () => {
   const orbitControlsRef = useRef(null);
   const lastFramedHouseRef = useRef('');
 
-  // Read incoming house, roof, and order selections once on mount for seamless return restoration
   const initialSelectionRef = useRef(null);
   if (initialSelectionRef.current === null) {
     initialSelectionRef.current = readStudioInitialSelection({
@@ -63,6 +58,12 @@ const RoofStudio3DPage = () => {
     });
   }
   const initialSelection = initialSelectionRef.current;
+
+  const [studioThemeMode, setStudioThemeMode] = useState(readStoredStudioTheme);
+  const studioTheme = useMemo(
+    () => getStudioThemeTokens(studioThemeMode === 'light'),
+    [studioThemeMode]
+  );
 
   const [products, setProducts] = useState([]);
   const [coilInventory, setCoilInventory] = useState([]);
@@ -83,13 +84,14 @@ const RoofStudio3DPage = () => {
   const [currentQty, setCurrentQty] = useState(initialSelection.quantity);
   const [viewFullRoof, setViewFullRoof] = useState(initialSelection.viewFullRoof);
 
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [showSubstructure, setShowSubstructure] = useState(true);
-  const [structurePanelOpen, setStructurePanelOpen] = useState(false);
   const [layerVisibility, setLayerVisibility] = useState(DEFAULT_LAYER_VISIBILITY);
   const [explodeFactor, setExplodeFactor] = useState(0);
   const [xraySheets, setXraySheets] = useState(false);
   const [selectedMeshName, setSelectedMeshName] = useState(null);
   const [touchpadControlsEnabled, setTouchpadControlsEnabled] = useState(true);
+  const [activeCameraView, setActiveCameraView] = useState('default');
   const [isInspectEdgeActive, setIsInspectEdgeActive] = useState(false);
   const [inspectEdgeTrigger, setInspectEdgeTrigger] = useState(0);
 
@@ -121,7 +123,6 @@ const RoofStudio3DPage = () => {
     return () => socket.close();
   }, [fetchStudioCatalog]);
 
-  // Filter strictly to active Pre-Order products matching Pico Rib 1220, Hermosa Tile, or Agua Corr 1220
   const availableRoofs = useMemo(() => getAvailableStudioRoofs(products), [products]);
 
   const activeRoofEntry = useMemo(() => {
@@ -140,7 +141,6 @@ const RoofStudio3DPage = () => {
     return resolveStudioHouseRoofModel(selectedHouseId, activeRoofEntry.id);
   }, [selectedHouseId, activeRoofEntry]);
 
-  // Keep URL query params and session backup in sync so browser Back works normally and refresh keeps selections
   useEffect(() => {
     if (loading || !activeRoofEntry?.id || !selectedHouseId) return;
     saveStudioSessionSelection({
@@ -171,7 +171,6 @@ const RoofStudio3DPage = () => {
     setSearchParams,
   ]);
 
-  // Preload initial 3D model GLB asset cleanly before mounting the Three.js Canvas
   useEffect(() => {
     if (loading || !activeModel?.modelPath || preloadReady) return;
     let cancelled = false;
@@ -185,9 +184,7 @@ const RoofStudio3DPage = () => {
         }
         await response.arrayBuffer();
         useGLTF.preload(activeModel.modelPath);
-        if (!cancelled) {
-          setPreloadReady(true);
-        }
+        if (!cancelled) setPreloadReady(true);
       } catch {
         if (!cancelled) {
           setError('Unable to load the initial 3D house asset. Please check your connection and try again.');
@@ -220,15 +217,12 @@ const RoofStudio3DPage = () => {
     return ROOFING_COLORS.map((c) => c.name);
   }, [activeRoofProduct]);
 
-  // Keep thickness and color synchronized with active roof product and coil stock
   useEffect(() => {
     if (!activeRoofProduct) return;
     const validThick = availableThicknesses.some((t) => t.toLowerCase().trim() === currentThickness.toLowerCase().trim())
       ? currentThickness
       : availableThicknesses[0];
-    if (validThick !== currentThickness) {
-      setCurrentThickness(validThick);
-    }
+    if (validThick !== currentThickness) setCurrentThickness(validThick);
 
     const colorAllowed = colorList.some((c) => c.toLowerCase().trim() === currentColor.toLowerCase().trim());
     const inStock = !coilInventory?.length || isCoilInStock(coilInventory, validThick, currentColor);
@@ -238,7 +232,6 @@ const RoofStudio3DPage = () => {
     }
   }, [activeRoofProduct, availableThicknesses, colorList, coilInventory, currentThickness, currentColor]);
 
-  // Re-frame camera cleanly when entering the studio or switching to a different house model
   useEffect(() => {
     if (!preloadReady || !activeModel || loadedModelPath !== activeModel.modelPath) return;
     if (lastFramedHouseRef.current === activeModel.houseId) return;
@@ -267,7 +260,6 @@ const RoofStudio3DPage = () => {
     : 1;
   const colorHex = getColorHex(currentColor);
 
-  // Compute live estimated subtotal matching ProductDetails pricing logic
   const estimatedPriceData = useMemo(() => {
     if (!activeRoofProduct || !activeModel) return null;
     const matchedOpt =
@@ -288,14 +280,14 @@ const RoofStudio3DPage = () => {
     const perSheetPrice = isPerMeter ? unitRate * cutLength : unitRate;
     const totalEstimatedPrice = perSheetPrice * effectiveSheetQty;
 
-    return {
-      unitRate,
-      isPerMeter,
-      cutLength,
-      perSheetPrice,
-      totalEstimatedPrice,
-    };
+    return { unitRate, isPerMeter, cutLength, perSheetPrice, totalEstimatedPrice };
   }, [activeRoofProduct, activeModel, availableOptions, currentThickness, effectiveSheetQty]);
+
+  const handleToggleStudioTheme = () => {
+    const nextMode = studioThemeMode === 'light' ? 'dark' : 'light';
+    setStudioThemeMode(nextMode);
+    saveStoredStudioTheme(nextMode);
+  };
 
   const handleExitStudio = () => {
     navigate('/dashboard', { replace: true });
@@ -306,6 +298,7 @@ const RoofStudio3DPage = () => {
     useGLTF.preload(nextModel.modelPath);
     setSelectedHouseId(houseId);
     setIsInspectEdgeActive(false);
+    setActiveCameraView('default');
     setSelectedMeshName(null);
     setViewFullRoof(true);
     setCurrentQty(nextModel.totalSheets);
@@ -317,9 +310,7 @@ const RoofStudio3DPage = () => {
     setSelectedRoofId(roofId);
     setSelectedMeshName(null);
     setIsInspectEdgeActive(false);
-    if (viewFullRoof) {
-      setCurrentQty(nextModel.totalSheets);
-    }
+    if (viewFullRoof) setCurrentQty(nextModel.totalSheets);
   };
 
   const handleSelectRoofThickness = (thick) => {
@@ -425,6 +416,7 @@ const RoofStudio3DPage = () => {
     const camera = controls?.object;
     if (!camera || !controls || !activeModel) return;
 
+    setActiveCameraView(viewType);
     const targetY = activeModel.cameraTargetY ?? 2.3;
     const [defX, defY, defZ] = activeModel.cameraDefaultPos ?? [5.6, 3.8, 5.6];
     const defaultMaxPolar = layerVisibility?.base_house === false ? Math.PI - 0.1 : Math.PI / 2 + 0.08;
@@ -469,7 +461,6 @@ const RoofStudio3DPage = () => {
       setIsInspectEdgeActive(false);
       setShowSubstructure(true);
       setLayerVisibility((prev) => ({ ...prev, purlins: true, trusses: true, top_plate: true, base_house: false }));
-      // Allow upward orbit immediately before React re-renders so looking up into trusses is never clamped
       controls.maxPolarAngle = Math.PI - 0.1;
       camera.position.set(...(activeModel.internalTrussCameraPos || [3.6, Math.max(1.2, targetY - 0.4), 3.2]));
       controls.target.set(...(activeModel.internalTrussTarget || [0, targetY + 1.35, 0]));
@@ -477,7 +468,6 @@ const RoofStudio3DPage = () => {
     controls.update();
   };
 
-  // Navigate straight to the selected roof product page with 3D Customization origin and selection context
   const handleNavigateToSelectedRoofProduct = () => {
     if (!activeRoofProduct?.id || !activeModel) return;
     const productNavigation = buildProductNavigationFromStudio({
@@ -493,21 +483,32 @@ const RoofStudio3DPage = () => {
     navigate(productNavigation.to, { state: productNavigation.state });
   };
 
-  // Remember mobile notice confirmation so returning from the Product Page does not re-prompt
   const handleConfirmMobileStudioProceed = () => {
     markStudioMobileNoticeConfirmed();
     setConfirmedMobileProceed(true);
   };
 
+  const shellSx = {
+    position: 'fixed',
+    inset: 0,
+    zIndex: 1300,
+    display: 'flex',
+    flexDirection: 'column',
+    overflow: 'hidden',
+    bgcolor: studioTheme.shellBg,
+  };
+
   if (!webglSupported) {
     return (
-      <Box sx={{ ...FULLSCREEN_SHELL_SX, alignItems: 'center', justifyContent: 'center', p: 3 }}>
-        <Paper elevation={0} sx={{ maxWidth: 480, p: 4, textAlign: 'center', borderRadius: 3.5, bgcolor: '#1e293b', color: '#f8fafc' }}>
-          <Typography variant="h6" fontWeight={800} gutterBottom>3D Graphics Not Supported</Typography>
-          <Typography variant="body2" sx={{ color: '#94a3b8', mb: 3 }}>
+      <Box sx={{ ...shellSx, alignItems: 'center', justifyContent: 'center', p: 3 }}>
+        <Paper elevation={0} sx={{ maxWidth: 480, p: 4, textAlign: 'center', borderRadius: '12px', bgcolor: studioTheme.panelBg, color: studioTheme.inkPrimary, border: `1px solid ${studioTheme.border}` }}>
+          <Typography variant="h6" fontWeight={800} sx={{ fontFamily: '"Montserrat", sans-serif' }} gutterBottom>
+            3D Graphics Not Supported
+          </Typography>
+          <Typography variant="body2" sx={{ color: studioTheme.inkMuted, mb: 3 }}>
             Your browser does not support 3D graphics right now. Please turn on hardware acceleration in your browser settings or open this page on another device.
           </Typography>
-          <Button variant="contained" color="primary" onClick={handleExitStudio} sx={{ borderRadius: 2, fontWeight: 700, textTransform: 'none' }}>
+          <Button variant="contained" onClick={handleExitStudio} sx={{ background: 'none', bgcolor: '#1e3a8a', boxShadow: 'none', borderRadius: '8px', fontFamily: '"Montserrat", sans-serif', fontWeight: 700, textTransform: 'none' }}>
             Exit 3D Customization
           </Button>
         </Paper>
@@ -517,14 +518,14 @@ const RoofStudio3DPage = () => {
 
   if (error) {
     return (
-      <Box sx={{ ...FULLSCREEN_SHELL_SX, alignItems: 'center', justifyContent: 'center', p: 3 }}>
-        <Paper elevation={0} sx={{ maxWidth: 520, p: 4, borderRadius: 3.5, bgcolor: '#1e293b', color: '#f8fafc', textAlign: 'center' }}>
-          <Alert severity="error" sx={{ borderRadius: 2.5, mb: 2.5, textAlign: 'left' }}>{error}</Alert>
+      <Box sx={{ ...shellSx, alignItems: 'center', justifyContent: 'center', p: 3 }}>
+        <Paper elevation={0} sx={{ maxWidth: 520, p: 4, borderRadius: '12px', bgcolor: studioTheme.panelBg, color: studioTheme.inkPrimary, textAlign: 'center', border: `1px solid ${studioTheme.border}` }}>
+          <Alert severity="error" sx={{ borderRadius: '8px', mb: 2.5, textAlign: 'left' }}>{error}</Alert>
           <Stack direction="row" spacing={1.5} justifyContent="center">
-            <Button variant="contained" onClick={() => { setError(''); setLoading(true); fetchStudioCatalog(); }} sx={{ borderRadius: 2, fontWeight: 700, textTransform: 'none' }}>
+            <Button variant="contained" onClick={() => { setError(''); setLoading(true); fetchStudioCatalog(); }} sx={{ background: 'none', bgcolor: '#1e3a8a', boxShadow: 'none', borderRadius: '8px', fontFamily: '"Montserrat", sans-serif', fontWeight: 700, textTransform: 'none' }}>
               Retry Loading 3D Customization
             </Button>
-            <Button variant="outlined" onClick={handleExitStudio} sx={{ borderRadius: 2, fontWeight: 700, textTransform: 'none', color: '#cbd5e1', borderColor: 'rgba(255,255,255,0.25)' }}>
+            <Button variant="outlined" onClick={handleExitStudio} sx={{ borderRadius: '8px', fontFamily: '"Montserrat", sans-serif', fontWeight: 700, textTransform: 'none', color: studioTheme.inkSecondary, borderColor: studioTheme.borderStrong }}>
               Exit 3D Customization
             </Button>
           </Stack>
@@ -535,15 +536,15 @@ const RoofStudio3DPage = () => {
 
   if (!loading && availableRoofs.length === 0) {
     return (
-      <Box sx={{ ...FULLSCREEN_SHELL_SX, alignItems: 'center', justifyContent: 'center', p: 3 }}>
-        <Paper elevation={0} sx={{ maxWidth: 560, p: 5, textAlign: 'center', borderRadius: 4, bgcolor: '#1e293b', color: '#f8fafc', border: '1px solid rgba(255,255,255,0.1)' }}>
-          <Typography variant="h5" fontWeight={800} gutterBottom>
+      <Box sx={{ ...shellSx, alignItems: 'center', justifyContent: 'center', p: 3 }}>
+        <Paper elevation={0} sx={{ maxWidth: 560, p: 5, textAlign: 'center', borderRadius: '12px', bgcolor: studioTheme.panelBg, color: studioTheme.inkPrimary, border: `1px solid ${studioTheme.border}` }}>
+          <Typography variant="h5" fontWeight={800} sx={{ fontFamily: '"Montserrat", sans-serif' }} gutterBottom>
             No Supported 3D Roof Products Available
           </Typography>
-          <Typography variant="body2" sx={{ color: '#94a3b8', mb: 3 }}>
-            3D Customization displays Pico Rib 1220, Hermosa Tile, Agua Corr 1220, Mega Hi-Rib, Mega Twin Rib, Mega Six Ribs, and Mega S-Rib once those products are created and active in the catalog.
+          <Typography variant="body2" sx={{ color: studioTheme.inkMuted, mb: 3 }}>
+            3D Customization displays Pico Rib 1220, Hermosa Tile, Agua Corr 1220, Mega Hi-Rib, Mega Twin Rib, Mega Six Ribs, and Mega S-Rib once those products are active in the catalog.
           </Typography>
-          <Button variant="contained" color="primary" onClick={handleExitStudio} sx={{ borderRadius: 2.5, fontWeight: 700, textTransform: 'none' }}>
+          <Button variant="contained" onClick={handleExitStudio} sx={{ background: 'none', bgcolor: '#1e3a8a', boxShadow: 'none', borderRadius: '8px', fontFamily: '"Montserrat", sans-serif', fontWeight: 700, textTransform: 'none' }}>
             Exit 3D Customization
           </Button>
         </Paper>
@@ -553,20 +554,15 @@ const RoofStudio3DPage = () => {
 
   if (loading || !preloadReady || !activeModel) {
     return (
-      <Box sx={{ ...FULLSCREEN_SHELL_SX, alignItems: 'center', justifyContent: 'center', gap: 2, p: 3 }}>
-        <CircularProgress size={48} sx={{ color: '#4ade80' }} />
-        <Typography variant="subtitle1" fontWeight={800} sx={{ color: '#f8fafc' }}>
+      <Box sx={{ ...shellSx, alignItems: 'center', justifyContent: 'center', gap: 2, p: 3 }}>
+        <CircularProgress size={44} sx={{ color: '#1e3a8a' }} />
+        <Typography variant="subtitle1" fontWeight={800} sx={{ fontFamily: '"Montserrat", sans-serif', color: studioTheme.inkPrimary }}>
           Preparing 3D Customization
         </Typography>
-        <Typography variant="body2" sx={{ color: '#94a3b8' }}>
+        <Typography variant="body2" sx={{ color: studioTheme.inkMuted }}>
           {preloadStatus}
         </Typography>
-        <Button
-          size="small"
-          variant="outlined"
-          onClick={handleExitStudio}
-          sx={{ mt: 1, borderRadius: 2, color: '#cbd5e1', borderColor: 'rgba(255,255,255,0.2)', textTransform: 'none', fontWeight: 700 }}
-        >
+        <Button size="small" variant="outlined" onClick={handleExitStudio} sx={{ mt: 1, borderRadius: '8px', color: studioTheme.inkSecondary, borderColor: studioTheme.borderStrong, textTransform: 'none', fontWeight: 700 }}>
           Exit 3D Customization
         </Button>
       </Box>
@@ -575,17 +571,19 @@ const RoofStudio3DPage = () => {
 
   if (isMobile && !confirmedMobileProceed) {
     return (
-      <Box sx={{ ...FULLSCREEN_SHELL_SX, alignItems: 'center', justifyContent: 'center', p: 3 }}>
-        <Paper elevation={0} sx={{ maxWidth: 420, p: 4, borderRadius: 3.5, bgcolor: '#1e293b', color: '#f8fafc', textAlign: 'center' }}>
-          <Typography variant="h6" fontWeight={800} gutterBottom>Desktop Device Recommended</Typography>
-          <Typography variant="body2" sx={{ color: '#94a3b8', mb: 3 }}>
+      <Box sx={{ ...shellSx, alignItems: 'center', justifyContent: 'center', p: 3 }}>
+        <Paper elevation={0} sx={{ maxWidth: 420, p: 4, borderRadius: '12px', bgcolor: studioTheme.panelBg, color: studioTheme.inkPrimary, textAlign: 'center', border: `1px solid ${studioTheme.border}` }}>
+          <Typography variant="h6" fontWeight={800} sx={{ fontFamily: '"Montserrat", sans-serif' }} gutterBottom>
+            Desktop Device Recommended
+          </Typography>
+          <Typography variant="body2" sx={{ color: studioTheme.inkMuted, mb: 3 }}>
             3D Customization works smoothest on a computer or tablet. Phones can still use it, though 3D movement may feel a little slower.
           </Typography>
           <Stack spacing={1.5}>
-            <Button variant="contained" color="primary" fullWidth onClick={handleConfirmMobileStudioProceed} sx={{ fontWeight: 700, borderRadius: 2, textTransform: 'none' }}>
+            <Button variant="contained" fullWidth onClick={handleConfirmMobileStudioProceed} sx={{ background: 'none', bgcolor: '#1e3a8a', boxShadow: 'none', fontFamily: '"Montserrat", sans-serif', fontWeight: 700, borderRadius: '8px', textTransform: 'none' }}>
               Continue to 3D Customization
             </Button>
-            <Button variant="outlined" fullWidth onClick={handleExitStudio} sx={{ fontWeight: 700, borderRadius: 2, color: '#cbd5e1', borderColor: 'rgba(255,255,255,0.2)', textTransform: 'none' }}>
+            <Button variant="outlined" fullWidth onClick={handleExitStudio} sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, borderRadius: '8px', color: studioTheme.inkSecondary, borderColor: studioTheme.borderStrong, textTransform: 'none' }}>
               Exit 3D Customization
             </Button>
           </Stack>
@@ -595,74 +593,99 @@ const RoofStudio3DPage = () => {
   }
 
   return (
-    <Box sx={FULLSCREEN_SHELL_SX}>
-      <StudioHouseRoofSelectorBar
-        houseArchitectures={STUDIO_HOUSE_ARCHITECTURES}
-        selectedHouseId={selectedHouseId}
-        onSelectHouseModel={handleSelectHouseModel}
-        availableRoofs={availableRoofs}
-        selectedRoofId={activeRoofEntry?.id}
-        onSelectRoofType={handleSelectRoofType}
+    <Box sx={shellSx}>
+      <StudioTopBar
         activeModel={activeModel}
         currentThickness={currentThickness}
+        studioTheme={studioTheme}
+        sidebarOpen={sidebarOpen}
+        onToggleStudioTheme={handleToggleStudioTheme}
+        onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
         onExitStudio={handleExitStudio}
       />
 
-      <StudioViewportCanvas
-        activeModel={activeModel}
-        isModelLoading={isModelLoading}
-        onModelLoaded={handleModelLoaded}
-        orbitControlsRef={orbitControlsRef}
-        effectiveSheetQty={effectiveSheetQty}
-        colorHex={colorHex}
-        currentColor={currentColor}
-        currentThickness={currentThickness}
-        showSubstructure={showSubstructure}
-        onToggleSubstructure={() => setShowSubstructure((prev) => !prev)}
-        layerVisibility={layerVisibility}
-        onToggleLayerVisibility={handleToggleLayerVisibility}
-        onIsolateInternalStructure={handleIsolateInternalStructure}
-        onRestoreAllLayers={handleRestoreAllLayers}
-        structurePanelOpen={structurePanelOpen}
-        onToggleStructurePanel={() => setStructurePanelOpen((prev) => !prev)}
-        explodeFactor={explodeFactor}
-        onChangeExplodeFactor={setExplodeFactor}
-        xraySheets={xraySheets}
-        onToggleXraySheets={() => setXraySheets((prev) => !prev)}
-        selectedMeshName={selectedMeshName}
-        onSelectMeshPart={setSelectedMeshName}
-        onClearSelectedMesh={() => setSelectedMeshName(null)}
-        viewFullRoof={viewFullRoof}
-        onToggleFullRoofPreview={handleToggleFullRoofPreview}
-        touchpadControlsEnabled={touchpadControlsEnabled}
-        onToggleTouchpadControls={() => setTouchpadControlsEnabled((prev) => !prev)}
-        isInspectEdgeActive={isInspectEdgeActive}
-        inspectEdgeTrigger={inspectEdgeTrigger}
-        onSetCameraView={handleSetCameraView}
-        onRotateCameraStep={handleRotateCameraStep}
-        onZoomIn={handleZoomIn}
-        onZoomOut={handleZoomOut}
-        onExitStudio={handleExitStudio}
-      />
+      <Box
+        sx={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          minHeight: 0,
+          overflow: 'hidden',
+        }}
+      >
+        <StudioViewportCanvas
+          studioTheme={studioTheme}
+          activeModel={activeModel}
+          isModelLoading={isModelLoading}
+          onModelLoaded={handleModelLoaded}
+          orbitControlsRef={orbitControlsRef}
+          effectiveSheetQty={effectiveSheetQty}
+          colorHex={colorHex}
+          currentColor={currentColor}
+          currentThickness={currentThickness}
+          showSubstructure={showSubstructure}
+          onToggleSubstructure={() => setShowSubstructure((prev) => !prev)}
+          layerVisibility={layerVisibility}
+          onToggleLayerVisibility={handleToggleLayerVisibility}
+          onRestoreAllLayers={handleRestoreAllLayers}
+          explodeFactor={explodeFactor}
+          xraySheets={xraySheets}
+          selectedMeshName={selectedMeshName}
+          onSelectMeshPart={setSelectedMeshName}
+          onClearSelectedMesh={() => setSelectedMeshName(null)}
+          viewFullRoof={viewFullRoof}
+          onToggleFullRoofPreview={handleToggleFullRoofPreview}
+          touchpadControlsEnabled={touchpadControlsEnabled}
+          onToggleTouchpadControls={() => setTouchpadControlsEnabled((prev) => !prev)}
+          isInspectEdgeActive={isInspectEdgeActive}
+          inspectEdgeTrigger={inspectEdgeTrigger}
+          activeCameraView={activeCameraView}
+          onSetCameraView={handleSetCameraView}
+          onRotateCameraStep={handleRotateCameraStep}
+          onZoomIn={handleZoomIn}
+          onZoomOut={handleZoomOut}
+          onExitStudio={handleExitStudio}
+        />
 
-      <StudioCustomizerFooter
-        availableThicknesses={availableThicknesses}
-        currentThickness={currentThickness}
-        onSelectRoofThickness={handleSelectRoofThickness}
-        currentQty={effectiveSheetQty}
-        maxSheets={activeModel.totalSheets}
-        onIncreaseSheets={handleIncreaseSheets}
-        onDecreaseSheets={handleDecreaseSheets}
-        onSetSheetQuantity={handleSetSheetQuantity}
-        onSelectFullRoof={handleSelectFullRoof}
-        colorList={colorList}
-        currentColor={currentColor}
-        onSelectRoofColor={handleSelectRoofColor}
-        coilInventory={coilInventory}
-        activeRoofProduct={activeRoofProduct}
-        estimatedPriceData={estimatedPriceData}
-        onNavigateToSelectedRoofProduct={handleNavigateToSelectedRoofProduct}
-      />
+        {sidebarOpen && (
+          <StudioInspectorSidebar
+            studioTheme={studioTheme}
+            houseArchitectures={STUDIO_HOUSE_ARCHITECTURES}
+            selectedHouseId={selectedHouseId}
+            onSelectHouseModel={handleSelectHouseModel}
+            availableRoofs={availableRoofs}
+            selectedRoofId={activeRoofEntry?.id}
+            onSelectRoofType={handleSelectRoofType}
+            availableThicknesses={availableThicknesses}
+            currentThickness={currentThickness}
+            onSelectRoofThickness={handleSelectRoofThickness}
+            currentQty={effectiveSheetQty}
+            maxSheets={activeModel.totalSheets}
+            onIncreaseSheets={handleIncreaseSheets}
+            onDecreaseSheets={handleDecreaseSheets}
+            onSetSheetQuantity={handleSetSheetQuantity}
+            onSelectFullRoof={handleSelectFullRoof}
+            colorList={colorList}
+            currentColor={currentColor}
+            onSelectRoofColor={handleSelectRoofColor}
+            coilInventory={coilInventory}
+            activeRoofProduct={activeRoofProduct}
+            estimatedPriceData={estimatedPriceData}
+            onNavigateToSelectedRoofProduct={handleNavigateToSelectedRoofProduct}
+            layerVisibility={layerVisibility}
+            showSubstructure={showSubstructure}
+            xraySheets={xraySheets}
+            explodeFactor={explodeFactor}
+            onToggleLayerVisibility={handleToggleLayerVisibility}
+            onToggleSubstructure={() => setShowSubstructure((prev) => !prev)}
+            onIsolateInternalStructure={handleIsolateInternalStructure}
+            onRestoreAllLayers={handleRestoreAllLayers}
+            onFocusInternalCamera={() => handleSetCameraView('internal')}
+            onToggleXraySheets={() => setXraySheets((prev) => !prev)}
+            onChangeExplodeFactor={setExplodeFactor}
+          />
+        )}
+      </Box>
     </Box>
   );
 };

@@ -14,12 +14,13 @@ import FinanceLayout from './layouts/FinanceLayout';
 import LogisticLayout from './layouts/LogisticLayout';
 import OwnerLayout from './layouts/OwnerLayout';
 
-import OwnerLoginPage from './pages/owner/LoginPage';
+import StaffPortalLogin from './components/StaffPortalLogin';
+import StaffForgotPasswordPage from './pages/staff/StaffForgotPasswordPage';
+import StaffResetPasswordPage from './pages/staff/StaffResetPasswordPage';
 import OwnerDashboardPage from './pages/owner/DashboardPage';
 import OwnerExpensesPage from './pages/owner/ExpensesPage';
 import OwnerSalesQuotaPage from './pages/owner/SalesQuotaPage';
 
-import AdminLoginPage from './pages/admin/LoginPage';
 import AdminDashboardPage from './pages/admin/DashboardPage';
 import UserManagement from './pages/admin/UserManagement';
 import StaffManagement from './pages/admin/StaffManagement';
@@ -30,7 +31,6 @@ import StaffAdminChatPage from './pages/shared/StaffAdminChatPage';
 import GlobalErrorAlertHost from './components/GlobalErrorAlertHost';
 
 
-import SalesLoginPage from './pages/sales/LoginPage';
 import SalesDashboard from './pages/sales/DashboardPage';
 import SalesOrders from './pages/sales/OrderManagement';
 import SalesPreOrderProducts from './pages/sales/PreOrderProductsPage';
@@ -38,14 +38,12 @@ import SalesCustomerService from './pages/sales/CustomerService';
 import SalesReviews from './pages/sales/ReviewManagement';
 import SalesTargetPage from './pages/sales/SalesTargetPage';
 
-import FinanceLoginPage from './pages/finance/LoginPage';
 import FinanceDashboardPage from './pages/finance/FinanceDashboardPage';
 import FinanceExpensesPage from './pages/finance/ExpensesPage';
 import FinancePaymentsPage from './pages/finance/PaymentsPage';
 import FinanceRefundsPage from './pages/finance/RefundsPage';
 import FinanceReportsPage from './pages/finance/ReportsPage';
 
-import LogisticLoginPage from './pages/logistic/LoginPage';
 import LogisticDashboardPage from './pages/logistic/LogisticDashboardPage';
 import LogisticDeliveriesPage from './pages/logistic/DeliveriesPage';
 import LogisticProductsPage from './pages/logistic/ProductsPage';
@@ -259,13 +257,25 @@ const App = () => {
 
 
        
-        <Route path="/admin-1megapacific/login" element={
-          systemStatuses.admin_portal_status === 'offline' ? <MaintenancePage /> : <GuestRoute><AdminLoginPage /></GuestRoute>
-        } />
-        
-        <Route path="/owner-1megapacific/login" element={<GuestRoute><OwnerLoginPage /></GuestRoute>} />
+        {/* Unified Business Portal login and password recovery routes */}
+        <Route path="/staff/login" element={<GuestRoute><StaffPortalLogin /></GuestRoute>} />
+        <Route path="/staff/forgot-password" element={<GuestRoute><StaffForgotPasswordPage /></GuestRoute>} />
+        <Route path="/staff/reset-password" element={<GuestRoute><StaffResetPasswordPage /></GuestRoute>} />
+
+        {/* Legacy business portal login URLs redirect to the unified Business Portal login */}
+        <Route path="/admin-1megapacific/login" element={<Navigate to="/staff/login" replace />} />
+        <Route path="/owner-1megapacific/login" element={<Navigate to="/staff/login" replace />} />
+        <Route path="/sales-1megapacific/login" element={<Navigate to="/staff/login" replace />} />
+        <Route path="/finance-1megapacific/login" element={<Navigate to="/staff/login" replace />} />
+        <Route path="/logistic-1megapacific/login" element={<Navigate to="/staff/login" replace />} />
+        <Route path="/admin/login" element={<Navigate to="/staff/login" replace />} />
+        <Route path="/owner/login" element={<Navigate to="/staff/login" replace />} />
+        <Route path="/sales/login" element={<Navigate to="/staff/login" replace />} />
+        <Route path="/finance/login" element={<Navigate to="/staff/login" replace />} />
+        <Route path="/logistic/login" element={<Navigate to="/staff/login" replace />} />
+
         <Route path="/owner" element={
-          <ProtectedRoute redirectTo="/owner-1megapacific/login" requiredRole="owner">
+          <ProtectedRoute redirectTo="/staff/login" requiredRole="owner">
             <OwnerLayout />
           </ProtectedRoute>
         }>
@@ -278,7 +288,7 @@ const App = () => {
 
         <Route path="/admin" element={
           systemStatuses.admin_portal_status === 'offline' ? <MaintenancePage /> : (
-            <ProtectedRoute redirectTo="/admin-1megapacific/login" requiredRole="admin">
+            <ProtectedRoute redirectTo="/staff/login" requiredRole="admin">
               <AdminLayout />
             </ProtectedRoute>
           )
@@ -292,16 +302,13 @@ const App = () => {
           <Route path="settings" element={<AdminSettingsPage />} />
         </Route>
 
-        {/* Legacy route alias redirecting employee URLs to the Sales portal */}
-        <Route path="/employee/login" element={<Navigate to="/sales-1megapacific/login" replace />} />
+        {/* Legacy route alias redirecting employee URLs to the unified Business Portal login and Sales portal */}
+        <Route path="/employee/login" element={<Navigate to="/staff/login" replace />} />
         <Route path="/employee/*" element={<Navigate to="/sales" replace />} />
 
-        <Route path="/sales-1megapacific/login" element={
-          systemStatuses.sales_portal_status === 'offline' ? <MaintenancePage /> : <GuestRoute><SalesLoginPage /></GuestRoute>
-        } />
         <Route path="/sales" element={
           systemStatuses.sales_portal_status === 'offline' ? <MaintenancePage /> : (
-            <ProtectedRoute redirectTo="/sales-1megapacific/login" requiredRole="sales">
+            <ProtectedRoute redirectTo="/staff/login" requiredRole="sales">
               <SalesLayout />
             </ProtectedRoute>
           )
@@ -318,9 +325,8 @@ const App = () => {
           <Route path="admin-support" element={<StaffAdminChatPage />} />
         </Route>
 
-        <Route path="/finance-1megapacific/login" element={<GuestRoute><FinanceLoginPage /></GuestRoute>} />
         <Route path="/finance" element={
-          <ProtectedRoute redirectTo="/finance-1megapacific/login" requiredRole="finance">
+          <ProtectedRoute redirectTo="/staff/login" requiredRole="finance">
             <FinanceLayout />
           </ProtectedRoute>
         }>
@@ -333,9 +339,8 @@ const App = () => {
           <Route path="admin-support" element={<StaffAdminChatPage />} />
         </Route>
 
-        <Route path="/logistic-1megapacific/login" element={<GuestRoute><LogisticLoginPage /></GuestRoute>} />
         <Route path="/logistic" element={
-          <ProtectedRoute redirectTo="/logistic-1megapacific/login" requiredRole="logistic">
+          <ProtectedRoute redirectTo="/staff/login" requiredRole="logistic">
             <LogisticLayout />
           </ProtectedRoute>
         }>

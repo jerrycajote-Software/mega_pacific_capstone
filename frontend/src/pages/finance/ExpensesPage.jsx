@@ -3,14 +3,12 @@ import {
   Box,
   Typography,
   Paper,
-  Button,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  Chip,
   IconButton,
   TextField,
   InputAdornment,
@@ -31,25 +29,28 @@ import {
 } from '../../components/icons';
 import { generateExpenseVoucherPDF } from '../../utils/documentGenerator';
 
-const Page = () => {
+const formatPeso = (amount) =>
+  `₱${Number(amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const ExpensesPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [openAddModal, setOpenAddModal] = useState(false);
   const [selectedExpense, setSelectedExpense] = useState(null);
 
-  const handleViewExpenseVoucher = (expense) => {
+  const handleViewExpenseRecord = (expense) => {
     setSelectedExpense(expense);
   };
 
-  const handleDownloadVoucherPdf = (expense) => {
+  const handleDownloadRecordPdf = (expense) => {
     generateExpenseVoucherPDF(expense);
   };
 
   const [formData, setFormData] = useState({
     category: 'Logistics',
     description: '',
-    amount: ''
+    amount: '',
   });
 
   const API_URL = import.meta.env.VITE_API_URL || '';
@@ -58,7 +59,7 @@ const Page = () => {
     try {
       const token = localStorage.getItem('appToken');
       const res = await axios.get(`${API_URL}/api/finance/expenses`, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (res.data.success) {
         setExpenses(res.data.data);
@@ -88,10 +89,10 @@ const Page = () => {
     try {
       const token = localStorage.getItem('appToken');
       const res = await axios.post(`${API_URL}/api/finance/expenses`, formData, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (res.data.success) {
-        toast.success('Expense added successfully');
+        toast.success('Expense recorded successfully');
         setOpenAddModal(false);
         setFormData({ category: 'Logistics', description: '', amount: '' });
         fetchExpenses();
@@ -113,144 +114,210 @@ const Page = () => {
   const totalExpenses = operatingExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
   const totalRefundAudit = refundAuditExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
-  const filteredExpenses = expenses.filter(exp => 
-    exp.description.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    exp.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    exp.reference.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredExpenses = expenses.filter((exp) =>
+    (exp.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (exp.category || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (exp.reference || '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <CircularProgress />
+      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '68vh', gap: 2 }}>
+        <CircularProgress size={32} sx={{ color: 'var(--erp-accent)' }} />
+        <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)' }}>
+          Loading expense records...
+        </Typography>
       </Box>
     );
   }
 
   return (
-    <Box sx={{ p: { xs: 3, md: 5 }, animation: 'fadeIn 0.5s ease-in-out' }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4 }}>
-        <Box>
-          <Typography variant="h4" fontWeight="bold" sx={{ mb: 1, color: 'text.primary' }}>
-            Company Expenses
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Track and manage operational costs.
-          </Typography>
-        </Box>
-        <Button 
-          variant="contained" 
-          color="primary" 
-          sx={{ display: 'flex', gap: 1, borderRadius: 2, px: 3, py: 1.5 }}
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
+        <div>
+          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--erp-text)' }}>
+            Expenses &amp; Audit Ledger
+          </h1>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
+            Track company operating expenses and inspect automatic refund audit entries.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="erp-btn-primary"
           onClick={() => setOpenAddModal(true)}
         >
-         Add Expense
-        </Button>
+          Record Operating Expense
+        </button>
       </Box>
 
-      <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'primary.light', bgcolor: 'primary.50', mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 3 }}>
-        <Box>
-          <Typography variant="body2" color="primary.main" fontWeight={700}>Total Operating Expenses</Typography>
-          <Typography variant="h4" fontWeight="900" color="primary.dark">
-            ₱{totalExpenses.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </Typography>
+      {/* Joined 3-column expense summary strip */}
+      <Box
+        className="erp-surface"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+          overflow: 'hidden',
+        }}
+      >
+        <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', md: 'none' }, borderRight: { md: '1px solid var(--erp-border)' } }}>
+          <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+            Total Operating Expenses
+          </div>
+          <div className="erp-tabular" style={{ fontSize: 22, fontWeight: 700, color: 'var(--erp-text)', marginTop: 6 }}>
+            {formatPeso(totalExpenses)}
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--erp-text-muted)', marginTop: 6 }}>
+            {operatingExpenses.length} operating {operatingExpenses.length === 1 ? 'entry' : 'entries'} deducted from net profit
+          </div>
         </Box>
-        {refundAuditExpenses.length > 0 && (
-          <Box>
-            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ display: 'block' }}>
-              Refund Audit Logs ({refundAuditExpenses.length} — excluded from profit expense deduction):
-            </Typography>
-            <Typography variant="subtitle1" fontWeight={800} color="warning.dark">
-              ₱{totalRefundAudit.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </Typography>
-          </Box>
-        )}
-      </Paper>
 
-      <Paper elevation={0} sx={{ borderRadius: 4, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
-        <Box sx={{ p: 2.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', gap: 2, alignItems: 'center' }}>
+        <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', md: 'none' }, borderRight: { md: '1px solid var(--erp-border)' } }}>
+          <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+            Refund Audit Logs
+          </div>
+          <div className="erp-tabular" style={{ fontSize: 22, fontWeight: 700, color: refundAuditExpenses.length > 0 ? 'var(--erp-warning)' : 'var(--erp-text)', marginTop: 6 }}>
+            {formatPeso(totalRefundAudit)}
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--erp-text-muted)', marginTop: 6 }}>
+            {refundAuditExpenses.length} audit {refundAuditExpenses.length === 1 ? 'log' : 'logs'} (excluded from expense deduction)
+          </div>
+        </Box>
+
+        <Box sx={{ p: '16px 20px' }}>
+          <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+            Recorded Ledger Entries
+          </div>
+          <div className="erp-tabular" style={{ fontSize: 22, fontWeight: 700, color: 'var(--erp-accent-text)', marginTop: 6 }}>
+            {expenses.length}
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--erp-text-muted)', marginTop: 6 }}>
+            Imus Plant Finance &amp; Treasury Division
+          </div>
+        </Box>
+      </Box>
+
+      {/* Search bar and ledger table */}
+      <Paper
+        elevation={0}
+        className="erp-surface"
+        sx={{
+          bgcolor: 'var(--erp-surface)',
+          border: '1px solid var(--erp-border)',
+          borderRadius: '8px',
+          backgroundImage: 'none',
+          overflow: 'hidden',
+        }}
+      >
+        <Box sx={{ p: '14px 18px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
           <TextField
             size="small"
-            placeholder="Search expenses..."
+            placeholder="Search reference, category, or description..."
             variant="outlined"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchIcon size={16} color="#94a3b8" />
+                  <SearchIcon sx={{ fontSize: 16, color: 'var(--erp-text-muted)' }} />
                 </InputAdornment>
               ),
-              sx: { borderRadius: 2, minWidth: 300, bgcolor: (theme) => theme.palette.mode === 'dark' ? 'background.paper' : '#f8fafc' }
+              sx: { borderRadius: '6px', minWidth: { xs: 240, sm: 320 }, bgcolor: 'var(--erp-subtle)' },
             }}
           />
+          <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>
+            Showing {filteredExpenses.length} of {expenses.length} entries
+          </Typography>
         </Box>
 
         <TableContainer>
           <Table>
-            <TableHead sx={{ bgcolor: (theme) => theme.palette.mode === 'dark' ? '#141d2e' : '#f8fafc' }}>
-              <TableRow sx={{ '& th': { borderBottom: '1px solid', borderColor: 'divider', color: 'text.secondary' } }}>
-                <TableCell sx={{ fontWeight: 600 }}>ID</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Date</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Category</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Description</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Amount</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                <TableCell sx={{ fontWeight: 600 }} align="right">Actions</TableCell>
+            <TableHead sx={{ bgcolor: 'var(--erp-surface-muted)' }}>
+              <TableRow
+                sx={{
+                  '& th': {
+                    borderBottom: '1px solid var(--erp-border)',
+                    color: 'var(--erp-text-muted)',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                    py: 1.5,
+                  },
+                }}
+              >
+                <TableCell>Reference</TableCell>
+                <TableCell>Date</TableCell>
+                <TableCell>Category</TableCell>
+                <TableCell>Description</TableCell>
+                <TableCell align="right">Amount</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell align="right">Record</TableCell>
               </TableRow>
             </TableHead>
-            <TableBody>
+            <TableBody sx={{ '& td': { borderBottom: '1px solid var(--erp-border)', color: 'var(--erp-text)', py: 1.5 } }}>
               {filteredExpenses.map((row) => (
                 <TableRow key={row.id} hover>
-                  <TableCell sx={{ fontWeight: 500, color: 'text.secondary' }}>{row.reference}</TableCell>
-                  <TableCell>{row.date.split('T')[0]}</TableCell>
-                  <TableCell>
-                    <Chip label={row.category} size="small" variant="outlined" />
+                  <TableCell className="erp-mono" sx={{ fontWeight: 700, color: 'var(--erp-accent-text)', fontSize: 12.5 }}>
+                    {row.reference}
                   </TableCell>
-                  <TableCell>{row.description}</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold' }}>₱{row.amount.toLocaleString()}</TableCell>
-                  <TableCell>
-                    <Chip 
-                      label={row.status} 
-                      size="small"
-                      sx={{ 
-                        fontWeight: 'bold', fontSize: '0.7rem',
-                        bgcolor: row.status === 'Approved' ? 'success.50' : 'warning.50',
-                        color: row.status === 'Approved' ? 'success.dark' : 'warning.dark',
-                      }} 
-                    />
+                  <TableCell className="erp-tabular" sx={{ fontSize: 12.5, color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>
+                    {String(row.date || '').split('T')[0]}
                   </TableCell>
-                  <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                    <Button
-                      size="small"
-                      onClick={() => handleViewExpenseVoucher(row)}
-                      endIcon={<ChevronRightIcon sx={{ fontSize: 15 }} />}
-                      sx={{
-                        textTransform: 'none',
+                  <TableCell>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        padding: '2px 8px',
+                        borderRadius: 4,
+                        background: 'var(--erp-surface-muted)',
+                        border: '1px solid var(--erp-border)',
+                        color: 'var(--erp-text-secondary)',
+                        fontSize: 11.5,
                         fontWeight: 600,
-                        fontSize: '0.78rem',
-                        color: 'primary.main',
-                        bgcolor: 'rgba(34, 197, 94, 0.08)',
-                        border: '1px solid rgba(34, 197, 94, 0.25)',
-                        borderRadius: 2,
-                        px: 1.5,
-                        py: 0.6,
-                        transition: 'all 0.18s ease',
-                        '&:hover': {
-                          bgcolor: 'rgba(34, 197, 94, 0.16)',
-                          borderColor: 'primary.main',
-                          transform: 'translateX(2px)'
-                        }
                       }}
                     >
-                      View Record
-                    </Button>
+                      {row.category}
+                    </span>
+                  </TableCell>
+                  <TableCell sx={{ fontSize: 13 }}>{row.description}</TableCell>
+                  <TableCell align="right" className="erp-tabular" sx={{ fontWeight: 700, fontSize: 13, whiteSpace: 'nowrap' }}>
+                    {formatPeso(row.amount)}
+                  </TableCell>
+                  <TableCell>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        padding: '2px 8px',
+                        borderRadius: 4,
+                        background: row.status === 'Approved' ? 'var(--erp-success-soft)' : 'var(--erp-warning-soft)',
+                        color: row.status === 'Approved' ? 'var(--erp-success)' : 'var(--erp-warning)',
+                        fontSize: 11.5,
+                        fontWeight: 600,
+                      }}
+                    >
+                      {row.status}
+                    </span>
+                  </TableCell>
+                  <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                    <button
+                      type="button"
+                      className="erp-btn-secondary"
+                      onClick={() => handleViewExpenseRecord(row)}
+                      style={{ height: 32, padding: '0 10px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                    >
+                      <span>View Record</span>
+                      <ChevronRightIcon sx={{ fontSize: 14 }} />
+                    </button>
                   </TableCell>
                 </TableRow>
               ))}
               {filteredExpenses.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} align="center" sx={{ py: 3, color: 'text.secondary' }}>No expenses found.</TableCell>
+                  <TableCell colSpan={7} align="center" sx={{ py: 5, color: 'var(--erp-text-muted)' }}>
+                    No expense entries found.
+                  </TableCell>
                 </TableRow>
               )}
             </TableBody>
@@ -258,165 +325,213 @@ const Page = () => {
         </TableContainer>
       </Paper>
 
-      <Dialog open={openAddModal} onClose={() => setOpenAddModal(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 'bold' }}>Log New Expense</DialogTitle>
-        <DialogContent dividers>
-          <Stack spacing={3}>
-            <TextField 
-              select 
-              label="Category" 
-              fullWidth 
+      {/* Log New Expense Modal */}
+      <Dialog
+        open={openAddModal}
+        onClose={(_, reason) => {
+          if (reason !== 'backdropClick') setOpenAddModal(false);
+        }}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '8px',
+            bgcolor: 'var(--erp-surface)',
+            border: '1px solid var(--erp-border)',
+            color: 'var(--erp-text)',
+            backgroundImage: 'none',
+          },
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 700, display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 2, px: 3, borderBottom: '1px solid var(--erp-border)' }}>
+          <span>Record New Operating Expense</span>
+          <IconButton size="small" onClick={() => setOpenAddModal(false)} aria-label="Close expense form">
+            <CloseIcon sx={{ fontSize: 18, color: 'var(--erp-text-muted)' }} />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent sx={{ p: 3 }}>
+          <Stack spacing={2.5} sx={{ mt: 0.5 }}>
+            <TextField
+              select
+              label="Category"
+              size="small"
+              fullWidth
               value={formData.category}
-              onChange={(e) => setFormData({...formData, category: e.target.value})}
+              onChange={(e) => setFormData({ ...formData, category: e.target.value })}
             >
               <MenuItem value="Logistics">Logistics (Fuel, Tolls, etc.)</MenuItem>
               <MenuItem value="Office">Office Supplies</MenuItem>
-              <MenuItem value="Maintenance">Maintenance & Repairs</MenuItem>
+              <MenuItem value="Maintenance">Maintenance &amp; Repairs</MenuItem>
               <MenuItem value="Payroll">Payroll</MenuItem>
               <MenuItem value="Other">Other</MenuItem>
             </TextField>
-            <TextField 
-              label="Description" 
-              fullWidth 
+            <TextField
+              label="Description"
+              size="small"
+              fullWidth
               value={formData.description}
-              onChange={(e) => setFormData({...formData, description: e.target.value})}
-              placeholder="ex. Fuel for delivery truck 1"
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              placeholder="ex. Diesel refill for Elf Delivery Truck 1"
             />
-            <TextField 
-              label="Amount (₱)" 
-              type="number" 
-              fullWidth 
+            <TextField
+              label="Amount (₱)"
+              size="small"
+              type="number"
+              fullWidth
               value={formData.amount}
-              onChange={(e) => setFormData({...formData, amount: e.target.value})}
+              onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
               placeholder="0.00"
             />
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setOpenAddModal(false)} color="inherit">Cancel</Button>
-          <Button onClick={handleAddExpense} variant="contained" color="primary">Save Expense</Button>
+        <DialogActions
+          sx={{
+            px: 3,
+            py: 2,
+            borderTop: '1px solid var(--erp-border)',
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 1.25,
+          }}
+        >
+          <button
+            type="button"
+            className="erp-btn-secondary"
+            onClick={() => setOpenAddModal(false)}
+            style={{ minHeight: 40, width: '100%' }}
+          >
+            Discard Entry
+          </button>
+          <button
+            type="button"
+            className="erp-btn-primary"
+            onClick={handleAddExpense}
+            style={{ minHeight: 40, width: '100%' }}
+          >
+            Save Operating Expense
+          </button>
         </DialogActions>
       </Dialog>
 
-      {/* View Expense Voucher Modal */}
-      <Dialog 
-        open={Boolean(selectedExpense)} 
-        onClose={() => setSelectedExpense(null)} 
-        maxWidth="sm" 
+      {/* View Expense Record Modal */}
+      <Dialog
+        open={Boolean(selectedExpense)}
+        onClose={(_, reason) => {
+          if (reason !== 'backdropClick') setSelectedExpense(null);
+        }}
+        maxWidth="sm"
         fullWidth
         PaperProps={{
-          sx: { borderRadius: 3.5, overflow: 'hidden' }
+          sx: {
+            borderRadius: '8px',
+            bgcolor: 'var(--erp-surface)',
+            border: '1px solid var(--erp-border)',
+            color: 'var(--erp-text)',
+            backgroundImage: 'none',
+          },
         }}
       >
         {selectedExpense && (
           <>
-            <DialogTitle sx={{ 
-              fontWeight: 800, 
-              display: 'flex', 
-              justifyContent: 'space-between', 
-              alignItems: 'center',
-              borderBottom: '1px solid',
-              borderColor: 'divider',
-              pb: 2
-            }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Typography variant="h6" fontWeight={800} color="text.primary">
-                  Expense Record {selectedExpense.reference}
+            <DialogTitle
+              sx={{
+                fontWeight: 700,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                borderBottom: '1px solid var(--erp-border)',
+                py: 2,
+                px: 3,
+              }}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+                <Typography variant="subtitle1" fontWeight={700} color="var(--erp-text)">
+                  Expense Record <span className="erp-mono">{selectedExpense.reference}</span>
                 </Typography>
-                <Chip 
-                  label={selectedExpense.status || 'Approved'} 
-                  size="small" 
-                  sx={{ 
-                    bgcolor: 'success.50', 
-                    color: 'success.dark', 
-                    fontWeight: 700, 
-                    fontSize: '0.7rem' 
-                  }} 
-                />
+                <span
+                  style={{
+                    padding: '2px 8px',
+                    borderRadius: 4,
+                    background: 'var(--erp-success-soft)',
+                    color: 'var(--erp-success)',
+                    fontSize: 11,
+                    fontWeight: 600,
+                  }}
+                >
+                  {selectedExpense.status || 'Approved'}
+                </span>
               </Box>
-              <IconButton size="small" onClick={() => setSelectedExpense(null)} sx={{ color: 'text.secondary' }}>
-                <CloseIcon sx={{ fontSize: 20 }} />
+              <IconButton size="small" onClick={() => setSelectedExpense(null)} aria-label="Close expense record" sx={{ color: 'var(--erp-text-muted)' }}>
+                <CloseIcon sx={{ fontSize: 18 }} />
               </IconButton>
             </DialogTitle>
 
-            <DialogContent dividers sx={{ p: 3 }}>
-              <Stack spacing={2.5}>
-                {/* 2x2 Metadata Grid */}
+            <DialogContent sx={{ p: 3 }}>
+              <Stack spacing={2} sx={{ mt: 0.5 }}>
                 <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.5 }}>
-                  <Paper elevation={0} sx={{ p: 1.5, borderRadius: 2, bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc', border: '1px solid', borderColor: 'divider' }}>
-                    <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <Box sx={{ p: 1.5, borderRadius: '6px', bgcolor: 'var(--erp-subtle)', border: '1px solid var(--erp-border)' }}>
+                    <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Category
                     </Typography>
-                    <Typography variant="body2" fontWeight={700} color="text.primary" sx={{ mt: 0.5 }}>
+                    <Typography variant="body2" fontWeight={600} sx={{ color: 'var(--erp-text)', mt: 0.5 }}>
                       {selectedExpense.category}
                     </Typography>
-                  </Paper>
+                  </Box>
 
-                  <Paper elevation={0} sx={{ p: 1.5, borderRadius: 2, bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc', border: '1px solid', borderColor: 'divider' }}>
-                    <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <Box sx={{ p: 1.5, borderRadius: '6px', bgcolor: 'var(--erp-subtle)', border: '1px solid var(--erp-border)' }}>
+                    <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Date Logged
                     </Typography>
-                    <Typography variant="body2" fontWeight={700} color="text.primary" sx={{ mt: 0.5 }}>
+                    <Typography variant="body2" className="erp-tabular" fontWeight={600} sx={{ color: 'var(--erp-text)', mt: 0.5 }}>
                       {new Date(selectedExpense.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                     </Typography>
-                  </Paper>
+                  </Box>
 
-                  <Paper elevation={0} sx={{ p: 1.5, borderRadius: 2, bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc', border: '1px solid', borderColor: 'divider' }}>
-                    <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <Box sx={{ p: 1.5, borderRadius: '6px', bgcolor: 'var(--erp-subtle)', border: '1px solid var(--erp-border)' }}>
+                    <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Amount Paid
                     </Typography>
-                    <Typography variant="h6" fontWeight={800} color="success.main" sx={{ mt: 0.25 }}>
-                      ₱{Number(selectedExpense.amount).toLocaleString('en-PH', { minimumFractionDigits: 2 })}
+                    <Typography variant="subtitle1" className="erp-tabular" fontWeight={700} sx={{ color: 'var(--erp-success)', mt: 0.25 }}>
+                      {formatPeso(selectedExpense.amount)}
                     </Typography>
-                  </Paper>
+                  </Box>
 
-                  <Paper elevation={0} sx={{ p: 1.5, borderRadius: 2, bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc', border: '1px solid', borderColor: 'divider' }}>
-                    <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <Box sx={{ p: 1.5, borderRadius: '6px', bgcolor: 'var(--erp-subtle)', border: '1px solid var(--erp-border)' }}>
+                    <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Approval Status
                     </Typography>
-                    <Typography variant="body2" fontWeight={700} color="text.primary" sx={{ mt: 0.5 }}>
-                      Certified & Audited
+                    <Typography variant="body2" fontWeight={600} sx={{ color: 'var(--erp-text)', mt: 0.5 }}>
+                      Certified &amp; Audited
                     </Typography>
-                  </Paper>
+                  </Box>
                 </Box>
 
-                {/* Particulars / Description */}
                 <Box>
-                  <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block', mb: 1 }}>
-                    Description & Details
+                  <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block', mb: 0.75 }}>
+                    Description &amp; Details
                   </Typography>
-                  <Paper elevation={0} sx={{ p: 2, borderRadius: 2, bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc', border: '1px solid', borderColor: 'divider' }}>
-                    <Typography variant="body2" color="text.primary" sx={{ lineHeight: 1.6 }}>
+                  <Box sx={{ p: 2, borderRadius: '6px', bgcolor: 'var(--erp-subtle)', border: '1px solid var(--erp-border)' }}>
+                    <Typography variant="body2" sx={{ color: 'var(--erp-text)', lineHeight: 1.6 }}>
                       {selectedExpense.description}
                     </Typography>
-                  </Paper>
+                  </Box>
                 </Box>
 
-                {/* Issuer Authority Note */}
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontStyle: 'italic' }}>
-                  Issuer: Mega Pacific Metal And Steel Roofing System • Finance and Treasury Division, Imus Plant
+                <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', display: 'block' }}>
+                  Issuer: Mega Pacific Metal and Steel Corp · Finance and Treasury Division, Imus Plant
                 </Typography>
               </Stack>
             </DialogContent>
 
-            <DialogActions sx={{ p: 2.5, gap: 1.5 }}>
-              <Button onClick={() => setSelectedExpense(null)} color="inherit" sx={{ fontWeight: 600 }}>
-                Close
-              </Button>
-              <Button
-                variant="contained"
-                color="primary"
-                
-                onClick={() => handleDownloadVoucherPdf(selectedExpense)}
-                sx={{
-                  fontWeight: 700,
-                  borderRadius: 2,
-                  px: 2.5,
-                  textTransform: 'none'
-                }}
+            <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="erp-btn-primary"
+                onClick={() => handleDownloadRecordPdf(selectedExpense)}
+                style={{ minHeight: 38, padding: '0 16px' }}
               >
                 Download Expense Record (PDF)
-              </Button>
+              </button>
             </DialogActions>
           </>
         )}
@@ -425,4 +540,4 @@ const Page = () => {
   );
 };
 
-export default Page;
+export default ExpensesPage;

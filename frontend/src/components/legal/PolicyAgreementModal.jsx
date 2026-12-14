@@ -124,12 +124,15 @@ const PolicyAgreementModalBody = ({
             variant="contained"
             onClick={handleConfirmPolicyAcceptance}
             sx={{
+              background: 'none',
               bgcolor: '#1e3a8a',
-              '&:hover': { bgcolor: '#172554' },
+              boxShadow: 'none',
+              '&:hover': { background: 'none', bgcolor: '#172554', boxShadow: 'none' },
               textTransform: 'none',
+              fontFamily: '"Montserrat", sans-serif',
               fontWeight: 700,
-              py: 1.25,
-              borderRadius: 2
+              minHeight: 44,
+              borderRadius: '8px'
             }}
           >
             I Agree to Terms & Privacy Policy
@@ -164,10 +167,11 @@ const PolicyAgreementModal = ({
       aria-labelledby="policy-agreement-modal-title"
       PaperProps={{
         sx: {
-          borderRadius: 3,
+          borderRadius: '12px',
           maxHeight: { xs: '90vh', sm: '85vh' },
           border: '1px solid',
-          borderColor: 'divider'
+          borderColor: 'divider',
+          boxShadow: 'none'
         }
       }}
     >

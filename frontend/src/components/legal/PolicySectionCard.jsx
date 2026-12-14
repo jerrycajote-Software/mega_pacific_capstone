@@ -13,10 +13,11 @@ const PolicySectionCard = ({ section }) => {
       elevation={0}
       sx={{
         p: { xs: 2.5, sm: 3.5 },
-        borderRadius: 3,
+        borderRadius: '12px',
         border: '1px solid',
         borderColor: 'divider',
         bgcolor: 'background.paper',
+        boxShadow: 'none',
         scrollMarginTop: '96px'
       }}
     >
@@ -25,7 +26,7 @@ const PolicySectionCard = ({ section }) => {
           sx={{
             minWidth: 36,
             height: 36,
-            borderRadius: 2,
+            borderRadius: '8px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -44,6 +45,7 @@ const PolicySectionCard = ({ section }) => {
           <Typography
             variant="h6"
             sx={{
+              fontFamily: '"Montserrat", sans-serif',
               fontWeight: 800,
               fontSize: { xs: '1.05rem', sm: '1.15rem' },
               color: 'text.primary',
@@ -65,7 +67,7 @@ const PolicySectionCard = ({ section }) => {
           sx={{
             p: 2,
             mb: 2.25,
-            borderRadius: 2,
+            borderRadius: '8px',
             border: '1px solid',
             borderColor: (theme) => {
               if (isWarningCallout) {

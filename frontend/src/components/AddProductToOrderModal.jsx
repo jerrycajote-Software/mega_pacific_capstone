@@ -263,77 +263,82 @@ const AddProductToOrderModal = ({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={(_event, reason) => {
+        if (reason !== 'backdropClick') onClose();
+      }}
       maxWidth="lg"
       fullWidth
       fullScreen={isMobile}
       PaperProps={{
         sx: {
-          borderRadius: { xs: 0, sm: 4 },
+          borderRadius: { xs: 0, sm: '12px' },
+          border: { xs: 'none', sm: '1px solid #e2e8f0' },
           maxHeight: { xs: '100vh', sm: '92vh' },
           height: { xs: '100vh', sm: 'auto' },
           display: 'flex',
           flexDirection: 'column',
           overflowX: 'hidden',
-          bgcolor: 'background.paper'
+          bgcolor: '#ffffff',
+          boxShadow: '0 20px 44px rgba(15, 23, 42, 0.14)',
         }
       }}
     >
-      <DialogTitle sx={{ p: { xs: 2, sm: 2.5 }, pb: 1.5, bgcolor: 'background.paper', borderBottom: '1px solid', borderColor: 'divider' }}>
+      <DialogTitle sx={{ p: { xs: 2, sm: 2.5 }, pb: 1.5, bgcolor: '#ffffff', borderBottom: '1px solid #e2e8f0' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Box sx={{ pr: 2 }}>
-            <Typography variant="h6" fontWeight={900} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: 'text.primary', fontSize: { xs: '1.1rem', sm: '1.25rem' } }}>
-              
-              Add Products to Your Order
+            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.05rem', sm: '1.2rem' } }}>
+              Add Items to Your Order
             </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
-              Choose complementary roofing profiles, accessories, or add custom lengths before checkout.
+            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12.5px', color: '#64748b', display: 'block', mt: 0.25 }}>
+              Choose complementary roofing profiles, gutters, or custom cut lengths before checkout.
             </Typography>
           </Box>
-          <IconButton onClick={onClose} size="small" sx={{ color: 'text.secondary', bgcolor: 'grey.100', flexShrink: 0 }}>
+          <IconButton onClick={onClose} size="small" aria-label="Close modal" sx={{ color: '#475569', bgcolor: '#f1f5f9', flexShrink: 0, '&:hover': { bgcolor: '#e2e8f0' } }}>
             <i className="fi fi-rr-cross" style={{ fontSize: 13 }} />
           </IconButton>
         </Box>
       </DialogTitle>
 
       {isMobile && (
-        <Box sx={{ px: 2, pt: 1.25, pb: 1.25, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'grey.50' }}>
-          <Box sx={{ display: 'flex', gap: 1, p: 0.5, bgcolor: 'grey.200', borderRadius: 2.5 }}>
+        <Box sx={{ px: 2, pt: 1.25, pb: 1.25, borderBottom: '1px solid #e2e8f0', bgcolor: '#f8fafc' }}>
+          <Box sx={{ display: 'flex', gap: 1, p: 0.5, bgcolor: '#e2e8f0', borderRadius: '8px' }}>
             <Button
               fullWidth
               size="small"
-              variant={mobileTab === 'catalog' ? 'contained' : 'text'}
-              color={mobileTab === 'catalog' ? 'primary' : 'inherit'}
               onClick={() => setMobileTab('catalog')}
               sx={{
-                borderRadius: 2,
-                fontWeight: 800,
+                borderRadius: '6px',
+                fontFamily: '"Montserrat", sans-serif',
+                fontWeight: 700,
                 fontSize: '0.78rem',
                 textTransform: 'none',
                 py: 0.75,
-                boxShadow: mobileTab === 'catalog' ? '0 2px 8px rgba(79, 119, 45, 0.25)' : 'none'
+                boxShadow: 'none',
+                bgcolor: mobileTab === 'catalog' ? '#1e3a8a' : 'transparent',
+                color: mobileTab === 'catalog' ? '#ffffff' : '#475569',
+                '&:hover': { bgcolor: mobileTab === 'catalog' ? '#172554' : 'rgba(255,255,255,0.6)', boxShadow: 'none' }
               }}
             >
-              <i className="fi fi-rr-apps" style={{ fontSize: 13, marginRight: 6 }} />
               1. Catalog ({filteredProducts.length})
             </Button>
             <Button
               fullWidth
               size="small"
-              variant={mobileTab === 'configure' ? 'contained' : 'text'}
-              color={mobileTab === 'configure' ? 'primary' : 'inherit'}
               onClick={() => setMobileTab('configure')}
               disabled={!selectedProduct}
               sx={{
-                borderRadius: 2,
-                fontWeight: 800,
+                borderRadius: '6px',
+                fontFamily: '"Montserrat", sans-serif',
+                fontWeight: 700,
                 fontSize: '0.78rem',
                 textTransform: 'none',
                 py: 0.75,
-                boxShadow: mobileTab === 'configure' ? '0 2px 8px rgba(79, 119, 45, 0.25)' : 'none'
+                boxShadow: 'none',
+                bgcolor: mobileTab === 'configure' ? '#1e3a8a' : 'transparent',
+                color: mobileTab === 'configure' ? '#ffffff' : '#475569',
+                '&:hover': { bgcolor: mobileTab === 'configure' ? '#172554' : 'rgba(255,255,255,0.6)', boxShadow: 'none' }
               }}
             >
-              <i className="fi fi-rr-settings-sliders" style={{ fontSize: 13, marginRight: 6 }} />
               2. Configure {selectedProduct ? `(${selectedProduct.name.split(' ')[0]})` : ''}
             </Button>
           </Box>
@@ -429,27 +434,28 @@ const AddProductToOrderModal = ({
                           onClick={() => selectProductForConfig(prod, true)}
                           sx={{
                             p: 1.5,
-                            borderRadius: 3,
-                            border: '2px solid',
-                            borderColor: isSelected ? 'primary.main' : 'divider',
-                            bgcolor: isSelected ? 'rgba(79, 119, 45, 0.05)' : 'background.paper',
+                            borderRadius: '10px',
+                            border: '1.5px solid',
+                            borderColor: isSelected ? '#1e3a8a' : '#e2e8f0',
+                            bgcolor: isSelected ? '#eff6ff' : '#ffffff',
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
                             gap: 1.5,
-                            transition: 'all 0.2s ease',
+                            boxShadow: 'none',
+                            transition: 'border-color 0.15s ease, background-color 0.15s ease',
                             '&:hover': {
-                              borderColor: isSelected ? 'primary.main' : 'primary.light',
-                              transform: 'translateY(-1px)'
+                              borderColor: '#1e3a8a',
+                              bgcolor: isSelected ? '#eff6ff' : '#f8fafc',
                             }
                           }}
                         >
                           <Box
                             sx={{
-                              width: 54,
-                              height: 54,
-                              borderRadius: 2,
-                              bgcolor: 'grey.100',
+                              width: 52,
+                              height: 52,
+                              borderRadius: '8px',
+                              bgcolor: '#f1f5f9',
                               overflow: 'hidden',
                               display: 'flex',
                               alignItems: 'center',
@@ -461,18 +467,18 @@ const AddProductToOrderModal = ({
                             {prodImg ? (
                               <Box component="img" src={prodImg} alt={prod.name} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                             ) : (
-                              <i className="fi fi-rr-box" style={{ fontSize: 22, color: '#94a3b8' }} />
+                              <i className="fi fi-rr-box" style={{ fontSize: 22, color: '#64748b' }} />
                             )}
                           </Box>
 
                           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                            <Typography variant="body2" fontWeight={800} noWrap sx={{ color: isSelected ? 'primary.dark' : 'text.primary' }}>
+                            <Typography noWrap sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '13.5px', color: isSelected ? '#1e3a8a' : '#0f172a' }}>
                               {prod.name}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block' }}>
-                              {prod.type} {prod.unit ? `• ${prod.unit}` : ''}
+                            <Typography noWrap sx={{ fontFamily: '"Inter", sans-serif', fontSize: '11.5px', color: '#64748b', display: 'block' }}>
+                              {prod.type} {prod.unit ? `· ${prod.unit}` : ''}
                             </Typography>
-                            <Typography variant="caption" fontWeight={800} sx={{ color: '#16a34a' }}>
+                            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '12.5px', fontVariantNumeric: 'tabular-nums', color: '#0f172a' }}>
                               ₱{startingPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                               {prod.unit === 'per meter' ? '/m' : ''}
                             </Typography>
@@ -482,9 +488,20 @@ const AddProductToOrderModal = ({
                             {isMobile ? (
                               <Button
                                 size="small"
-                                variant={isSelected ? 'contained' : 'outlined'}
-                                color={isSelected ? 'primary' : 'inherit'}
-                                sx={{ borderRadius: 2, fontSize: '0.72rem', py: 0.3, px: 1, minWidth: 60, textTransform: 'none', fontWeight: 700 }}
+                                sx={{
+                                  borderRadius: '6px',
+                                  fontFamily: '"Montserrat", sans-serif',
+                                  fontSize: '0.72rem',
+                                  py: 0.35,
+                                  px: 1.1,
+                                  minWidth: 64,
+                                  textTransform: 'none',
+                                  fontWeight: 700,
+                                  bgcolor: isSelected ? '#1e3a8a' : '#ffffff',
+                                  color: isSelected ? '#ffffff' : '#0f172a',
+                                  border: '1px solid',
+                                  borderColor: isSelected ? '#1e3a8a' : '#cbd5e1',
+                                }}
                               >
                                 {isSelected ? 'Selected' : 'Select'}
                               </Button>
@@ -493,7 +510,7 @@ const AddProductToOrderModal = ({
                                 className={`fi ${isSelected ? 'fi-rr-check-circle' : 'fi-rr-angle-small-right'}`}
                                 style={{
                                   fontSize: 18,
-                                  color: isSelected ? '#16a34a' : '#cbd5e1'
+                                  color: isSelected ? '#1e3a8a' : '#94a3b8'
                                 }}
                               />
                             )}
@@ -512,10 +529,10 @@ const AddProductToOrderModal = ({
                   elevation={0}
                   sx={{
                     p: { xs: 2, sm: 3 },
-                    borderRadius: 3.5,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    bgcolor: 'background.paper',
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                    bgcolor: '#ffffff',
+                    boxShadow: 'none',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 2.5,
@@ -528,17 +545,18 @@ const AddProductToOrderModal = ({
                     <Button
                       size="small"
                       onClick={() => setMobileTab('catalog')}
-                      startIcon={<i className="fi fi-rr-arrow-left" style={{ fontSize: 13 }} />}
                       sx={{
                         alignSelf: 'flex-start',
                         textTransform: 'none',
+                        fontFamily: '"Inter", sans-serif',
                         fontWeight: 700,
-                        fontSize: '0.78rem',
-                        color: 'text.secondary',
+                        fontSize: '0.8rem',
+                        color: '#1e3a8a',
+                        px: 0,
                         mb: -1
                       }}
                     >
-                      ← Browse other products
+                      Back to Product List
                     </Button>
                   )}
 
@@ -566,9 +584,9 @@ const AddProductToOrderModal = ({
 
                     <Box sx={{ minWidth: 0, flexGrow: 1 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5, flexWrap: 'wrap' }}>
-                        <Chip label={selectedProduct.type || 'Profile'} size="small" sx={{ fontWeight: 700, fontSize: '0.68rem', bgcolor: 'grey.100' }} />
+                        <Chip label={selectedProduct.type || 'Profile'} size="small" sx={{ fontWeight: 700, fontSize: '0.68rem', bgcolor: '#f1f5f9', color: '#0f172a', borderRadius: '6px' }} />
                         {hasActiveDiscount && (
-                          <Chip label={`${activeDiscountPct}% OFF Applied`} size="small" sx={{ bgcolor: 'rgba(22, 163, 74, 0.08)', color: '#16a34a', fontWeight: 800, fontSize: '0.68rem' }} />
+                          <Chip label={`Save ${activeDiscountPct}%`} size="small" sx={{ bgcolor: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', fontWeight: 700, fontSize: '0.68rem', borderRadius: '6px' }} />
                         )}
                       </Box>
                       <Typography variant="h6" fontWeight={900} sx={{ color: 'text.primary', lineHeight: 1.25, wordBreak: 'break-word' }}>
@@ -628,21 +646,28 @@ const AddProductToOrderModal = ({
                             >
                               <span>
                                 <Button
-                                  variant={isMatch ? 'contained' : 'outlined'}
-                                  color={isMatch ? 'primary' : 'inherit'}
                                   onClick={() => !isCoilStockOut && handleOptionChange(opt)}
                                   disabled={isCoilStockOut}
                                   size="small"
                                   sx={{
-                                    borderRadius: 2,
+                                    borderRadius: '8px',
                                     px: { xs: 1.5, sm: 2 },
                                     py: 0.75,
                                     textTransform: 'none',
+                                    fontFamily: '"Inter", sans-serif',
                                     fontSize: '0.8rem',
                                     fontWeight: 700,
-                                    borderColor: isMatch ? 'primary.main' : 'divider',
-                                    boxShadow: isMatch ? '0 4px 12px rgba(79, 119, 45, 0.25)' : 'none',
-                                    opacity: isCoilStockOut ? 0.45 : 1
+                                    border: '1px solid',
+                                    borderColor: isMatch ? '#1e3a8a' : '#cbd5e1',
+                                    bgcolor: isMatch ? '#1e3a8a' : '#ffffff',
+                                    color: isMatch ? '#ffffff' : '#0f172a',
+                                    boxShadow: 'none',
+                                    opacity: isCoilStockOut ? 0.45 : 1,
+                                    '&:hover': {
+                                      bgcolor: isMatch ? '#172554' : '#f8fafc',
+                                      borderColor: '#1e3a8a',
+                                      boxShadow: 'none',
+                                    }
                                   }}
                                 >
                                   <span>{opt.name || opt.thickness}</span>
@@ -700,9 +725,10 @@ const AddProductToOrderModal = ({
                                 opacity: inStock ? 1 : 0.28,
                                 position: 'relative',
                                 overflow: 'hidden',
-                                border: isSelected ? '3px solid #16a34a' : '2px solid #e2e8f0',
-                                boxShadow: isSelected ? '0 0 0 3px rgba(22, 163, 74, 0.4)' : 'none',
-                                transition: 'all 0.15s ease',
+                                border: isSelected ? '2.5px solid #1e3a8a' : '1.5px solid #cbd5e1',
+                                outline: isSelected ? '2px solid #ffffff' : 'none',
+                                outlineOffset: '-4px',
+                                transition: 'transform 0.15s ease',
                                 filter: inStock ? 'none' : 'grayscale(50%)',
                                 '&:hover': { transform: inStock ? 'scale(1.15)' : 'none' }
                               }}
@@ -946,8 +972,8 @@ const AddProductToOrderModal = ({
                               margin: 0
                             },
                             '&:focus': {
-                              borderColor: 'primary.main',
-                              boxShadow: '0 0 0 2px rgba(79, 119, 45, 0.15)'
+                              borderColor: '#1e3a8a',
+                              boxShadow: '0 0 0 2px rgba(30, 58, 138, 0.15)'
                             }
                           }}
                         />
@@ -978,12 +1004,12 @@ const AddProductToOrderModal = ({
                       <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                         Line Total:
                       </Typography>
-                      <Typography variant="h6" fontWeight={900} sx={{ color: '#16a34a', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em' }}>
+                      <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 900, fontSize: '1.25rem', color: '#0f172a', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em' }}>
                         ₱{calculatedLineTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </Typography>
                       {calculatedSavings > 0 && hasActiveDiscount && (
-                        <Typography variant="caption" sx={{ color: '#dc2626', fontWeight: 800, display: 'block' }}>
-                          Save ₱{calculatedSavings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({activeDiscountPct}% OFF)
+                        <Typography variant="caption" sx={{ color: '#b91c1c', fontWeight: 700, display: 'block' }}>
+                          Save ₱{calculatedSavings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({activeDiscountPct}% off)
                         </Typography>
                       )}
                     </Box>
@@ -1009,14 +1035,18 @@ const AddProductToOrderModal = ({
                           onClick={handleAddCurrentToOrder}
                           disabled={!selectedProduct || (quantity !== '' && parseInt(quantity, 10) < 1) || !isModalCoilInStock}
                           sx={{
-                            py: 1.6,
-                            borderRadius: 3,
-                            fontWeight: 800,
+                            py: 1.5,
+                            minHeight: 46,
+                            borderRadius: '8px',
+                            fontFamily: '"Montserrat", sans-serif',
+                            fontWeight: 700,
                             fontSize: '0.95rem',
                             textTransform: 'none',
-                            boxShadow: '0 8px 20px -6px rgba(30, 58, 138, 0.4)',
+                            bgcolor: '#1e3a8a',
+                            boxShadow: 'none',
                             '&:hover': {
-                              boxShadow: '0 12px 24px -6px rgba(30, 58, 138, 0.5)'
+                              bgcolor: '#172554',
+                              boxShadow: 'none'
                             }
                           }}
                         >
@@ -1055,17 +1085,19 @@ const AddProductToOrderModal = ({
           variant="contained"
           onClick={onClose}
           sx={{
-            borderRadius: 2.5,
+            borderRadius: '8px',
             textTransform: 'none',
-            fontWeight: 800,
+            fontFamily: '"Montserrat", sans-serif',
+            fontWeight: 700,
             px: { xs: 2.5, sm: 3.5 },
             py: 1,
             bgcolor: '#0f172a',
-            color: '#fff',
-            '&:hover': { bgcolor: '#1e293b' }
+            color: '#ffffff',
+            boxShadow: 'none',
+            '&:hover': { bgcolor: '#1e293b', boxShadow: 'none' }
           }}
         >
-          Done & Review Order
+          Done &amp; Review Order
         </Button>
       </DialogActions>
     </Dialog>

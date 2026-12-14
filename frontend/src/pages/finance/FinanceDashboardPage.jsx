@@ -1,15 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Box,
-  Grid,
-  Paper,
-  Typography,
-  Stack,
-  Chip,
-  CircularProgress,
-  Button
-} from '@mui/material';
+import { Box, CircularProgress, Typography } from '@mui/material';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { CustomChevronRightIcon } from '../../components/icons';
@@ -25,7 +16,7 @@ const FinanceDashboardPage = () => {
     kpi: {},
     revenueVsExpensesTrend: [],
     paymentBreakdown: [],
-    expenseCategoryBreakdown: []
+    expenseCategoryBreakdown: [],
   });
 
   const [deliverySettings, setDeliverySettings] = useState({
@@ -36,7 +27,7 @@ const FinanceDashboardPage = () => {
     useDefaultFleetRates: true,
     vehicleSpecs: JSON.parse(JSON.stringify(DEFAULT_VEHICLE_RULES)),
     customVehicleSpecs: JSON.parse(JSON.stringify(DEFAULT_VEHICLE_RULES)),
-    defaultVehicleSpecs: JSON.parse(JSON.stringify(DEFAULT_VEHICLE_RULES))
+    defaultVehicleSpecs: JSON.parse(JSON.stringify(DEFAULT_VEHICLE_RULES)),
   });
   const [savingDelivery, setSavingDelivery] = useState(false);
   const [showVehicleRatesModal, setShowVehicleRatesModal] = useState(false);
@@ -46,7 +37,7 @@ const FinanceDashboardPage = () => {
       const token = localStorage.getItem('appToken');
       const API_URL = import.meta.env.VITE_API_URL || '';
       const res = await axios.get(`${API_URL}/api/finance/delivery-settings`, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (res.data.success && res.data.data) {
         const incoming = res.data.data;
@@ -56,7 +47,7 @@ const FinanceDashboardPage = () => {
           ...incoming,
           useDefaultFleetRates: incoming.useDefaultFleetRates !== false,
           defaultVehicleSpecs: defaultSpecs,
-          customVehicleSpecs: customSpecs
+          customVehicleSpecs: customSpecs,
         });
       }
     } catch (err) {
@@ -71,12 +62,12 @@ const FinanceDashboardPage = () => {
   const handleToggleDefaultFleetRates = (checked) => {
     setDeliverySettings((prev) => ({
       ...prev,
-      useDefaultFleetRates: checked
+      useDefaultFleetRates: checked,
     }));
     if (checked) {
-      toast('Switched to Default Guideline Truck Rates. Click "Save Delivery Settings" to apply.', { icon: 'ℹ️' });
+      toast('Switched to Default Guideline Truck Rates. Click "Save Delivery Settings" to apply.');
     } else {
-      toast('Custom Truck Rate editing enabled. Adjust truck rates below and save.', { icon: '✏️' });
+      toast('Custom Truck Rate editing enabled. Adjust truck rates below and save.');
     }
   };
 
@@ -84,7 +75,7 @@ const FinanceDashboardPage = () => {
     const cleanDefaults = JSON.parse(JSON.stringify(deliverySettings.defaultVehicleSpecs || DEFAULT_VEHICLE_RULES));
     setDeliverySettings((prev) => ({
       ...prev,
-      customVehicleSpecs: cleanDefaults
+      customVehicleSpecs: cleanDefaults,
     }));
     toast.success('Truck rate inputs restored to official guideline values.');
   };
@@ -99,7 +90,7 @@ const FinanceDashboardPage = () => {
       );
       return {
         ...prev,
-        customVehicleSpecs: updatedCustom
+        customVehicleSpecs: updatedCustom,
       };
     });
   };
@@ -118,7 +109,7 @@ const FinanceDashboardPage = () => {
       });
       return {
         ...prev,
-        customVehicleSpecs: updatedCustom
+        customVehicleSpecs: updatedCustom,
       };
     });
   };
@@ -129,13 +120,13 @@ const FinanceDashboardPage = () => {
       const token = localStorage.getItem('appToken');
       const API_URL = import.meta.env.VITE_API_URL || '';
       const res = await axios.put(`${API_URL}/api/finance/delivery-settings`, deliverySettings, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (res.data.success) {
         if (res.data.data) {
           setDeliverySettings((prev) => ({
             ...prev,
-            ...res.data.data
+            ...res.data.data,
           }));
         }
         toast.success(
@@ -157,7 +148,7 @@ const FinanceDashboardPage = () => {
       const token = localStorage.getItem('appToken');
       const API_URL = import.meta.env.VITE_API_URL || '';
       const res = await axios.get(`${API_URL}/api/finance/dashboard`, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (res.data.success) {
         setData(res.data.data);
@@ -185,20 +176,20 @@ const FinanceDashboardPage = () => {
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '80vh', gap: 2 }}>
-        <CircularProgress size={48} thickness={4} sx={{ color: 'primary.main' }} />
-        <Typography variant="body2" color="text.secondary" fontWeight={500}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '68vh', gap: 2 }}>
+        <CircularProgress size={34} thickness={4} sx={{ color: 'var(--erp-accent)' }} />
+        <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)', fontWeight: 500 }}>
           Loading financial overview...
         </Typography>
       </Box>
     );
   }
 
-  // Format peso totals consistently with two decimal places for clean ledger alignment
+  // Format peso totals consistently with two decimal places for ledger alignment
   const formatPesoAmount = (amount) =>
     `₱${Number(amount || 0).toLocaleString('en-PH', {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2
+      maximumFractionDigits: 2,
     })}`;
 
   const pendingPaymentsCount = Number(data.kpi.pendingPayments || 0);
@@ -209,245 +200,147 @@ const FinanceDashboardPage = () => {
     {
       label: 'Collected Revenue',
       value: formatPesoAmount(data.kpi.totalRevenue),
-      badge: `${data.kpi.paidOrdersCount || 0} Full Paid Orders`,
-      trend: pendingBalanceAmount > 0
+      badge: `${data.kpi.paidOrdersCount || 0} Paid Orders`,
+      badgeBg: 'var(--erp-success-soft)',
+      badgeColor: 'var(--erp-success)',
+      valueColor: 'var(--erp-text)',
+      subtext: pendingBalanceAmount > 0
         ? `Pending 50%: ${formatPesoAmount(pendingBalanceAmount)}`
         : 'All verified payments collected',
-      color: '#10B981',
-      lightValueColor: '#047857',
-      darkValueColor: '#34D399',
-      hoverLightValueColor: '#065F46',
-      hoverDarkValueColor: '#6EE7B7',
-      hoverGlow: 'rgba(16, 185, 129, 0.32)',
-      badgeBg: 'rgba(16, 185, 129, 0.1)',
-      badgeColor: '#047857',
-      darkBadgeColor: '#34D399',
-      badgeBorder: 'rgba(16, 185, 129, 0.25)',
-      glowShadow: 'rgba(16, 185, 129, 0.22)',
-      lightGlow: 'rgba(16, 185, 129, 0.04)',
-      darkGlow: 'rgba(16, 185, 129, 0.08)'
     },
     {
       label: 'Pending 50% & Bank Checks',
       value: `${pendingPaymentsCount}`,
       badge: hasPendingActions
-        ? (pendingBalanceAmount > 0 ? `${formatPesoAmount(pendingBalanceAmount)} Pending` : 'Action Required')
+        ? (pendingBalanceAmount > 0 ? `${formatPesoAmount(pendingBalanceAmount)} Due` : 'Needs Verification')
         : 'All Caught Up',
-      trend: hasPendingActions
+      badgeBg: hasPendingActions ? 'var(--erp-warning-soft)' : 'var(--erp-success-soft)',
+      badgeColor: hasPendingActions ? 'var(--erp-warning)' : 'var(--erp-success)',
+      valueColor: hasPendingActions ? 'var(--erp-warning)' : 'var(--erp-text)',
+      subtext: hasPendingActions
         ? ((data.kpi.pending50OrdersCount || 0) > 0
             ? `${data.kpi.pending50OrdersCount} waiting on Logistics`
-            : 'Awaiting verification')
-        : 'No pending payments',
-      color: hasPendingActions ? '#F59E0B' : '#10B981',
-      lightValueColor: hasPendingActions ? '#B45309' : '#047857',
-      darkValueColor: hasPendingActions ? '#FBBF24' : '#34D399',
-      hoverLightValueColor: hasPendingActions ? '#92400E' : '#065F46',
-      hoverDarkValueColor: hasPendingActions ? '#FDE68A' : '#6EE7B7',
-      hoverGlow: hasPendingActions ? 'rgba(245, 158, 11, 0.32)' : 'rgba(16, 185, 129, 0.32)',
-      badgeBg: hasPendingActions ? 'rgba(245, 158, 11, 0.1)' : 'rgba(16, 185, 129, 0.1)',
-      badgeColor: hasPendingActions ? '#B45309' : '#047857',
-      darkBadgeColor: hasPendingActions ? '#FBBF24' : '#34D399',
-      badgeBorder: hasPendingActions ? 'rgba(245, 158, 11, 0.25)' : 'rgba(16, 185, 129, 0.25)',
-      glowShadow: hasPendingActions ? 'rgba(245, 158, 11, 0.22)' : 'rgba(16, 185, 129, 0.22)',
-      lightGlow: hasPendingActions ? 'rgba(245, 158, 11, 0.04)' : 'rgba(16, 185, 129, 0.04)',
-      darkGlow: hasPendingActions ? 'rgba(245, 158, 11, 0.08)' : 'rgba(16, 185, 129, 0.08)'
+            : 'Awaiting Finance review')
+        : 'No pending verifications',
     },
     {
-      label: 'Total Expenses',
+      label: 'Operating Expenses',
       value: formatPesoAmount(data.kpi.totalExpenses),
       badge: `${data.expenseCategoryBreakdown?.length || 0} Categories`,
-      trend: 'Approved expenses',
-      color: '#EF4444',
-      lightValueColor: '#DC2626',
-      darkValueColor: '#F87171',
-      hoverLightValueColor: '#B91C1C',
-      hoverDarkValueColor: '#FCA5A5',
-      hoverGlow: 'rgba(239, 68, 68, 0.32)',
-      badgeBg: 'rgba(239, 68, 68, 0.1)',
-      badgeColor: '#DC2626',
-      darkBadgeColor: '#F87171',
-      badgeBorder: 'rgba(239, 68, 68, 0.25)',
-      glowShadow: 'rgba(239, 68, 68, 0.22)',
-      lightGlow: 'rgba(239, 68, 68, 0.04)',
-      darkGlow: 'rgba(239, 68, 68, 0.08)'
+      badgeBg: 'var(--erp-danger-soft)',
+      badgeColor: 'var(--erp-danger)',
+      valueColor: 'var(--erp-text)',
+      subtext: 'Approved company expenses',
     },
     {
       label: 'Net Operating Income',
       value: formatPesoAmount(data.kpi.netProfit),
-      badge: `${data.kpi.profitMargin || 0}% Profit`,
-      trend: Number(data.kpi.totalGatewayFees || 0) > 0
+      badge: `${data.kpi.profitMargin || 0}% Margin`,
+      badgeBg: 'var(--erp-accent-soft)',
+      badgeColor: 'var(--erp-accent-text)',
+      valueColor: 'var(--erp-accent-text)',
+      subtext: Number(data.kpi.totalGatewayFees || 0) > 0
         ? `After ${formatPesoAmount(data.kpi.totalGatewayFees)} PayPal fees`
-        : 'Operating profit',
-      color: '#2563EB',
-      lightValueColor: '#1D4ED8',
-      darkValueColor: '#60A5FA',
-      hoverLightValueColor: '#1E40AF',
-      hoverDarkValueColor: '#93C5FD',
-      hoverGlow: 'rgba(37, 99, 235, 0.32)',
-      badgeBg: 'rgba(37, 99, 235, 0.1)',
-      badgeColor: '#1D4ED8',
-      darkBadgeColor: '#60A5FA',
-      badgeBorder: 'rgba(37, 99, 235, 0.25)',
-      glowShadow: 'rgba(37, 99, 235, 0.22)',
-      lightGlow: 'rgba(37, 99, 235, 0.04)',
-      darkGlow: 'rgba(37, 99, 235, 0.08)'
-    }
+        : 'Operating income after costs',
+    },
   ];
 
   return (
-    <Box sx={{ p: { xs: 2.5, md: 4 }, animation: 'fadeIn 0.4s ease-in-out' }}>
-      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 2, mb: 4 }}>
-        <Box>
-          <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 0.5, flexWrap: 'wrap', gap: 1 }}>
-            <Typography variant="h4" fontWeight={800} sx={{ color: 'text.primary', letterSpacing: '-0.02em' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+      {/* Clean Industrial ERP header */}
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 1.5 }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--erp-text)' }}>
               Finance Overview
-            </Typography>
-            <span className="role-identity-pill">
-              <span className="role-identity-dot" />
-              Finance Operations
+            </h1>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '2px 8px',
+                borderRadius: 4,
+                background: 'var(--erp-accent-soft)',
+                border: '1px solid var(--erp-accent-border)',
+                color: 'var(--erp-accent-text)',
+                fontSize: 11,
+                fontWeight: 600,
+              }}
+            >
+              Treasury &amp; Ledger
             </span>
-            <Chip label="Live Analytics" size="small" sx={{ bgcolor: 'rgba(16, 185, 129, 0.12)', color: (theme) => theme.palette.mode === 'dark' ? '#34d399' : '#047857', fontWeight: 700, fontSize: '0.7rem' }} />
-          </Stack>
-          <Typography variant="body2" color="text.secondary">
-            Summary of company revenue, expenses, and cash flow.
-          </Typography>
-        </Box>
+          </div>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
+            Summary of collected revenue, pending 50% balances, operating expenses, and delivery fleet fuel rates.
+          </p>
+        </div>
 
-        <Button
+        <button
+          type="button"
+          className="erp-btn-secondary"
           onClick={() => navigate('/finance/reports?tab=breakdown')}
-          sx={{
-            textTransform: 'none',
-            fontWeight: 700,
-            fontSize: '0.84rem',
-            color: 'primary.main',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 0.5,
-            px: 1.5,
-            py: 0.75,
-            borderRadius: 2,
-            border: '1px solid',
-            borderColor: 'divider'
-          }}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
         >
           <span>View Profit &amp; Sales Breakdown</span>
-          <CustomChevronRightIcon sx={{ fontSize: 16 }} />
-        </Button>
-
+          <CustomChevronRightIcon sx={{ fontSize: 15 }} />
+        </button>
       </Box>
 
-      <Grid container spacing={2.5} sx={{ mb: 4 }}>
+      {/* Joined 4-column ERP metric strip */}
+      <Box
+        className="erp-surface"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
+          overflow: 'hidden',
+        }}
+      >
         {kpis.map((kpi, idx) => (
-            <Grid size={{ xs: 12, sm: 6, md: 3 }} key={idx}>
-              <Paper
-                elevation={0}
-                sx={{
-                  p: { xs: 2.5, md: 3 },
+          <Box
+            key={kpi.label}
+            sx={{
+              p: '16px 20px',
+              borderBottom: { xs: idx < 3 ? '1px solid var(--erp-border)' : 'none', lg: 'none' },
+              borderRight: { sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none', lg: idx < 3 ? '1px solid var(--erp-border)' : 'none' },
+            }}
+          >
+            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+              {kpi.label}
+            </div>
+            <div
+              className="erp-tabular"
+              style={{
+                fontSize: 22,
+                fontWeight: 700,
+                letterSpacing: '-0.02em',
+                color: kpi.valueColor,
+                marginTop: 6,
+              }}
+            >
+              {kpi.value}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 8, fontSize: 12 }}>
+              <span
+                className="erp-tabular"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  padding: '2px 7px',
                   borderRadius: 4,
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  bgcolor: 'background.paper',
-                  background: theme => theme.palette.mode === 'dark' 
-                    ? `linear-gradient(145deg, ${kpi.darkGlow} 0%, rgba(15, 23, 42, 0.85) 100%)`
-                    : `linear-gradient(145deg, ${kpi.lightGlow} 0%, #ffffff 100%)`,
-                  position: 'relative',
-                  overflow: 'hidden',
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  transition: 'all 0.28s cubic-bezier(0.4, 0, 0.2, 1)',
-                  boxShadow: '0 4px 20px -8px rgba(0,0,0,0.05)',
-                  '&:hover': {
-                    transform: 'translateY(-4px)',
-                    boxShadow: `0 16px 32px -10px ${kpi.glowShadow}, 0 4px 12px rgba(0,0,0,0.04)`,
-                    borderColor: kpi.color,
-                    '& .mpi-fin-kpi-value': {
-                      color: (theme) => theme.palette.mode === 'dark' ? kpi.hoverDarkValueColor : kpi.hoverLightValueColor,
-                      textShadow: (theme) => theme.palette.mode === 'dark'
-                        ? `0 0 18px ${kpi.hoverGlow}`
-                        : `0 2px 12px ${kpi.hoverGlow}`,
-                      transform: 'translateX(2px)'
-                    }
-                  }
+                  background: kpi.badgeBg,
+                  color: kpi.badgeColor,
+                  fontSize: 11,
+                  fontWeight: 600,
                 }}
               >
-                <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mb: 1.75 }}>
-                  <Chip
-                    label={kpi.badge}
-                    size="small"
-                    sx={{
-                      bgcolor: kpi.badgeBg,
-                      color: (theme) => theme.palette.mode === 'dark' ? kpi.darkBadgeColor : kpi.badgeColor,
-                      border: '1px solid',
-                      borderColor: kpi.badgeBorder,
-                      fontWeight: 700,
-                      fontSize: '0.68rem',
-                      letterSpacing: '0.02em',
-                      px: 0.5,
-                      height: 24,
-                      borderRadius: 2
-                    }}
-                  />
-                </Box>
-
-                <Box sx={{ my: 0.5, flexGrow: 1, display: 'flex', alignItems: 'center' }}>
-                  <Typography
-                    variant="h4"
-                    className="mpi-fin-kpi-value"
-                    sx={{
-                      fontWeight: 900,
-                      color: (theme) => theme.palette.mode === 'dark' ? kpi.darkValueColor : kpi.lightValueColor,
-                      letterSpacing: '-0.03em',
-                      fontSize: { xs: '1.6rem', md: '1.85rem' },
-                      fontVariantNumeric: 'tabular-nums',
-                      lineHeight: 1.15,
-                      transition: 'color 0.22s ease, text-shadow 0.22s ease, transform 0.22s ease'
-                    }}
-                  >
-                    {kpi.value}
-                  </Typography>
-                </Box>
-
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 0.75,
-                    mt: 2,
-                    pt: 1.5,
-                    minHeight: { md: 44 },
-                    borderTop: '1px solid',
-                    borderColor: 'divider',
-                    width: '100%'
-                  }}
-                >
-                  <Box
-                    sx={{
-                      width: 7,
-                      height: 7,
-                      borderRadius: '50%',
-                      bgcolor: kpi.color,
-                      boxShadow: `0 0 8px ${kpi.color}`,
-                      flexShrink: 0
-                    }}
-                  />
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      color: 'text.secondary',
-                      fontWeight: 600,
-                      fontSize: '0.73rem',
-                      lineHeight: 1.35
-                    }}
-                  >
-                    {kpi.trend} / {kpi.label}
-                  </Typography>
-                </Box>
-              </Paper>
-            </Grid>
+                {kpi.badge}
+              </span>
+              <span style={{ color: 'var(--erp-text-muted)' }}>{kpi.subtext}</span>
+            </div>
+          </Box>
         ))}
-      </Grid>
+      </Box>
 
       <DeliveryFleetRateControls
         deliverySettings={deliverySettings}
@@ -462,19 +355,22 @@ const FinanceDashboardPage = () => {
         handleUpdateVehicleTierFee={handleUpdateVehicleTierFee}
       />
 
-      {/* Full-width stacked analytics charts */}
-      <Grid container spacing={3}>
-        <Grid size={{ xs: 12 }}>
-          <RevenueExpensesBarChart trendData={data.revenueVsExpensesTrend} />
-        </Grid>
+      {/* Analytics grid */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', xl: '1.45fr 1fr' },
+          gap: 2.5,
+          alignItems: 'stretch',
+        }}
+      >
+        <RevenueExpensesBarChart trendData={data.revenueVsExpensesTrend} />
 
-        <Grid size={{ xs: 12 }}>
-          <PaymentDistributionCard
-            paymentBreakdown={data.paymentBreakdown}
-            totalRevenue={data.kpi.totalRevenue}
-          />
-        </Grid>
-      </Grid>
+        <PaymentDistributionCard
+          paymentBreakdown={data.paymentBreakdown}
+          totalRevenue={data.kpi.totalRevenue}
+        />
+      </Box>
     </Box>
   );
 };

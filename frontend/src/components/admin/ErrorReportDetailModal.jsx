@@ -158,11 +158,12 @@ const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
       fullWidth
       PaperProps={{
         sx: {
-          borderRadius: 3.5,
+          borderRadius: '8px',
           overflow: 'hidden',
-          bgcolor: 'var(--bg-secondary, #ffffff)',
-          color: 'var(--text-primary, #0f172a)',
-          border: '1px solid var(--border-light, #e2e8f0)'
+          bgcolor: 'var(--erp-surface, #ffffff)',
+          color: 'var(--erp-text, #0f172a)',
+          border: '1px solid var(--erp-border, #e2e8f0)',
+          backgroundImage: 'none',
         }
       }}
     >

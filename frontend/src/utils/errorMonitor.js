@@ -20,7 +20,7 @@ export const generateClientTraceId = (prefix = 'ERR') => {
   return `${prefix}-${datePart}-${randomPart}`;
 };
 
-// Normalize Vite dev URLs into clean workspace file paths like frontend/src/pages/admin/LoginPage.jsx:42
+
 const normalizeProjectFrame = (rawLine) => {
   const line = String(rawLine || '').trim();
   if (!line) return null;
@@ -292,7 +292,7 @@ export const captureFrontendError = ({
   return record;
 };
 
-// Capture React ErrorBoundary crashes without triggering a duplicate floating toast
+
 export const captureReactCrash = (error, errorInfo) => {
   return captureFrontendError({
     source: 'frontend_crash',
@@ -303,7 +303,7 @@ export const captureReactCrash = (error, errorInfo) => {
   });
 };
 
-// Submit a user-confirmed error report to the Admin portal via backend API
+
 export const submitErrorReportToAdmin = async ({ errorRecord, userDescription = '' }) => {
   const API_URL = import.meta.env.VITE_API_URL || '';
   const token = localStorage.getItem('appToken');

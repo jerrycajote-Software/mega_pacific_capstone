@@ -1,4 +1,4 @@
-// Browser-safe diagnostic engine that classifies frontend, syntax, API, and backend errors into actionable fixes
+
 export const analyzeApplicationError = ({
   source = 'frontend_runtime',
   errorMessage = '',
@@ -41,7 +41,7 @@ export const analyzeApplicationError = ({
     };
   }
 
-  // 2. Syntax and JSX Compile Errors (missing colon, semicolon, brace, unclosed JSX)
+
   const unexpectedTokenMatch = rawMessage.match(/Unexpected token ['"`]?([^'"`\s]+)['"`]?/i);
   const expectedCharMatch = rawMessage.match(/Expected ['"`]?([^'"`\s]+)['"`]? (?:but found|to follow|before)/i);
   if (

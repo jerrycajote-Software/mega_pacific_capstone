@@ -1,62 +1,25 @@
 import React, { useRef, useState } from 'react';
 import {
-  Box,
-  TextField,
-  Button,
-  Typography,
-  IconButton,
-  Tooltip,
   Alert,
+  Box,
+  Button,
   CircularProgress,
-  Popover
+  IconButton,
+  TextField,
+  Tooltip,
+  Typography,
 } from '@mui/material';
-import {
-  CustomImageOutlinedIcon as ImageOutlinedIcon,
-  CustomCloseIcon as CloseIcon,
-  CustomChevronRightIcon as ChevronRightIcon
-} from '../icons';
-
+import { HelpCircle, ImagePlus, Trash2, X } from 'lucide-react';
+import SupportFaqPopover from './SupportFaqPopover';
 import { isMobileBrowser } from '../../utils/deviceDetect';
 import { compressChatImage } from '../../utils/chatImageHelper';
-import { FAQ_QUESTIONS } from '../../utils/supportFaqData';
+import {
+  CUSTOMER_COLORS,
+  CUSTOMER_FONTS,
+  customerPrimaryButtonSx,
+} from '../../config/customerThemeTokens';
 
-const HamburgerPill = ({ active = false }) => (
-  <Box
-    sx={{
-      display: 'inline-flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      width: 48,
-      height: 26,
-      borderRadius: '9999px',
-      bgcolor: (theme) =>
-        theme.palette.mode === 'dark'
-          ? active ? 'rgba(0, 102, 255, 0.25)' : '#22252a'
-          : active ? 'rgba(0, 102, 255, 0.15)' : '#e2e8f0',
-      border: '1.5px solid',
-      borderColor: active
-        ? '#0066ff'
-        : (theme) => theme.palette.mode === 'dark' ? '#33373e' : '#cbd5e1',
-      transition: 'all 0.15s ease',
-      cursor: 'pointer',
-      p: 0,
-      flexShrink: 0,
-      boxShadow: active ? '0 0 0 2px rgba(0, 102, 255, 0.25)' : 'none',
-      '&:hover': {
-        borderColor: '#0066ff',
-        bgcolor: (theme) =>
-          theme.palette.mode === 'dark' ? '#2e3238' : '#dbeafe'
-      }
-    }}
-  >
-    <svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M2.5 2.5H17.5" stroke="#0066ff" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M2.5 7H17.5" stroke="#0066ff" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M2.5 11.5H17.5" stroke="#0066ff" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
-  </Box>
-);
-
+// Message input bar with clean FAQ popover trigger, image upload, draft reset, and send action
 const SupportComposer = ({
   newMessage = '',
   onChangeMessage,
@@ -66,7 +29,7 @@ const SupportComposer = ({
   sending = false,
   attachedImage = null,
   onAttachImage,
-  onRemoveAttachedImage
+  onRemoveAttachedImage,
 }) => {
   const fileInputRef = useRef(null);
   const faqTriggerRef = useRef(null);
@@ -89,37 +52,31 @@ const SupportComposer = ({
     if (onSendFaq && !sending) {
       onSendFaq({
         question: faq.question,
-        answer: faq.answer
+        answer: faq.answer,
       });
     }
   };
 
-  const handleComposerKeyDown = (e) => {
+  const handleComposerKeyDown = (event) => {
     const isMobile = isMobileBrowser() || (typeof window !== 'undefined' && window.innerWidth < 768);
-    if (isMobile) {
-      // On mobile virtual keyboards, allow Enter to insert a new line naturally.
-      // Messages on mobile can only be submitted by tapping the Send Message button.
-      return;
-    }
+    if (isMobile) return;
 
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
       const hasContent = Boolean(newMessage.trim()) || Boolean(attachedImage);
       if (hasContent && !sending && !compressing) {
-        onSendMessage(e);
+        onSendMessage(event);
       }
     }
   };
 
   const handleTriggerFileInput = () => {
     setUploadError('');
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
+    fileInputRef.current?.click();
   };
 
-  const handleSelectImageFile = async (e) => {
-    const file = e.target.files?.[0];
+  const handleSelectImageFile = async (event) => {
+    const file = event.target.files?.[0];
     if (!file) return;
 
     setUploadError('');
@@ -127,25 +84,19 @@ const SupportComposer = ({
 
     try {
       const compressedDataUrl = await compressChatImage(file, 1280, 0.82);
-      if (onAttachImage) {
-        onAttachImage(compressedDataUrl);
-      }
+      onAttachImage?.(compressedDataUrl);
     } catch (err) {
       console.error('Image compression failed:', err);
       setUploadError(err.message || 'Failed to process the selected image. Please try again.');
     } finally {
       setCompressing(false);
-      if (e.target) {
-        e.target.value = '';
-      }
+      if (event.target) event.target.value = '';
     }
   };
 
   const handleRemoveImageAttachment = () => {
     setUploadError('');
-    if (onRemoveAttachedImage) {
-      onRemoveAttachedImage();
-    }
+    onRemoveAttachedImage?.();
   };
 
   const hasDraft = Boolean(newMessage.trim()) || Boolean(attachedImage);
@@ -155,7 +106,7 @@ const SupportComposer = ({
       component="form"
       onSubmit={onSendMessage}
       sx={{
-        p: { xs: 1.25, sm: 2 },
+        p: { xs: 1.5, sm: 2 },
         borderTop: '1px solid',
         borderColor: 'divider',
         bgcolor: 'background.paper',
@@ -165,7 +116,7 @@ const SupportComposer = ({
         flexShrink: 0,
         maxWidth: '100%',
         boxSizing: 'border-box',
-        overflowX: 'hidden'
+        overflowX: 'hidden',
       }}
     >
       <input
@@ -180,7 +131,7 @@ const SupportComposer = ({
         <Alert
           severity="error"
           onClose={() => setUploadError('')}
-          sx={{ py: 0.5, px: 1.5, fontSize: '0.78rem', borderRadius: 2 }}
+          sx={{ py: 0.5, px: 1.5, fontSize: '0.78rem', borderRadius: '8px' }}
         >
           {uploadError}
         </Alert>
@@ -193,12 +144,12 @@ const SupportComposer = ({
             alignItems: 'center',
             gap: 1.5,
             p: 1,
-            borderRadius: 2,
+            borderRadius: '8px',
             border: '1px solid',
             borderColor: 'divider',
-            bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.04)' : '#f8fafc',
+            bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.04)' : CUSTOMER_COLORS.pageBg),
             maxWidth: '100%',
-            overflow: 'hidden'
+            overflow: 'hidden',
           }}
         >
           <Box
@@ -206,13 +157,13 @@ const SupportComposer = ({
             src={attachedImage}
             alt="Attached preview"
             sx={{
-              width: 54,
-              height: 54,
-              borderRadius: 1.5,
+              width: 52,
+              height: 52,
+              borderRadius: '8px',
               objectFit: 'cover',
               border: '1px solid',
               borderColor: 'divider',
-              flexShrink: 0
+              flexShrink: 0,
             }}
           />
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
@@ -229,179 +180,13 @@ const SupportComposer = ({
               onClick={handleRemoveImageAttachment}
               disabled={sending}
               aria-label="Remove image attachment"
-              sx={{ color: 'text.secondary', '&:hover': { color: 'error.main' } }}
+              sx={{ color: 'text.secondary', '&:hover': { color: CUSTOMER_COLORS.dangerText } }}
             >
-              <CloseIcon sx={{ fontSize: 16 }} />
+              <X size={16} strokeWidth={2} />
             </IconButton>
           </Tooltip>
         </Box>
       )}
-
-      {/* Quick Questions hamburger button function before the message bar */}
-      <Box
-        ref={faqTriggerRef}
-        sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.25, width: 'fit-content' }}
-      >
-        <Tooltip title="Quick Questions (FAQs)">
-          <Box
-            component="button"
-            type="button"
-            onClick={handleToggleFaqMenu}
-            aria-label="Open quick roofing questions menu"
-            aria-expanded={isFaqOpen}
-            disabled={sending}
-            sx={{
-              border: 'none',
-              bgcolor: 'transparent',
-              p: 0,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              outline: 'none'
-            }}
-          >
-            <HamburgerPill active={isFaqOpen} />
-          </Box>
-        </Tooltip>
-
-        <Typography
-          variant="caption"
-          onClick={handleToggleFaqMenu}
-          sx={{
-            color: isFaqOpen ? '#0066ff' : 'text.secondary',
-            fontSize: '0.74rem',
-            fontWeight: 700,
-            cursor: 'pointer',
-            userSelect: 'none',
-            transition: 'color 0.15s ease',
-            '&:hover': { color: '#0066ff' }
-          }}
-        >
-          Quick Questions
-        </Typography>
-      </Box>
-
-      <Popover
-        open={isFaqOpen}
-        anchorEl={faqAnchorEl}
-        onClose={handleCloseFaqMenu}
-        anchorOrigin={{
-          vertical: 'top',
-          horizontal: 'left'
-        }}
-        transformOrigin={{
-          vertical: 'bottom',
-          horizontal: 'left'
-        }}
-        slotProps={{
-          paper: {
-            sx: {
-              p: { xs: 2, sm: 2.5 },
-              mt: -1.25,
-              borderRadius: '16px',
-              width: { xs: 'calc(100vw - 32px)', sm: 480 },
-              maxWidth: 'calc(100vw - 32px)',
-              maxHeight: 420,
-              overflowY: 'auto',
-              border: '1px solid',
-              borderColor: 'divider',
-              bgcolor: 'background.paper',
-              boxShadow: (theme) =>
-                theme.palette.mode === 'dark'
-                  ? '0 12px 36px rgba(0, 0, 0, 0.45)'
-                  : '0 12px 36px rgba(15, 23, 42, 0.14)'
-            }
-          }
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            gap: 2,
-            pb: 1.5,
-            mb: 1.75,
-            borderBottom: '1px solid',
-            borderColor: 'divider'
-          }}
-        >
-          <Box>
-            <Typography
-              variant="subtitle2"
-              sx={{ fontWeight: 800, fontSize: '0.95rem', lineHeight: 1.3, mb: 0.35, color: 'text.primary' }}
-            >
-              Frequently Asked Questions
-            </Typography>
-            <Typography
-              variant="caption"
-              sx={{ color: 'text.secondary', fontSize: '0.78rem', lineHeight: 1.45, display: 'block' }}
-            >
-              Click any question to ask and receive an instant automatic answer:
-            </Typography>
-          </Box>
-          <IconButton
-            size="small"
-            onClick={handleCloseFaqMenu}
-            aria-label="Close questions menu"
-            sx={{
-              mt: -0.5,
-              mr: -0.5,
-              flexShrink: 0,
-              color: 'text.secondary',
-              '&:hover': { color: 'error.main', bgcolor: 'action.hover' }
-            }}
-          >
-            <CloseIcon sx={{ fontSize: 16 }} />
-          </IconButton>
-        </Box>
-
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.15 }}>
-          {FAQ_QUESTIONS.map((faq) => (
-            <Box
-              key={faq.id}
-              component="button"
-              type="button"
-              onClick={() => handleSelectFaqQuestion(faq)}
-              disabled={sending}
-              sx={{
-                width: '100%',
-                minHeight: 46,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                py: 1.35,
-                px: 1.75,
-                borderRadius: '12px',
-                border: '1px solid',
-                borderColor: (theme) =>
-                  theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.1)' : '#e2e8f0',
-                bgcolor: (theme) =>
-                  theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.04)' : '#f8fafc',
-                cursor: 'pointer',
-                textAlign: 'left',
-                gap: 1.5,
-                transition: 'all 0.15s ease',
-                '&:hover': {
-                  borderColor: 'primary.main',
-                  bgcolor: (theme) =>
-                    theme.palette.mode === 'dark' ? 'rgba(37, 99, 235, 0.16)' : '#eff6ff',
-                  color: 'primary.main'
-                }
-              }}
-            >
-              <Typography
-                variant="body2"
-                sx={{ fontWeight: 600, fontSize: '0.84rem', lineHeight: 1.45, color: 'inherit' }}
-              >
-                {faq.question}
-              </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, color: 'inherit' }}>
-                <ChevronRightIcon sx={{ fontSize: 16 }} />
-              </Box>
-            </Box>
-          ))}
-        </Box>
-      </Popover>
 
       <TextField
         fullWidth
@@ -409,7 +194,7 @@ const SupportComposer = ({
         minRows={2}
         maxRows={5}
         size="small"
-        placeholder="Type your message or technical question here..."
+        placeholder="Type your message or roofing question here..."
         value={newMessage}
         onChange={(e) => onChangeMessage(e.target.value)}
         onKeyDown={handleComposerKeyDown}
@@ -417,53 +202,97 @@ const SupportComposer = ({
         disabled={sending}
         sx={{
           '& .MuiOutlinedInput-root': {
-            borderRadius: 2.5,
-            bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.02)' : '#ffffff',
+            borderRadius: '10px',
+            bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.02)' : CUSTOMER_COLORS.surface),
             fontSize: '0.88rem',
             lineHeight: 1.5,
-            transition: 'border-color 0.2s',
+            '& fieldset': { borderColor: CUSTOMER_COLORS.borderStrong },
+            '&:hover fieldset': { borderColor: CUSTOMER_COLORS.borderHover },
             '&.Mui-focused fieldset': {
-              borderColor: 'primary.main',
-              borderWidth: '1.5px'
-            }
-          }
+              borderColor: CUSTOMER_COLORS.navy,
+              borderWidth: '1.5px',
+            },
+          },
         }}
       />
 
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.73rem', display: { xs: 'none', sm: 'inline-block' } }}>
-            Press <kbd style={{ padding: '2px 5px', borderRadius: 4, background: '#f1f5f9', border: '1px solid #cbd5e1', fontSize: '10px' }}>Enter ↵</kbd> to send • <kbd style={{ padding: '2px 5px', borderRadius: 4, background: '#f1f5f9', border: '1px solid #cbd5e1', fontSize: '10px' }}>Shift + Enter</kbd> for new line
-          </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+          <Box
+            ref={faqTriggerRef}
+            component="button"
+            type="button"
+            onClick={handleToggleFaqMenu}
+            disabled={sending}
+            aria-label="Open frequently asked questions"
+            aria-expanded={isFaqOpen}
+            sx={{
+              height: 34,
+              px: 1.4,
+              borderRadius: '8px',
+              border: '1px solid',
+              borderColor: isFaqOpen ? CUSTOMER_COLORS.navy : 'divider',
+              bgcolor: isFaqOpen
+                ? CUSTOMER_COLORS.navyTint
+                : (theme) => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.04)' : CUSTOMER_COLORS.pageBg),
+              color: isFaqOpen ? CUSTOMER_COLORS.navy : 'text.primary',
+              fontFamily: CUSTOMER_FONTS.body,
+              fontSize: '0.76rem',
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.75,
+              cursor: sending ? 'not-allowed' : 'pointer',
+              transition: 'all 0.15s ease',
+              '&:hover': {
+                borderColor: CUSTOMER_COLORS.navy,
+                bgcolor: CUSTOMER_COLORS.navyTint,
+                color: CUSTOMER_COLORS.navy,
+              },
+            }}
+          >
+            <HelpCircle size={14} strokeWidth={2.1} aria-hidden="true" />
+            <span>FAQs</span>
+          </Box>
 
-          <Tooltip title="Attach photo or roofing plan">
-            <span>
-              <IconButton
-                size="small"
-                onClick={handleTriggerFileInput}
-                disabled={sending || compressing}
-                aria-label="Attach photo or roofing plan"
-                sx={{
-                  p: 0.75,
-                  borderRadius: 2,
-                  color: attachedImage ? 'primary.main' : 'text.secondary',
-                  bgcolor: attachedImage
-                    ? (theme) => theme.palette.mode === 'dark' ? 'rgba(30, 58, 138, 0.25)' : 'rgba(30, 58, 138, 0.1)'
-                    : 'transparent',
-                  '&:hover': {
-                    color: 'primary.main',
-                    bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(30, 58, 138, 0.2)' : 'rgba(30, 58, 138, 0.08)'
-                  }
-                }}
-              >
-                {compressing ? (
-                  <CircularProgress size={16} sx={{ color: 'primary.main' }} />
-                ) : (
-                  <ImageOutlinedIcon sx={{ fontSize: 19 }} />
-                )}
-              </IconButton>
-            </span>
-          </Tooltip>
+          <Box
+            component="button"
+            type="button"
+            onClick={handleTriggerFileInput}
+            disabled={sending || compressing}
+            aria-label="Attach photo or roofing plan"
+            sx={{
+              height: 34,
+              px: 1.4,
+              borderRadius: '8px',
+              border: '1px solid',
+              borderColor: attachedImage ? CUSTOMER_COLORS.navy : 'divider',
+              bgcolor: attachedImage
+                ? CUSTOMER_COLORS.navyTint
+                : (theme) => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.04)' : CUSTOMER_COLORS.pageBg),
+              color: attachedImage ? CUSTOMER_COLORS.navy : 'text.primary',
+              fontFamily: CUSTOMER_FONTS.body,
+              fontSize: '0.76rem',
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.75,
+              cursor: sending || compressing ? 'not-allowed' : 'pointer',
+              transition: 'all 0.15s ease',
+              '&:hover': {
+                borderColor: CUSTOMER_COLORS.navy,
+                bgcolor: CUSTOMER_COLORS.navyTint,
+                color: CUSTOMER_COLORS.navy,
+              },
+            }}
+          >
+            {compressing ? (
+              <CircularProgress size={14} sx={{ color: CUSTOMER_COLORS.navy }} />
+            ) : (
+              <ImagePlus size={14} strokeWidth={2.1} aria-hidden="true" />
+            )}
+            <span>{compressing ? 'Optimizing...' : 'Attach Photo'}</span>
+          </Box>
 
           {hasDraft && (
             <Tooltip title="Clear message draft">
@@ -471,13 +300,19 @@ const SupportComposer = ({
                 size="small"
                 onClick={() => {
                   handleRemoveImageAttachment();
-                  onClearMessage();
+                  onClearMessage?.();
                 }}
                 disabled={sending}
                 aria-label="Clear message draft"
-                sx={{ p: 0.75, color: 'text.secondary', '&:hover': { color: 'error.main' } }}
+                sx={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: '8px',
+                  color: 'text.secondary',
+                  '&:hover': { color: CUSTOMER_COLORS.dangerText, bgcolor: CUSTOMER_COLORS.dangerBg },
+                }}
               >
-                <i className="fi fi-rr-trash" style={{ fontSize: '13px' }} />
+                <Trash2 size={14} strokeWidth={2} />
               </IconButton>
             </Tooltip>
           )}
@@ -486,24 +321,25 @@ const SupportComposer = ({
         <Button
           type="submit"
           variant="contained"
-          color="primary"
           disabled={!hasDraft || sending || compressing}
           sx={{
+            ...customerPrimaryButtonSx,
             px: 2.5,
-            py: 0.8,
-            borderRadius: 2,
-            fontWeight: 700,
+            minHeight: 38,
             fontSize: '0.82rem',
-            textTransform: 'none',
-            boxShadow: 'none',
-            '&:hover': {
-              boxShadow: '0 4px 12px rgba(30, 58, 138, 0.28)'
-            }
           }}
         >
           {sending ? 'Sending...' : compressing ? 'Optimizing...' : 'Send Message'}
         </Button>
       </Box>
+
+      <SupportFaqPopover
+        open={isFaqOpen}
+        anchorEl={faqAnchorEl}
+        sending={sending}
+        onClose={handleCloseFaqMenu}
+        onSelectFaq={handleSelectFaqQuestion}
+      />
     </Box>
   );
 };

@@ -24,12 +24,13 @@ import {
   Paper,
   CircularProgress,
   Alert,
-  Stack,
+  Divider,
   Avatar,
   Dialog,
   DialogContent,
   DialogActions,
 } from '@mui/material';
+import { CUSTOMER_COLORS, customerSurfaceCardSx } from '../../config/customerThemeTokens';
 import { fetchDeliveryFee, computeClientDeliveryFee } from '../../utils/deliveryFeeCalculator';
 import { validateRealisticEmail } from '../../utils/emailValidator';
 import {
@@ -814,35 +815,71 @@ const Checkout = () => {
 
   if (success) {
     return (
-      <Box sx={{ py: 10, textAlign: 'center', animation: 'fadeIn 0.5s ease-in-out' }}>
-        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-          <Box
-            component="img"
-            src="/placed_order.png"
-            alt="Order Placed Successfully"
-            sx={{ width: 96, height: 96, objectFit: 'contain' }}
-          />
-        </Box>
-        <Typography variant="h3" fontWeight="bold" gutterBottom>Order Placed Successfully!</Typography>
-        <Typography color="text.secondary" sx={{ mb: 4, maxWidth: 500, mx: 'auto' }}>
-          Thank you for your purchase. We have received your order and will process it.
-        </Typography>
-        <Box 
-          sx={{ 
-            display: 'flex', 
-            flexDirection: 'row', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
-            gap: 2, 
-            flexWrap: 'wrap', 
-            width: '100%', 
-            mx: 'auto' 
+      <Box sx={{ py: 8, px: 2, display: 'flex', justifyContent: 'center' }}>
+        <Paper
+          elevation={0}
+          sx={{
+            p: { xs: 3, sm: 5 },
+            maxWidth: 520,
+            width: '100%',
+            textAlign: 'center',
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            bgcolor: '#ffffff',
+            boxShadow: 'none',
           }}
         >
-          <Button variant="contained" color="primary" onClick={() => navigate(`/order/${success}`)} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            View Order
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2.5 }}>
+            <Box
+              component="img"
+              src="/placed_order.png"
+              alt="Order Placed Successfully"
+              sx={{ width: 88, height: 88, objectFit: 'contain' }}
+            />
+          </Box>
+          <Typography
+            component="h1"
+            sx={{
+              fontFamily: '"Montserrat", sans-serif',
+              fontWeight: 800,
+              fontSize: { xs: '1.5rem', sm: '1.75rem' },
+              color: '#0f172a',
+              mb: 1,
+            }}
+          >
+            Order Placed Successfully
+          </Typography>
+          <Typography
+            sx={{
+              fontFamily: '"Inter", sans-serif',
+              fontSize: '14px',
+              lineHeight: 1.65,
+              color: '#475569',
+              mb: 3.5,
+            }}
+          >
+            Thank you for ordering with Mega Pacific. We have received your order and will keep you updated as it moves forward.
+          </Typography>
+          <Button
+            onClick={() => navigate(`/order/${success}`)}
+            sx={{
+              background: 'none',
+              bgcolor: '#1e3a8a',
+              color: '#ffffff',
+              minHeight: 46,
+              px: 3.5,
+              borderRadius: '8px',
+              fontFamily: '"Montserrat", sans-serif',
+              fontWeight: 700,
+              fontSize: '14px',
+              textTransform: 'none',
+              boxShadow: 'none',
+              '&:hover': { background: 'none', bgcolor: '#172554', boxShadow: 'none' },
+            }}
+          >
+            View Order Details
           </Button>
-        </Box>
+        </Paper>
       </Box>
     );
   }
@@ -850,22 +887,46 @@ const Checkout = () => {
   if (orderItems.length === 0) {
     return (
       <Box sx={{ py: 10, px: 2, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <Paper elevation={0} sx={{ p: { xs: 3, sm: 5 }, textAlign: 'center', maxWidth: 480, width: '100%', borderRadius: 4, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
-          <Box sx={{ width: 64, height: 64, borderRadius: '50%', bgcolor: 'grey.100', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 2 }}>
-            <CustomShoppingCartIcon size={28} color="#94a3b8" />
+        <Paper
+          elevation={0}
+          sx={{
+            p: { xs: 3, sm: 5 },
+            textAlign: 'center',
+            maxWidth: 480,
+            width: '100%',
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            bgcolor: '#ffffff',
+            boxShadow: 'none',
+          }}
+        >
+          <Box sx={{ width: 64, height: 64, borderRadius: '12px', bgcolor: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 2 }}>
+            <CustomShoppingCartIcon size={28} color="#64748b" />
           </Box>
-          <Typography variant="h5" fontWeight={900} gutterBottom>Your Order is Empty</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 3.5 }}>
-            You currently have no products selected for this order. Please return to the product catalog to select a product and start an order.
+          <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '1.35rem', color: '#0f172a', mb: 1 }}>
+            Your Order is Empty
+          </Typography>
+          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '14px', color: '#475569', mb: 3.5, lineHeight: 1.6 }}>
+            You currently have no items selected for checkout. Browse our roofing catalog to configure a product and start an order.
           </Typography>
           <Box sx={{ display: 'flex', justifyContent: 'center' }}>
             <Button
-              variant="contained"
-              color="primary"
-              onClick={() => navigate('/dashboard')}
-              sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 3.5, py: 1.1 }}
+              onClick={() => navigate('/products')}
+              sx={{
+                background: 'none',
+                bgcolor: '#1e3a8a',
+                color: '#ffffff',
+                minHeight: 46,
+                borderRadius: '8px',
+                textTransform: 'none',
+                fontFamily: '"Montserrat", sans-serif',
+                fontWeight: 700,
+                px: 3.5,
+                boxShadow: 'none',
+                '&:hover': { background: 'none', bgcolor: '#172554', boxShadow: 'none' },
+              }}
             >
-              Return to Catalog
+              Browse Product Catalog
             </Button>
           </Box>
         </Paper>
@@ -889,8 +950,15 @@ const Checkout = () => {
       <Grid container spacing={{ xs: 2.5, md: 3 }} alignItems="flex-start">
         <Grid size={{ xs: 12, md: 7, lg: 8 }}>
           <form id="checkout-form" onSubmit={handleConfirmCheckoutOrder}>
-            <Stack spacing={3}>
+            <Paper
+              elevation={0}
+              sx={{
+                ...customerSurfaceCardSx,
+                overflow: 'hidden',
+              }}
+            >
               <CheckoutItemsSection
+                embedded
                 orderItems={orderItems}
                 computeItemUnitPrice={computeItemUnitPrice}
                 computeItemOriginalPrice={computeItemOriginalPrice}
@@ -900,7 +968,10 @@ const Checkout = () => {
                 onOpenAddProductModal={handleOpenAddModal}
               />
 
+              <Divider sx={{ borderColor: CUSTOMER_COLORS.border }} />
+
               <CheckoutFulfillmentSection
+                embedded
                 formData={formData}
                 onSelectFulfillmentType={handleSelectFulfillmentType}
                 onInputChange={handleInputChange}
@@ -918,7 +989,10 @@ const Checkout = () => {
                 }}
               />
 
+              <Divider sx={{ borderColor: CUSTOMER_COLORS.border }} />
+
               <CheckoutPaymentPlanSection
+                embedded
                 paymentPlan={formData.paymentPlan}
                 fulfillmentType={formData.fulfillmentType}
                 grandTotal={grandTotal}
@@ -928,7 +1002,7 @@ const Checkout = () => {
                 paypalConfigured={paypalConfig.configured}
                 onInputChange={handleInputChange}
               />
-            </Stack>
+            </Paper>
           </form>
         </Grid>
 
@@ -942,6 +1016,8 @@ const Checkout = () => {
           }}
         >
           <CheckoutSummaryPanel
+            orderItems={orderItems}
+            computeItemUnitPrice={computeItemUnitPrice}
             itemCount={orderItems.length}
             originalItemsTotal={originalItemsTotal}
             orderTotal={orderTotal}
@@ -994,12 +1070,17 @@ const Checkout = () => {
 
       <Dialog
         open={showExitConfirm}
-        onClose={() => setShowExitConfirm(false)}
+        onClose={(_event, reason) => {
+          if (reason !== 'backdropClick') setShowExitConfirm(false);
+        }}
         maxWidth="xs"
         fullWidth
         PaperProps={{
           sx: {
-            borderRadius: 3.5,
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            bgcolor: '#ffffff',
+            boxShadow: '0 20px 44px rgba(15, 23, 42, 0.14)',
             p: 1,
             textAlign: 'center'
           }
@@ -1010,53 +1091,69 @@ const Checkout = () => {
             sx={{
               width: 56,
               height: 56,
-              borderRadius: '50%',
-              bgcolor: 'warning.light',
-              color: 'warning.dark',
+              borderRadius: '12px',
+              bgcolor: '#fffbeb',
+              border: '1px solid #fde68a',
+              color: '#d97706',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               mx: 'auto',
-              mb: 2.5
+              mb: 2
             }}
           >
-            <CustomWarningIcon size={28} color="#f59e0b" />
+            <CustomWarningIcon size={26} color="#d97706" />
           </Box>
-          <Typography variant="h6" fontWeight={900} gutterBottom sx={{ letterSpacing: '-0.01em' }}>
+          <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '1.15rem', color: '#0f172a', mb: 1 }}>
             Leave Checkout?
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ px: 1, lineHeight: 1.6 }}>
-            You have an active roofing pre-order in progress. If you leave now, your item specifications and pricing calculations will not be saved.
+          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', color: '#475569', px: 1, lineHeight: 1.6 }}>
+            You have an active order in progress. If you leave now, your selected items and delivery details on this page will not be saved.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2.5, flexDirection: { xs: 'column-reverse', sm: 'row' }, gap: 1 }}>
+        <DialogActions
+          sx={{
+            px: 3,
+            pb: 2.5,
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '12px',
+            alignItems: 'stretch',
+          }}
+        >
           <Button
             fullWidth
-            variant="outlined"
             onClick={handleConfirmExit}
             sx={{
-              borderRadius: 2,
-              color: 'text.secondary',
-              borderColor: 'divider',
+              minHeight: 44,
+              borderRadius: '8px',
+              color: '#b91c1c',
+              border: '1px solid #fecaca',
+              bgcolor: '#fef2f2',
               textTransform: 'none',
-              fontWeight: 600,
-              py: 1,
-              '&:hover': { borderColor: 'error.main', color: 'error.main', bgcolor: 'error.light' }
+              fontFamily: '"Montserrat", sans-serif',
+              fontWeight: 700,
+              fontSize: '13px',
+              boxShadow: 'none',
+              '&:hover': { borderColor: '#dc2626', bgcolor: '#fee2e2', boxShadow: 'none' }
             }}
           >
-            Discard & Leave
+            Discard &amp; Leave
           </Button>
           <Button
             fullWidth
-            variant="contained"
-            color="primary"
             onClick={() => setShowExitConfirm(false)}
             sx={{
-              borderRadius: 2,
+              minHeight: 44,
+              borderRadius: '8px',
               textTransform: 'none',
+              fontFamily: '"Montserrat", sans-serif',
               fontWeight: 700,
-              py: 1,
-              boxShadow: '0 4px 12px rgba(30, 58, 138, 0.25)'
+              fontSize: '13px',
+              bgcolor: '#1e3a8a',
+              color: '#ffffff',
+              boxShadow: 'none',
+              '&:hover': { bgcolor: '#172554', boxShadow: 'none' }
             }}
           >
             Stay on Checkout

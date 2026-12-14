@@ -1,13 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Grid,
   Paper,
   Typography,
-  Stack,
-  Chip,
-  Button,
-  CircularProgress
+  CircularProgress,
+  useTheme
 } from '@mui/material';
 import {
   BarChart,
@@ -21,65 +18,90 @@ import {
 } from 'recharts';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { CustomChevronRightIcon } from '../../components/icons';
 import { usePreventBackToLogin } from '../../hooks/usePreventBackToLogin';
 import { getStoredAuthToken } from '../../utils/authApiHelper';
 
 const CustomLogisticTooltip = ({ active, payload, label }) => {
-  if (active && payload && payload.length) {
-    return (
-      <Paper
-        elevation={4}
-        sx={{
-          p: 1.5,
-          borderRadius: 2,
-          border: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.paper'
-        }}
-      >
-        <Typography variant="caption" fontWeight="bold" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-          {label}
-        </Typography>
-        {payload.map((item, idx) => (
-          <Box key={idx} sx={{ display: 'flex', alignItems: 'center', gap: 1, my: 0.25 }}>
-            <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: item.color }} />
-            <Typography variant="caption" sx={{ color: 'text.secondary', minWidth: 65 }}>
-              {item.name}:
-            </Typography>
-            <Typography variant="caption" fontWeight="bold" sx={{ color: item.color }}>
-              {item.value} order{item.value !== 1 ? 's' : ''}
+  if (!active || !payload || !payload.length) return null;
+
+  return (
+    <Paper
+      elevation={2}
+      sx={{
+        p: 1.5,
+        borderRadius: '6px',
+        border: '1px solid var(--erp-border)',
+        bgcolor: 'var(--erp-surface)',
+        backgroundImage: 'none',
+      }}
+    >
+      <Typography variant="caption" fontWeight={700} sx={{ color: 'var(--erp-text-muted)', display: 'block', mb: 0.5 }}>
+        {label}
+      </Typography>
+      {payload.map((item, idx) => (
+        <Box key={idx} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, my: 0.25 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={{ width: 8, height: 8, borderRadius: '2px', bgcolor: item.color }} />
+            <Typography variant="caption" sx={{ color: 'var(--erp-text-secondary)' }}>
+              {item.name}
             </Typography>
           </Box>
-        ))}
-      </Paper>
-    );
-  }
-  return null;
+          <Typography variant="caption" fontWeight={700} className="erp-tabular" sx={{ color: item.color }}>
+            {item.value} order{item.value !== 1 ? 's' : ''}
+          </Typography>
+        </Box>
+      ))}
+    </Paper>
+  );
 };
 
 const LogisticDashboardPage = () => {
   usePreventBackToLogin();
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
+
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState({
     kpi: {},
-    fulfillmentTrend: []
+    fulfillmentTrend: [],
   });
+  const [coilAlerts, setCoilAlerts] = useState([]);
+  const [coilSummary, setCoilSummary] = useState(null);
 
   const fetchDashboardData = async () => {
     try {
       const token = getStoredAuthToken();
       if (!token) return;
       const API_URL = import.meta.env.VITE_API_URL || '';
-      const res = await axios.get(`${API_URL}/api/logistic/dashboard`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (res.data.success) {
-        setData(prev => {
-          const next = res.data.data;
+      const headers = { Authorization: `Bearer ${token}` };
+
+      const [dashRes, coilsRes, summaryRes] = await Promise.allSettled([
+        axios.get(`${API_URL}/api/logistic/dashboard`, { headers }),
+        axios.get(`${API_URL}/api/logistic/coils`, { headers }),
+        axios.get(`${API_URL}/api/logistic/coils/summary`, { headers }),
+      ]);
+
+      if (dashRes.status === 'fulfilled' && dashRes.value.data?.success) {
+        setData((prev) => {
+          const next = dashRes.value.data.data;
           if (JSON.stringify(prev) === JSON.stringify(next)) return prev;
           return next;
         });
+      }
+
+      if (coilsRes.status === 'fulfilled' && coilsRes.value.data?.success) {
+        const allCoils = coilsRes.value.data.data || [];
+        const alerts = allCoils
+          .filter((c) => Number(c.rollsAvailable || 0) <= Number(c.minAlertRolls || 1))
+          .sort((a, b) => Number(a.rollsAvailable || 0) - Number(b.rollsAvailable || 0))
+          .slice(0, 6);
+        setCoilAlerts(alerts);
+      }
+
+      if (summaryRes.status === 'fulfilled' && summaryRes.value.data?.success) {
+        setCoilSummary(summaryRes.value.data.data);
       }
     } catch (error) {
       console.error('Failed to load logistic dashboard:', error);
@@ -103,9 +125,9 @@ const LogisticDashboardPage = () => {
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '80vh', gap: 2 }}>
-        <CircularProgress size={48} thickness={4} sx={{ color: 'primary.main' }} />
-        <Typography variant="body2" color="text.secondary" fontWeight={500}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '68vh', gap: 2 }}>
+        <CircularProgress size={34} thickness={4} sx={{ color: 'var(--erp-accent)' }} />
+        <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)', fontWeight: 500 }}>
           Loading delivery and pick-up monitoring...
         </Typography>
       </Box>
@@ -114,274 +136,329 @@ const LogisticDashboardPage = () => {
 
   const kpis = [
     {
+      label: 'Waiting for Preparation',
       value: data.kpi.readyToShip || 0,
       badge: 'Action Needed',
-      sub: 'Waiting for driver pickup',
-      color: '#F59E0B',
-      lightValueColor: '#B45309',
-      darkValueColor: '#FBBF24',
-      hoverLightValueColor: '#92400E',
-      hoverDarkValueColor: '#FDE68A',
-      hoverGlow: 'rgba(245, 158, 11, 0.32)',
-      badgeBg: 'rgba(245, 158, 11, 0.12)',
-      badgeColor: '#B45309',
-      darkBadgeColor: '#FBBF24',
-      badgeBorder: 'rgba(245, 158, 11, 0.28)'
+      badgeBg: 'var(--erp-warning-soft)',
+      badgeColor: 'var(--erp-warning)',
+      valueColor: (data.kpi.readyToShip || 0) > 0 ? 'var(--erp-warning)' : 'var(--erp-text)',
+      sub: 'Cleared by Finance',
     },
     {
+      label: 'Out for Delivery',
       value: data.kpi.outForDelivery || 0,
       badge: 'On the Way',
-      sub: 'Delivering to the customer',
-      color: '#2563EB',
-      lightValueColor: '#1D4ED8',
-      darkValueColor: '#60A5FA',
-      hoverLightValueColor: '#1E40AF',
-      hoverDarkValueColor: '#93C5FD',
-      hoverGlow: 'rgba(37, 99, 235, 0.32)',
-      badgeBg: 'rgba(37, 99, 235, 0.12)',
-      badgeColor: '#1D4ED8',
-      darkBadgeColor: '#60A5FA',
-      badgeBorder: 'rgba(37, 99, 235, 0.28)'
+      badgeBg: 'var(--erp-accent-soft)',
+      badgeColor: 'var(--erp-accent-text)',
+      valueColor: 'var(--erp-accent-text)',
+      sub: 'Active trucks on route',
     },
     {
+      label: 'Pending Store Pick-Up',
       value: data.kpi.pendingPickups || 0,
-      badge: 'Store Pickup',
-      sub: 'Pending store pickup',
-      color: '#8B5CF6',
-      lightValueColor: '#6D28D9',
-      darkValueColor: '#A78BFA',
-      hoverLightValueColor: '#5B21B6',
-      hoverDarkValueColor: '#C4B5FD',
-      hoverGlow: 'rgba(139, 92, 246, 0.32)',
-      badgeBg: 'rgba(139, 92, 246, 0.12)',
-      badgeColor: '#6D28D9',
-      darkBadgeColor: '#A78BFA',
-      badgeBorder: 'rgba(139, 92, 246, 0.28)'
+      badge: 'Pick-Up Counter',
+      badgeBg: 'var(--erp-accent-soft)',
+      badgeColor: 'var(--erp-accent-text)',
+      valueColor: 'var(--erp-text)',
+      sub: 'Ready at Imus Plant',
     },
     {
+      label: 'Completed Today',
       value: data.kpi.completedToday || 0,
-      badge: 'Completed Today',
+      badge: `${data.kpi.onTimeRate || '98.8%'} On Time`,
+      badgeBg: 'var(--erp-success-soft)',
+      badgeColor: 'var(--erp-success)',
+      valueColor: 'var(--erp-success)',
       sub: 'Received by customers today',
-      color: '#10B981',
-      lightValueColor: '#047857',
-      darkValueColor: '#34D399',
-      hoverLightValueColor: '#065F46',
-      hoverDarkValueColor: '#6EE7B7',
-      hoverGlow: 'rgba(16, 185, 129, 0.32)',
-      badgeBg: 'rgba(16, 185, 129, 0.12)',
-      badgeColor: '#047857',
-      darkBadgeColor: '#34D399',
-      badgeBorder: 'rgba(16, 185, 129, 0.28)'
-    }
+    },
   ];
 
-  return (
-    <Box sx={{ p: { xs: 1.5, sm: 2.5, md: 4 }, animation: 'fadeIn 0.4s ease-in-out' }}>
-      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 2, mb: 3 }}>
-        <Box>
-          <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 0.5, flexWrap: 'wrap', gap: 1 }}>
-            <Typography variant="h4" fontWeight={800} sx={{ color: 'text.primary', letterSpacing: '-0.02em', fontSize: { xs: '1.5rem', sm: '2rem' } }}>
-              Logistics Overview
-            </Typography>
-            <span className="role-identity-pill">
-              <span className="role-identity-dot" />
-              Logistics Operations
-            </span>
-            <Chip
-              label={`Deliveries Active • ${data.kpi.onTimeRate || '98.8%'} On Time`}
-              size="small"
-              sx={{
-                bgcolor: 'rgba(16, 185, 129, 0.12)',
-                color: (theme) => theme.palette.mode === 'dark' ? '#34d399' : '#047857',
-                fontWeight: 700,
-                fontSize: '0.72rem',
-                borderRadius: '8px'
-              }}
-            />
-          </Stack>
-          <Typography variant="body2" color="text.secondary">
-            Track ready orders, ongoing deliveries, and store pickups.
-          </Typography>
-        </Box>
+  const deliveryBarColor = isDark ? '#38bdf8' : '#0369a1';
+  const pickupBarColor = isDark ? '#64748b' : '#94a3b8';
+  const borderStroke = isDark ? '#1f2937' : '#e2e8f0';
+  const axisColor = isDark ? '#94a3b8' : '#64748b';
 
-        <Stack direction="row" spacing={1.5}>
-          <Button
-            variant="contained"
-            color="primary"
-            size="small"
-            onClick={() => navigate('/logistic/deliveries')}
-            sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 700, px: 2.5, py: 0.9 }}
-          >
-            Manage Deliveries
-          </Button>
-        </Stack>
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+      {/* Clean ERP Header */}
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 1.5 }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--erp-text)' }}>
+              Logistics Overview
+            </h1>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '2px 8px',
+                borderRadius: 4,
+                background: 'var(--erp-accent-soft)',
+                border: '1px solid var(--erp-accent-border)',
+                color: 'var(--erp-accent-text)',
+                fontSize: 11,
+                fontWeight: 600,
+              }}
+            >
+              Production &amp; Delivery Control
+            </span>
+          </div>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
+            Track orders awaiting preparation, active deliveries on the road, store pick-ups, and raw coil inventory health.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="erp-btn-secondary"
+          onClick={() => navigate('/logistic/products')}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+        >
+          <span>Inspect Raw Coil Stock</span>
+          <CustomChevronRightIcon sx={{ fontSize: 15 }} />
+        </button>
       </Box>
 
-      <Grid container spacing={2.5} sx={{ mb: 4 }}>
+      {/* Joined 4-column metric strip */}
+      <Box
+        className="erp-surface"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
+          overflow: 'hidden',
+        }}
+      >
         {kpis.map((kpi, idx) => (
-            <Grid size={{ xs: 12, sm: 6, md: 3 }} key={idx}>
-              <Paper
-                elevation={0}
-                sx={{
-                  p: 2.5,
-                  borderRadius: '16px',
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  bgcolor: 'background.paper',
-                  position: 'relative',
-                  overflow: 'hidden',
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  gap: 1.5,
-                  transition: 'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease',
-                  boxShadow: '0 2px 10px rgba(15, 23, 42, 0.04)',
-                  '&:hover': {
-                    transform: 'translateY(-2px)',
-                    boxShadow: '0 10px 24px -8px rgba(15, 23, 42, 0.12)',
-                    borderColor: kpi.color,
-                    '& .mpi-log-kpi-value': {
-                      color: (theme) => theme.palette.mode === 'dark' ? kpi.hoverDarkValueColor : kpi.hoverLightValueColor,
-                      textShadow: (theme) => theme.palette.mode === 'dark'
-                        ? `0 0 18px ${kpi.hoverGlow}`
-                        : `0 2px 12px ${kpi.hoverGlow}`,
-                      transform: 'translateX(2px)'
-                    }
-                  }
-                }}
-              >
-                <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
-                  <Chip
-                    label={kpi.badge}
-                    size="small"
-                    sx={{
-                      bgcolor: kpi.badgeBg,
-                      color: (theme) => theme.palette.mode === 'dark' ? kpi.darkBadgeColor : kpi.badgeColor,
-                      border: '1px solid',
-                      borderColor: kpi.badgeBorder,
-                      fontWeight: 700,
-                      fontSize: '0.7rem',
-                      height: 24,
-                      borderRadius: '8px'
-                    }}
-                  />
-                </Box>
-
-                <Typography
-                  variant="h3"
-                  fontWeight={800}
-                  className="mpi-log-kpi-value"
-                  sx={{
-                    color: (theme) => theme.palette.mode === 'dark' ? kpi.darkValueColor : kpi.lightValueColor,
-                    fontSize: { xs: '2rem', md: '2.25rem' },
-                    letterSpacing: '-0.025em',
-                    fontVariantNumeric: 'tabular-nums',
-                    lineHeight: 1.1,
-                    transition: 'color 0.22s ease, text-shadow 0.22s ease, transform 0.22s ease'
-                  }}
-                >
-                  {kpi.value}
-                </Typography>
-
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1,
-                    pt: 1.5,
-                    mt: 'auto',
-                    borderTop: '1px solid',
-                    borderColor: 'divider'
-                  }}
-                >
-                  <Box
-                    sx={{
-                      width: 7,
-                      height: 7,
-                      borderRadius: '50%',
-                      bgcolor: kpi.color,
-                      flexShrink: 0
-                    }}
-                  />
-                  <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ fontSize: '0.76rem' }}>
-                    {kpi.sub}
-                  </Typography>
-                </Box>
-              </Paper>
-            </Grid>
-        ))}
-      </Grid>
-
-      <Grid container spacing={3}>
-        <Grid size={{ xs: 12 }}>
-          <Paper
-            elevation={0}
+          <Box
+            key={kpi.label}
             sx={{
-              p: 3,
-              borderRadius: 3.5,
-              border: '1px solid',
-              borderColor: 'divider',
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column'
+              p: '16px 20px',
+              borderBottom: { xs: idx < 3 ? '1px solid var(--erp-border)' : 'none', lg: 'none' },
+              borderRight: { sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none', lg: idx < 3 ? '1px solid var(--erp-border)' : 'none' },
             }}
           >
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5 }}>
-              <Box>
-                <Typography variant="h6" fontWeight={700} sx={{ letterSpacing: '-0.01em' }}>
-                  Delivery Volume (Past 7 Days)
+            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+              {kpi.label}
+            </div>
+            <div className="erp-tabular" style={{ fontSize: 24, fontWeight: 700, color: kpi.valueColor, marginTop: 6, letterSpacing: '-0.02em' }}>
+              {kpi.value}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 8, fontSize: 12 }}>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  padding: '2px 7px',
+                  borderRadius: 4,
+                  background: kpi.badgeBg,
+                  color: kpi.badgeColor,
+                  fontSize: 11,
+                  fontWeight: 600,
+                }}
+              >
+                {kpi.badge}
+              </span>
+              <span style={{ color: 'var(--erp-text-muted)' }}>{kpi.sub}</span>
+            </div>
+          </Box>
+        ))}
+      </Box>
+
+      {/* Analytics + Raw Coil Health split grid */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', xl: '1.5fr 1fr' },
+          gap: 2.5,
+          alignItems: 'stretch',
+        }}
+      >
+        <Paper
+          elevation={0}
+          className="erp-surface"
+          sx={{
+            bgcolor: 'var(--erp-surface)',
+            border: '1px solid var(--erp-border)',
+            borderRadius: '8px',
+            backgroundImage: 'none',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+          }}
+        >
+          <Box sx={{ px: '18px', py: '14px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+            <div>
+              <Typography variant="subtitle1" fontWeight={700} sx={{ color: 'var(--erp-text)', letterSpacing: '-0.01em' }}>
+                Delivery &amp; Pick-Up Volume (Past 7 Days)
+              </Typography>
+              <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)' }}>
+                Daily count of direct deliveries versus Imus Plant pick-ups
+              </Typography>
+            </div>
+            <span
+              style={{
+                padding: '2px 8px',
+                borderRadius: 4,
+                background: 'var(--erp-surface-muted)',
+                border: '1px solid var(--erp-border)',
+                color: 'var(--erp-text-secondary)',
+                fontSize: 11,
+                fontWeight: 600,
+              }}
+            >
+              Real-Time
+            </span>
+          </Box>
+
+          <Box sx={{ p: '18px', width: '100%', height: 310, flex: 1, minHeight: 280 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={data.fulfillmentTrend}
+                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke={borderStroke} vertical={false} />
+                <XAxis
+                  dataKey="day"
+                  stroke={axisColor}
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={{ stroke: borderStroke }}
+                />
+                <YAxis
+                  stroke={axisColor}
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                  allowDecimals={false}
+                />
+                <RechartsTooltip content={<CustomLogisticTooltip />} />
+                <Legend verticalAlign="top" align="right" iconType="square" iconSize={9} wrapperStyle={{ paddingBottom: 14, fontSize: '0.78rem' }} />
+                <Bar
+                  dataKey="deliveries"
+                  name="Direct Delivery"
+                  fill={deliveryBarColor}
+                  radius={[3, 3, 0, 0]}
+                  maxBarSize={26}
+                />
+                <Bar
+                  dataKey="pickups"
+                  name="Store Pick-Up"
+                  fill={pickupBarColor}
+                  radius={[3, 3, 0, 0]}
+                  maxBarSize={26}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </Box>
+        </Paper>
+
+        {/* Raw Steel Coil Health Alert Panel */}
+        <Paper
+          elevation={0}
+          className="erp-surface"
+          sx={{
+            bgcolor: 'var(--erp-surface)',
+            border: '1px solid var(--erp-border)',
+            borderRadius: '8px',
+            backgroundImage: 'none',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+          }}
+        >
+          <Box sx={{ px: '18px', py: '14px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+            <div>
+              <Typography variant="subtitle1" fontWeight={700} sx={{ color: 'var(--erp-text)', letterSpacing: '-0.01em' }}>
+                Raw Steel Coil Stock Health
+              </Typography>
+              <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)' }}>
+                {coilSummary
+                  ? `${coilSummary.optimalCount || 0} Optimal · ${coilSummary.lowCount || 0} Low · ${coilSummary.criticalCount || 0} Critical`
+                  : 'Finishes requiring Logistics restock review'}
+              </Typography>
+            </div>
+          </Box>
+
+          <Box sx={{ p: '18px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 2 }}>
+            {coilAlerts.length === 0 ? (
+              <Box
+                sx={{
+                  py: 4,
+                  px: 2,
+                  textAlign: 'center',
+                  borderRadius: '6px',
+                  border: '1px dashed var(--erp-border)',
+                  bgcolor: 'var(--erp-subtle)',
+                }}
+              >
+                <Typography variant="body2" fontWeight={600} sx={{ color: 'var(--erp-success)' }}>
+                  All steel coil finishes are above minimum stock levels.
                 </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  Daily count of direct deliveries and store pickups
+                <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', display: 'block', mt: 0.5 }}>
+                  No restock alerts triggered at Imus Plant.
                 </Typography>
               </Box>
-              <Chip label="Real-Time" size="small" variant="outlined" sx={{ fontWeight: 600, fontSize: '0.7rem' }} />
-            </Box>
+            ) : (
+              <div>
+                {coilAlerts.map((coil, idx) => {
+                  const rolls = Number(coil.rollsAvailable || 0);
+                  const isOut = rolls <= 0;
+                  return (
+                    <div
+                      key={coil.id || `${coil.thickness}-${coil.colorName}`}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '10px 0',
+                        borderBottom: idx < coilAlerts.length - 1 ? '1px solid var(--erp-border)' : 'none',
+                        fontSize: 13,
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <span
+                          style={{
+                            width: 12,
+                            height: 12,
+                            borderRadius: '50%',
+                            background: coil.colorHex || '#64748b',
+                            border: '1px solid rgba(15, 23, 42, 0.2)',
+                            flexShrink: 0,
+                          }}
+                        />
+                        <span style={{ fontWeight: 500, color: 'var(--erp-text)' }}>
+                          {coil.colorName} · <span className="erp-mono" style={{ color: 'var(--erp-text-muted)' }}>{coil.thickness}</span>
+                        </span>
+                      </div>
+                      <span
+                        className="erp-mono"
+                        style={{
+                          padding: '2px 7px',
+                          borderRadius: 4,
+                          fontSize: 11,
+                          fontWeight: 700,
+                          background: isOut ? 'var(--erp-danger-soft)' : 'var(--erp-warning-soft)',
+                          color: isOut ? 'var(--erp-danger)' : 'var(--erp-warning)',
+                        }}
+                      >
+                        {rolls} {rolls === 1 ? 'Roll' : 'Rolls'}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
-            <Box sx={{ width: '100%', height: 320, flex: 1, minHeight: 300 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={data.fulfillmentTrend}
-                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(226, 232, 240, 0.8)" vertical={false} />
-                  <XAxis
-                    dataKey="day"
-                    stroke="#94A3B8"
-                    fontSize={12}
-                    tickLine={false}
-                    axisLine={{ stroke: '#E2E8F0' }}
-                  />
-                  <YAxis
-                    stroke="#94A3B8"
-                    fontSize={12}
-                    tickLine={false}
-                    axisLine={false}
-                    allowDecimals={false}
-                  />
-                  <RechartsTooltip content={<CustomLogisticTooltip />} />
-                  <Legend verticalAlign="top" align="right" wrapperStyle={{ paddingBottom: 15, fontSize: '0.8rem' }} />
-                  <Bar
-                    dataKey="deliveries"
-                    name="Direct Delivery"
-                    fill="#2563EB"
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={32}
-                  />
-                  <Bar
-                    dataKey="pickups"
-                    name="Store Pickup"
-                    fill="#8B5CF6"
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={32}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </Box>
-          </Paper>
-        </Grid>
-      </Grid>
+            <button
+              type="button"
+              className="erp-btn-secondary"
+              style={{ width: '100%' }}
+              onClick={() => navigate('/logistic/products')}
+            >
+              Open Coil Inventory Manager
+            </button>
+          </Box>
+        </Paper>
+      </Box>
     </Box>
   );
 };

@@ -3,15 +3,12 @@ import axios from 'axios';
 import {
   Box,
   Typography,
-  Paper,
-  Button,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  Chip,
   IconButton,
   TextField,
   InputAdornment,
@@ -21,12 +18,11 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  Alert,
+  Alert
 } from '@mui/material';
 import {
   CustomSearchIcon as SearchIcon,
   CustomCheckCircleIcon as CheckCircleIcon,
-  CustomHourglassEmptyIcon as HourglassEmptyIcon,
   CustomCloseIcon as CloseIcon,
   CustomCreditCardIcon as CreditCardIcon,
   CustomEWalletIcon as EWalletIcon,
@@ -43,18 +39,30 @@ const formatCurrency = (amt) =>
 const getPaymentChannelIcon = (method) => {
   const m = (method || '').toLowerCase();
   if (m.includes('paypal')) {
-    return <CreditCardIcon size={16} color="#003087" />;
+    return <CreditCardIcon size={15} color="#1e3a8a" />;
   }
   if (m.includes('gcash') || m.includes('wallet') || m.includes('e-wallet') || m.includes('paymaya') || m.includes('maya')) {
-    return <EWalletIcon size={16} color="#007dfa" />;
+    return <EWalletIcon size={15} color="#0369a1" />;
   }
   if (m.includes('card') || m.includes('visa') || m.includes('mastercard')) {
-    return <CreditCardIcon size={16} color="#8b5cf6" />;
+    return <CreditCardIcon size={15} color="#4338ca" />;
   }
   if (m.includes('cash') || m.includes('cod')) {
-    return <CashIcon size={16} color="#16a34a" />;
+    return <CashIcon size={15} color="#15803d" />;
   }
-  return <AccountBalanceIcon size={16} color="#10b981" />;
+  return <AccountBalanceIcon size={15} color="#15803d" />;
+};
+
+const READONLY_FIELD_SX = {
+  userSelect: 'none',
+  '& .MuiInputBase-root': {
+    bgcolor: 'var(--erp-surface-muted)',
+    cursor: 'default',
+    pointerEvents: 'none',
+    '& fieldset': { borderColor: 'var(--erp-border) !important' },
+  },
+  '& .MuiInputLabel-root': { color: 'var(--erp-text-muted) !important' },
+  '& input': { cursor: 'default', caretColor: 'transparent' },
 };
 
 const RefundsPage = () => {
@@ -66,7 +74,7 @@ const RefundsPage = () => {
     completedAmount: 0,
     todayCount: 0,
     todayAmount: 0,
-    totalCount: 0
+    totalCount: 0,
   });
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -81,7 +89,7 @@ const RefundsPage = () => {
     amount: '',
     returnMethod: '',
     transactionReference: '',
-    notes: ''
+    notes: '',
   });
 
   const API_URL = import.meta.env.VITE_API_URL || '';
@@ -93,7 +101,7 @@ const RefundsPage = () => {
 
       const [refundsRes, statsRes] = await Promise.all([
         axios.get(`${API_URL}/api/finance/refunds`, { headers }),
-        axios.get(`${API_URL}/api/finance/refunds/stats`, { headers })
+        axios.get(`${API_URL}/api/finance/refunds/stats`, { headers }),
       ]);
 
       if (refundsRes.data.success) {
@@ -135,7 +143,7 @@ const RefundsPage = () => {
         ? `Automated refund via PayPal Refund API (${paypalMatch[1]})`
         : paymongoMatch
           ? `Automated GCash reversal via PayMongo Refund API (${paymongoMatch[1]})`
-          : `Returned via ${refund.paymentMethod} by Finance team`
+          : `Returned via ${refund.paymentMethod} by Finance team`,
     });
     setProcessModalOpen(true);
   };
@@ -163,7 +171,7 @@ const RefundsPage = () => {
           transactionReference: processForm.transactionReference.trim(),
           returnMethod: processForm.returnMethod,
           amount: parseFloat(processForm.amount),
-          notes: processForm.notes
+          notes: processForm.notes,
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -182,7 +190,7 @@ const RefundsPage = () => {
     }
   };
 
-  const filteredRefunds = refunds.filter(r => {
+  const filteredRefunds = refunds.filter((r) => {
     const matchesStatus =
       statusFilter === 'all' ||
       (statusFilter === 'pending' && r.status === 'pending') ||
@@ -202,361 +210,271 @@ const RefundsPage = () => {
     );
   });
 
+  const metricCells = [
+    {
+      label: 'Pending Action',
+      value: stats.pendingCount,
+      sub: `${formatCurrency(stats.pendingAmount)} awaiting return`,
+      color: stats.pendingCount > 0 ? 'var(--erp-warning)' : 'var(--erp-text)',
+    },
+    {
+      label: 'Refunded Today',
+      value: stats.todayCount,
+      sub: `${formatCurrency(stats.todayAmount)} processed today`,
+      color: 'var(--erp-accent-text)',
+    },
+    {
+      label: 'Total Refunded',
+      value: stats.completedCount,
+      sub: `${formatCurrency(stats.completedAmount)} returned to buyers`,
+      color: 'var(--erp-success)',
+    },
+    {
+      label: 'Total Records',
+      value: stats.totalCount || refunds.length,
+      sub: 'All recorded refund requests',
+      color: 'var(--erp-text)',
+    },
+  ];
+
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, color: 'var(--text-primary)' }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3.5, flexWrap: 'wrap', gap: 2 }}>
-        <div>
-          <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: '-0.02em', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            {/* <CurrencyExchangeIcon sx={{ fontSize: 32, color: '#f59e0b' }} /> */}
-            Refund Management
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: 0.5 }}>
-            Manage customer refunds for sales-rejected orders, reverse payments via original channels, and send automated notifications.
-          </Typography>
-        </div>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+      <div>
+        <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--erp-text)' }}>
+          Refund Processing Queue
+        </h1>
+        <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
+          Release approved customer refunds through original payment channels and issue official refund records.
+        </p>
+      </div>
 
-
-      </Box>
-
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 2.5, mb: 4 }}>
-        <Paper
-          elevation={0}
-          sx={{
-            p: 3,
-            borderRadius: 3.5,
-            bgcolor: 'var(--bg-secondary)',
-            border: '1px solid rgba(245, 158, 11, 0.25)',
-            boxShadow: '0 4px 20px -2px rgba(245, 158, 11, 0.08)',
-            position: 'relative',
-            overflow: 'hidden',
-            transition: 'all 0.25s ease',
-            '&:hover': {
-              transform: 'translateY(-3px)',
-              boxShadow: '0 12px 28px -6px rgba(245, 158, 11, 0.22)',
-              borderColor: 'rgba(245, 158, 11, 0.45)'
-            }
-          }}
-        >
-          <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#f59e0b' }}>
-            Pending Action
-          </Typography>
-          <Typography variant="h4" sx={{ fontWeight: 900, color: '#f59e0b' }}>
-            {stats.pendingCount}
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: 0.5, fontWeight: 600 }}>
-            {formatCurrency(stats.pendingAmount)} awaiting return
-          </Typography>
-        </Paper>
-
-        <Paper
-          elevation={0}
-          sx={{
-            p: 3,
-            borderRadius: 3.5,
-            bgcolor: 'var(--bg-secondary)',
-            border: '1px solid rgba(59, 130, 246, 0.25)',
-            boxShadow: '0 4px 20px -2px rgba(59, 130, 246, 0.08)',
-            position: 'relative',
-            overflow: 'hidden',
-            transition: 'all 0.25s ease',
-            '&:hover': {
-              transform: 'translateY(-3px)',
-              boxShadow: '0 12px 28px -6px rgba(59, 130, 246, 0.22)',
-              borderColor: 'rgba(59, 130, 246, 0.45)'
-            }
-          }}
-        >
-          <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#3b82f6' }}>
-            Refunded Today
-          </Typography>
-          <Typography variant="h4" sx={{ fontWeight: 900, color: '#3b82f6' }}>
-            {stats.todayCount}
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: 0.5, fontWeight: 600 }}>
-            {formatCurrency(stats.todayAmount)} processed today
-          </Typography>
-        </Paper>
-
-        <Paper
-          elevation={0}
-          sx={{
-            p: 3,
-            borderRadius: 3.5,
-            bgcolor: 'var(--bg-secondary)',
-            border: '1px solid rgba(16, 185, 129, 0.25)',
-            boxShadow: '0 4px 20px -2px rgba(16, 185, 129, 0.08)',
-            position: 'relative',
-            overflow: 'hidden',
-            transition: 'all 0.25s ease',
-            '&:hover': {
-              transform: 'translateY(-3px)',
-              boxShadow: '0 12px 28px -6px rgba(16, 185, 129, 0.22)',
-              borderColor: 'rgba(16, 185, 129, 0.45)'
-            }
-          }}
-        >
-          <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#10b981' }}>
-            Total Refunded
-          </Typography>
-          <Typography variant="h4" sx={{ fontWeight: 900, color: '#10b981' }}>
-            {stats.completedCount}
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: 0.5, fontWeight: 600 }}>
-            {formatCurrency(stats.completedAmount)} total returned
-          </Typography>
-        </Paper>
-      </Box>
-
-      <Paper
-        elevation={0}
+      {/* Joined 4-column refund summary strip */}
+      <Box
+        className="erp-surface"
         sx={{
-          borderRadius: 3.5,
-          bgcolor: 'var(--bg-secondary)',
-          border: '1px solid var(--border)',
-          overflow: 'hidden'
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
+          overflow: 'hidden',
         }}
       >
-        <Box sx={{ p: 2.5, borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-          <Stack direction="row" spacing={1}>
-            {[
-              { id: 'all', label: 'All Refunds', count: refunds.length },
-              { id: 'pending', label: 'Pending Action', count: stats.pendingCount },
-              { id: 'completed', label: 'Completed', count: stats.completedCount }
-            ].map(tab => (
-              <Button
+        {metricCells.map((cell, idx) => (
+          <Box
+            key={cell.label}
+            sx={{
+              p: '16px 20px',
+              borderBottom: { xs: idx < 3 ? '1px solid var(--erp-border)' : 'none', lg: 'none' },
+              borderRight: { sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none', lg: idx < 3 ? '1px solid var(--erp-border)' : 'none' },
+            }}
+          >
+            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+              {cell.label}
+            </div>
+            <div className="erp-tabular" style={{ fontSize: 22, fontWeight: 700, color: cell.color, marginTop: 6 }}>
+              {cell.value}
+            </div>
+            <div className="erp-tabular" style={{ fontSize: 12, color: 'var(--erp-text-muted)', marginTop: 6 }}>
+              {cell.sub}
+            </div>
+          </Box>
+        ))}
+      </Box>
+
+      {/* Bottom-bordered tabs + search bar */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 12,
+          borderBottom: '1px solid var(--erp-border)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+          {[
+            { id: 'all', label: `All Refunds (${refunds.length})` },
+            { id: 'pending', label: `Pending Action (${stats.pendingCount})` },
+            { id: 'completed', label: `Completed (${stats.completedCount})` },
+          ].map((tab) => {
+            const active = statusFilter === tab.id;
+            return (
+              <button
                 key={tab.id}
+                type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                size="small"
-                variant={statusFilter === tab.id ? 'contained' : 'outlined'}
-                sx={{
-                  borderRadius: 2,
-                  textTransform: 'none',
-                  fontWeight: 700,
-                  fontSize: '0.85rem',
-                  px: 2,
-                  bgcolor: statusFilter === tab.id ? 'primary.main' : 'transparent',
-                  borderColor: statusFilter === tab.id ? 'primary.main' : 'var(--border)',
-                  color: statusFilter === tab.id ? '#ffffff' : 'var(--text-muted)'
+                style={{
+                  padding: '10px 14px',
+                  fontSize: 13,
+                  fontWeight: active ? 600 : 500,
+                  border: 'none',
+                  borderBottom: active ? '2px solid var(--erp-accent)' : '2px solid transparent',
+                  cursor: 'pointer',
+                  background: 'transparent',
+                  color: active ? 'var(--erp-accent-text)' : 'var(--erp-text-muted)',
+                  marginBottom: -1,
                 }}
               >
                 {tab.label}
-                <Chip
-                  label={tab.count}
-                  size="small"
-                  sx={{
-                    ml: 1,
-                    height: 18,
-                    fontSize: '0.7rem',
-                    fontWeight: 800,
-                    bgcolor: statusFilter === tab.id ? 'rgba(255,255,255,0.25)' : 'var(--bg-tertiary)',
-                    color: 'inherit'
-                  }}
-                />
-              </Button>
-            ))}
-          </Stack>
+              </button>
+            );
+          })}
+        </div>
 
-          <TextField
-            size="small"
+        <div style={{ position: 'relative', width: 280, maxWidth: '100%', paddingBottom: 8 }}>
+          <SearchIcon sx={{ position: 'absolute', left: 10, top: 'calc(50% - 4px)', transform: 'translateY(-50%)', color: 'var(--erp-text-muted)', fontSize: 17, pointerEvents: 'none' }} />
+          <input
+            type="text"
             placeholder="Search order, customer, ref..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon sx={{ color: 'var(--text-muted)', fontSize: 18 }} />
-                </InputAdornment>
-              )
-            }}
-            sx={{
-              width: { xs: '100%', sm: 300 },
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 2.5,
-                bgcolor: 'var(--bg-primary)',
-                '& fieldset': { borderColor: 'var(--border)' }
-              }
+            style={{
+              width: '100%',
+              height: 36,
+              padding: '0 12px 0 34px',
+              background: 'var(--erp-surface)',
+              border: '1px solid var(--erp-border)',
+              borderRadius: 6,
+              color: 'var(--erp-text)',
+              fontSize: 13,
+              outline: 'none',
+              boxSizing: 'border-box',
             }}
           />
-        </Box>
+        </div>
+      </div>
 
-        <TableContainer>
-          <Table sx={{ minWidth: 800 }}>
-            <TableHead>
-              <TableRow sx={{ '& th': { color: 'var(--text-muted)', fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid var(--border)', py: 1.75 } }}>
-                <TableCell>Refund ID</TableCell>
-                <TableCell>Order Ref</TableCell>
-                <TableCell>Customer</TableCell>
-                <TableCell>Payment Channel</TableCell>
-                <TableCell align="right">Refund Amount</TableCell>
-                <TableCell>Rejection Reason</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell align="right">Actions</TableCell>
+      {/* Refund queue table */}
+      <TableContainer className="erp-surface" sx={{ overflowX: 'auto' }}>
+        <Table sx={{ minWidth: 840 }}>
+          <TableHead sx={{ bgcolor: 'var(--erp-surface-muted)' }}>
+            <TableRow
+              sx={{
+                '& th': {
+                  color: 'var(--erp-text-muted)',
+                  fontWeight: 600,
+                  fontSize: 11,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  borderBottom: '1px solid var(--erp-border)',
+                  py: 1.5,
+                },
+              }}
+            >
+              <TableCell>Refund ID</TableCell>
+              <TableCell>Order Ref</TableCell>
+              <TableCell>Customer</TableCell>
+              <TableCell>Payment Channel</TableCell>
+              <TableCell align="right">Refund Amount</TableCell>
+              <TableCell>Rejection Reason</TableCell>
+              <TableCell>Status</TableCell>
+              <TableCell align="right">Action</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody sx={{ '& td': { borderBottom: '1px solid var(--erp-border)', py: 1.5, color: 'var(--erp-text)' } }}>
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={8} align="center" sx={{ py: 6 }}>
+                  <CircularProgress size={28} sx={{ color: 'var(--erp-accent)' }} />
+                </TableCell>
               </TableRow>
-            </TableHead>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={8} align="center" sx={{ py: 6 }}>
-                    <CircularProgress size={32} />
-                  </TableCell>
-                </TableRow>
-              ) : filteredRefunds.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={8} align="center" sx={{ py: 6, color: 'var(--text-muted)' }}>
-                    No refund records matching your criteria.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filteredRefunds.map(r => {
-                  const isPending = r.status === 'pending';
-                  return (
-                    <TableRow
-                      key={r.id}
-                      hover
-                      sx={{
-                        '& td': { borderBottom: '1px solid var(--border)', py: 1.75 },
-                        '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' }
-                      }}
-                    >
-                      <TableCell sx={{ fontWeight: 800, color: isPending ? '#f59e0b' : '#10b981' }}>
-                        {r.id}
-                      </TableCell>
-                      <TableCell sx={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-                        {r.orderId}
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="body2" sx={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-                          {r.customerName}
+            ) : filteredRefunds.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={8} align="center" sx={{ py: 6, color: 'var(--erp-text-muted)' }}>
+                  No refund records matching your criteria.
+                </TableCell>
+              </TableRow>
+            ) : (
+              filteredRefunds.map((r) => {
+                const isPending = r.status === 'pending';
+                return (
+                  <TableRow key={r.id} hover>
+                    <TableCell className="erp-mono" sx={{ fontWeight: 700, color: isPending ? 'var(--erp-warning)' : 'var(--erp-success)' }}>
+                      {r.id}
+                    </TableCell>
+                    <TableCell className="erp-mono" sx={{ fontWeight: 600 }}>
+                      {r.orderId}
+                    </TableCell>
+                    <TableCell>
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: 'var(--erp-text)', fontSize: 13 }}>
+                        {r.customerName}
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', display: 'block', fontSize: 11.5 }}>
+                        {r.customerEmail} · {r.contactNumber}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, bgcolor: 'var(--erp-surface-muted)', px: 1.25, py: 0.4, borderRadius: '4px', border: '1px solid var(--erp-border)' }}>
+                        {getPaymentChannelIcon(r.paymentMethod)}
+                        <Typography variant="caption" sx={{ fontWeight: 600, color: 'var(--erp-text)', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {r.paymentMethod}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: 'var(--text-muted)', display: 'block' }}>
-                          {r.customerEmail} • {r.contactNumber}
+                      </Box>
+                    </TableCell>
+                    <TableCell align="right">
+                      <Typography variant="body2" className="erp-tabular" sx={{ fontWeight: 700, color: isPending ? 'var(--erp-warning)' : 'var(--erp-success)', fontSize: 13.5 }}>
+                        {formatCurrency(r.amount)}
+                      </Typography>
+                      {Number(r.gatewayFeeDeducted || 0) > 0 && (
+                        <Typography variant="caption" className="erp-tabular" sx={{ color: 'var(--erp-text-muted)', display: 'block', fontSize: 11, whiteSpace: 'nowrap' }}>
+                          Paid {formatCurrency(r.grossPaidAmount)} · -{formatCurrency(r.gatewayFeeDeducted)} fee
                         </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, bgcolor: 'var(--bg-tertiary)', px: 1.5, py: 0.5, borderRadius: 2, border: '1px solid var(--border)' }}>
-                          {getPaymentChannelIcon(r.paymentMethod)}
-                          <Typography variant="caption" sx={{ fontWeight: 600, color: 'var(--text-primary)', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {r.paymentMethod}
-                          </Typography>
-                        </Box>
-                      </TableCell>
-                      <TableCell align="right">
-                        <Typography variant="body2" sx={{ fontWeight: 900, color: isPending ? '#f59e0b' : '#10b981', fontSize: '0.95rem', fontVariantNumeric: 'tabular-nums' }}>
-                          {formatCurrency(r.amount)}
-                        </Typography>
-                        {Number(r.gatewayFeeDeducted || 0) > 0 && (
-                          <Typography variant="caption" sx={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.7rem', whiteSpace: 'nowrap' }}>
-                            Paid {formatCurrency(r.grossPaidAmount)} · -{formatCurrency(r.gatewayFeeDeducted)} fee
-                          </Typography>
-                        )}
-                      </TableCell>
-                      <TableCell sx={{ maxWidth: 200 }}>
-                        <Typography variant="caption" sx={{ color: 'var(--text-muted)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                          {r.reason}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        {isPending ? (
-                          <Chip
-                            icon={<HourglassEmptyIcon size={14} color="#f59e0b" />}
-                            label="Pending Return"
-                            size="small"
-                            sx={{
-                              bgcolor: 'rgba(245, 158, 11, 0.12)',
-                              color: '#f59e0b',
-                              border: '1px solid rgba(245, 158, 11, 0.3)',
-                              fontWeight: 700,
-                              fontSize: '0.72rem',
-                              '& .MuiChip-icon': {
-                                ml: 0.75,
-                                mr: -0.25
-                              },
-                              '& .MuiChip-label': {
-                                px: 1
-                              }
-                            }}
-                          />
-                        ) : (
-                          <Chip
-                            icon={<CheckCircleIcon size={14} color="#10b981" />}
-                            label="Refunded"
-                            size="small"
-                            sx={{
-                              bgcolor: 'rgba(16, 185, 129, 0.12)',
-                              color: '#10b981',
-                              border: '1px solid rgba(16, 185, 129, 0.3)',
-                              fontWeight: 700,
-                              fontSize: '0.72rem',
-                              '& .MuiChip-icon': {
-                                ml: 0.75,
-                                mr: -0.25
-                              },
-                              '& .MuiChip-label': {
-                                px: 1
-                              }
-                            }}
-                          />
-                        )}
-                      </TableCell>
-                      <TableCell align="right">
-                        {isPending ? (
-                          <Button
-                            size="small"
-                            variant="contained"
-                            onClick={() => handleOpenProcessModal(r)}
-                            
-                            sx={{
-                              bgcolor: '#f59e0b',
-                              color: '#ffffff',
-                              fontWeight: 700,
-                              textTransform: 'none',
-                              borderRadius: 2,
-                              fontSize: '0.8rem',
-                              '&:hover': { bgcolor: '#d97706' }
-                            }}
-                          >
-                            Return Money
-                          </Button>
-                        ) : (
-                          <Button
-                            size="small"
-                            onClick={() => handleOpenReceiptModal(r)}
-                            endIcon={<ChevronRightIcon sx={{ fontSize: 15 }} />}
-                            sx={{
-                              textTransform: 'none',
-                              fontWeight: 600,
-                              fontSize: '0.78rem',
-                              color: 'primary.main',
-                              bgcolor: 'rgba(34, 197, 94, 0.08)',
-                              border: '1px solid rgba(34, 197, 94, 0.25)',
-                              borderRadius: 2,
-                              px: 1.5,
-                              py: 0.6,
-                              whiteSpace: 'nowrap',
-                              transition: 'all 0.18s ease',
-                              '&:hover': {
-                                bgcolor: 'rgba(34, 197, 94, 0.16)',
-                                borderColor: 'primary.main',
-                                transform: 'translateX(2px)'
-                              }
-                            }}
-                          >
-                            View Receipt
-                          </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Paper>
+                      )}
+                    </TableCell>
+                    <TableCell sx={{ maxWidth: 210 }}>
+                      <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                        {r.reason}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          padding: '2px 8px',
+                          borderRadius: 4,
+                          background: isPending ? 'var(--erp-warning-soft)' : 'var(--erp-success-soft)',
+                          color: isPending ? 'var(--erp-warning)' : 'var(--erp-success)',
+                          fontSize: 11.5,
+                          fontWeight: 600,
+                        }}
+                      >
+                        {isPending ? 'Pending Return' : 'Refunded'}
+                      </span>
+                    </TableCell>
+                    <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                      {isPending ? (
+                        <button
+                          type="button"
+                          className="erp-btn-primary"
+                          onClick={() => handleOpenProcessModal(r)}
+                          style={{ height: 32, padding: '0 12px', fontSize: 12 }}
+                        >
+                          Process Refund
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="erp-btn-secondary"
+                          onClick={() => handleOpenReceiptModal(r)}
+                          style={{ height: 32, padding: '0 10px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                        >
+                          <span>View Record</span>
+                          <ChevronRightIcon sx={{ fontSize: 14 }} />
+                        </button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
 
+      {/* Process Customer Refund Dialog */}
       <Dialog
         open={processModalOpen}
-        onClose={(event, reason) => {
+        onClose={(_, reason) => {
           if (!submitting && reason !== 'backdropClick') {
             setProcessModalOpen(false);
           }
@@ -565,88 +483,86 @@ const RefundsPage = () => {
         fullWidth
         PaperProps={{
           sx: {
-            borderRadius: 3.5,
-            bgcolor: 'var(--bg-secondary)',
-            border: '1px solid var(--border)',
-            color: 'var(--text-primary)'
-          }
+            borderRadius: '8px',
+            bgcolor: 'var(--erp-surface)',
+            border: '1px solid var(--erp-border)',
+            color: 'var(--erp-text)',
+            backgroundImage: 'none',
+          },
         }}
       >
-        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1, borderBottom: '1px solid var(--border)' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            
-            <Typography variant="h6" sx={{ fontWeight: 800 }}>
-              Process Customer Refund
-            </Typography>
-          </Box>
-          <IconButton size="small" onClick={() => !submitting && setProcessModalOpen(false)} disabled={submitting}>
-            <CloseIcon sx={{ color: 'var(--text-muted)' }} />
+        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 2, px: 3, borderBottom: '1px solid var(--erp-border)' }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+            Process Customer Refund
+          </Typography>
+          <IconButton size="small" onClick={() => !submitting && setProcessModalOpen(false)} disabled={submitting} aria-label="Close refund dialog">
+            <CloseIcon sx={{ color: 'var(--erp-text-muted)', fontSize: 18 }} />
           </IconButton>
         </DialogTitle>
 
-        <DialogContent sx={{ pt: 3 }}>
+        <DialogContent sx={{ pt: 2.5, px: 3 }}>
           {selectedRefund && (
-            <Stack spacing={2.5}>
-              <Box sx={{ p: 2, borderRadius: 2.5, bgcolor: 'var(--bg-primary)', border: '1px solid var(--border)' }}>
+            <Stack spacing={2} sx={{ mt: 0.5 }}>
+              <Box sx={{ p: 2, borderRadius: '6px', bgcolor: 'var(--erp-subtle)', border: '1px solid var(--erp-border)' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                  <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>
                     Order Reference
                   </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 800, color: '#f59e0b' }}>
+                  <Typography variant="body2" className="erp-mono" sx={{ fontWeight: 700, color: 'var(--erp-accent-text)' }}>
                     {selectedRefund.orderId} ({selectedRefund.id})
                   </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                  <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>
                     Customer
                   </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {selectedRefund.customerName} ({selectedRefund.customerEmail})
                   </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                  <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>
                     Original Order Total
                   </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  <Typography variant="body2" className="erp-tabular" sx={{ fontWeight: 700 }}>
                     {formatCurrency(selectedRefund.orderTotal)}
                   </Typography>
                 </Box>
                 {Number(selectedRefund.gatewayFeeDeducted || 0) > 0 && (
-                  <Box sx={{ mt: 1, pt: 1, borderTop: '1px dashed var(--border)' }}>
+                  <Box sx={{ mt: 1, pt: 1, borderTop: '1px dashed var(--erp-border)' }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.75 }}>
-                      <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                      <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>
                         Customer Paid (Gross)
                       </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                      <Typography variant="body2" className="erp-tabular" sx={{ fontWeight: 600 }}>
                         {formatCurrency(selectedRefund.grossPaidAmount)}
                       </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.75 }}>
-                      <Typography variant="caption" sx={{ color: '#ef4444', fontWeight: 700, textTransform: 'uppercase' }}>
+                      <Typography variant="caption" sx={{ color: 'var(--erp-danger)', fontWeight: 600, textTransform: 'uppercase' }}>
                         Less Non-Refundable PayPal Fee
                       </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 800, color: '#ef4444', fontVariantNumeric: 'tabular-nums' }}>
+                      <Typography variant="body2" className="erp-tabular" sx={{ fontWeight: 700, color: 'var(--erp-danger)' }}>
                         -{formatCurrency(selectedRefund.gatewayFeeDeducted)}
                       </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography variant="caption" sx={{ color: '#10b981', fontWeight: 800, textTransform: 'uppercase' }}>
+                      <Typography variant="caption" sx={{ color: 'var(--erp-success)', fontWeight: 700, textTransform: 'uppercase' }}>
                         Net Refund to Return
                       </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 900, color: '#10b981', fontVariantNumeric: 'tabular-nums' }}>
+                      <Typography variant="body2" className="erp-tabular" sx={{ fontWeight: 700, color: 'var(--erp-success)' }}>
                         {formatCurrency(selectedRefund.amount)}
                       </Typography>
                     </Box>
                   </Box>
                 )}
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1, pt: 1, borderTop: '1px dashed var(--border)' }}>
-                  <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1, pt: 1, borderTop: '1px dashed var(--erp-border)' }}>
+                  <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>
                     Original Payment Channel
                   </Typography>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                     {getPaymentChannelIcon(selectedRefund.paymentMethod)}
-                    <Typography variant="caption" sx={{ fontWeight: 800, color: 'var(--text-primary)' }}>
+                    <Typography variant="caption" sx={{ fontWeight: 700, color: 'var(--erp-text)' }}>
                       {selectedRefund.paymentMethod}
                     </Typography>
                   </Box>
@@ -658,50 +574,18 @@ const RefundsPage = () => {
                 type="text"
                 value={processForm.amount}
                 fullWidth
+                size="small"
                 helperText={
                   Number(selectedRefund.gatewayFeeDeducted || 0) > 0
-                    ? `Net amount received after PayPal's non-refundable ${formatCurrency(selectedRefund.gatewayFeeDeducted)} processing fee (company loss: ₱0.00)`
-                    : 'Pre-calculated from order payment status (ex. 50% downpayment or full paid total)'
+                    ? `Net amount received after PayPal's non-refundable ${formatCurrency(selectedRefund.gatewayFeeDeducted)} processing fee`
+                    : 'Calculated from order payment status (ex. 50% downpayment or full paid total)'
                 }
                 InputProps={{
                   readOnly: true,
-                  startAdornment: <InputAdornment position="start" sx={{ userSelect: 'none', pointerEvents: 'none' }}>₱</InputAdornment>
+                  startAdornment: <InputAdornment position="start">₱</InputAdornment>,
                 }}
-                inputProps={{
-                  tabIndex: -1,
-                  readOnly: true
-                }}
-                sx={{
-                  userSelect: 'none',
-                  '& .MuiInputBase-root': {
-                    bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.03)',
-                    cursor: 'default',
-                    pointerEvents: 'none',
-                    userSelect: 'none',
-                    '& fieldset': {
-                      borderColor: 'var(--border) !important',
-                      borderWidth: '1px !important'
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: 'var(--border) !important',
-                      borderWidth: '1px !important'
-                    },
-                    '&:hover fieldset': {
-                      borderColor: 'var(--border) !important'
-                    }
-                  },
-                  '& .MuiInputLabel-root': {
-                    color: 'var(--text-muted) !important',
-                    '&.Mui-focused': {
-                      color: 'var(--text-muted) !important'
-                    }
-                  },
-                  '& input': {
-                    cursor: 'default',
-                    userSelect: 'none',
-                    caretColor: 'transparent'
-                  }
-                }}
+                inputProps={{ tabIndex: -1, readOnly: true }}
+                sx={READONLY_FIELD_SX}
               />
 
               <TextField
@@ -709,45 +593,11 @@ const RefundsPage = () => {
                 type="text"
                 value={processForm.returnMethod}
                 fullWidth
-                helperText="The payment channel where funds will be returned to the buyer"
-                InputProps={{
-                  readOnly: true
-                }}
-                inputProps={{
-                  tabIndex: -1,
-                  readOnly: true
-                }}
-                sx={{
-                  userSelect: 'none',
-                  '& .MuiInputBase-root': {
-                    bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.03)',
-                    cursor: 'default',
-                    pointerEvents: 'none',
-                    userSelect: 'none',
-                    '& fieldset': {
-                      borderColor: 'var(--border) !important',
-                      borderWidth: '1px !important'
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: 'var(--border) !important',
-                      borderWidth: '1px !important'
-                    },
-                    '&:hover fieldset': {
-                      borderColor: 'var(--border) !important'
-                    }
-                  },
-                  '& .MuiInputLabel-root': {
-                    color: 'var(--text-muted) !important',
-                    '&.Mui-focused': {
-                      color: 'var(--text-muted) !important'
-                    }
-                  },
-                  '& input': {
-                    cursor: 'default',
-                    userSelect: 'none',
-                    caretColor: 'transparent'
-                  }
-                }}
+                size="small"
+                helperText="Payment channel where funds will be returned to the customer"
+                InputProps={{ readOnly: true }}
+                inputProps={{ tabIndex: -1, readOnly: true }}
+                sx={READONLY_FIELD_SX}
               />
 
               <TextField
@@ -755,95 +605,66 @@ const RefundsPage = () => {
                 type="text"
                 value={processForm.transactionReference}
                 fullWidth
-                helperText="Required audit identifier shown to customer and on company records"
-                InputProps={{
-                  readOnly: true
-                }}
-                inputProps={{
-                  tabIndex: -1,
-                  readOnly: true
-                }}
-                sx={{
-                  userSelect: 'none',
-                  '& .MuiInputBase-root': {
-                    bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.03)',
-                    cursor: 'default',
-                    pointerEvents: 'none',
-                    userSelect: 'none',
-                    '& fieldset': {
-                      borderColor: 'var(--border) !important',
-                      borderWidth: '1px !important'
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: 'var(--border) !important',
-                      borderWidth: '1px !important'
-                    },
-                    '&:hover fieldset': {
-                      borderColor: 'var(--border) !important'
-                    }
-                  },
-                  '& .MuiInputLabel-root': {
-                    color: 'var(--text-muted) !important',
-                    '&.Mui-focused': {
-                      color: 'var(--text-muted) !important'
-                    }
-                  },
-                  '& input': {
-                    cursor: 'default',
-                    userSelect: 'none',
-                    caretColor: 'transparent'
-                  }
-                }}
+                size="small"
+                helperText="Audit identifier shown to customer and on company records"
+                InputProps={{ readOnly: true }}
+                inputProps={{ tabIndex: -1, readOnly: true }}
+                sx={READONLY_FIELD_SX}
               />
 
               <TextField
                 label="Finance Processing Notes"
                 multiline
                 rows={2}
+                size="small"
                 value={processForm.notes}
                 onChange={(e) => setProcessForm({ ...processForm, notes: e.target.value })}
                 fullWidth
                 placeholder="ex. Refund sent via GCash Merchant portal ref #..."
               />
 
-              <Alert severity="info" sx={{ borderRadius: 2.5, fontSize: '0.82rem', '& .MuiAlert-icon': { color: '#0284c7' } }}>
-                <strong>Automated Customer Notification:</strong> Submitting will immediately send an official Mega Pacific HTML email receipt and a real-time push alert to the customer's browser.
+              <Alert severity="info" sx={{ borderRadius: '6px', fontSize: 12.5 }}>
+                <strong>Automated Customer Notification:</strong> Confirming sends an official email receipt and browser alert to the customer.
               </Alert>
             </Stack>
           )}
         </DialogContent>
 
-        <DialogActions sx={{ p: 2.5, borderTop: '1px solid var(--border)' }}>
-          <Button
+        <DialogActions
+          sx={{
+            px: 3,
+            py: 2,
+            borderTop: '1px solid var(--erp-border)',
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 1.25,
+          }}
+        >
+          <button
+            type="button"
+            className="erp-btn-secondary"
             onClick={() => setProcessModalOpen(false)}
             disabled={submitting}
-            sx={{ textTransform: 'none', color: 'var(--text-muted)', fontWeight: 600 }}
+            style={{ minHeight: 40, width: '100%' }}
           >
-            Cancel
-          </Button>
-          <Button
+            Keep Pending
+          </button>
+          <button
+            type="button"
+            className="erp-btn-primary"
             onClick={handleProcessRefund}
-            variant="contained"
             disabled={submitting}
-            
-            sx={{
-              bgcolor: '#10b981',
-              color: '#ffffff',
-              fontWeight: 800,
-              textTransform: 'none',
-              px: 3,
-              borderRadius: 2,
-              '&:hover': { bgcolor: '#059669' }
-            }}
+            style={{ minHeight: 40, width: '100%' }}
           >
-            {submitting ? 'Processing & Notifying...' : 'Confirm and Return Money'}
-          </Button>
+            {submitting ? 'Processing & Notifying...' : 'Confirm Refund Return'}
+          </button>
         </DialogActions>
       </Dialog>
 
+      {/* Refund Record Receipt Dialog */}
       <Dialog
         open={receiptModalOpen}
-        onClose={(event, reason) => {
+        onClose={(_, reason) => {
           if (reason !== 'backdropClick') {
             setReceiptModalOpen(false);
           }
@@ -852,86 +673,84 @@ const RefundsPage = () => {
         fullWidth
         PaperProps={{
           sx: {
-            borderRadius: 3.5,
-            bgcolor: 'var(--bg-secondary)',
-            border: '1px solid var(--border)',
-            color: 'var(--text-primary)'
-          }
+            borderRadius: '8px',
+            bgcolor: 'var(--erp-surface)',
+            border: '1px solid var(--erp-border)',
+            color: 'var(--erp-text)',
+            backgroundImage: 'none',
+          },
         }}
       >
-        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1, borderBottom: '1px solid var(--border)' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            
-            <Typography variant="h6" sx={{ fontWeight: 800 }}>
-              Refund Record
-            </Typography>
-          </Box>
-          <IconButton size="small" onClick={() => setReceiptModalOpen(false)}>
-            <CloseIcon sx={{ color: 'var(--text-muted)' }} />
+        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 2, px: 3, borderBottom: '1px solid var(--erp-border)' }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+            Refund Record
+          </Typography>
+          <IconButton size="small" onClick={() => setReceiptModalOpen(false)} aria-label="Close refund record dialog">
+            <CloseIcon sx={{ color: 'var(--erp-text-muted)', fontSize: 18 }} />
           </IconButton>
         </DialogTitle>
 
-        <DialogContent sx={{ pt: 3 }}>
+        <DialogContent sx={{ pt: 2.5, px: 3 }}>
           {selectedRefund && (
-            <Box>
-              <Box sx={{ textAlign: 'center', py: 2.5, bgcolor: 'rgba(16, 185, 129, 0.08)', borderRadius: 3, border: '1px solid rgba(16, 185, 129, 0.25)', mb: 3 }}>
-                <CheckCircleIcon sx={{ color: '#10b981', fontSize: 36, mb: 0.5 }} />
-                <Typography variant="caption" sx={{ fontWeight: 800, color: '#10b981', textTransform: 'uppercase', display: 'block', letterSpacing: '0.1em' }}>
+            <Box sx={{ mt: 0.5 }}>
+              <Box sx={{ textAlign: 'center', py: 2, px: 2, bgcolor: 'var(--erp-success-soft)', borderRadius: '6px', border: '1px solid rgba(21, 128, 61, 0.25)', mb: 2 }}>
+                <CheckCircleIcon sx={{ color: 'var(--erp-success)', fontSize: 30, mb: 0.5 }} />
+                <Typography variant="caption" sx={{ fontWeight: 700, color: 'var(--erp-success)', textTransform: 'uppercase', display: 'block', letterSpacing: '0.08em' }}>
                   Refund Completed
                 </Typography>
-                <Typography variant="h4" sx={{ fontWeight: 900, color: '#10b981', my: 0.5 }}>
+                <Typography variant="h5" className="erp-tabular" sx={{ fontWeight: 700, color: 'var(--erp-success)', my: 0.5 }}>
                   {formatCurrency(selectedRefund.amount)}
                 </Typography>
-                <Typography variant="caption" sx={{ color: 'var(--text-muted)' }}>
+                <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)' }}>
                   Sent on {new Date(selectedRefund.refundedAt || selectedRefund.createdAt).toLocaleString()}
                 </Typography>
               </Box>
 
-              <Stack spacing={1.5} sx={{ bgcolor: 'var(--bg-primary)', p: 2.5, borderRadius: 2.5, border: '1px solid var(--border)', mb: 2 }}>
+              <Stack spacing={1.25} sx={{ bgcolor: 'var(--erp-subtle)', p: 2, borderRadius: '6px', border: '1px solid var(--erp-border)' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>REFUND REFERENCE</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 800, color: '#10b981' }}>{selectedRefund.id}</Typography>
+                  <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>REFUND REFERENCE</Typography>
+                  <Typography variant="body2" className="erp-mono" sx={{ fontWeight: 700, color: 'var(--erp-success)' }}>{selectedRefund.id}</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>ORDER REFERENCE</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>{selectedRefund.orderId}</Typography>
+                  <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>ORDER REFERENCE</Typography>
+                  <Typography variant="body2" className="erp-mono" sx={{ fontWeight: 600 }}>{selectedRefund.orderId}</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>CUSTOMER NAME</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>{selectedRefund.customerName}</Typography>
+                  <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>CUSTOMER NAME</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{selectedRefund.customerName}</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>CUSTOMER EMAIL</Typography>
+                  <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>CUSTOMER EMAIL</Typography>
                   <Typography variant="body2">{selectedRefund.customerEmail}</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>RETURN CHANNEL</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>{selectedRefund.paymentMethod}</Typography>
+                  <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>RETURN CHANNEL</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{selectedRefund.paymentMethod}</Typography>
                 </Box>
                 {Number(selectedRefund.gatewayFeeDeducted || 0) > 0 && (
                   <>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>CUSTOMER PAID (GROSS)</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 700 }}>{formatCurrency(selectedRefund.grossPaidAmount)}</Typography>
+                      <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>CUSTOMER PAID (GROSS)</Typography>
+                      <Typography variant="body2" className="erp-tabular" sx={{ fontWeight: 600 }}>{formatCurrency(selectedRefund.grossPaidAmount)}</Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography variant="caption" sx={{ color: '#ef4444', fontWeight: 700 }}>PAYPAL FEE DEDUCTED (NON-REFUNDABLE)</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 800, color: '#ef4444' }}>-{formatCurrency(selectedRefund.gatewayFeeDeducted)}</Typography>
+                      <Typography variant="caption" sx={{ color: 'var(--erp-danger)', fontWeight: 600 }}>PAYPAL FEE DEDUCTED</Typography>
+                      <Typography variant="body2" className="erp-tabular" sx={{ fontWeight: 700, color: 'var(--erp-danger)' }}>-{formatCurrency(selectedRefund.gatewayFeeDeducted)}</Typography>
                     </Box>
                   </>
                 )}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>TRANSACTION REFERENCE</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 800, fontFamily: 'monospace' }}>{selectedRefund.transactionReference || 'N/A'}</Typography>
+                  <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>TRANSACTION REFERENCE</Typography>
+                  <Typography variant="body2" className="erp-mono" sx={{ fontWeight: 700 }}>{selectedRefund.transactionReference || 'N/A'}</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>PROCESSED BY</Typography>
+                  <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>PROCESSED BY</Typography>
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>{selectedRefund.processedBy || 'Finance Department'}</Typography>
                 </Box>
                 {selectedRefund.notes && (
-                  <Box sx={{ pt: 1, borderTop: '1px dashed var(--border)' }}>
-                    <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700, display: 'block', mb: 0.5 }}>FINANCE NOTES</Typography>
-                    <Typography variant="body2" sx={{ color: 'var(--text-secondary)' }}>{selectedRefund.notes}</Typography>
+                  <Box sx={{ pt: 1, borderTop: '1px dashed var(--erp-border)' }}>
+                    <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, display: 'block', mb: 0.5 }}>FINANCE NOTES</Typography>
+                    <Typography variant="body2" sx={{ color: 'var(--erp-text-secondary)' }}>{selectedRefund.notes}</Typography>
                   </Box>
                 )}
               </Stack>
@@ -939,15 +758,15 @@ const RefundsPage = () => {
           )}
         </DialogContent>
 
-        <DialogActions sx={{ p: 2.5, borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end' }}>
-          <Button
+        <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'flex-end' }}>
+          <button
+            type="button"
+            className="erp-btn-primary"
             onClick={() => generateRefundVoucherPDF(selectedRefund)}
-            variant="contained"
-            color="primary"
-            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 2.5 }}
+            style={{ minHeight: 38, padding: '0 16px' }}
           >
-            Download PDF
-          </Button>
+            Download Official Refund PDF
+          </button>
         </DialogActions>
       </Dialog>
     </Box>

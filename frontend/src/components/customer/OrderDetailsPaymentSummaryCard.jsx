@@ -81,11 +81,10 @@ const OrderDetailsPaymentSummaryCard = ({
       elevation={0}
       sx={{
         p: { xs: 2.5, sm: 3 },
-        borderRadius: 3.5,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.03)',
+        borderRadius: '12px',
+        border: '1px solid #e2e8f0',
+        bgcolor: '#ffffff',
+        boxShadow: 'none',
       }}
     >
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, pb: 2, mb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
@@ -125,30 +124,30 @@ const OrderDetailsPaymentSummaryCard = ({
       <Divider sx={{ mb: 2 }} />
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 2 }}>
-        <Typography variant="subtitle1" fontWeight={800}>Total Amount</Typography>
-        <Typography variant="h5" fontWeight={900} sx={{ color: '#16a34a', fontVariantNumeric: 'tabular-nums' }}>
+        <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '15px', color: '#0f172a' }}>Total Amount</Typography>
+        <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 900, fontSize: '1.5rem', color: '#0f172a', fontVariantNumeric: 'tabular-nums' }}>
           {formatPeso(orderTotal)}
         </Typography>
       </Box>
 
       {/* Unified 50/50 split box instead of multiple competing boxes */}
       {isPending50Balance && (
-        <Box sx={{ mb: 2, p: 1.5, borderRadius: 2.5, bgcolor: '#f8fafc', border: '1px solid', borderColor: 'divider' }}>
+        <Box sx={{ mb: 2, p: 1.5, borderRadius: '8px', bgcolor: '#eff6ff', border: '1px solid #bfdbfe' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
-            <Typography variant="caption" fontWeight={700} color="#166534">Paid via PayPal (50%)</Typography>
-            <Typography variant="caption" fontWeight={900} color="#166534" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+            <Typography variant="caption" fontWeight={700} color="#1e3a8a">Paid via PayPal (50%)</Typography>
+            <Typography variant="caption" fontWeight={800} color="#1e3a8a" sx={{ fontVariantNumeric: 'tabular-nums' }}>
               {formatPeso(downpaymentAmount)}
             </Typography>
           </Box>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pt: 0.75, borderTop: '1px dashed', borderColor: 'divider' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pt: 0.75, borderTop: '1px dashed #93c5fd' }}>
             <Typography variant="caption" fontWeight={700} color="#b45309">
               {isPickup ? 'Balance due at pick-up (50%)' : 'Balance due on delivery (50%)'}
             </Typography>
-            <Typography variant="caption" fontWeight={900} color="#b45309" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+            <Typography variant="caption" fontWeight={800} color="#b45309" sx={{ fontVariantNumeric: 'tabular-nums' }}>
               {formatPeso(balanceAmount)}
             </Typography>
           </Box>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, fontSize: '0.72rem', lineHeight: 1.4 }}>
+          <Typography variant="caption" color="#475569" sx={{ display: 'block', mt: 1, fontSize: '0.72rem', lineHeight: 1.4 }}>
             {isPickup
               ? 'Pay the remaining 50% at our store counter upon pick-up.'
               : 'Pay the remaining 50% upon delivery so our team can mark your order Paid in Full.'}
@@ -259,14 +258,17 @@ const OrderDetailsPaymentSummaryCard = ({
         fullWidth
         onClick={onDownloadReceiptPdf}
         sx={{
-          borderRadius: 2.5,
+          minHeight: 46,
+          borderRadius: '8px',
           textTransform: 'none',
+          fontFamily: '"Montserrat", sans-serif',
           fontWeight: 700,
           py: 1.25,
+          background: 'none',
           bgcolor: '#1e3a8a',
           color: '#ffffff',
-          boxShadow: '0 4px 14px rgba(30, 58, 138, 0.25)',
-          '&:hover': { bgcolor: '#172554', boxShadow: '0 6px 18px rgba(30, 58, 138, 0.35)' },
+          boxShadow: 'none',
+          '&:hover': { background: 'none', bgcolor: '#172554', boxShadow: 'none' },
         }}
       >
         Download Official Receipt (PDF)

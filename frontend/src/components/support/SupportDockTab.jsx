@@ -1,8 +1,10 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
-import { CustomCustomerSupportDeskIcon } from '../icons';
+import { Headset } from 'lucide-react';
 import SupportGreetingBubble from './SupportGreetingBubble';
+import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
+// Floating bottom-right launcher tab matching the Support Desk Headset identity
 const SupportDockTab = ({ onOpenSupport, isOpen = false }) => {
   if (isOpen) return null;
 
@@ -36,23 +38,23 @@ const SupportDockTab = ({ onOpenSupport, isOpen = false }) => {
           bgcolor: 'background.paper',
           color: 'text.primary',
           border: '1px solid',
-          borderColor: { xs: 'rgba(30, 58, 138, 0.35)', sm: 'divider' },
+          borderColor: { xs: 'rgba(30, 58, 138, 0.35)', sm: CUSTOMER_COLORS.borderStrong },
           borderBottom: { xs: '1px solid', sm: 'none' },
           borderRadius: { xs: '999px', sm: '10px 10px 0 0' },
           cursor: 'pointer',
           pointerEvents: 'auto',
-          boxShadow: { xs: '0 6px 20px rgba(0, 0, 0, 0.16)', sm: '0 -4px 16px rgba(0, 0, 0, 0.08)' },
+          boxShadow: { xs: '0 4px 16px rgba(15, 23, 42, 0.14)', sm: '0 -2px 12px rgba(15, 23, 42, 0.06)' },
           backdropFilter: 'blur(10px)',
           transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease',
           userSelect: 'none',
           '&:hover': {
             transform: 'translateY(-2px)',
-            boxShadow: '0 -6px 20px rgba(30, 58, 138, 0.22)',
-            borderColor: 'primary.main',
+            boxShadow: '0 -4px 16px rgba(30, 58, 138, 0.14)',
+            borderColor: CUSTOMER_COLORS.navy,
           },
           '&:active': {
             transform: 'scale(0.96)',
-          }
+          },
         }}
       >
         <Box
@@ -62,11 +64,20 @@ const SupportDockTab = ({ onOpenSupport, isOpen = false }) => {
             borderRadius: '50%',
             bgcolor: '#22c55e',
             boxShadow: '0 0 0 2px rgba(34, 197, 94, 0.25)',
-            flexShrink: 0
+            flexShrink: 0,
           }}
         />
-        <CustomCustomerSupportDeskIcon size={18} />
-        <Typography variant="body2" sx={{ fontWeight: 700, fontSize: { xs: '0.78rem', sm: '0.82rem' }, letterSpacing: '0.01em', whiteSpace: 'nowrap' }}>
+        <Headset size={17} strokeWidth={2.1} color={CUSTOMER_COLORS.navy} aria-hidden="true" />
+        <Typography
+          variant="body2"
+          sx={{
+            fontFamily: CUSTOMER_FONTS.heading,
+            fontWeight: 700,
+            fontSize: { xs: '0.78rem', sm: '0.82rem' },
+            letterSpacing: '0.01em',
+            whiteSpace: 'nowrap',
+          }}
+        >
           Live Support Desk
         </Typography>
       </Box>

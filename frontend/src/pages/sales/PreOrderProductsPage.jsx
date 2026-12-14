@@ -12,9 +12,9 @@ import {
   Alert,
   Snackbar,
   IconButton,
+  Box,
 } from '@mui/material';
 import {
-  CustomAddCircleIcon as AddCircleIcon,
   CustomEditIcon as EditIcon,
   CustomDeleteIcon as DeleteIcon,
   CustomSearchIcon as SearchIcon,
@@ -912,109 +912,153 @@ const PreOrderProductsPage = () => {
   const categories = ['ALL', ...Array.from(new Set(categorySourceList.map(p => p.type).filter(Boolean)))];
 
   return (
-    <div style={{ padding: '2rem 2.5rem', color: 'var(--text-primary)', fontFamily: "'Inter', system-ui, sans-serif" }}>
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.25rem', marginBottom: '2rem' }}>
+    <Box
+      sx={{
+        maxWidth: 1440,
+        mx: 'auto',
+        px: { xs: 2, md: 3.5 },
+        py: 3,
+        color: 'var(--erp-text)',
+        fontFamily: "'Inter', system-ui, sans-serif",
+      }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 20 }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <h1 style={{ margin: 0, fontSize: '1.65rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--erp-text)' }}>
               Pre-Order Products
             </h1>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '0.2rem 0.65rem', borderRadius: 9999, background: 'rgba(59,130,246,0.12)', border: '1px solid rgba(59,130,246,0.25)', color: '#3b82f6', fontSize: '0.72rem', fontWeight: 700 }}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '2px 8px',
+                borderRadius: 4,
+                background: 'var(--erp-accent-soft)',
+                border: '1px solid var(--erp-accent-border)',
+                color: 'var(--erp-accent)',
+                fontSize: 11,
+                fontWeight: 600,
+              }}
+            >
               Made-to-Order Catalog
             </span>
           </div>
-          <p style={{ margin: '0.35rem 0 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Manage roll-forming roofing profiles available for customer pre-order. Customers specify length per meter (up to 21m max) with 14 standard coil finishes.
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
+            Manage roll-forming roofing profiles available for customer pre-order with custom meter lengths and standard coil finishes.
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-
-
-          <button
-            onClick={openAddModal}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '0.6rem 1.25rem', borderRadius: 10, border: 'none',
-              background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
-              color: '#ffffff', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(37,99,235,0.35)'
-            }}
-          >
-            Add New Pre-Order Product
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={openAddModal}
+          className="erp-btn-primary"
+        >
+          Add Pre-Order Product
+        </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-        <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 14, padding: '1.25rem' }}>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
+      {/* Joined 4-column catalog metric strip */}
+      <Box
+        className="erp-surface"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
+          mb: 2.5,
+          overflow: 'hidden',
+        }}
+      >
+        <Box
+          sx={{
+            p: '16px 20px',
+            borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' },
+            borderRight: { sm: '1px solid var(--erp-border)' },
+          }}
+        >
+          <div style={{ fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
             Catalog Profiles
           </div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: 4 }}>
+          <div className="erp-tabular" style={{ fontSize: 24, fontWeight: 700, color: 'var(--erp-text)', marginTop: 6, letterSpacing: '-0.02em' }}>
             {products.length}
           </div>
-          <div style={{ fontSize: '0.75rem', marginTop: 4, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <span style={{ color: '#10b981', fontWeight: 600 }}>
+          <div style={{ fontSize: 12, marginTop: 6, display: 'flex', gap: 8, flexWrap: 'wrap', color: 'var(--erp-text-muted)' }}>
+            <span style={{ color: 'var(--erp-success)', fontWeight: 600 }}>
               {products.filter(p => p.isActive !== false).length} Active
             </span>
-            <span style={{ color: 'var(--text-muted)' }}>·</span>
-            <span style={{ color: products.filter(p => p.isActive === false).length > 0 ? '#ef4444' : 'var(--text-muted)', fontWeight: 600 }}>
+            <span>·</span>
+            <span style={{ color: products.filter(p => p.isActive === false).length > 0 ? 'var(--erp-danger)' : 'var(--erp-text-muted)', fontWeight: 600 }}>
               {products.filter(p => p.isActive === false).length} Disabled
             </span>
-            <span style={{ color: 'var(--text-muted)' }}>·</span>
-            <span style={{ color: archivedProducts.length > 0 ? '#d97706' : 'var(--text-muted)', fontWeight: 600 }}>
+            <span>·</span>
+            <span style={{ color: archivedProducts.length > 0 ? 'var(--erp-warning)' : 'var(--erp-text-muted)', fontWeight: 600 }}>
               {archivedProducts.length} Archived
             </span>
           </div>
-        </div>
+        </Box>
 
-        <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 14, padding: '1.25rem' }}>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
+        <Box
+          sx={{
+            p: '16px 20px',
+            borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' },
+            borderRight: { lg: '1px solid var(--erp-border)' },
+          }}
+        >
+          <div style={{ fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
             Thickness Options
           </div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#3b82f6', marginTop: 4 }}>
+          <div className="erp-tabular" style={{ fontSize: 24, fontWeight: 700, color: 'var(--erp-accent)', marginTop: 6, letterSpacing: '-0.02em' }}>
             0.35 – 0.60mm
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--erp-text-muted)', marginTop: 6 }}>
             Standard industrial gauges
           </div>
-        </div>
+        </Box>
 
-        <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 14, padding: '1.25rem' }}>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
+        <Box
+          sx={{
+            p: '16px 20px',
+            borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' },
+            borderRight: { sm: '1px solid var(--erp-border)' },
+          }}
+        >
+          <div style={{ fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
             Standard Finishes
           </div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#8b5cf6', marginTop: 4 }}>
+          <div className="erp-tabular" style={{ fontSize: 24, fontWeight: 700, color: 'var(--erp-text)', marginTop: 6, letterSpacing: '-0.02em' }}>
             14 Colors
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--erp-text-muted)', marginTop: 6 }}>
             Marshall Gray to New Guinea Brown
           </div>
-        </div>
+        </Box>
 
-        <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 14, padding: '1.25rem' }}>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
+        <Box sx={{ p: '16px 20px' }}>
+          <div style={{ fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
             Raw Coil Stock Health
           </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-            <span style={{ fontSize: '1.6rem', fontWeight: 800, color: coilSummary?.criticalCount > 0 ? '#ef4444' : '#10b981' }}>
-              {coilSummary ? (
-                `${(coilSummary.totalRolls ?? coilSummary.totalCoils ?? 0).toLocaleString()} Rolls`
-              ) : 'Loading...'}
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 6 }}>
+            <span
+              className="erp-tabular"
+              style={{
+                fontSize: 24,
+                fontWeight: 700,
+                color: coilSummary?.criticalCount > 0 ? 'var(--erp-danger)' : 'var(--erp-success)',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {coilSummary ? `${(coilSummary.totalRolls ?? coilSummary.totalCoils ?? 0).toLocaleString()} Rolls` : 'Loading...'}
             </span>
             {coilSummary?.totalMeters > 0 && (
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+              <span className="erp-tabular" style={{ fontSize: 12, color: 'var(--erp-text-muted)', fontWeight: 500 }}>
                 ({coilSummary.totalMeters.toLocaleString()}m)
               </span>
             )}
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-            {coilSummary ? `${coilSummary.optimalCount} Optimal · ${coilSummary.lowCount} Low · ${coilSummary.criticalCount} Critical` : 'Telemetry synced'}
+          <div style={{ fontSize: 12, color: 'var(--erp-text-muted)', marginTop: 6 }}>
+            {coilSummary ? `${coilSummary.optimalCount} Optimal · ${coilSummary.lowCount} Low · ${coilSummary.criticalCount} Critical` : 'Syncing coil stock status'}
           </div>
-        </div>
-      </div>
+        </Box>
+      </Box>
 
       {/* Storewide Product Discount Control */}
       <GlobalDiscountCard
@@ -1027,10 +1071,42 @@ const PreOrderProductsPage = () => {
         }}
       />
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: '1.5rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative', width: 320, maxWidth: '100%' }}>
-            <SearchIcon sx={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', fontSize: 18, pointerEvents: 'none' }} />
+      {/* Filter tabs and search controls */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, borderBottom: '1px solid var(--erp-border)', marginBottom: 14, paddingBottom: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+          {[
+            { key: 'ALL', label: `All (${products.length})` },
+            { key: 'ACTIVE', label: `Active (${products.filter(p => p.isActive !== false).length})` },
+            { key: 'DISABLED', label: `Disabled (${products.filter(p => p.isActive === false).length})` },
+            { key: 'ARCHIVED', label: `Archived (${archivedProducts.length})` },
+          ].map((tab) => {
+            const active = statusFilter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => handleSelectStatusFilter(tab.key)}
+                style={{
+                  padding: '10px 14px',
+                  fontSize: 13,
+                  fontWeight: active ? 600 : 500,
+                  border: 'none',
+                  borderBottom: active ? '2px solid var(--erp-accent)' : '2px solid transparent',
+                  cursor: 'pointer',
+                  background: 'transparent',
+                  color: active ? 'var(--erp-accent)' : 'var(--erp-text-muted)',
+                  marginBottom: -1,
+                }}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', paddingBottom: 8 }}>
+          <div style={{ position: 'relative', width: 260, maxWidth: '100%' }}>
+            <SearchIcon sx={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--erp-text-muted)', fontSize: 17, pointerEvents: 'none' }} />
             <input
               type="text"
               placeholder="Search profile or category..."
@@ -1038,109 +1114,49 @@ const PreOrderProductsPage = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{
                 width: '100%',
-                padding: '0.6rem 1rem 0.6rem 2.4rem',
-                borderRadius: 10,
-                background: 'var(--bg-secondary)',
-                border: '1px solid var(--border-light)',
-                color: 'var(--text-primary)',
-                fontSize: '0.84rem',
+                height: 36,
+                padding: '0 12px 0 34px',
+                borderRadius: 6,
+                background: 'var(--erp-surface)',
+                border: '1px solid var(--erp-border)',
+                color: 'var(--erp-text)',
+                fontSize: 13,
                 outline: 'none',
-                boxSizing: 'border-box'
+                boxSizing: 'border-box',
               }}
             />
           </div>
 
-          <div style={{ display: 'inline-flex', background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 10, padding: 3, flexWrap: 'wrap' }}>
-            <button
-              onClick={() => handleSelectStatusFilter('ALL')}
-              style={{
-                padding: '0.35rem 0.75rem',
-                borderRadius: 7,
-                fontSize: '0.76rem',
-                fontWeight: 600,
-                border: 'none',
-                cursor: 'pointer',
-                background: statusFilter === 'ALL' ? '#3b82f6' : 'transparent',
-                color: statusFilter === 'ALL' ? '#ffffff' : 'var(--text-muted)',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              All ({products.length})
-            </button>
-            <button
-              onClick={() => handleSelectStatusFilter('ACTIVE')}
-              style={{
-                padding: '0.35rem 0.75rem',
-                borderRadius: 7,
-                fontSize: '0.76rem',
-                fontWeight: 600,
-                border: 'none',
-                cursor: 'pointer',
-                background: statusFilter === 'ACTIVE' ? '#10b981' : 'transparent',
-                color: statusFilter === 'ACTIVE' ? '#ffffff' : 'var(--text-muted)',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              Active ({products.filter(p => p.isActive !== false).length})
-            </button>
-            <button
-              onClick={() => handleSelectStatusFilter('DISABLED')}
-              style={{
-                padding: '0.35rem 0.75rem',
-                borderRadius: 7,
-                fontSize: '0.76rem',
-                fontWeight: 600,
-                border: 'none',
-                cursor: 'pointer',
-                background: statusFilter === 'DISABLED' ? '#ef4444' : 'transparent',
-                color: statusFilter === 'DISABLED' ? '#ffffff' : 'var(--text-muted)',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              Disabled ({products.filter(p => p.isActive === false).length})
-            </button>
-            <button
-              onClick={() => handleSelectStatusFilter('ARCHIVED')}
-              style={{
-                padding: '0.35rem 0.75rem',
-                borderRadius: 7,
-                fontSize: '0.76rem',
-                fontWeight: 600,
-                border: 'none',
-                cursor: 'pointer',
-                background: statusFilter === 'ARCHIVED' ? '#d97706' : 'transparent',
-                color: statusFilter === 'ARCHIVED' ? '#ffffff' : 'var(--text-muted)',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              Archived ({archivedProducts.length})
-            </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, overflowX: 'auto' }}>
+            {categories.map((cat) => {
+              const selected = selectedType === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedType(cat)}
+                  style={{
+                    height: 32,
+                    padding: '0 10px',
+                    borderRadius: 4,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    border: selected ? '1px solid var(--erp-accent)' : '1px solid var(--erp-border)',
+                    background: selected ? 'var(--erp-accent-soft)' : 'var(--erp-surface)',
+                    color: selected ? 'var(--erp-accent)' : 'var(--erp-text-muted)',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {cat}
+                </button>
+              );
+            })}
           </div>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
-          {categories.map(cat => (
-            <button
-              key={cat}
-              onClick={() => setSelectedType(cat)}
-              style={{
-                padding: '0.45rem 0.85rem',
-                borderRadius: 8,
-                fontSize: '0.78rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                border: selectedType === cat ? '1px solid #3b82f6' : '1px solid var(--border-light)',
-                background: selectedType === cat ? 'rgba(59,130,246,0.15)' : 'transparent',
-                color: selectedType === cat ? '#60a5fa' : 'var(--text-muted)'
-              }}
-            >
-              {cat}
-            </button>
-          ))}
         </div>
       </div>
 
-      <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 16, overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}>
+      <div className="erp-surface" style={{ overflow: 'hidden' }}>
         {statusFilter === 'ARCHIVED' ? (
           <ArchivedProductsTable
             products={archivedProducts}
@@ -1153,71 +1169,68 @@ const PreOrderProductsPage = () => {
             onRequestRestore={handleOpenRestoreArchivedModal}
           />
         ) : loading ? (
-          <div style={{ padding: '4rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-            <CircularProgress size={32} />
-            <div style={{ marginTop: 12, fontSize: '0.85rem' }}>Loading pre-order profiles...</div>
+          <div style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
+            <CircularProgress size={28} />
+            <div style={{ marginTop: 12, fontSize: 13 }}>Loading pre-order profiles...</div>
           </div>
         ) : filteredProducts.length === 0 ? (
-          <div style={{ padding: '4rem 2rem', textAlign: 'center' }}>
-            <WarehouseIcon sx={{ fontSize: 44, color: 'var(--text-muted)', opacity: 0.5, marginBottom: 1 }} />
-            <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)' }}>No Pre-Order Products Found</div>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0.35rem 0 1.25rem' }}>
-              Create your first made-to-order roofing product profile with selectable thicknesses and colors.
+          <div style={{ padding: '48px 24px', textAlign: 'center' }}>
+            <WarehouseIcon sx={{ fontSize: 40, color: 'var(--erp-text-muted)', opacity: 0.45, marginBottom: 1 }} />
+            <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--erp-text)' }}>No Pre-Order Products Found</div>
+            <p style={{ fontSize: 13, color: 'var(--erp-text-muted)', margin: '6px 0 16px' }}>
+              Create a made-to-order roofing product profile with selectable thicknesses and colors.
             </p>
             <button
+              type="button"
               onClick={openAddModal}
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6,
-                padding: '0.6rem 1.25rem', borderRadius: 10, border: 'none',
-                background: '#2563eb', color: '#fff', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer'
-              }}
+              className="erp-btn-primary"
             >
-              <AddCircleIcon sx={{ fontSize: 18 }} /> Add Pre-Order Product
+              Add Pre-Order Product
             </button>
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
               <thead>
-                <tr style={{ background: 'rgba(0,0,0,0.06)', borderBottom: '1px solid var(--border-light)' }}>
-                  <th style={{ padding: '1rem 1.25rem', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>Product Profile</th>
-                  <th style={{ padding: '1rem', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>Customer Status</th>
-                  <th style={{ padding: '1rem', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>Dimensions</th>
-                  <th style={{ padding: '1rem', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>Thickness & Price</th>
-                  <th style={{ padding: '1rem', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>Colors Offered</th>
-                  <th style={{ padding: '1rem', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>Variants</th>
-                  <th style={{ padding: '1rem 1.25rem', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', textAlign: 'right' }}>Actions</th>
+                <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
+                  <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Product Profile</th>
+                  <th style={{ padding: '10px 12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Customer Status</th>
+                  <th style={{ padding: '10px 12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Dimensions</th>
+                  <th style={{ padding: '10px 12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Thickness & Price</th>
+                  <th style={{ padding: '10px 12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Colors Offered</th>
+                  <th style={{ padding: '10px 12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Variants</th>
+                  <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredProducts.map(p => {
                   const displayImg = (p.imageUrls && p.imageUrls[0]) || p.imageUrl;
                   return (
-                    <tr key={p.id} style={{ borderBottom: '1px solid var(--border-light)', transition: 'background 0.15s' }}>
-                      <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
+                    <tr key={p.id} style={{ borderBottom: '1px solid var(--erp-border)' }}>
+                      <td style={{ padding: '12px 16px', verticalAlign: 'middle' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                          <div style={{ width: 48, height: 48, borderRadius: 10, background: 'var(--bg-tertiary)', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
+                          <div style={{ width: 44, height: 44, borderRadius: 6, background: 'var(--erp-surface-muted)', border: '1px solid var(--erp-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
                             {displayImg ? (
                               <img src={displayImg} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                             ) : (
-                              <LayersIcon sx={{ fontSize: 22, color: 'var(--text-muted)' }} />
+                              <LayersIcon sx={{ fontSize: 20, color: 'var(--erp-text-muted)' }} />
                             )}
                           </div>
                           <div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              <span style={{ fontWeight: 750, color: 'var(--text-primary)', fontSize: '0.92rem' }}>{p.name}</span>
+                              <span style={{ fontWeight: 600, color: 'var(--erp-text)', fontSize: 13 }}>{p.name}</span>
                               {p.videoUrl && (
-                                <span 
+                                <span
                                   title="Product showcase video attached"
-                                  style={{ 
-                                    fontSize: '0.66rem', 
-                                    padding: '0.12rem 0.45rem', 
-                                    borderRadius: 4, 
-                                    background: 'rgba(59,130,246,0.12)', 
-                                    color: '#3b82f6', 
-                                    border: '1px solid rgba(59,130,246,0.25)', 
-                                    fontWeight: 700,
-                                    letterSpacing: '0.04em'
+                                  style={{
+                                    fontSize: 10,
+                                    padding: '2px 6px',
+                                    borderRadius: 4,
+                                    background: 'var(--erp-accent-soft)',
+                                    color: 'var(--erp-accent)',
+                                    border: '1px solid var(--erp-accent-border)',
+                                    fontWeight: 600,
+                                    letterSpacing: '0.04em',
                                   }}
                                 >
                                   VIDEO
@@ -1225,15 +1238,15 @@ const PreOrderProductsPage = () => {
                               )}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3 }}>
-                              <span style={{ fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: 4, background: 'var(--bg-tertiary)', color: 'var(--text-muted)', border: '1px solid var(--border-light)' }}>
+                              <span style={{ fontSize: 11, padding: '1px 6px', borderRadius: 4, background: 'var(--erp-surface-muted)', color: 'var(--erp-text-muted)', border: '1px solid var(--erp-border)' }}>
                                 {p.type || 'Rib Type'}
                               </span>
                               {isCustomLengthProfile(p.type) ? (
-                                <span style={{ fontSize: '0.7rem', color: '#10b981', fontWeight: 600 }}>
+                                <span style={{ fontSize: 11, color: 'var(--erp-success)', fontWeight: 600 }}>
                                   Custom up to {p.maxMeters || 21}m
                                 </span>
                               ) : (
-                                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                                <span style={{ fontSize: 11, color: 'var(--erp-text-muted)', fontWeight: 500 }}>
                                   Fixed standard unit
                                 </span>
                               )}
@@ -1242,53 +1255,51 @@ const PreOrderProductsPage = () => {
                         </div>
                       </td>
 
-                      <td style={{ padding: '1rem', verticalAlign: 'middle' }}>
+                      <td style={{ padding: '12px', verticalAlign: 'middle' }}>
                         <button
                           type="button"
                           onClick={() => handleToggleStatus(p)}
                           disabled={togglingId === p.id}
-                          title={p.isActive !== false ? "Click to disable (hide from customer catalog)" : "Click to enable (show in customer catalog)"}
+                          title={p.isActive !== false ? 'Click to disable (hide from customer catalog)' : 'Click to enable (show in customer catalog)'}
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: 6,
-                            padding: '0.35rem 0.75rem',
-                            borderRadius: 9999,
-                            border: p.isActive !== false ? '1px solid rgba(16,185,129,0.35)' : '1px solid rgba(239,68,68,0.35)',
-                            background: p.isActive !== false ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)',
-                            color: p.isActive !== false ? '#10b981' : '#ef4444',
-                            fontSize: '0.75rem',
-                            fontWeight: 700,
+                            padding: '3px 9px',
+                            borderRadius: 4,
+                            border: p.isActive !== false ? '1px solid rgba(22, 163, 74, 0.35)' : '1px solid rgba(220, 38, 38, 0.35)',
+                            background: p.isActive !== false ? 'rgba(22, 163, 74, 0.08)' : 'rgba(220, 38, 38, 0.08)',
+                            color: p.isActive !== false ? 'var(--erp-success)' : 'var(--erp-danger)',
+                            fontSize: 12,
+                            fontWeight: 600,
                             cursor: togglingId === p.id ? 'not-allowed' : 'pointer',
-                            transition: 'all 0.15s ease',
-                            outline: 'none'
+                            outline: 'none',
                           }}
                         >
                           {togglingId === p.id ? (
-                            <CircularProgress size={12} sx={{ color: p.isActive !== false ? '#10b981' : '#ef4444' }} />
+                            <CircularProgress size={12} sx={{ color: p.isActive !== false ? 'var(--erp-success)' : 'var(--erp-danger)' }} />
                           ) : (
                             <span
                               style={{
-                                width: 8,
-                                height: 8,
+                                width: 7,
+                                height: 7,
                                 borderRadius: '50%',
-                                background: p.isActive !== false ? '#10b981' : '#ef4444',
-                                boxShadow: p.isActive !== false ? '0 0 6px #10b981' : 'none'
+                                background: p.isActive !== false ? 'var(--erp-success)' : 'var(--erp-danger)',
                               }}
                             />
                           )}
                           <span>{p.isActive !== false ? 'Active' : 'Disabled'}</span>
                         </button>
-                        <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                          {p.isActive !== false ? 'Visible to customer' : 'Hidden from customer'}
+                        <div style={{ fontSize: 11, color: 'var(--erp-text-muted)', marginTop: 4 }}>
+                          {p.isActive !== false ? 'Visible to customers' : 'Hidden from customers'}
                         </div>
                         {(() => {
                           const hasCoilStock = hasCoilStockForThickness(coils, p.thickness);
                           const inStockCount = (p.colors || []).filter(c => isCoilInStock(coils, p.thickness, c)).length;
                           if (!hasCoilStock || inStockCount === 0) {
                             return (
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 4, padding: '0.15rem 0.5rem', borderRadius: 4, background: 'rgba(239,68,68,0.12)', color: '#ef4444', fontSize: '0.68rem', fontWeight: 700, border: '1px solid rgba(239,68,68,0.25)' }}>
-                                ⛔ Unavailable in Sales (0 Coils)
+                              <span style={{ display: 'inline-flex', alignItems: 'center', marginTop: 4, padding: '2px 6px', borderRadius: 4, background: 'rgba(220, 38, 38, 0.08)', color: 'var(--erp-danger)', fontSize: 11, fontWeight: 600, border: '1px solid rgba(220, 38, 38, 0.25)' }}>
+                                Out of coil stock (0 Coils)
                               </span>
                             );
                           }
@@ -1296,16 +1307,16 @@ const PreOrderProductsPage = () => {
                         })()}
                       </td>
 
-                      <td style={{ padding: '1rem', verticalAlign: 'middle' }}>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-primary)' }}>
-                          <div>Effective: <strong>{p.effectiveWidth ? `${p.effectiveWidth}m` : '—'}</strong></div>
-                          <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', marginTop: 2 }}>
+                      <td style={{ padding: '12px', verticalAlign: 'middle' }}>
+                        <div style={{ fontSize: 12, color: 'var(--erp-text)' }}>
+                          <div>Effective: <strong className="erp-tabular">{p.effectiveWidth ? `${p.effectiveWidth}m` : '—'}</strong></div>
+                          <div className="erp-tabular" style={{ color: 'var(--erp-text-muted)', fontSize: 11, marginTop: 2 }}>
                             Nominal: {p.nominalWidth ? `${p.nominalWidth}m` : '—'} · Rib: {p.ribHeight ? `${p.ribHeight}mm` : '—'}
                           </div>
                         </div>
                       </td>
 
-                      <td style={{ padding: '1rem', verticalAlign: 'middle' }}>
+                      <td style={{ padding: '12px', verticalAlign: 'middle' }}>
                         {(() => {
                           const prodDiscount = p.discountPercent ?? globalDiscountPercent ?? 30;
                           const origPriceNum = Number(p.originalPrice ?? p.price ?? 0);
@@ -1318,33 +1329,34 @@ const PreOrderProductsPage = () => {
                           return (
                             <div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
-                                <span style={{ display: 'inline-flex', padding: '0.15rem 0.45rem', borderRadius: 6, background: 'rgba(59,130,246,0.1)', color: '#3b82f6', fontWeight: 700, fontSize: '0.75rem' }}>
+                                <span className="erp-tabular" style={{ display: 'inline-flex', padding: '1px 6px', borderRadius: 4, background: 'var(--erp-accent-soft)', color: 'var(--erp-accent)', fontWeight: 600, fontSize: 11 }}>
                                   {p.thickness || '0.35mm'}
                                 </span>
                                 <span
+                                  className="erp-tabular"
                                   style={{
                                     display: 'inline-flex',
-                                    padding: '0.15rem 0.45rem',
-                                    borderRadius: 6,
-                                    background: prodDiscount > 0 ? 'rgba(220,38,38,0.12)' : 'rgba(100,116,139,0.14)',
-                                    color: prodDiscount > 0 ? '#ef4444' : 'var(--text-muted)',
-                                    fontWeight: 700,
-                                    fontSize: '0.7rem'
+                                    padding: '1px 6px',
+                                    borderRadius: 4,
+                                    background: prodDiscount > 0 ? 'rgba(220, 38, 38, 0.08)' : 'var(--erp-surface-muted)',
+                                    color: prodDiscount > 0 ? 'var(--erp-danger)' : 'var(--erp-text-muted)',
+                                    fontWeight: 600,
+                                    fontSize: 11,
                                   }}
                                 >
                                   {prodDiscount > 0 ? `${prodDiscount}% OFF` : '0% Discount'}
                                 </span>
                                 {isCustomRate && (
-                                  <span style={{ fontSize: '0.64rem', fontWeight: 700, color: '#f59e0b' }}>
+                                  <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--erp-warning)' }}>
                                     Custom
                                   </span>
                                 )}
                               </div>
-                              <div style={{ fontWeight: 700, color: '#16a34a', fontSize: '0.92rem' }}>
-                                ₱{liveSelling.toFixed(2)} <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 400 }}>/{p.unit || 'm'}</span>
+                              <div className="erp-tabular" style={{ fontWeight: 700, color: 'var(--erp-success)', fontSize: 14 }}>
+                                ₱{liveSelling.toFixed(2)} <span style={{ fontSize: 11, color: 'var(--erp-text-muted)', fontWeight: 400 }}>/{p.unit || 'm'}</span>
                               </div>
                               {prodDiscount > 0 && origPriceNum > liveSelling && (
-                                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textDecoration: 'line-through' }}>
+                                <div className="erp-tabular" style={{ fontSize: 11, color: 'var(--erp-text-muted)', textDecoration: 'line-through' }}>
                                   Orig: ₱{origPriceNum.toFixed(2)}
                                 </div>
                               )}
@@ -1353,14 +1365,14 @@ const PreOrderProductsPage = () => {
                                 onClick={() => handleOpenProductDiscountModal(p)}
                                 style={{
                                   marginTop: 6,
-                                  padding: '0.24rem 0.6rem',
-                                  borderRadius: 6,
-                                  border: '1px solid rgba(59, 130, 246, 0.35)',
-                                  background: 'rgba(59, 130, 246, 0.08)',
-                                  color: '#3b82f6',
-                                  fontSize: '0.7rem',
-                                  fontWeight: 700,
-                                  cursor: 'pointer'
+                                  padding: '3px 8px',
+                                  borderRadius: 4,
+                                  border: '1px solid var(--erp-accent-border)',
+                                  background: 'var(--erp-accent-soft)',
+                                  color: 'var(--erp-accent)',
+                                  fontSize: 11,
+                                  fontWeight: 600,
+                                  cursor: 'pointer',
                                 }}
                               >
                                 Edit Discount
@@ -1370,7 +1382,7 @@ const PreOrderProductsPage = () => {
                         })()}
                       </td>
 
-                      <td style={{ padding: '1rem', verticalAlign: 'middle' }}>
+                      <td style={{ padding: '12px', verticalAlign: 'middle' }}>
                         {(() => {
                           const productColors = (p.colors && p.colors.length > 0 ? p.colors : ROOFING_COLORS.map(c => c.name));
                           const inStockCount = productColors.filter(c => isCoilInStock(coils, p.thickness, c)).length;
@@ -1384,16 +1396,16 @@ const PreOrderProductsPage = () => {
                                   const inStock = isCoilInStock(coils, p.thickness, colorName);
 
                                   return (
-                                    <Tooltip key={colorName} title={inStock ? colorName : `${colorName} (Unavailable in Coil Inventory)`}>
+                                    <Tooltip key={colorName} title={inStock ? colorName : `${colorName} (Out of stock in coil inventory)`}>
                                       <div style={{
                                         width: 14,
                                         height: 14,
                                         borderRadius: '50%',
                                         background: spec?.hex || '#64748b',
-                                        border: inStock ? '1px solid rgba(0,0,0,0.2)' : '1.5px dashed #ef4444',
-                                        opacity: inStock ? 1 : 0.35,
+                                        border: inStock ? '1px solid rgba(15, 23, 42, 0.22)' : '1.5px dashed var(--erp-danger)',
+                                        opacity: inStock ? 1 : 0.38,
                                         position: 'relative',
-                                        overflow: 'hidden'
+                                        overflow: 'hidden',
                                       }}>
                                         {!inStock && (
                                           <div style={{
@@ -1402,8 +1414,8 @@ const PreOrderProductsPage = () => {
                                             left: -2,
                                             right: -2,
                                             height: 1.5,
-                                            background: '#ef4444',
-                                            transform: 'rotate(-45deg)'
+                                            background: 'var(--erp-danger)',
+                                            transform: 'rotate(-45deg)',
                                           }} />
                                         )}
                                       </div>
@@ -1411,23 +1423,23 @@ const PreOrderProductsPage = () => {
                                   );
                                 })}
                                 {totalColors > 6 && (
-                                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                                  <span style={{ fontSize: 11, color: 'var(--erp-text-muted)', fontWeight: 600 }}>
                                     +{totalColors - 6} more
                                   </span>
                                 )}
                               </div>
                               <div style={{ marginTop: 4 }}>
                                 {inStockCount === 0 ? (
-                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#ef4444', fontSize: '0.68rem', fontWeight: 700 }}>
-                                    ⛔ 0 of {totalColors} finishes in coil stock
+                                  <span style={{ color: 'var(--erp-danger)', fontSize: 11, fontWeight: 600 }}>
+                                    0 of {totalColors} finishes in coil stock
                                   </span>
                                 ) : inStockCount < totalColors ? (
-                                  <span style={{ color: '#f59e0b', fontSize: '0.68rem', fontWeight: 600 }}>
-                                    ⚠️ {inStockCount}/{totalColors} finishes in stock
+                                  <span style={{ color: 'var(--erp-warning)', fontSize: 11, fontWeight: 600 }}>
+                                    {inStockCount}/{totalColors} finishes in stock
                                   </span>
                                 ) : (
-                                  <span style={{ color: '#10b981', fontSize: '0.68rem', fontWeight: 600 }}>
-                                    ✓ All {totalColors} finishes in coil stock
+                                  <span style={{ color: 'var(--erp-success)', fontSize: 11, fontWeight: 600 }}>
+                                    All {totalColors} finishes in coil stock
                                   </span>
                                 )}
                               </div>
@@ -1436,35 +1448,52 @@ const PreOrderProductsPage = () => {
                         })()}
                       </td>
 
-                      <td style={{ padding: '1rem', verticalAlign: 'middle' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '0.2rem 0.55rem', borderRadius: 6, background: 'rgba(139,92,246,0.1)', border: '1px solid rgba(139,92,246,0.25)', fontSize: '0.74rem', fontWeight: 600, color: '#a78bfa' }}>
+                      <td style={{ padding: '12px', verticalAlign: 'middle' }}>
+                        <span
+                          className="erp-tabular"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            padding: '2px 8px',
+                            borderRadius: 4,
+                            background: 'var(--erp-surface-muted)',
+                            border: '1px solid var(--erp-border)',
+                            fontSize: 12,
+                            fontWeight: 600,
+                            color: 'var(--erp-text-secondary)',
+                          }}
+                        >
                           {p.variants?.length || 0} thickness variant{p.variants?.length !== 1 ? 's' : ''}
                         </span>
                       </td>
 
-                      <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle', textAlign: 'right' }}>
+                      <td style={{ padding: '12px 16px', verticalAlign: 'middle', textAlign: 'right' }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
                           <button
+                            type="button"
                             onClick={() => openEditModal(p)}
                             title="Edit Product"
+                            aria-label={`Edit ${p.name}`}
                             style={{
                               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                              width: 32, height: 32, borderRadius: 8, border: '1px solid var(--border-light)',
-                              background: 'var(--bg-tertiary)', color: 'var(--text-primary)', cursor: 'pointer'
+                              width: 32, height: 32, borderRadius: 4, border: '1px solid var(--erp-border)',
+                              background: 'var(--erp-surface)', color: 'var(--erp-text)', cursor: 'pointer',
                             }}
                           >
-                            <EditIcon sx={{ fontSize: 16 }} />
+                            <EditIcon sx={{ fontSize: 15 }} />
                           </button>
                           <button
+                            type="button"
                             onClick={() => setDeleteConfirmId(p.id)}
                             title="Delete Product"
+                            aria-label={`Delete ${p.name}`}
                             style={{
                               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                              width: 32, height: 32, borderRadius: 8, border: '1px solid rgba(239,68,68,0.2)',
-                              background: 'rgba(239,68,68,0.06)', color: '#ef4444', cursor: 'pointer'
+                              width: 32, height: 32, borderRadius: 4, border: '1px solid rgba(220, 38, 38, 0.25)',
+                              background: 'rgba(220, 38, 38, 0.06)', color: 'var(--erp-danger)', cursor: 'pointer',
                             }}
                           >
-                            <DeleteIcon sx={{ fontSize: 16 }} />
+                            <DeleteIcon sx={{ fontSize: 15 }} />
                           </button>
                         </div>
                       </td>
@@ -1480,84 +1509,68 @@ const PreOrderProductsPage = () => {
       {isModalOpen && (
         <div style={{
           position: 'fixed', inset: 0, zIndex: 1200,
-          background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(5px)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem'
+          background: 'rgba(15, 23, 42, 0.52)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem',
         }}>
           <div style={{
-            background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
-            borderRadius: 20, width: '100%', maxWidth: 940, maxHeight: '92vh', overflowY: 'auto',
-            boxShadow: '0 32px 80px rgba(0,0,0,0.4)', boxSizing: 'border-box'
+            background: 'var(--erp-surface)', border: '1px solid var(--erp-border)',
+            borderRadius: 8, width: '100%', maxWidth: 940, maxHeight: '92vh', overflowY: 'auto',
+            boxShadow: '0 20px 50px rgba(15, 23, 42, 0.25)', boxSizing: 'border-box',
           }}>
 
             <div style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              padding: '1.25rem 1.75rem', borderBottom: '1px solid var(--border-light)',
-              position: 'sticky', top: 0, background: 'var(--bg-secondary)', zIndex: 10,
-              backdropFilter: 'blur(10px)'
+              padding: '16px 24px', borderBottom: '1px solid var(--erp-border)',
+              position: 'sticky', top: 0, background: 'var(--erp-surface)', zIndex: 10,
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              
-                <div>
-                  <h2 style={{ margin: 0, fontSize: '1.18rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
-                    {editingProduct ? 'Update Pre-Order Product' : 'Add New Pre-Order Product'}
-                  </h2>
-                  <div style={{ margin: '0.15rem 0 0', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                    Fill in profile specifications, dimensional tolerances, coil thicknesses, and live inventory finishes.
-                  </div>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--erp-text)', letterSpacing: '-0.01em' }}>
+                  {editingProduct ? 'Update Pre-Order Product' : 'Add New Pre-Order Product'}
+                </h2>
+                <div style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--erp-text-muted)' }}>
+                  Enter profile specifications, dimensional tolerances, coil thicknesses, and available finishes.
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
+                aria-label="Close product modal"
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  width: 34, height: 34, borderRadius: 10, border: '1px solid var(--border-light)',
-                  background: 'var(--bg-primary)', color: 'var(--text-muted)', cursor: 'pointer',
-                  transition: 'all 0.18s ease'
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = '#ef4444';
-                  e.currentTarget.style.color = '#ef4444';
-                  e.currentTarget.style.background = 'rgba(239, 68, 68, 0.08)';
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = 'var(--border-light)';
-                  e.currentTarget.style.color = 'var(--text-muted)';
-                  e.currentTarget.style.background = 'var(--bg-primary)';
+                  width: 32, height: 32, borderRadius: 4, border: '1px solid var(--erp-border)',
+                  background: 'var(--erp-surface)', color: 'var(--erp-text-muted)', cursor: 'pointer',
                 }}
               >
                 <CloseIcon sx={{ fontSize: 18 }} />
               </button>
             </div>
 
-            <form onSubmit={handleSaveProduct} style={{ padding: '1.75rem' }}>
+            <form onSubmit={handleSaveProduct} style={{ padding: 24 }}>
               <div style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '0.9rem 1.25rem',
-                borderRadius: 14,
-                background: formData.isActive
-                  ? 'linear-gradient(90deg, rgba(34, 197, 94, 0.1) 0%, rgba(34, 197, 94, 0.03) 100%)'
-                  : 'linear-gradient(90deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.03) 100%)',
-                border: formData.isActive ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)',
-                marginBottom: '1.5rem',
-                gap: 16
+                padding: '12px 16px',
+                borderRadius: 6,
+                background: formData.isActive ? 'rgba(22, 163, 74, 0.06)' : 'rgba(220, 38, 38, 0.06)',
+                border: formData.isActive ? '1px solid rgba(22, 163, 74, 0.28)' : '1px solid rgba(220, 38, 38, 0.28)',
+                marginBottom: 20,
+                gap: 16,
+                flexWrap: 'wrap',
               }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <div style={{
-                    width: 10, height: 10, borderRadius: '50%',
-                    background: formData.isActive ? '#22c55e' : '#ef4444',
-                    boxShadow: formData.isActive ? '0 0 10px #22c55e' : '0 0 10px #ef4444',
-                    flexShrink: 0
+                    width: 8, height: 8, borderRadius: '50%',
+                    background: formData.isActive ? 'var(--erp-success)' : 'var(--erp-danger)',
+                    flexShrink: 0,
                   }} />
                   <div>
-                    <div style={{ fontWeight: 750, fontSize: '0.88rem', color: formData.isActive ? '#16a34a' : '#ef4444' }}>
+                    <div style={{ fontWeight: 600, fontSize: 13, color: formData.isActive ? 'var(--erp-success)' : 'var(--erp-danger)' }}>
                       Customer Catalog Visibility: {formData.isActive ? 'Active (Displayed to Customers)' : 'Disabled (Hidden from Customers)'}
                     </div>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: 'var(--erp-text-muted)', marginTop: 2 }}>
                       {formData.isActive
-                        ? 'Customers can browse this product, view specs, specify custom lengths, and place pre-orders.'
+                        ? 'Customers can browse this product, view specifications, specify custom lengths, and place pre-orders.'
                         : 'This product is hidden from customer browsing and cannot be ordered until re-enabled.'}
                     </div>
                   </div>
@@ -1566,20 +1579,16 @@ const PreOrderProductsPage = () => {
                   type="button"
                   onClick={() => setFormData(prev => ({ ...prev, isActive: !prev.isActive }))}
                   style={{
-                    padding: '0.5rem 1.15rem',
-                    borderRadius: 10,
-                    border: 'none',
-                    background: formData.isActive ? '#ef4444' : '#16a34a',
+                    padding: '6px 14px',
+                    borderRadius: 4,
+                    border: formData.isActive ? '1px solid rgba(220, 38, 38, 0.35)' : '1px solid rgba(22, 163, 74, 0.35)',
+                    background: formData.isActive ? 'var(--erp-danger)' : 'var(--erp-success)',
                     color: '#ffffff',
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
+                    fontSize: 12,
+                    fontWeight: 600,
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
-                    boxShadow: formData.isActive ? '0 2px 8px rgba(239,68,68,0.25)' : '0 2px 8px rgba(22,163,74,0.25)',
-                    transition: 'all 0.18s ease'
                   }}
-                  onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-1px)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; }}
                 >
                   {formData.isActive ? 'Disable Product' : 'Enable Product'}
                 </button>
@@ -2543,51 +2552,24 @@ const PreOrderProductsPage = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, marginTop: '2rem', borderTop: '1px solid var(--border-light)', paddingTop: '1.25rem' }}>
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  style={{
-                    padding: '0.65rem 1.4rem', borderRadius: 10, border: '1px solid var(--border-light)',
-                    background: 'var(--bg-primary)', color: 'var(--text-muted)', fontSize: '0.84rem', fontWeight: 600, cursor: 'pointer',
-                    transition: 'all 0.18s ease'
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.borderColor = 'var(--text-primary)';
-                    e.currentTarget.style.color = 'var(--text-primary)';
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.borderColor = 'var(--border-light)';
-                    e.currentTarget.style.color = 'var(--text-muted)';
-                  }}
-                >
-                  Cancel
-                </button>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', marginTop: 24, borderTop: '1px solid var(--erp-border)', paddingTop: 16 }}>
                 <button
                   type="submit"
                   disabled={submitting}
+                  className="erp-btn-primary"
                   style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 6,
-                    padding: '0.65rem 1.75rem', borderRadius: 10, border: 'none',
-                    background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
-                    color: '#fff', fontSize: '0.85rem', fontWeight: 700, cursor: submitting ? 'not-allowed' : 'pointer',
-                    boxShadow: '0 4px 14px rgba(34,197,94,0.35)',
+                    minWidth: 200,
                     opacity: submitting ? 0.7 : 1,
-                    transition: 'all 0.18s ease'
+                    cursor: submitting ? 'not-allowed' : 'pointer',
                   }}
-                  onMouseEnter={e => { if (!submitting) e.currentTarget.style.transform = 'translateY(-1px)'; }}
-                  onMouseLeave={e => { if (!submitting) e.currentTarget.style.transform = 'translateY(0)'; }}
                 >
                   {submitting ? (
                     <>
-                      <CircularProgress size={16} sx={{ color: '#fff' }} />
+                      <CircularProgress size={15} sx={{ color: '#fff' }} />
                       <span>Saving Profile...</span>
                     </>
                   ) : (
-                    <>
-                      
-                      <span>{editingProduct ? 'Save Changes' : 'Add Pre-Order Product'}</span>
-                    </>
+                    <span>{editingProduct ? 'Save Product Changes' : 'Create Pre-Order Product'}</span>
                   )}
                 </button>
               </div>
@@ -2762,25 +2744,68 @@ const PreOrderProductsPage = () => {
       )}
 
       {deleteConfirmId && (
-        <Dialog open={true} onClose={() => { if (!isDeleting) { setDeleteConfirmId(null); setDeleteError(''); } }}>
-          <DialogTitle sx={{ fontWeight: 700 }}>Confirm Deletion</DialogTitle>
-          <DialogContent>
+        <Dialog
+          open={true}
+          onClose={(_, reason) => {
+            if (reason !== 'backdropClick' && !isDeleting) {
+              setDeleteConfirmId(null);
+              setDeleteError('');
+            }
+          }}
+          PaperProps={{
+            sx: {
+              bgcolor: 'var(--erp-surface)',
+              color: 'var(--erp-text)',
+              border: '1px solid var(--erp-border)',
+              borderRadius: '8px',
+              backgroundImage: 'none',
+              maxWidth: 440,
+            },
+          }}
+        >
+          <DialogTitle sx={{ fontWeight: 700, fontSize: 16, borderBottom: '1px solid var(--erp-border)', px: 3, py: 2 }}>
+            Confirm Product Removal
+          </DialogTitle>
+          <DialogContent sx={{ px: 3, py: 2.5 }}>
             {deleteError && (
               <Alert severity="error" sx={{ mb: 2 }}>
                 {deleteError}
               </Alert>
             )}
-            <Typography variant="body2" color="text.secondary">
-              Are you sure you want to delete this pre-order profile? Customers will no longer be able to pre-order this item.
+            <Typography variant="body2" sx={{ color: 'var(--erp-text)', mt: 1 }}>
+              Are you sure you want to remove this pre-order product profile from active ordering?
             </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-              Note: If this product has existing customer orders, it will be safely archived to preserve historical order records.
+            <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'var(--erp-text-muted)' }}>
+              If this product has existing customer orders, it will be archived automatically to preserve historical order records.
             </Typography>
           </DialogContent>
-          <DialogActions sx={{ p: 2 }}>
-            <Button onClick={() => { setDeleteConfirmId(null); setDeleteError(''); }} color="inherit" disabled={isDeleting}>Cancel</Button>
-            <Button onClick={handleDeleteProduct} color="error" variant="contained" disabled={isDeleting}>
-              {isDeleting ? <CircularProgress size={16} sx={{ color: '#fff' }} /> : 'Delete'}
+          <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid var(--erp-border)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.25 }}>
+            <Button
+              onClick={() => { setDeleteConfirmId(null); setDeleteError(''); }}
+              disabled={isDeleting}
+              sx={{
+                minHeight: 40,
+                border: '1px solid var(--erp-border)',
+                color: 'var(--erp-text)',
+                textTransform: 'none',
+                fontWeight: 600,
+              }}
+            >
+              Keep Product
+            </Button>
+            <Button
+              onClick={handleDeleteProduct}
+              color="error"
+              variant="contained"
+              disabled={isDeleting}
+              sx={{
+                minHeight: 40,
+                boxShadow: 'none',
+                textTransform: 'none',
+                fontWeight: 600,
+              }}
+            >
+              {isDeleting ? <CircularProgress size={16} sx={{ color: '#fff' }} /> : 'Delete Product'}
             </Button>
           </DialogActions>
         </Dialog>
@@ -2823,7 +2848,7 @@ const PreOrderProductsPage = () => {
 
       <CustomMessageDialog {...dialogState} />
 
-    </div>
+    </Box>
   );
 };
 

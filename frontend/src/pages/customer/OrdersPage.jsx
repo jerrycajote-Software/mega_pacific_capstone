@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { generateReceiptPDF } from '../../utils/documentGenerator';
 import { formatOrderNumber } from '../../utils/orderNumberFormatter';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import {
   Box,
   Typography,
@@ -208,16 +209,15 @@ const OrderCard = ({ order, onClick, onReviewClick }) => {
       elevation={0} 
       sx={{ 
         border: '1px solid', 
-        borderColor: isReadyForPickup ? '#8b5cf6' : 'divider', 
-        borderRadius: 3.5, 
-        bgcolor: 'background.paper',
-        transition: 'all 0.25s ease',
-        boxShadow: isReadyForPickup ? '0 8px 24px rgba(139, 92, 246, 0.12)' : '0 2px 8px rgba(0,0,0,0.03)',
+        borderColor: isReadyForPickup ? '#7c3aed' : '#e2e8f0', 
+        borderRadius: '12px', 
+        bgcolor: '#ffffff',
+        boxShadow: 'none',
+        transition: 'border-color 0.2s ease, transform 0.2s ease',
         overflow: 'hidden',
         '&:hover': {
-          borderColor: isReadyForPickup ? '#7c3aed' : '#4f772d',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.07)',
-          transform: 'translateY(-2px)'
+          borderColor: isReadyForPickup ? '#6d28d9' : '#1e3a8a',
+          transform: 'translateY(-1px)'
         }
       }}
     >
@@ -387,7 +387,7 @@ const OrderCard = ({ order, onClick, onReviewClick }) => {
               <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ display: 'block', textTransform: 'uppercase', fontSize: '0.68rem' }}>
                 Order Total
               </Typography>
-              <Typography variant="h6" fontWeight={900} sx={{ color: '#16a34a', letterSpacing: '-0.01em' }}>
+              <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 900, fontSize: '1.2rem', color: '#0f172a', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.01em' }}>
                 {formatCurrency(order.total)}
               </Typography>
               {isPending50Payment && (
@@ -445,21 +445,21 @@ const OrderCard = ({ order, onClick, onReviewClick }) => {
                 justifyContent: 'space-between',
                 mt: 1.5,
                 p: 1.5,
-                borderRadius: 2.5,
-                bgcolor: '#f0fdf4',
-                border: '1px solid #bbf7d0'
+                borderRadius: '8px',
+                bgcolor: '#eff6ff',
+                border: '1px solid #bfdbfe'
               }}
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
                 {allItemsReviewed ? (
-                  <i className="fi fi-sr-check-circle" style={{ fontSize: 15, color: '#16a34a' }} />
+                  <i className="fi fi-sr-check-circle" style={{ fontSize: 15, color: '#1e3a8a' }} />
                 ) : (
-                  <i className="fi fi-sr-star" style={{ fontSize: 15, color: '#f59e0b' }} />
+                  <i className="fi fi-sr-star" style={{ fontSize: 15, color: '#d97706' }} />
                 )}
-                <Typography variant="caption" sx={{ color: '#166534', fontWeight: 700 }}>
+                <Typography variant="caption" sx={{ color: '#1e3a8a', fontWeight: 700 }}>
                   {allItemsReviewed
-                    ? 'Reviews submitted! Thank you for rating your materials.'
-                    : (isPickup ? 'Order picked up and completed. How were your materials?' : 'Order delivered! Help other builders with your feedback.')}
+                    ? 'Reviews submitted. Thank you for rating your order.'
+                    : (isPickup ? 'Order picked up and completed. Share feedback on your items.' : 'Order delivered. Share feedback on your items.')}
                 </Typography>
               </Box>
 
@@ -467,13 +467,14 @@ const OrderCard = ({ order, onClick, onReviewClick }) => {
                 size="small"
                 label={allItemsReviewed ? 'View Reviews' : 'Review Items'}
                 sx={{
-                  bgcolor: allItemsReviewed ? '#16a34a' : '#f59e0b',
+                  bgcolor: '#1e3a8a',
                   color: '#ffffff',
-                  fontWeight: 800,
+                  fontWeight: 700,
                   fontSize: '0.7rem',
                   height: 24,
+                  borderRadius: '6px',
                   cursor: 'pointer',
-                  '&:hover': { bgcolor: allItemsReviewed ? '#15803d' : '#d97706' }
+                  '&:hover': { bgcolor: '#172554' }
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -508,9 +509,9 @@ const OrderCard = ({ order, onClick, onReviewClick }) => {
             Download Receipt (PDF)
           </Button>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: 'text.secondary', fontSize: '0.8rem', fontWeight: 700 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, color: '#1e3a8a', fontFamily: '"Montserrat", sans-serif', fontSize: '0.8rem', fontWeight: 700 }}>
             <span>View Full Details</span>
-            
+            <ChevronRightIcon sx={{ fontSize: 17 }} />
           </Box>
         </Box>
       </CardActionArea>
@@ -691,10 +692,10 @@ const OrdersPage = () => {
             </Avatar>
             <Box>
               <Typography variant="subtitle2" fontWeight={800} color="#6d28d9">
-                Signal Transmitted: Your Order is Ready for Pick-up!
+                Your Order is Ready for Pick-up
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
-                Pick-UP Your Order in our plant <strong>379 Aguinaldo Highway Anabu 1-C, Imus City, Cavite</strong>. Click below to view your digital handover pass.
+                Pick up your order at our store: <strong>379 Aguinaldo Highway, Anabu 1-C, Imus City, Cavite</strong>. Click below to view your pick-up pass.
               </Typography>
             </Box>
           </Box>
@@ -725,22 +726,21 @@ const OrdersPage = () => {
             mb: 3.5 
           }}
         >
-          {/* Total Orders */}
           <Paper 
             elevation={0} 
-            className="mpi-cust-kpi-card"
             onClick={() => setActiveTab('all')}
             sx={{ 
               p: { xs: 2, sm: 2.25 }, 
-              borderRadius: 3.5, 
-              border: '1px solid', 
-              borderColor: 'divider', 
-              bgcolor: 'background.paper',
-              boxShadow: '0 4px 18px -6px rgba(0,0,0,0.06)',
+              borderRadius: '12px', 
+              border: '1px solid #e2e8f0', 
+              bgcolor: '#ffffff',
+              boxShadow: 'none',
               cursor: 'pointer',
               display: 'flex',
               flexDirection: 'column',
               gap: 1.5,
+              transition: 'border-color 0.15s ease',
+              '&:hover': { borderColor: '#1e3a8a' }
             }}
           >
             <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
@@ -751,9 +751,9 @@ const OrdersPage = () => {
                   fontSize: '0.68rem',
                   fontWeight: 700,
                   height: 22,
-                  bgcolor: 'rgba(59, 130, 246, 0.08)',
-                  color: '#2563eb',
-                  border: '1px solid rgba(59, 130, 246, 0.18)',
+                  bgcolor: '#eff6ff',
+                  color: '#1e3a8a',
+                  border: '1px solid #bfdbfe',
                   letterSpacing: '0.02em',
                   textTransform: 'uppercase'
                 }}
@@ -761,10 +761,7 @@ const OrdersPage = () => {
             </Box>
             <Box>
               <Typography 
-                variant="h5" 
-                fontWeight={900} 
-                color="text.primary"
-                sx={{ fontSize: { xs: '1.45rem', sm: '1.75rem' }, lineHeight: 1.15 }}
+                sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 900, color: '#0f172a', fontSize: { xs: '1.45rem', sm: '1.75rem' }, fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}
               >
                 {stats.total}
               </Typography>
@@ -774,19 +771,19 @@ const OrdersPage = () => {
           {/* In Progress */}
           <Paper 
             elevation={0} 
-            className="mpi-cust-kpi-card"
             onClick={() => setActiveTab('in_progress')}
             sx={{ 
               p: { xs: 2, sm: 2.25 }, 
-              borderRadius: 3.5, 
-              border: '1px solid', 
-              borderColor: 'divider', 
-              bgcolor: 'background.paper',
-              boxShadow: '0 4px 18px -6px rgba(0,0,0,0.06)',
+              borderRadius: '12px', 
+              border: '1px solid #e2e8f0', 
+              bgcolor: '#ffffff',
+              boxShadow: 'none',
               cursor: 'pointer',
               display: 'flex',
               flexDirection: 'column',
               gap: 1.5,
+              transition: 'border-color 0.15s ease',
+              '&:hover': { borderColor: '#d97706' }
             }}
           >
             <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
@@ -797,9 +794,9 @@ const OrdersPage = () => {
                   fontSize: '0.68rem',
                   fontWeight: 700,
                   height: 22,
-                  bgcolor: 'rgba(245, 158, 11, 0.08)',
-                  color: '#d97706',
-                  border: '1px solid rgba(245, 158, 11, 0.18)',
+                  bgcolor: '#fffbeb',
+                  color: '#b45309',
+                  border: '1px solid #fde68a',
                   letterSpacing: '0.02em',
                   textTransform: 'uppercase'
                 }}
@@ -807,9 +804,7 @@ const OrdersPage = () => {
             </Box>
             <Box>
               <Typography 
-                variant="h5" 
-                fontWeight={900} 
-                sx={{ color: '#d97706', fontSize: { xs: '1.45rem', sm: '1.75rem' }, lineHeight: 1.15 }}
+                sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 900, color: '#d97706', fontSize: { xs: '1.45rem', sm: '1.75rem' }, fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}
               >
                 {stats.inProgress}
               </Typography>
@@ -819,32 +814,32 @@ const OrdersPage = () => {
           {/* Completed */}
           <Paper 
             elevation={0} 
-            className="mpi-cust-kpi-card"
             onClick={() => setActiveTab('completed')}
             sx={{ 
               p: { xs: 2, sm: 2.25 }, 
-              borderRadius: 3.5, 
-              border: '1px solid', 
-              borderColor: 'divider', 
-              bgcolor: 'background.paper',
-              boxShadow: '0 4px 18px -6px rgba(0,0,0,0.06)',
+              borderRadius: '12px', 
+              border: '1px solid #e2e8f0', 
+              bgcolor: '#ffffff',
+              boxShadow: 'none',
               cursor: 'pointer',
               display: 'flex',
               flexDirection: 'column',
               gap: 1.5,
+              transition: 'border-color 0.15s ease',
+              '&:hover': { borderColor: '#16a34a' }
             }}
           >
             <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
               <Chip
-                label="Done"
+                label="Completed"
                 size="small"
                 sx={{
                   fontSize: '0.68rem',
                   fontWeight: 700,
                   height: 22,
-                  bgcolor: 'rgba(16, 185, 129, 0.08)',
-                  color: '#059669',
-                  border: '1px solid rgba(16, 185, 129, 0.18)',
+                  bgcolor: '#f0fdf4',
+                  color: '#15803d',
+                  border: '1px solid #bbf7d0',
                   letterSpacing: '0.02em',
                   textTransform: 'uppercase'
                 }}
@@ -852,9 +847,7 @@ const OrdersPage = () => {
             </Box>
             <Box>
               <Typography 
-                variant="h5" 
-                fontWeight={900} 
-                sx={{ color: '#16a34a', fontSize: { xs: '1.45rem', sm: '1.75rem' }, lineHeight: 1.15 }}
+                sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 900, color: '#0f172a', fontSize: { xs: '1.45rem', sm: '1.75rem' }, fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}
               >
                 {stats.completed}
               </Typography>
@@ -921,17 +914,17 @@ const OrdersPage = () => {
                 fontSize: '0.8rem',
                 py: 2,
                 px: 1,
-                borderRadius: 2.5,
+                borderRadius: '8px',
                 flexShrink: 0,
                 cursor: 'pointer',
-                bgcolor: isActive ? '#1e3a8a' : 'background.paper',
-                color: isActive ? '#ffffff' : 'text.primary',
+                bgcolor: isActive ? '#1e3a8a' : '#ffffff',
+                color: isActive ? '#ffffff' : '#0f172a',
                 border: '1px solid',
-                borderColor: isActive ? '#1e3a8a' : 'divider',
-                boxShadow: isActive ? '0 4px 12px rgba(30, 58, 138, 0.25)' : 'none',
-                transition: 'all 0.2s',
+                borderColor: isActive ? '#1e3a8a' : '#e2e8f0',
+                boxShadow: 'none',
+                transition: 'all 0.15s',
                 '&:hover': {
-                  bgcolor: isActive ? '#172554' : 'action.hover'
+                  bgcolor: isActive ? '#172554' : '#f8fafc'
                 }
               }}
             />
@@ -941,7 +934,7 @@ const OrdersPage = () => {
 
       {loading ? (
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 15, gap: 2 }}>
-          <CircularProgress sx={{ color: '#4f772d' }} />
+          <CircularProgress sx={{ color: '#1e3a8a' }} />
           <Typography variant="body2" color="text.secondary">Loading your orders…</Typography>
         </Box>
       ) : error ? (
@@ -966,13 +959,12 @@ const OrdersPage = () => {
         >
           <Box 
             sx={{ 
-              width: { xs: 72, sm: 84 }, 
-              height: { xs: 72, sm: 84 }, 
-              borderRadius: '50%', 
-              background: 'linear-gradient(145deg, #ffffff, #f1f5f9)', 
-              border: '1.5px solid', 
-              borderColor: 'divider', 
-              boxShadow: '0 8px 24px -4px rgba(0, 0, 0, 0.08), inset 0 2px 4px rgba(255, 255, 255, 0.8)', 
+              width: { xs: 72, sm: 80 }, 
+              height: { xs: 72, sm: 80 }, 
+              borderRadius: '16px', 
+              bgcolor: '#f1f5f9', 
+              border: '1px solid #e2e8f0', 
+              boxShadow: 'none', 
               display: 'flex', 
               alignItems: 'center', 
               justifyContent: 'center', 

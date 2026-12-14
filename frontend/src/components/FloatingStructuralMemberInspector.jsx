@@ -16,7 +16,9 @@ const FloatingStructuralMemberInspectorCard = ({
   selectedMeshName,
   inspectedPart,
   onClear,
+  studioTheme = null,
 }) => {
+  const isLight = studioTheme?.isLight ?? false;
   const [remainingMs, setRemainingMs] = useState(TOTAL_DURATION_MS);
   const [isHovered, setIsHovered] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
@@ -94,16 +96,20 @@ const FloatingStructuralMemberInspectorCard = ({
         sx={{
           position: 'relative',
           overflow: 'hidden',
-          borderRadius: 3,
+          borderRadius: '12px',
           p: 2,
-          bgcolor: 'rgba(15, 23, 42, 0.94)',
+          bgcolor: studioTheme ? studioTheme.hudBg : 'rgba(15, 23, 42, 0.94)',
           border: '1.5px solid',
-          borderColor: isPaused ? 'rgba(74, 222, 128, 0.7)' : 'rgba(74, 222, 128, 0.4)',
+          borderColor: isLight
+            ? (isPaused ? '#16a34a' : '#cbd5e1')
+            : (isPaused ? 'rgba(74, 222, 128, 0.7)' : 'rgba(74, 222, 128, 0.4)'),
           backdropFilter: 'blur(16px)',
-          boxShadow: isPaused
+          boxShadow: isLight
+            ? '0 14px 36px rgba(15, 23, 42, 0.14)'
+            : isPaused
             ? '0 24px 48px rgba(0, 0, 0, 0.65), 0 0 20px rgba(74, 222, 128, 0.2)'
             : '0 20px 40px rgba(0, 0, 0, 0.55)',
-          color: '#f8fafc',
+          color: studioTheme ? studioTheme.inkPrimary : '#f8fafc',
           transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
         }}
       >
@@ -121,7 +127,7 @@ const FloatingStructuralMemberInspectorCard = ({
             <Typography
               variant="caption"
               sx={{
-                color: '#4ade80',
+                color: isLight ? '#15803d' : '#4ade80',
                 fontWeight: 900,
                 fontSize: '0.68rem',
                 letterSpacing: '0.04em',
@@ -138,8 +144,8 @@ const FloatingStructuralMemberInspectorCard = ({
                 height: 20,
                 fontSize: '0.65rem',
                 fontWeight: 700,
-                bgcolor: 'rgba(56, 189, 248, 0.16)',
-                color: inspectedPart.badgeColor || '#38bdf8',
+                bgcolor: isLight ? '#eff6ff' : 'rgba(56, 189, 248, 0.16)',
+                color: isLight ? '#1e3a8a' : (inspectedPart.badgeColor || '#38bdf8'),
                 borderRadius: 1,
                 '& .MuiChip-label': { px: 0.8 },
               }}
@@ -154,8 +160,12 @@ const FloatingStructuralMemberInspectorCard = ({
                 height: 20,
                 fontSize: '0.65rem',
                 fontWeight: 800,
-                bgcolor: isPaused ? 'rgba(250, 204, 21, 0.2)' : 'rgba(255, 255, 255, 0.1)',
-                color: isPaused ? '#fde047' : '#cbd5e1',
+                bgcolor: isLight
+                  ? (isPaused ? '#fffbeb' : '#f1f5f9')
+                  : (isPaused ? 'rgba(250, 204, 21, 0.2)' : 'rgba(255, 255, 255, 0.1)'),
+                color: isLight
+                  ? (isPaused ? '#b45309' : '#475569')
+                  : (isPaused ? '#fde047' : '#cbd5e1'),
                 border: isPaused ? '1px solid rgba(250, 204, 21, 0.4)' : 'none',
                 borderRadius: 1,
                 '& .MuiChip-label': { px: 0.8 },
@@ -171,9 +181,13 @@ const FloatingStructuralMemberInspectorCard = ({
                 py: 0.2,
                 fontSize: '0.7rem',
                 fontWeight: 700,
-                color: isPinned ? '#4ade80' : '#38bdf8',
+                color: isLight
+                  ? (isPinned ? '#15803d' : '#1e3a8a')
+                  : (isPinned ? '#4ade80' : '#38bdf8'),
                 textTransform: 'none',
-                bgcolor: isPinned ? 'rgba(74, 222, 128, 0.16)' : 'rgba(56, 189, 248, 0.14)',
+                bgcolor: isLight
+                  ? (isPinned ? '#f0fdf4' : '#eff6ff')
+                  : (isPinned ? 'rgba(74, 222, 128, 0.16)' : 'rgba(56, 189, 248, 0.14)'),
                 borderRadius: 1,
                 '&:hover': {
                   bgcolor: isPinned ? 'rgba(74, 222, 128, 0.26)' : 'rgba(56, 189, 248, 0.24)',
@@ -215,7 +229,7 @@ const FloatingStructuralMemberInspectorCard = ({
             fontWeight: 800,
             fontSize: '1rem',
             lineHeight: 1.3,
-            color: '#ffffff',
+            color: studioTheme ? studioTheme.inkPrimary : '#ffffff',
             mb: 0.8,
           }}
         >
@@ -228,8 +242,8 @@ const FloatingStructuralMemberInspectorCard = ({
             p: 1.25,
             mb: 1.2,
             borderRadius: 2,
-            bgcolor: 'rgba(30, 41, 59, 0.65)',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
+            bgcolor: isLight ? '#f8fafc' : 'rgba(30, 41, 59, 0.65)',
+            border: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255, 255, 255, 0.06)',
             display: 'flex',
             flexDirection: 'column',
             gap: 0.5,
@@ -250,7 +264,7 @@ const FloatingStructuralMemberInspectorCard = ({
             <Typography
               variant="caption"
               sx={{
-                color: '#86efac',
+                color: isLight ? '#15803d' : '#86efac',
                 fontWeight: 700,
                 fontSize: '0.72rem',
               }}
@@ -274,7 +288,7 @@ const FloatingStructuralMemberInspectorCard = ({
             <Typography
               variant="caption"
               sx={{
-                color: '#38bdf8',
+                color: isLight ? '#1e3a8a' : '#38bdf8',
                 fontWeight: 600,
                 fontSize: '0.72rem',
               }}
@@ -288,7 +302,7 @@ const FloatingStructuralMemberInspectorCard = ({
         <Typography
           variant="body2"
           sx={{
-            color: '#cbd5e1',
+            color: studioTheme ? studioTheme.inkSecondary : '#cbd5e1',
             fontSize: '0.78rem',
             lineHeight: 1.45,
             mb: 1.5,
@@ -360,6 +374,7 @@ const FloatingStructuralMemberInspector = ({
   sheetsPerSlope = 8,
   currentLength = 3.8,
   productName = '',
+  studioTheme = null,
 }) => {
   const inspectedPart = selectedMeshName
     ? getStructuralMeshMetadata(selectedMeshName, {
@@ -381,6 +396,7 @@ const FloatingStructuralMemberInspector = ({
       selectedMeshName={selectedMeshName}
       inspectedPart={inspectedPart}
       onClear={onClear}
+      studioTheme={studioTheme}
     />
   );
 };

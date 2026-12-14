@@ -23,11 +23,10 @@ const OrderDetailsDestinationAndHelp = ({ order, isPickup = false }) => {
         elevation={0}
         sx={{
           p: { xs: 2.5, sm: 3 },
-          borderRadius: 3.5,
-          border: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.paper',
-          boxShadow: '0 2px 10px rgba(0, 0, 0, 0.03)',
+          borderRadius: '12px',
+          border: '1px solid #e2e8f0',
+          bgcolor: '#ffffff',
+          boxShadow: 'none',
         }}
       >
         <Typography variant="subtitle1" fontWeight={800} color="text.primary" sx={{ mb: 1.5 }}>
@@ -114,11 +113,10 @@ const OrderDetailsDestinationAndHelp = ({ order, isPickup = false }) => {
         elevation={0}
         sx={{
           p: { xs: 2.5, sm: 3 },
-          borderRadius: 3.5,
-          border: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.paper',
-          boxShadow: '0 2px 10px rgba(0, 0, 0, 0.03)',
+          borderRadius: '12px',
+          border: '1px solid #e2e8f0',
+          bgcolor: '#ffffff',
+          boxShadow: 'none',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
@@ -126,35 +124,35 @@ const OrderDetailsDestinationAndHelp = ({ order, isPickup = false }) => {
       >
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.5 }}>
-            <Avatar sx={{ bgcolor: 'rgba(79, 119, 45, 0.1)', color: '#4f772d', width: 34, height: 34 }}>
+            <Avatar sx={{ bgcolor: '#eff6ff', color: '#1e3a8a', border: '1px solid #bfdbfe', width: 34, height: 34 }}>
               <i className="fi fi-rr-headset" style={{ fontSize: 16 }} />
             </Avatar>
-            <Typography variant="subtitle1" fontWeight={800} color="text.primary">
-              Need Help with this Order?
+            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '15px', color: '#0f172a' }}>
+              Need Help with This Order?
             </Typography>
           </Box>
 
           <Divider sx={{ mb: 2 }} />
 
-          <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.5, mb: 1.75 }}>
-            Call or text our team if you have questions about your order or delivery schedule.
+          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', color: '#475569', lineHeight: 1.55, mb: 1.75 }}>
+            Call or message our team if you have questions about your order or delivery schedule.
           </Typography>
         </Box>
 
         <Stack spacing={0.75}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Typography variant="caption" color="text.secondary" fontWeight={600}>
+            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12.5px', color: '#64748b', fontWeight: 600 }}>
               Landline
             </Typography>
-            <Typography variant="body2" fontWeight={800} sx={{ color: '#4f772d', fontVariantNumeric: 'tabular-nums' }}>
+            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontSize: '13.5px', fontWeight: 700, color: '#1e3a8a', fontVariantNumeric: 'tabular-nums' }}>
               (046) 416 9217
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Typography variant="caption" color="text.secondary" fontWeight={600}>
+            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12.5px', color: '#64748b', fontWeight: 600 }}>
               Mobile
             </Typography>
-            <Typography variant="body2" fontWeight={800} sx={{ color: '#4f772d', fontVariantNumeric: 'tabular-nums' }}>
+            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontSize: '13.5px', fontWeight: 700, color: '#1e3a8a', fontVariantNumeric: 'tabular-nums' }}>
               0917 277 7727
             </Typography>
           </Box>

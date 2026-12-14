@@ -1,40 +1,54 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { AppBar, Box, Button, IconButton, Toolbar, Typography } from '@mui/material';
+import { Headset, Menu as MenuIcon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import {
-  AppBar,
-  Toolbar,
-  Typography,
-  Box,
-  Button,
-  IconButton,
-  Avatar,
-  Drawer,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Divider,
-  Chip,
-} from '@mui/material';
 import { openCustomerSupport } from '../utils/supportEvents';
 import {
   CustomCustomerHomeIcon,
   CustomCustomerCatalogIcon,
-  CustomCustomerSupportDeskIcon,
+  CustomOrdersIcon,
+  CustomCoilInventoryIcon,
 } from './icons';
+import CustomerMobileNavDrawer from './customer/CustomerMobileNavDrawer';
+import CustomerAccountMenu from './customer/CustomerAccountMenu';
+import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../config/customerThemeTokens';
 
 const NAV_LINKS = [
   { to: '/dashboard', label: 'Home', icon: CustomCustomerHomeIcon },
   { to: '/products', label: 'Products', icon: CustomCustomerCatalogIcon },
+  { to: '/3d-customization', label: '3D Roof Customizer', icon: CustomCoilInventoryIcon },
+  { to: '/orders', label: 'My Orders', icon: CustomOrdersIcon },
 ];
 
+// Top navigation bar using Option B: Centered Segmented Capsule + Compact Right Utility
 const CustomerHeader = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
+  const handleOpenMobileMenu = () => setMobileDrawerOpen(true);
+  const handleCloseMobileMenu = () => setMobileDrawerOpen(false);
+
+  const handleSelectMobileRoute = (targetPath) => {
+    setMobileDrawerOpen(false);
+    navigate(targetPath);
+  };
+
+  const handleOpenSupportDesk = () => {
+    setMobileDrawerOpen(false);
+    openCustomerSupport();
+  };
+
+  const handleNavigateFromAccountMenu = (targetPath) => {
+    navigate(targetPath);
+  };
+
+  const handleSignOutFromHeader = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <>
@@ -42,133 +56,138 @@ const CustomerHeader = () => {
         position="sticky"
         elevation={0}
         sx={{
-          bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.92)',
-          backdropFilter: 'blur(12px)',
-          borderBottom: '1px solid',
-          borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(51, 65, 85, 0.7)' : 'rgba(226, 232, 240, 0.9)',
-          boxShadow: (theme) => theme.palette.mode === 'dark'
-            ? '0 4px 20px -2px rgba(0, 0, 0, 0.5)'
-            : '0 2px 12px -2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02)',
-          color: 'text.primary',
+          bgcolor: 'rgba(255, 255, 255, 0.97)',
+          backdropFilter: 'blur(10px)',
+          borderBottom: `1px solid ${CUSTOMER_COLORS.border}`,
+          boxShadow: 'none',
+          color: CUSTOMER_COLORS.inkPrimary,
           zIndex: 1100,
-          transition: 'all 0.25s ease',
         }}
       >
-        <Toolbar sx={{ gap: { xs: 1, sm: 2 }, px: { xs: 1.5, sm: 3 } }}>
-          <IconButton
-            onClick={() => setMobileDrawerOpen(true)}
-            size="medium"
-            aria-label="Open mobile navigation menu"
-            sx={{
-              display: { xs: 'inline-flex', md: 'none' },
-              color: 'text.primary',
-              p: 1,
-              borderRadius: 2,
-              '&:hover': { bgcolor: 'action.hover' },
-            }}
-          >
-            <i className="fi fi-rr-menu-burger" style={{ fontSize: '18px' }}></i>
-          </IconButton>
+        <Toolbar
+          disableGutters
+          sx={{
+            width: '100%',
+            maxWidth: 1360,
+            mx: 'auto',
+            minHeight: { xs: 62, md: 68 },
+            px: { xs: 2, sm: 3, lg: 5 },
+            py: '12px',
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr auto', md: '1fr auto 1fr' },
+            alignItems: 'center',
+            gap: 2,
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, justifySelf: 'start' }}>
+            <IconButton
+              onClick={handleOpenMobileMenu}
+              size="medium"
+              aria-label="Open mobile navigation menu"
+              sx={{
+                display: { xs: 'inline-flex', md: 'none' },
+                color: CUSTOMER_COLORS.inkPrimary,
+                p: 0.9,
+                borderRadius: '8px',
+                border: `1px solid ${CUSTOMER_COLORS.border}`,
+                '&:hover': { bgcolor: CUSTOMER_COLORS.surfaceMuted },
+              }}
+            >
+              <MenuIcon size={18} strokeWidth={2.1} aria-hidden="true" />
+            </IconButton>
 
-          <Box
-            component={Link}
-            to="/dashboard"
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              textDecoration: 'none',
-              mr: { xs: 1, md: 3 },
-              transition: 'transform 0.2s ease',
-              '&:hover': { transform: 'translateY(-1px)' },
-            }}
-          >
             <Box
+              component={Link}
+              to="/dashboard"
               sx={{
                 display: 'flex',
-                alignItems: 'center',
-                fontFamily: 'Arial, sans-serif',
-                fontWeight: 900,
-                fontSize: { xs: 20, sm: 24 },
-                letterSpacing: '0.05em',
-                lineHeight: 1,
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                gap: '2px',
+                textDecoration: 'none',
               }}
             >
-              <Typography component="span" sx={{ color: '#1e3a8a', fontSize: 'inherit', fontWeight: 'inherit' }}>MEGA</Typography>
-              <Typography component="span" sx={{ color: (theme) => theme.palette.mode === 'dark' ? '#f8fafc' : '#0f172a', fontSize: 'inherit', fontWeight: 'inherit' }}>PACIFIC</Typography>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  fontFamily: CUSTOMER_FONTS.heading,
+                  fontWeight: 900,
+                  fontSize: { xs: '18px', sm: '21px' },
+                  letterSpacing: '0.7px',
+                  lineHeight: 1,
+                }}
+              >
+                <Box component="span" sx={{ color: CUSTOMER_COLORS.navy }}>
+                  MEGA
+                </Box>
+                <Box component="span" sx={{ color: CUSTOMER_COLORS.inkPrimary }}>
+                  PACIFIC
+                </Box>
+              </Box>
+              <Typography
+                sx={{
+                  color: CUSTOMER_COLORS.inkMuted,
+                  fontSize: { xs: '8px', sm: '8.5px' },
+                  fontWeight: 700,
+                  letterSpacing: '1.8px',
+                  fontFamily: CUSTOMER_FONTS.heading,
+                  lineHeight: 1,
+                }}
+              >
+                METAL AND STEEL CORP
+              </Typography>
             </Box>
-            <Typography
-              sx={{
-                color: '#64748b',
-                fontSize: { xs: '8px', sm: '10px' },
-                fontWeight: 800,
-                letterSpacing: '0.2em',
-                fontFamily: 'Arial, sans-serif',
-                lineHeight: 1,
-                mt: { xs: '-1px', sm: '-2px' },
-              }}
-            >
-              METAL AND STEEL CORP
-            </Typography>
           </Box>
 
           <Box
+            component="nav"
+            aria-label="Primary Customer Navigation"
             sx={{
               display: { xs: 'none', md: 'inline-flex' },
               alignItems: 'center',
-              gap: 0.75,
-              p: '5px 7px',
-              borderRadius: '9999px',
-              bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.65)' : '#f1f5f9',
-              border: '1px solid',
-              borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(51, 65, 85, 0.75)' : 'rgba(226, 232, 240, 0.9)',
-              boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.04)',
+              gap: '4px',
+              p: '4px',
+              borderRadius: '999px',
+              bgcolor: CUSTOMER_COLORS.surfaceMuted,
+              border: `1px solid ${CUSTOMER_COLORS.border}`,
+              justifySelf: 'center',
             }}
           >
             {NAV_LINKS.map((link) => {
-              const isActive = link.to === '/dashboard'
-                ? (location.pathname === '/' || location.pathname === '/dashboard')
-                : location.pathname.startsWith(link.to);
+              const isActive =
+                link.to === '/dashboard'
+                  ? location.pathname === '/' || location.pathname === '/dashboard'
+                  : link.to === '/orders'
+                    ? location.pathname.startsWith('/orders') || location.pathname.startsWith('/order/')
+                    : location.pathname.startsWith(link.to);
 
               return (
                 <Button
                   key={link.to}
                   component={Link}
                   to={link.to}
-                  size="small"
+                  disableRipple
                   sx={{
-                    px: 2.2,
-                    py: 0.6,
-                    borderRadius: '9999px',
-                    fontSize: '0.86rem',
+                    px: { md: '14px', lg: '18px' },
+                    py: '7px',
+                    minWidth: 'auto',
+                    whiteSpace: 'nowrap',
+                    borderRadius: '999px',
+                    fontFamily: CUSTOMER_FONTS.body,
+                    fontSize: '13.5px',
+                    lineHeight: 1.25,
                     textTransform: 'none',
-                    fontWeight: isActive ? 750 : 600,
-                    color: isActive
-                      ? (theme) => theme.palette.mode === 'dark' ? '#93c5fd' : '#1e3a8a'
-                      : 'text.secondary',
-                    bgcolor: isActive
-                      ? (theme) => theme.palette.mode === 'dark' ? 'rgba(30, 58, 138, 0.35)' : '#ffffff'
-                      : 'transparent',
-                    border: '1px solid',
-                    borderColor: isActive
-                      ? (theme) => theme.palette.mode === 'dark' ? 'rgba(96, 165, 250, 0.45)' : 'rgba(30, 58, 138, 0.35)'
-                      : 'transparent',
-                    boxShadow: isActive
-                      ? (theme) => theme.palette.mode === 'dark'
-                        ? '0 2px 10px rgba(30, 58, 138, 0.3)'
-                        : '0 2px 8px rgba(30, 58, 138, 0.16), 0 1px 2px rgba(0, 0, 0, 0.04)'
-                      : 'none',
-                    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                    fontWeight: isActive ? 700 : 500,
+                    color: isActive ? CUSTOMER_COLORS.navy : CUSTOMER_COLORS.inkBody,
+                    bgcolor: isActive ? CUSTOMER_COLORS.surface : 'transparent',
+                    border: isActive ? `1px solid ${CUSTOMER_COLORS.borderStrong}` : '1px solid transparent',
+                    boxShadow: isActive ? '0 1px 2px rgba(15, 23, 42, 0.06)' : 'none',
+                    transition: 'background-color 0.16s ease, color 0.16s ease',
                     '&:hover': {
-                      bgcolor: isActive
-                        ? (theme) => theme.palette.mode === 'dark' ? 'rgba(30, 58, 138, 0.42)' : '#ffffff'
-                        : (theme) => theme.palette.mode === 'dark' ? 'rgba(30, 58, 138, 0.2)' : 'rgba(30, 58, 138, 0.08)',
-                      color: (theme) => theme.palette.mode === 'dark' ? '#93c5fd' : '#1e3a8a',
-                      borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(96, 165, 250, 0.35)' : 'rgba(30, 58, 138, 0.3)',
-                      transform: 'translateY(-1px)',
-                      boxShadow: (theme) => theme.palette.mode === 'dark'
-                        ? '0 4px 12px rgba(30, 58, 138, 0.28)'
-                        : '0 3px 10px rgba(30, 58, 138, 0.18)',
+                      bgcolor: isActive ? CUSTOMER_COLORS.surface : 'rgba(255, 255, 255, 0.65)',
+                      color: isActive ? CUSTOMER_COLORS.navy : CUSTOMER_COLORS.inkPrimary,
+                      boxShadow: isActive ? '0 1px 2px rgba(15, 23, 42, 0.06)' : 'none',
                     },
                   }}
                 >
@@ -178,212 +197,67 @@ const CustomerHeader = () => {
             })}
           </Box>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 }, ml: 'auto' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.25 }, justifySelf: 'end' }}>
             <Box
-              component={Link}
-              to="/profile"
+              component="button"
+              type="button"
+              onClick={handleOpenSupportDesk}
+              aria-label="Open customer support desk"
               sx={{
-                display: 'flex',
+                height: 36,
+                display: { xs: 'none', sm: 'inline-flex' },
                 alignItems: 'center',
-                gap: 1.2,
-                textDecoration: 'none',
-                color: 'text.primary',
-                p: '3px 10px 3px 4px',
-                borderRadius: '9999px',
-                border: '1px solid',
-                borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(51, 65, 85, 0.7)' : 'rgba(226, 232, 240, 0.9)',
-                bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(248, 250, 252, 0.9)',
-                transition: 'all 0.2s ease',
+                gap: '7px',
+                px: '12px',
+                borderRadius: '8px',
+                border: '1px solid transparent',
+                bgcolor: 'transparent',
+                color: CUSTOMER_COLORS.inkBody,
+                cursor: 'pointer',
+                fontFamily: CUSTOMER_FONTS.body,
+                fontWeight: 600,
+                fontSize: '13px',
+                whiteSpace: 'nowrap',
+                transition: 'background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease',
                 '&:hover': {
-                  bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(34, 197, 94, 0.12)' : '#f0fdf4',
-                  borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(74, 222, 128, 0.35)' : 'rgba(34, 197, 94, 0.35)',
-                  transform: 'translateY(-1px)',
+                  bgcolor: CUSTOMER_COLORS.navyTint,
+                  borderColor: CUSTOMER_COLORS.navyTintBorder,
+                  color: CUSTOMER_COLORS.navy,
                 },
               }}
             >
-              <Avatar
-                src={user?.avatarUrl || '/default-profile.png'}
-                alt={user?.name || 'Customer'}
+              <Headset size={15} strokeWidth={2.1} color={CUSTOMER_COLORS.navy} aria-hidden="true" />
+              <span>Support</span>
+              <Box
+                component="span"
                 sx={{
-                  width: { xs: 30, sm: 34 },
-                  height: { xs: 30, sm: 34 },
-                  bgcolor: 'background.default',
-                  border: '1.5px solid',
-                  borderColor: (theme) => theme.palette.mode === 'dark' ? '#334155' : '#cbd5e1',
+                  width: 7,
+                  height: 7,
+                  borderRadius: '50%',
+                  bgcolor: '#22c55e',
+                  flexShrink: 0,
                 }}
               />
-              <Typography
-                variant="body2"
-                fontWeight={700}
-                sx={{
-                  display: { xs: 'none', sm: 'block' },
-                  maxWidth: 130,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  fontSize: '0.84rem'
-                }}
-              >
-                {user?.name || 'Customer'}
-              </Typography>
             </Box>
+
+            <CustomerAccountMenu
+              user={user}
+              onNavigate={handleNavigateFromAccountMenu}
+              onLogout={handleSignOutFromHeader}
+            />
           </Box>
         </Toolbar>
       </AppBar>
 
-      <Drawer
-        anchor="left"
+      <CustomerMobileNavDrawer
         open={mobileDrawerOpen}
-        onClose={() => setMobileDrawerOpen(false)}
-        PaperProps={{
-          sx: {
-            width: 280,
-            bgcolor: 'background.paper',
-            p: 2,
-            display: 'flex',
-            flexDirection: 'column',
-          },
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-          <Box>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                fontFamily: 'Arial, sans-serif',
-                fontWeight: 900,
-                fontSize: 18,
-                letterSpacing: '0.05em',
-                lineHeight: 1,
-              }}
-            >
-              <Typography component="span" sx={{ color: '#1e3a8a', fontSize: 'inherit', fontWeight: 'inherit' }}>MEGA</Typography>
-              <Typography component="span" sx={{ color: (theme) => theme.palette.mode === 'dark' ? '#f8fafc' : '#0f172a', fontSize: 'inherit', fontWeight: 'inherit' }}>PACIFIC</Typography>
-            </Box>
-            <Typography sx={{ color: '#64748b', fontSize: '7.5px', fontWeight: 800, letterSpacing: '0.2em', lineHeight: 1, mt: '-1px', fontFamily: 'Arial, sans-serif' }}>
-              METAL AND STEEL CORP
-            </Typography>
-          </Box>
-          <IconButton size="small" onClick={() => setMobileDrawerOpen(false)} aria-label="Close menu">
-            <i className="fi fi-rr-cross" style={{ fontSize: '14px' }}></i>
-          </IconButton>
-        </Box>
-
-        <Box
-          component={Link}
-          to="/profile"
-          onClick={() => setMobileDrawerOpen(false)}
-          sx={{
-            p: 1.5,
-            mb: 2,
-            borderRadius: 2.5,
-            bgcolor: 'action.hover',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5,
-            textDecoration: 'none',
-            color: 'inherit',
-            transition: 'all 0.2s ease',
-            '&:hover': {
-              bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(34, 197, 94, 0.12)' : '#f0fdf4',
-            },
-          }}
-        >
-          <Avatar
-            src={user?.avatarUrl || '/default-profile.png'}
-            alt={user?.name || 'Customer'}
-            sx={{
-              width: 40,
-              height: 40,
-              bgcolor: 'background.default',
-              border: '1px solid',
-              borderColor: 'divider',
-            }}
-          />
-          <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Typography variant="body2" fontWeight={700} noWrap>
-              {user?.name || 'Customer'}
-            </Typography>
-            <Typography variant="caption" color="text.secondary" noWrap display="block">
-              {user?.email || 'customer@megapacific.ph'}
-            </Typography>
-          </Box>
-        </Box>
-
-        <Divider sx={{ mb: 1.5 }} />
-
-        <List sx={{ p: 0, flexGrow: 1 }}>
-          {NAV_LINKS.map((link) => {
-            const isActive = link.to === '/dashboard'
-              ? (location.pathname === '/' || location.pathname === '/dashboard')
-              : location.pathname.startsWith(link.to);
-            const IconComponent = link.icon;
-
-            return (
-              <ListItem key={link.to} disablePadding sx={{ mb: 0.5 }}>
-                <ListItemButton
-                  onClick={() => {
-                    setMobileDrawerOpen(false);
-                    navigate(link.to);
-                  }}
-                  sx={{
-                    borderRadius: 2.5,
-                    bgcolor: isActive
-                      ? (theme) => theme.palette.mode === 'dark' ? 'rgba(30, 58, 138, 0.25)' : 'rgba(30, 58, 138, 0.1)'
-                      : 'transparent',
-                    color: isActive
-                      ? (theme) => theme.palette.mode === 'dark' ? '#93c5fd' : '#1e3a8a'
-                      : 'text.primary',
-                    fontWeight: isActive ? 700 : 500,
-                    transition: 'all 0.2s ease',
-                    '&:hover': {
-                      bgcolor: isActive
-                        ? (theme) => theme.palette.mode === 'dark' ? 'rgba(30, 58, 138, 0.32)' : 'rgba(30, 58, 138, 0.14)'
-                        : (theme) => theme.palette.mode === 'dark' ? 'rgba(30, 58, 138, 0.15)' : 'rgba(30, 58, 138, 0.06)',
-                      color: (theme) => theme.palette.mode === 'dark' ? '#93c5fd' : '#1e3a8a',
-                      transform: 'translateX(3px)',
-                    },
-                  }}
-                >
-                  <ListItemIcon sx={{ minWidth: 36, display: 'flex', alignItems: 'center', color: 'inherit' }}>
-                    <IconComponent size={20} isActive={isActive} />
-                  </ListItemIcon>
-                  <ListItemText primary={link.label} primaryTypographyProps={{ fontWeight: isActive ? 750 : 500, fontSize: '0.9rem' }} />
-                </ListItemButton>
-              </ListItem>
-            );
-          })}
-
-
-
-          <ListItem disablePadding sx={{ mb: 0.5 }}>
-            <ListItemButton
-              onClick={() => {
-                setMobileDrawerOpen(false);
-                openCustomerSupport();
-              }}
-              sx={{
-                borderRadius: 2,
-                color: 'text.primary',
-                '&:hover': { bgcolor: 'action.hover' },
-              }}
-            >
-              <ListItemIcon sx={{ minWidth: 36, display: 'flex', alignItems: 'center' }}>
-                <CustomCustomerSupportDeskIcon size={20} />
-              </ListItemIcon>
-              <ListItemText
-                primary={
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Typography sx={{ fontSize: '0.9rem', fontWeight: 600 }}>Live Support Desk</Typography>
-                    <Chip label="Online" size="small" sx={{ height: 16, fontSize: '0.6rem', bgcolor: '#dcfce7', color: '#15803d', fontWeight: 700 }} />
-                  </Box>
-                }
-              />
-            </ListItemButton>
-          </ListItem>
-        </List>
-      </Drawer>
+        user={user}
+        navLinks={NAV_LINKS}
+        currentPathname={location.pathname}
+        onCloseDrawer={handleCloseMobileMenu}
+        onSelectNavRoute={handleSelectMobileRoute}
+        onOpenSupportDesk={handleOpenSupportDesk}
+      />
     </>
   );
 };

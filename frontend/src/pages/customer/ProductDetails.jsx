@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
-import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
+import { Link as RouterLink, useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { io } from 'socket.io-client';
 import { useAuth } from '../../context/AuthContext';
@@ -9,6 +9,9 @@ import Product3DOriginBanner from '../../components/products/Product3DOriginBann
 import ProductDimensionsCard from '../../components/products/ProductDimensionsCard';
 import ProductAdditionalItemsCard from '../../components/products/ProductAdditionalItemsCard';
 import ProductLengthAndQuantityCard from '../../components/products/ProductLengthAndQuantityCard';
+import ProductImageGallery from '../../components/products/ProductImageGallery';
+import ProductVariantSelector from '../../components/products/ProductVariantSelector';
+import ProductReviewsSection from '../../components/products/ProductReviewsSection';
 import SafeProductDescription from '../../components/products/SafeProductDescription';
 import { isMegaCurvedRoof } from '../../services/roofModelRegistry';
 import {
@@ -18,492 +21,58 @@ import {
   buildStudioReturnNavigation,
   matchStudioHouseByLength,
 } from '../../utils/roof3DNavigation';
-
-const Product3DViewerModal = lazy(() => import('../../components/Product3DViewerModal'));
 import {
-  Box,
-  Container,
-  Typography,
-  Button,
-  IconButton,
-  Chip,
-  Rating,
-  Avatar,
-  Paper,
-  CircularProgress,
   Alert,
-  Modal,
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Container,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Link,
+  Paper,
+  Rating,
   Stack,
   Tooltip,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
+  Typography,
 } from '@mui/material';
-import {
-  CustomArrowBackIcon as ArrowBackIcon,
-  CustomPaletteIcon as PaletteIcon,
-  CustomEmptyReviewsIcon
-} from '../../components/icons';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import {
   ROOFING_COLORS,
   getColorHex,
   MAX_PREORDER_LENGTH_METERS,
-  MIN_PREORDER_LENGTH_METERS
+  MIN_PREORDER_LENGTH_METERS,
 } from '../../constants/roofingSpecs';
 import { isCoilInStock, getFirstInStockColor } from '../../utils/coilAvailability';
 import { isSameOrderItem, mergeOrderItemIntoList, mergeOrderItems } from '../../utils/orderItemMerger';
+import {
+  customerPrimaryButtonSx,
+  customerSecondaryButtonSx,
+} from '../../config/customerThemeTokens';
+
+const Product3DViewerModal = lazy(() => import('../../components/Product3DViewerModal'));
 
 const DEFAULT_SPEC_EXPLANATIONS = {
   effectiveWidth: 'The actual width covered on your roof after overlapping adjacent sheets.',
   nominalWidth: 'The full edge-to-edge width of the metal sheet before overlapping.',
-  ribHeight: 'The height of the raised waves or ribs on the sheet, which strengthens the roof and directs rainwater flow.'
+  ribHeight: 'The height of the raised waves or ribs on the sheet, which strengthens the roof and directs rainwater flow.',
 };
 
-const extractShortDesc = (htmlStr) => {
-  if (!htmlStr) return 'Premium quality material designed for long-lasting durability.';
-  
+const extractShortDescription = (htmlStr) => {
+  if (!htmlStr) return 'Made-to-order steel roofing profile cut to your exact measurement.';
   const cleanText = htmlStr.replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, ' ').trim();
   const words = cleanText.split(/\s+/);
-  if (words.length > 12) {
-    return words.slice(0, 12).join(' ') + '...';
+  if (words.length > 16) {
+    return `${words.slice(0, 16).join(' ')}...`;
   }
   return cleanText;
 };
 
-const ZOOM_SCALE = 2.5;
-
-const getYouTubeEmbedUrl = (url) => {
-  if (!url || typeof url !== 'string') return null;
-  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/i);
-  return match ? `https://www.youtube-nocookie.com/embed/${match[1]}?autoplay=0&rel=0` : null;
-};
-
-const ImageGallery = ({ images, productName, videoUrl }) => {
-  const imgs = useMemo(() => {
-    if (!images) return [];
-    const list = Array.isArray(images) ? images : [images];
-    return list.filter((img) => typeof img === 'string' && img.trim().length > 0);
-  }, [images]);
-
-  const hasVideo = Boolean(videoUrl && typeof videoUrl === 'string' && videoUrl.trim());
-  const youtubeEmbedUrl = useMemo(() => hasVideo ? getYouTubeEmbedUrl(videoUrl) : null, [hasVideo, videoUrl]);
-
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [isZooming, setIsZooming] = useState(false);
-  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
-  const [imageError, setImageError] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState(() => (imgs.length === 0 && hasVideo ? 'video' : 'image')); // 'image' | 'video'
-  const imageContainerRef = useRef(null);
-
-  const hasImages = imgs.length > 0 && !imageError;
-  const currentImg = imgs[activeIndex] || imgs[0] || null;
-
-  const handleNext = (e) => {
-    e?.stopPropagation();
-    setActiveIndex((prev) => (prev + 1) % imgs.length);
-  };
-
-  const handlePrev = (e) => {
-    e?.stopPropagation();
-    setActiveIndex((prev) => (prev - 1 + imgs.length) % imgs.length);
-  };
-
-  const handleMouseMove = useCallback((e) => {
-    const container = imageContainerRef.current;
-    if (!container) return;
-    const rect = container.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setZoomPos({ x: Math.max(0, Math.min(100, x)), y: Math.max(0, Math.min(100, y)) });
-  }, []);
-
-  const handleMouseEnter = useCallback(() => setIsZooming(true), []);
-  const handleMouseLeave = useCallback(() => setIsZooming(false), []);
-
-  if (!hasImages && !hasVideo) {
-    return (
-      <Paper 
-        elevation={0} 
-        sx={{ 
-          height: { xs: 280, sm: 400, md: 520 }, 
-          width: '100%',
-          display: 'flex', 
-          flexDirection: 'column', 
-          alignItems: 'center', 
-          justifyContent: 'center', 
-          borderRadius: { xs: 3, md: 4 }, 
-          bgcolor: '#f8fafc',
-          border: '1px dashed #cbd5e1',
-          p: 3,
-          textAlign: 'center'
-        }}
-      >
-        <Box 
-          sx={{ 
-            width: 64, 
-            height: 64, 
-            borderRadius: '50%', 
-            bgcolor: '#e2e8f0', 
-            display: 'flex', 
-            alignItems: 'center', 
-            justifyContent: 'center', 
-            mb: 2 
-          }}
-        >
-          <i className="fi fi-rr-picture" style={{ fontSize: '30px', color: '#64748b' }}></i>
-        </Box>
-        <Typography variant="subtitle1" fontWeight={700} color="text.primary">
-          No Image Available
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 260, mt: 0.5 }}>
-          Product image will appear once uploaded by the staff.
-        </Typography>
-      </Paper>
-    );
-  }
-
-  return (
-    <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
-      {selectedMedia === 'video' && hasVideo ? (
-        <Paper 
-          ref={imageContainerRef}
-          elevation={0}
-          sx={{ 
-            position: 'relative', 
-            width: '100%',
-            height: { xs: 280, sm: 420, md: 540 },
-            minHeight: { xs: 280, sm: 420, md: 540 },
-            flexShrink: 0,
-            borderRadius: { xs: 3, md: 4 }, 
-            bgcolor: '#090d16',
-            border: '1px solid',
-            borderColor: 'divider',
-            overflow: 'hidden',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Chip 
-            label="Product Video" 
-            size="small" 
-            sx={{ 
-              position: 'absolute', 
-              top: 16, 
-              right: 16, 
-              zIndex: 3, 
-              bgcolor: 'rgba(0,0,0,0.75)', 
-              color: '#fff', 
-              fontWeight: 700,
-              fontSize: '0.72rem',
-              letterSpacing: '0.04em'
-            }} 
-          />
-          {youtubeEmbedUrl ? (
-            <Box 
-              component="iframe" 
-              src={youtubeEmbedUrl} 
-              title={`${productName} Product Video`} 
-              sx={{ width: '100%', height: '100%', border: 'none' }} 
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-              allowFullScreen 
-            />
-          ) : (
-            <Box 
-              component="video" 
-              src={videoUrl} 
-              controls 
-              playsInline 
-              controlsList="nodownload" 
-              sx={{ width: '100%', height: '100%', objectFit: 'contain', bgcolor: '#090d16' }} 
-            />
-          )}
-        </Paper>
-      ) : (
-        <Paper 
-          ref={imageContainerRef}
-          elevation={0}
-          onMouseMove={handleMouseMove}
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-          onClick={() => setLightboxOpen(true)}
-          sx={{ 
-            position: 'relative', 
-            width: '100%',
-            height: { xs: 280, sm: 420, md: 540 },
-            minHeight: { xs: 280, sm: 420, md: 540 },
-            flexShrink: 0,
-            borderRadius: { xs: 3, md: 4 }, 
-            bgcolor: '#ffffff',
-            border: '1px solid',
-            borderColor: 'divider',
-            overflow: 'hidden',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'zoom-in',
-            '&::after': {
-              content: '""',
-              position: 'absolute',
-              bottom: 12,
-              right: 12,
-              width: 36,
-              height: 36,
-              borderRadius: '50%',
-              bgcolor: 'rgba(0,0,0,0.45)',
-              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3Cpath d='M12 10h-2v2H9v-2H7V9h2V7h1v2h2v1z'/%3E%3C/svg%3E")`,
-              backgroundSize: '20px 20px',
-              backgroundRepeat: 'no-repeat',
-              backgroundPosition: 'center',
-              opacity: isZooming ? 0 : 0.7,
-              transition: 'opacity 0.2s ease',
-              pointerEvents: 'none',
-              zIndex: 2,
-            }
-          }}
-        >
-          <Box 
-            component="img" 
-            src={currentImg} 
-            alt={`${productName} image ${activeIndex + 1}`} 
-            onError={() => setImageError(true)}
-            draggable={false}
-            sx={{ 
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-              maxHeight: '100%', 
-              maxWidth: '100%', 
-              width: 'auto',
-              height: 'auto',
-              objectFit: 'contain',
-              transition: 'opacity 0.2s ease',
-              opacity: isZooming ? 0 : 1,
-              pointerEvents: 'none',
-            }} 
-          />
-
-          <Box 
-            sx={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              height: '100%',
-              backgroundImage: `url(${currentImg})`,
-              backgroundRepeat: 'no-repeat',
-              backgroundSize: `${ZOOM_SCALE * 100}%`,
-              backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
-              opacity: isZooming ? 1 : 0,
-              transition: isZooming ? 'none' : 'opacity 0.25s ease',
-              pointerEvents: 'none',
-              zIndex: 1,
-            }}
-          />
-        </Paper>
-      )}
-
-      <Stack 
-        direction="row" 
-        spacing={1} 
-        sx={{ 
-          mt: 2, 
-          overflowX: 'auto', 
-          pb: 1, 
-          height: 92, 
-          minHeight: 92, 
-          flexShrink: 0, 
-          visibility: (imgs.length > 1 || (hasVideo && imgs.length >= 1)) ? 'visible' : 'hidden',
-        }}
-      >
-        {hasVideo && (
-          <Box 
-            onClick={() => setSelectedMedia('video')}
-            sx={{ 
-              width: 84, 
-              height: 84, 
-              flexShrink: 0, 
-              borderRadius: 2, 
-              border: '2px solid', 
-              borderColor: selectedMedia === 'video' ? 'primary.main' : 'transparent',
-              cursor: 'pointer',
-              background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-              color: '#ffffff',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: selectedMedia === 'video' ? 1 : 0.75,
-              transition: 'opacity 0.2s, border-color 0.2s, transform 0.2s',
-              '&:hover': { opacity: 1, transform: 'scale(1.02)' }
-            }}
-          >
-            <Box 
-              sx={{ 
-                width: 28, 
-                height: 28, 
-                borderRadius: '50%', 
-                bgcolor: '#ef4444', 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center', 
-                mb: 0.5,
-                boxShadow: '0 2px 6px rgba(239,68,68,0.4)'
-              }}
-            >
-              <i className="fi fi-rr-play" style={{ fontSize: '11px', color: '#fff', marginLeft: '2px' }}></i>
-            </Box>
-            <Typography variant="caption" sx={{ fontSize: '0.65rem', fontWeight: 800, letterSpacing: '0.06em' }}>
-              VIDEO
-            </Typography>
-          </Box>
-        )}
-
-        {imgs.map((url, i) => (
-          <Box 
-            key={i} 
-            onClick={() => { setSelectedMedia('image'); setActiveIndex(i); }}
-            sx={{ 
-              width: 84, 
-              height: 84, 
-              flexShrink: 0, 
-              borderRadius: 2, 
-              border: '2px solid', 
-              borderColor: selectedMedia === 'image' && i === activeIndex ? 'primary.main' : 'transparent',
-              cursor: 'pointer',
-              opacity: selectedMedia === 'image' && i === activeIndex ? 1 : 0.6,
-              transition: 'opacity 0.2s, border-color 0.2s',
-              '&:hover': { opacity: 1 }
-            }}
-          >
-            <Box component="img" src={url} alt={`Thumbnail ${i + 1}`} sx={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 1 }} />
-          </Box>
-        ))}
-      </Stack>
-
-      {}
-      <Modal open={lightboxOpen} onClose={() => setLightboxOpen(false)} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Box sx={{ position: 'relative', width: '90vw', height: '90vh', outline: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <IconButton onClick={() => setLightboxOpen(false)} sx={{ position: 'absolute', top: 16, right: 16, color: 'white', bgcolor: 'rgba(0,0,0,0.5)', '&:hover': { bgcolor: 'rgba(0,0,0,0.7)' } }}>
-            <i className="fi fi-rr-cross" style={{ fontSize: '16px' }}></i>
-          </IconButton>
-          <Box component="img" src={imgs[activeIndex]} alt={`${productName} full size`} sx={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
-          {imgs.length > 1 && (
-            <>
-              <IconButton onClick={handlePrev} sx={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', color: 'white', bgcolor: 'rgba(0,0,0,0.5)', '&:hover': { bgcolor: 'rgba(0,0,0,0.7)' } }}>
-                <i className="fi fi-rr-angle-left" style={{ fontSize: '20px' }}></i>
-              </IconButton>
-              <IconButton onClick={handleNext} sx={{ position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)', color: 'white', bgcolor: 'rgba(0,0,0,0.5)', '&:hover': { bgcolor: 'rgba(0,0,0,0.7)' } }}>
-                <i className="fi fi-rr-angle-right" style={{ fontSize: '20px' }}></i>
-              </IconButton>
-            </>
-          )}
-        </Box>
-      </Modal>
-    </Box>
-  );
-};
-
-const VariantSelector = ({ options, selectedOption, onSelect, selectedColor, coilInventory, numLength = 1, isPerMeter = false }) => {
-  if (!options || options.length === 0) return null;
-
-  return (
-    <Box sx={{ mb: 2.5 }}>
-      <Typography variant="subtitle2" fontWeight={800} color="text.primary" sx={{ mb: 1 }}>
-        Select Thickness
-      </Typography>
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(2, 1fr)' },
-          gap: 1.25,
-        }}
-      >
-        {options.map((opt) => {
-          const optKey = opt.id !== null ? opt.id : '_base';
-          const isSelected = selectedOption?.id === opt.id && selectedOption?.isBaseProduct === opt.isBaseProduct;
-          const optThickness = opt.thickness || opt.name;
-          const isCoilStockOut = !isCoilInStock(coilInventory, optThickness, selectedColor);
-          const isOutOfStock = opt.status === 'out_of_stock' || isCoilStockOut;
-          const optPriceForLength = Number(opt.price || 0) * (isPerMeter ? numLength : 1);
-
-          return (
-            <Tooltip
-              key={optKey}
-              title={isCoilStockOut ? `${opt.name} is out of stock in ${selectedColor} (Coil roll: 0)` : ''}
-              arrow
-            >
-              <span style={{ display: 'block', width: '100%' }}>
-                <Button
-                  fullWidth
-                  variant={isSelected ? 'contained' : 'outlined'}
-                  color={isSelected ? 'primary' : 'inherit'}
-                  onClick={() => !isOutOfStock && onSelect(opt)}
-                  disabled={isOutOfStock}
-                  sx={{
-                    height: '100%',
-                    borderRadius: 2.5,
-                    textTransform: 'none',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 1,
-                    px: 1.75,
-                    py: 1.25,
-                    bgcolor: isSelected ? 'primary.main' : 'background.paper',
-                    borderColor: isSelected ? 'primary.main' : 'divider',
-                    opacity: isCoilStockOut ? 0.45 : 1,
-                  }}
-                >
-                  <Box sx={{ textAlign: 'left', minWidth: 0 }}>
-                    <Typography variant="body2" fontWeight={800} sx={{ lineHeight: 1.25 }}>
-                      {opt.name}
-                    </Typography>
-                    {isCoilStockOut ? (
-                      <Typography variant="caption" color="error" sx={{ fontWeight: 700, fontSize: '0.68rem', display: 'block' }}>
-                        Out of Stock
-                      </Typography>
-                    ) : isOutOfStock ? (
-                      <Typography variant="caption" color="error" sx={{ display: 'block' }}>
-                        Out of Stock
-                      </Typography>
-                    ) : (
-                      isPerMeter &&
-                      numLength !== 1 && (
-                        <Typography
-                          variant="caption"
-                          sx={{
-                            color: isSelected ? 'rgba(255,255,255,0.82)' : 'text.secondary',
-                            fontSize: '0.7rem',
-                            display: 'block',
-                          }}
-                        >
-                          ₱{Number(opt.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/m
-                        </Typography>
-                      )
-                    )}
-                  </Box>
-
-                  <Typography
-                    variant="body2"
-                    fontWeight={800}
-                    sx={{ fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}
-                  >
-                    ₱{optPriceForLength.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </Typography>
-                </Button>
-              </span>
-            </Tooltip>
-          );
-        })}
-      </Box>
-    </Box>
-  );
-};
-
+// Customer Product Details & Custom Configuration Page aligned with the Navy & Slate design system
 const ProductDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -514,6 +83,7 @@ const ProductDetails = () => {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [checkoutWarning, setCheckoutWarning] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [reviews, setReviews] = useState([]);
   const [fetchingReviews, setFetchingReviews] = useState(true);
@@ -558,7 +128,7 @@ const ProductDetails = () => {
         if (res.data.success) {
           const productData = res.data.data;
           if (productData.isActive === false) {
-            setError('This pre-order product has been disabled by sales and is unavailable for ordering.');
+            setError('This pre-order product is currently unavailable for ordering.');
             setProduct(null);
             return;
           }
@@ -567,14 +137,14 @@ const ProductDetails = () => {
           if (productData.coilInventory && Array.isArray(productData.coilInventory)) {
             setCoilInventory(productData.coilInventory);
           } else {
-            axios.get(`${API_URL}/api/customer/products/coil-availability`)
-              .then(coilRes => {
+            axios
+              .get(`${API_URL}/api/customer/products/coil-availability`)
+              .then((coilRes) => {
                 if (coilRes.data?.success) setCoilInventory(coilRes.data.data);
               })
-              .catch(err => console.warn('Coil availability fallback warning:', err));
+              .catch((err) => console.warn('Coil availability fallback warning:', err));
           }
 
-          // Adopt 3D configuration if passed via router state or refresh-safe session backup
           const stateColor = incoming3DState?.selectedColor || incoming3DState?.color;
           if (stateColor) {
             setSelectedColor(stateColor);
@@ -585,24 +155,27 @@ const ProductDetails = () => {
           }
 
           const stateQty = incoming3DState?.selectedQuantity || incoming3DState?.quantity;
-          if (stateQty && !isNaN(stateQty)) {
+          if (stateQty && !Number.isNaN(Number(stateQty))) {
             setQuantity(Math.max(1, parseInt(stateQty, 10)));
           }
 
           const stateLen = incoming3DState?.selectedLength || incoming3DState?.length;
-          if (stateLen && !isNaN(stateLen)) {
+          if (stateLen && !Number.isNaN(Number(stateLen))) {
             setCustomLength(parseFloat(stateLen));
           } else if (isMegaCurvedRoof(productData?.name)) {
             setCustomLength(8.5);
           }
-        
+
           const options = buildProductOptions(productData);
           const defaultOpt = getDefaultOption(options);
-          const stateThick = (incoming3DState?.selectedThickness || incoming3DState?.thickness || '').toLowerCase().trim();
+          const stateThick = (incoming3DState?.selectedThickness || incoming3DState?.thickness || '')
+            .toLowerCase()
+            .trim();
           if (stateThick && options.length > 0) {
-            const matchedOpt = options.find((opt) =>
-              (opt.thickness && opt.thickness.toLowerCase().trim() === stateThick) ||
-              (opt.name && opt.name.toLowerCase().includes(stateThick))
+            const matchedOpt = options.find(
+              (opt) =>
+                (opt.thickness && opt.thickness.toLowerCase().trim() === stateThick) ||
+                (opt.name && opt.name.toLowerCase().includes(stateThick))
             );
             if (matchedOpt) {
               setSelectedOption(matchedOpt);
@@ -640,7 +213,7 @@ const ProductDetails = () => {
     fetchCoilAvailability();
   }, []);
 
-  // Listen for live catalog and discount updates so product prices refresh without resetting user selections
+  // Listen for live catalog and discount updates so prices stay current without resetting selections
   useEffect(() => {
     const API_URL = import.meta.env.VITE_API_URL || '';
     const socket = io(API_URL);
@@ -661,7 +234,7 @@ const ProductDetails = () => {
 
         const refreshedProduct = res.data.data;
         if (refreshedProduct.isActive === false) {
-          setError('This pre-order product has been disabled by sales and is unavailable for ordering.');
+          setError('This pre-order product is currently unavailable for ordering.');
           setProduct(null);
           return;
         }
@@ -679,7 +252,9 @@ const ProductDetails = () => {
           const matched = refreshedOptions.find(
             (opt) =>
               (prevOpt.variantId && opt.variantId === prevOpt.variantId) ||
-              (prevOpt.thickness && opt.thickness && opt.thickness.toLowerCase() === prevOpt.thickness.toLowerCase()) ||
+              (prevOpt.thickness &&
+                opt.thickness &&
+                opt.thickness.toLowerCase() === prevOpt.thickness.toLowerCase()) ||
               (prevOpt.name && opt.name === prevOpt.name)
           );
           return matched || getDefaultOption(refreshedOptions) || prevOpt;
@@ -696,7 +271,7 @@ const ProductDetails = () => {
     };
   }, [id, token]);
 
-  // Apply incoming 3D configuration once per navigation so live socket price updates never overwrite customer edits
+  // Apply incoming 3D configuration once per navigation
   useEffect(() => {
     if (!product || !incoming3DState) return;
     const syncKey = `${id}|${location.key}|${searchParams.toString()}`;
@@ -704,30 +279,29 @@ const ProductDetails = () => {
     applied3DSyncKeyRef.current = syncKey;
 
     const stateColor = incoming3DState.selectedColor || incoming3DState.color;
-    if (stateColor) {
-      setSelectedColor(stateColor);
-    }
+    if (stateColor) setSelectedColor(stateColor);
 
     const stateQty = incoming3DState.selectedQuantity || incoming3DState.quantity;
-    if (stateQty && !isNaN(stateQty)) {
+    if (stateQty && !Number.isNaN(Number(stateQty))) {
       setQuantity(Math.max(1, parseInt(stateQty, 10)));
     }
 
     const stateLen = incoming3DState.selectedLength || incoming3DState.length;
-    if (stateLen && !isNaN(stateLen)) {
+    if (stateLen && !Number.isNaN(Number(stateLen))) {
       setCustomLength(parseFloat(stateLen));
     }
 
-    const stateThick = (incoming3DState.selectedThickness || incoming3DState.thickness || '').toLowerCase().trim();
+    const stateThick = (incoming3DState.selectedThickness || incoming3DState.thickness || '')
+      .toLowerCase()
+      .trim();
     if (stateThick) {
       const options = buildProductOptions(product);
-      const matchedOpt = options.find((opt) =>
-        (opt.thickness && opt.thickness.toLowerCase().trim() === stateThick) ||
-        (opt.name && opt.name.toLowerCase().includes(stateThick))
+      const matchedOpt = options.find(
+        (opt) =>
+          (opt.thickness && opt.thickness.toLowerCase().trim() === stateThick) ||
+          (opt.name && opt.name.toLowerCase().includes(stateThick))
       );
-      if (matchedOpt) {
-        setSelectedOption(matchedOpt);
-      }
+      if (matchedOpt) setSelectedOption(matchedOpt);
     }
   }, [incoming3DState, product, id, location.key, searchParams]);
 
@@ -736,7 +310,6 @@ const ProductDetails = () => {
   const [is3DViewerModalOpen, setIs3DViewerModalOpen] = useState(false);
   const [is3DUnavailableDialogOpen, setIs3DUnavailableDialogOpen] = useState(false);
 
-  // Resolve whether this Product Page routes back to 3D Customization, opens Fixed 3D, or shows the notice
   const viewer3DContext = useMemo(
     () =>
       resolveProduct3DContext({
@@ -755,92 +328,11 @@ const ProductDetails = () => {
     }
   }, [location.state?.autoOpen3D, viewer3DContext.targetMode]);
 
-  // Open or return to 3D Customization with the exact roof auto-selected and full-roof default when catalog Qty is 1
-  const handleReturnTo3DCustomization = () => {
-    const isReturningFromStudio = viewer3DContext.origin === VIEWER_ORIGINS.STUDIO;
-    const targetHouseId =
-      viewer3DContext.studioHouse?.id || matchStudioHouseByLength(isPerMeter ? customLength : 3.8);
-    const activeThickness =
-      selectedOption?.thickness || selectedOption?.name || product?.thickness || '0.35mm';
-    const parsedQty = parseInt(quantity, 10) || 1;
-    const shouldUseFullRoofDefault = !isReturningFromStudio && parsedQty <= 1;
-
-    const studioTarget = buildStudioReturnNavigation({
-      houseId: targetHouseId,
-      roofId: viewer3DContext.studioRoof?.id,
-      color: selectedColor,
-      thickness: activeThickness,
-      quantity: shouldUseFullRoofDefault ? null : parsedQty,
-      viewFullRoof: shouldUseFullRoofDefault ? true : undefined,
-      skipMobilePrompt: isReturningFromStudio,
-    });
-    navigate(studioTarget.to, { state: studioTarget.state });
-  };
-
-  // Route cleanly to either 3D Customization or the Fixed 3D Modal based on customer origin and product support
-  const handleOpen3DExperience = () => {
-    if (!viewer3DContext.isSupported) {
-      setIs3DUnavailableDialogOpen(true);
-      return;
-    }
-    if (viewer3DContext.targetMode === VIEWER_ORIGINS.STUDIO) {
-      handleReturnTo3DCustomization();
-      return;
-    }
-    setIs3DViewerModalOpen(true);
-  };
-
-  const handleClose3DViewer = () => {
-    setIs3DViewerModalOpen(false);
-  };
-
-  const handleClose3DUnavailableDialog = () => {
-    setIs3DUnavailableDialogOpen(false);
-  };
-
-  // Launch 3D Customization when the customer clicks the CTA in the unavailable 3D notice dialog
-  const handleOpen3DCustomizationFromDialog = () => {
-    setIs3DUnavailableDialogOpen(false);
-    navigate('/3d-customization');
-  };
-
-  // Navigate to catalog cleanly without bouncing back into the locked 3D Customization workspace
-  const handleBrowseAnotherProduct = () => {
-    if (viewer3DContext.origin === VIEWER_ORIGINS.STUDIO) {
-      navigate('/products');
-      return;
-    }
-    if (window.history.state && window.history.state.idx > 0) {
-      navigate(-1);
-    } else {
-      navigate('/products');
-    }
-  };
-
-  const handleApply3DChanges = ({ quantity: newQty, color: newColor, length: newLen, thickness: newThick }) => {
-    if (newQty && !isNaN(newQty)) {
-      setQuantity(Math.max(1, parseInt(newQty, 10)));
-    }
-    if (newColor) {
-      setSelectedColor(newColor);
-    }
-    if (newLen && isPerMeter && !isNaN(newLen)) {
-      setCustomLength(parseFloat(newLen));
-    }
-    if (newThick && productOptions.length > 0) {
-      const matchOpt = productOptions.find(o => 
-        (o.thickness && o.thickness.toLowerCase().trim() === newThick.toLowerCase().trim()) ||
-        (o.name && o.name.toLowerCase().includes(newThick.toLowerCase().trim()))
-      );
-      if (matchOpt) {
-        setSelectedOption(matchOpt);
-      }
-    }
-  };
-
   const productOptions = useMemo(() => buildProductOptions(product), [product]);
   const availableColorsList = useMemo(() => {
-    return product?.colors && product.colors.length > 0 ? product.colors : ROOFING_COLORS.map(c => c.name);
+    return product?.colors && product.colors.length > 0
+      ? product.colors
+      : ROOFING_COLORS.map((c) => c.name);
   }, [product]);
 
   const productImages = useMemo(() => {
@@ -862,20 +354,29 @@ const ProductDetails = () => {
     }
     return urls.filter((url) => typeof url === 'string' && url.trim().length > 0);
   }, [product]);
+
   const hasOptions = productOptions.length > 0;
   const isCustomLengthEligible = isCustomLengthProfile(product?.type);
-  const isPerMeter = isCustomLengthEligible && (product?.unit === 'per meter' || !product?.unit || product?.unit?.toLowerCase().includes('meter'));
-  const numLength = isPerMeter ? Math.max(MIN_PREORDER_LENGTH_METERS, Math.min(MAX_PREORDER_LENGTH_METERS, parseFloat(customLength) || 1.0)) : 1.0;
+  const isPerMeter =
+    isCustomLengthEligible &&
+    (product?.unit === 'per meter' || !product?.unit || product?.unit?.toLowerCase().includes('meter'));
+  const numLength = isPerMeter
+    ? Math.max(
+        MIN_PREORDER_LENGTH_METERS,
+        Math.min(MAX_PREORDER_LENGTH_METERS, parseFloat(customLength) || 1.0)
+      )
+    : 1.0;
 
   const activePrice = selectedOption?.price ?? product?.price ?? 0;
   const activeDiscountPct = selectedOption?.discountPercent ?? product?.discountPercent ?? 30;
-  const activeOrigPrice = activeDiscountPct > 0
-    ? (selectedOption?.originalPrice ??
+  const activeOrigPrice =
+    activeDiscountPct > 0
+      ? selectedOption?.originalPrice ??
         product?.originalPrice ??
         (activePrice && activeDiscountPct < 100
           ? Math.round((activePrice / (1 - activeDiscountPct / 100)) * 100) / 100
-          : activePrice))
-    : activePrice;
+          : activePrice)
+      : activePrice;
   const hasDiscount = activeDiscountPct > 0 && activeOrigPrice > activePrice;
   const unitSavings = hasDiscount ? Math.max(0, activeOrigPrice - activePrice) : 0;
 
@@ -885,27 +386,103 @@ const ProductDetails = () => {
 
   const totalCalculatedPrice = activePrice * numLength * (parseInt(quantity, 10) || 1);
   const totalOrigCalculatedPrice = activeOrigPrice * numLength * (parseInt(quantity, 10) || 1);
-  const totalSavings = (totalOrigCalculatedPrice - totalCalculatedPrice) > 0 ? (totalOrigCalculatedPrice - totalCalculatedPrice) : 0;
+  const totalSavings =
+    totalOrigCalculatedPrice - totalCalculatedPrice > 0
+      ? totalOrigCalculatedPrice - totalCalculatedPrice
+      : 0;
   const maxOrderQuantity = 99999;
 
+  const handleReturnTo3DCustomization = () => {
+    const isReturningFromStudio = viewer3DContext.origin === VIEWER_ORIGINS.STUDIO;
+    const targetHouseId =
+      viewer3DContext.studioHouse?.id || matchStudioHouseByLength(isPerMeter ? customLength : 3.8);
+    const activeThickness =
+      selectedOption?.thickness || selectedOption?.name || product?.thickness || '0.35mm';
+    const parsedQty = parseInt(quantity, 10) || 1;
+    const shouldUseFullRoofDefault = !isReturningFromStudio && parsedQty <= 1;
+
+    const studioTarget = buildStudioReturnNavigation({
+      houseId: targetHouseId,
+      roofId: viewer3DContext.studioRoof?.id,
+      color: selectedColor,
+      thickness: activeThickness,
+      quantity: shouldUseFullRoofDefault ? null : parsedQty,
+      viewFullRoof: shouldUseFullRoofDefault ? true : undefined,
+      skipMobilePrompt: isReturningFromStudio,
+    });
+    navigate(studioTarget.to, { state: studioTarget.state });
+  };
+
+  const handleOpen3DExperience = () => {
+    if (!viewer3DContext.isSupported) {
+      setIs3DUnavailableDialogOpen(true);
+      return;
+    }
+    if (viewer3DContext.targetMode === VIEWER_ORIGINS.STUDIO) {
+      handleReturnTo3DCustomization();
+      return;
+    }
+    setIs3DViewerModalOpen(true);
+  };
+
+  const handleClose3DViewer = () => setIs3DViewerModalOpen(false);
+  const handleClose3DUnavailableDialog = () => setIs3DUnavailableDialogOpen(false);
+
+  const handleOpen3DCustomizationFromDialog = () => {
+    setIs3DUnavailableDialogOpen(false);
+    navigate('/3d-customization');
+  };
+
+  const handleBrowseProductsCatalog = () => {
+    if (viewer3DContext.origin === VIEWER_ORIGINS.STUDIO) {
+      navigate('/products');
+      return;
+    }
+    navigate('/products');
+  };
+
+  const handleApply3DChanges = ({ quantity: newQty, color: newColor, length: newLen, thickness: newThick }) => {
+    if (newQty && !Number.isNaN(Number(newQty))) setQuantity(Math.max(1, parseInt(newQty, 10)));
+    if (newColor) setSelectedColor(newColor);
+    if (newLen && isPerMeter && !Number.isNaN(Number(newLen))) setCustomLength(parseFloat(newLen));
+    if (newThick && productOptions.length > 0) {
+      const matchOpt = productOptions.find(
+        (o) =>
+          (o.thickness && o.thickness.toLowerCase().trim() === newThick.toLowerCase().trim()) ||
+          (o.name && o.name.toLowerCase().includes(newThick.toLowerCase().trim()))
+      );
+      if (matchOpt) setSelectedOption(matchOpt);
+    }
+  };
+
   const handleOptionSelect = (opt) => {
+    setCheckoutWarning('');
     setSelectedOption(opt);
-    setQuantity(1); 
+    setQuantity(1);
     const newThickness = opt?.thickness || opt?.name;
     if (!isCoilInStock(coilInventory, newThickness, selectedColor)) {
-      const fallbackColor = getFirstInStockColor(coilInventory, newThickness, availableColorsList, selectedColor);
+      const fallbackColor = getFirstInStockColor(
+        coilInventory,
+        newThickness,
+        availableColorsList,
+        selectedColor
+      );
       if (fallbackColor && fallbackColor !== selectedColor) {
         setSelectedColor(fallbackColor);
       }
     }
   };
 
-
   useEffect(() => {
     if (coilInventory && coilInventory.length > 0) {
       const activeThick = selectedOption?.thickness || selectedOption?.name || product?.thickness || '0.35mm';
       if (!isCoilInStock(coilInventory, activeThick, selectedColor)) {
-        const fallback = getFirstInStockColor(coilInventory, activeThick, availableColorsList, selectedColor);
+        const fallback = getFirstInStockColor(
+          coilInventory,
+          activeThick,
+          availableColorsList,
+          selectedColor
+        );
         if (fallback && fallback !== selectedColor) {
           setSelectedColor(fallback);
         }
@@ -916,7 +493,7 @@ const ProductDetails = () => {
   const buildCurrentItem = () => {
     let variantForCheckout = null;
     if (selectedOption && !selectedOption.isBaseProduct) {
-      variantForCheckout = product?.variants?.find(v => v.id === selectedOption.id) || null;
+      variantForCheckout = product?.variants?.find((v) => v.id === selectedOption.id) || null;
     }
 
     return {
@@ -932,11 +509,10 @@ const ProductDetails = () => {
       color: selectedColor || selectedOption?.color || product?.color || null,
       total: totalCalculatedPrice,
       price: activePrice,
-      originalPrice: activeOrigPrice
+      originalPrice: activeOrigPrice,
     };
   };
 
-  // Combine matching products by summing quantity and recalculating totals
   const handleAddAdditionalProduct = (newItem) => {
     const incomingQty = Math.max(1, parseInt(newItem?.quantity, 10) || 1);
     const currentPrimaryItem = buildCurrentItem();
@@ -951,7 +527,8 @@ const ProductDetails = () => {
 
     const itemWithId = {
       ...newItem,
-      orderItemId: newItem?.orderItemId || `added-${newItem?.product?.id || Date.now()}-${Date.now()}`
+      orderItemId:
+        newItem?.orderItemId || `added-${newItem?.product?.id || Date.now()}-${Date.now()}`,
     };
     setAdditionalItems((prev) => mergeOrderItemIntoList(prev, itemWithId));
   };
@@ -961,93 +538,93 @@ const ProductDetails = () => {
   };
 
   const handleProceedToCheckout = () => {
+    setCheckoutWarning('');
     if (hasOptions && !selectedOption) {
-      alert('Please select a product option before proceeding.');
+      setCheckoutWarning('Please select a thickness option before proceeding to checkout.');
       return;
     }
     const currentThick = selectedOption?.thickness || selectedOption?.name || product?.thickness || '0.35mm';
     if (!isCoilInStock(coilInventory, currentThick, selectedColor)) {
-      alert(`The color finish "${selectedColor}" in ${currentThick} thickness is currently out of stock in coil raw inventory. Please choose another thickness or color.`);
+      setCheckoutWarning(
+        `This color finish (${selectedColor}) is temporarily out of stock for ${currentThick}. Please choose another thickness or color.`
+      );
       return;
     }
     if (quantity > 0 && product) {
       const primaryItem = buildCurrentItem();
-
       if (additionalItems.length > 0) {
         const allItems = mergeOrderItems([primaryItem, ...additionalItems]);
         const combinedTotal = allItems.reduce((acc, itm) => acc + (itm.total || 0), 0);
-
         if (allItems.length === 1) {
-          navigate('/checkout', {
-            state: allItems[0]
-          });
+          navigate('/checkout', { state: allItems[0] });
         } else {
           navigate('/checkout', {
-            state: {
-              isBulk: true,
-              items: allItems,
-              total: combinedTotal
-            }
+            state: { isBulk: true, items: allItems, total: combinedTotal },
           });
         }
       } else {
-        navigate('/checkout', {
-          state: primaryItem
-        });
+        navigate('/checkout', { state: primaryItem });
       }
     }
   };
 
-  const handleDecrease = () => {
-    if (quantity > 1) {
-      setQuantity(q => q - 1);
-    }
+  const handleDecreaseQuantity = () => {
+    if (quantity > 1) setQuantity((q) => q - 1);
   };
 
-  const handleIncrease = () => {
-    if (quantity < maxOrderQuantity) {
-      setQuantity(q => q + 1);
-    }
+  const handleIncreaseQuantity = () => {
+    if (quantity < maxOrderQuantity) setQuantity((q) => q + 1);
   };
 
-  const handleQuantityChange = (e) => {
-    const val = e.target.value;
+  const handleQuantityChange = (event) => {
+    const val = event.target.value;
     if (val === '') {
       setQuantity('');
       return;
     }
     const num = parseInt(val, 10);
-    if (!isNaN(num)) {
-      if (num > maxOrderQuantity) {
-        setQuantity(maxOrderQuantity);
-      } else {
-        setQuantity(num);
-      }
+    if (!Number.isNaN(num)) {
+      setQuantity(num > maxOrderQuantity ? maxOrderQuantity : num);
     }
   };
 
   const handleQuantityBlur = () => {
-    if (quantity === '' || quantity < 1) {
-      setQuantity(1);
-    }
+    if (quantity === '' || quantity < 1) setQuantity(1);
   };
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 10 }}>
-        <CircularProgress />
-        <Typography sx={{ mt: 2 }} color="text.secondary">Loading product details...</Typography>
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 12 }}>
+        <CircularProgress size={36} sx={{ color: '#1e3a8a' }} />
+        <Typography sx={{ mt: 2, fontFamily: '"Inter", sans-serif', fontSize: '14px', color: '#475569' }}>
+          Loading product specifications...
+        </Typography>
       </Box>
     );
   }
 
   if (error || !product) {
     return (
-      <Box sx={{ py: 10, textAlign: 'center' }}>
-        <Alert severity="error" sx={{ display: 'inline-flex', mb: 3 }}>{error || 'Product not found.'}</Alert>
-        <br />
-        <Button startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)}>Go Back</Button>
-      </Box>
+      <Container maxWidth="md" sx={{ py: 8 }}>
+        <Paper
+          elevation={0}
+          sx={{
+            p: 4,
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            bgcolor: '#ffffff',
+            textAlign: 'center',
+            boxShadow: 'none',
+          }}
+        >
+          <Alert severity="error" sx={{ mb: 3, borderRadius: '8px', textAlign: 'left' }}>
+            {error || 'We could not find this product.'}
+          </Alert>
+          <Button onClick={handleBrowseProductsCatalog} sx={customerPrimaryButtonSx}>
+            Browse Product Catalog
+          </Button>
+        </Paper>
+      </Container>
     );
   }
 
@@ -1056,56 +633,71 @@ const ProductDetails = () => {
   const canBuy = isCurrentCoilInStock && (!hasOptions || selectedOption !== null);
 
   return (
-    <Container maxWidth="lg" sx={{ animation: 'fadeIn 0.5s ease-in-out', pb: { xs: 12, md: 10 }, pt: { xs: 2, md: 4 }, px: { xs: 2, sm: 3, md: 4 } }}>
-      <Button 
-        onClick={handleBrowseAnotherProduct}
-        sx={{ mb: { xs: 2, md: 3 }, color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 1 }}
+    <Container
+      maxWidth="lg"
+      sx={{
+        pb: { xs: 10, md: 8 },
+        pt: { xs: 1.5, md: 2.5 },
+        px: { xs: 1.5, sm: 3, md: 4 },
+      }}
+    >
+      <Box
+        component="nav"
+        aria-label="Product breadcrumb"
+        sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 2.5, flexWrap: 'wrap' }}
       >
-        <i className="fi fi-rr-arrow-left" style={{ fontSize: '14px' }}></i>
-        BROWSE ANOTHER PRODUCT
-      </Button>
+        <Link
+          component={RouterLink}
+          to="/dashboard"
+          underline="hover"
+          sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', fontWeight: 500, color: '#64748b' }}
+        >
+          Home
+        </Link>
+        <ChevronRightIcon sx={{ fontSize: 16, color: '#94a3b8' }} />
+        <Link
+          component={RouterLink}
+          to="/products"
+          underline="hover"
+          sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', fontWeight: 500, color: '#64748b' }}
+        >
+          Products
+        </Link>
+        <ChevronRightIcon sx={{ fontSize: 16, color: '#94a3b8' }} />
+        <Typography
+          sx={{
+            fontFamily: '"Inter", sans-serif',
+            fontSize: '13.5px',
+            fontWeight: 600,
+            color: '#0f172a',
+          }}
+        >
+          {product.name}
+        </Typography>
+      </Box>
 
-      {/* Show active 3D Customization session badge when customer navigated here from /3d-customization */}
       {viewer3DContext.origin === VIEWER_ORIGINS.STUDIO && (
-        <Product3DOriginBanner
-          houseShortLabel={viewer3DContext.studioHouse?.shortLabel || ''}
-        />
+        <Product3DOriginBanner houseShortLabel={viewer3DContext.studioHouse?.shortLabel || ''} />
       )}
 
       <Box
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-          gap: { xs: 4, md: 5, lg: 6 },
+          gap: { xs: 3.5, md: 4.5, lg: 5.5 },
           alignItems: 'start',
-          mb: { xs: 4, md: 7 },
+          mb: { xs: 4, md: 6 },
           width: '100%',
         }}
       >
-        <Stack spacing={2.5} sx={{ width: '100%', minWidth: 0 }}>
-          <Box sx={{ position: 'relative', width: '100%', minWidth: 0 }}>
-            {product.type && (
-              <Chip
-                label={product.type}
-                sx={{
-                  position: 'absolute',
-                  top: 16,
-                  left: 16,
-                  zIndex: 2,
-                  fontWeight: 700,
-                  bgcolor: 'rgba(255,255,255,0.92)',
-                  backdropFilter: 'blur(6px)',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                }}
-              />
-            )}
-            <ImageGallery
-              key={`${product.id}-${productImages.join('|')}-${Boolean(product.videoUrl)}`}
-              images={productImages}
-              productName={product.name}
-              videoUrl={product.videoUrl}
-            />
-          </Box>
+        <Stack spacing={2.25} sx={{ width: '100%', minWidth: 0 }}>
+          <ProductImageGallery
+            key={`${product.id}-${productImages.join('|')}-${Boolean(product.videoUrl)}`}
+            images={productImages}
+            productName={product.name}
+            videoUrl={product.videoUrl}
+            productType={product.type}
+          />
 
           <ProductDimensionsCard
             product={product}
@@ -1122,11 +714,16 @@ const ProductDetails = () => {
 
         <Box sx={{ width: '100%', minWidth: 0 }}>
           <Typography
-            variant="h3"
             component="h1"
-            fontWeight="bold"
-            color="text.primary"
-            sx={{ fontSize: { xs: '1.4rem', sm: '1.9rem', md: '2.25rem' }, lineHeight: 1.2, mb: 1.25 }}
+            sx={{
+              fontFamily: '"Montserrat", sans-serif',
+              fontWeight: 800,
+              fontSize: { xs: '1.5rem', sm: '1.95rem', md: '2.2rem' },
+              lineHeight: 1.18,
+              letterSpacing: '-0.025em',
+              color: '#0f172a',
+              mb: 1.25,
+            }}
           >
             {product.name}
           </Typography>
@@ -1143,84 +740,132 @@ const ProductDetails = () => {
           >
             <Stack direction="row" spacing={1} alignItems="center">
               <Rating value={product.averageRating || 0} precision={0.1} readOnly size="small" />
-              <Typography variant="subtitle2" fontWeight="bold">
+              <Typography
+                sx={{
+                  fontFamily: '"Montserrat", sans-serif',
+                  fontWeight: 700,
+                  fontSize: '13.5px',
+                  fontVariantNumeric: 'tabular-nums',
+                  color: '#0f172a',
+                }}
+              >
                 {product.averageRating ? Number(product.averageRating).toFixed(1) : '0.0'}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', color: '#64748b' }}>
                 ({product.reviewCount || 0} reviews)
               </Typography>
             </Stack>
 
             <Chip
-              label={isCurrentCoilInStock ? 'Pre-Order Available • Made to Order' : 'Out of Coil Stock'}
-              color={isCurrentCoilInStock ? 'success' : 'error'}
+              label={isCurrentCoilInStock ? 'Available · Made to Order' : 'Out of Stock'}
               size="small"
-              sx={{ fontWeight: 700 }}
+              sx={{
+                bgcolor: isCurrentCoilInStock ? '#f0fdf4' : '#fef2f2',
+                color: isCurrentCoilInStock ? '#15803d' : '#b91c1c',
+                border: '1px solid',
+                borderColor: isCurrentCoilInStock ? '#bbf7d0' : '#fecaca',
+                fontFamily: '"Inter", sans-serif',
+                fontWeight: 700,
+                fontSize: '12px',
+                borderRadius: '6px',
+              }}
             />
           </Box>
 
-          <Box sx={{ mb: 2.25 }}>
+          <Box
+            sx={{
+              mb: 2.25,
+              p: 2,
+              borderRadius: '10px',
+              bgcolor: '#ffffff',
+              border: '1px solid #e2e8f0',
+            }}
+          >
             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.25, flexWrap: 'wrap' }}>
-              <Typography variant="h4" fontWeight="900" sx={{ color: '#16a34a' }}>
+              <Typography
+                sx={{
+                  fontFamily: '"Montserrat", sans-serif',
+                  fontWeight: 900,
+                  fontSize: { xs: '1.65rem', sm: '1.95rem' },
+                  color: '#0f172a',
+                  fontVariantNumeric: 'tabular-nums',
+                  lineHeight: 1.1,
+                }}
+              >
                 ₱{displayedUnitPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Typography>
+
               {hasDiscount && (
-                <Typography variant="h6" sx={{ textDecoration: 'line-through', color: 'text.secondary', fontWeight: 500 }}>
+                <Typography
+                  sx={{
+                    fontFamily: '"Inter", sans-serif',
+                    fontSize: '15px',
+                    textDecoration: 'line-through',
+                    color: '#94a3b8',
+                    fontWeight: 500,
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
                   ₱{displayedOrigUnitPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </Typography>
               )}
+
               {hasDiscount && (
-                <Chip
-                  label={`LESS ${activeDiscountPct}% OFF`}
-                  size="small"
+                <Box
+                  component="span"
                   sx={{
-                    fontFamily: 'var(--font-display)',
-                    letterSpacing: '0.06em',
-                    fontWeight: 400,
-                    bgcolor: '#dc2626',
+                    px: '8px',
+                    py: '3px',
+                    borderRadius: '6px',
+                    bgcolor: '#b91c1c',
                     color: '#ffffff',
-                    fontSize: '0.78rem',
-                    height: 22,
-                    boxShadow: '0 2px 8px rgba(220,38,38,0.25)',
+                    fontFamily: '"Inter", sans-serif',
+                    fontWeight: 700,
+                    fontSize: '11.5px',
                   }}
-                />
+                >
+                  Save {activeDiscountPct}%
+                </Box>
               )}
-              {selectedOption && (
-                <Typography variant="body2" color="text.secondary" fontWeight={600}>
-                  — {selectedOption.name}
-                  {isPerMeter && ` (${numLength}m cut)`}
-                  {selectedOption.color && ` (${selectedOption.color})`}
-                </Typography>
-              )}
-              {!hasOptions && (
-                <Typography variant="body2" color="text.secondary">
-                  / {isPerMeter ? `${numLength}m sheet` : product.unit}
-                </Typography>
-              )}
+            </Box>
+
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mt: 0.75 }}>
+              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', fontWeight: 600, color: '#475569' }}>
+                {selectedOption ? `${selectedOption.name}` : `Per ${isPerMeter ? `${numLength}m sheet` : product.unit || 'unit'}`}
+                {selectedOption && isPerMeter ? ` · ${numLength}m cut` : ''}
+                {selectedOption?.color ? ` · ${selectedOption.color}` : ''}
+              </Typography>
+
               {isPerMeter && numLength !== 1 && (
-                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, fontSize: '0.75rem' }}>
+                <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12.5px', color: '#64748b', fontVariantNumeric: 'tabular-nums' }}>
                   (₱{activePrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/m)
                 </Typography>
               )}
             </Box>
+
             {hasDiscount && (
-              <Typography variant="caption" sx={{ color: '#16a34a', fontWeight: 700, mt: 0.5, display: 'block' }}>
-                Save ₱{displayedUnitSavings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} per {isPerMeter ? `${numLength}m sheet` : 'unit'} with automatic {activeDiscountPct}% discount!
+              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12.5px', color: '#1e3a8a', fontWeight: 600, mt: 0.5 }}>
+                You save ₱{displayedUnitSavings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} per {isPerMeter ? `${numLength}m sheet` : 'unit'}.
               </Typography>
             )}
           </Box>
 
           <Typography
-            variant="body2"
-            color="text.secondary"
-            mb={2.5}
-            sx={{ cursor: 'pointer', '&:hover': { color: 'primary.main' }, lineHeight: 1.55 }}
             onClick={() => longDescRef.current?.scrollIntoView({ behavior: 'smooth' })}
+            sx={{
+              fontFamily: '"Inter", sans-serif',
+              fontSize: '14px',
+              lineHeight: 1.6,
+              color: '#475569',
+              mb: 2.5,
+              cursor: 'pointer',
+              '&:hover': { color: '#1e3a8a' },
+            }}
           >
-            {extractShortDesc(product.description)}
+            {extractShortDescription(product.description)}
           </Typography>
 
-          <VariantSelector
+          <ProductVariantSelector
             options={productOptions}
             selectedOption={selectedOption}
             onSelect={handleOptionSelect}
@@ -1232,14 +877,17 @@ const ProductDetails = () => {
 
           <Box sx={{ mb: 2.5 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-              <Typography variant="subtitle2" fontWeight={800} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <PaletteIcon sx={{ fontSize: 16, color: 'primary.main' }} />
-                Choose Color Finish: <span style={{ color: 'var(--text-primary)', marginLeft: 4 }}>{selectedColor}</span>
+              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 700, fontSize: '13px', color: '#0f172a' }}>
+                Color Finish:{' '}
+                <Box component="span" sx={{ color: '#1e3a8a' }}>
+                  {selectedColor}
+                </Box>
               </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {availableColorsList.length} {availableColorsList.length === 1 ? 'Coil Color' : 'Coil Colors'}
+              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12px', color: '#64748b' }}>
+                {availableColorsList.length} {availableColorsList.length === 1 ? 'color' : 'colors'}
               </Typography>
             </Box>
+
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
               {availableColorsList.map((colorName) => {
                 const hex = getColorHex(colorName);
@@ -1249,12 +897,13 @@ const ProductDetails = () => {
                 return (
                   <Tooltip
                     key={colorName}
-                    title={inStock ? colorName : `${colorName} (Out of Stock for ${currentThickness})`}
+                    title={inStock ? colorName : `${colorName} (Out of stock for ${currentThickness})`}
                     arrow
                   >
                     <Box
                       onClick={() => {
                         if (inStock) {
+                          setCheckoutWarning('');
                           setSelectedColor(colorName);
                         }
                       }}
@@ -1263,19 +912,20 @@ const ProductDetails = () => {
                         height: 32,
                         borderRadius: '50%',
                         bgcolor: hex,
-                        border: isColorSelected ? '3px solid #2563eb' : '2px solid rgba(0,0,0,0.15)',
-                        boxShadow: isColorSelected ? '0 0 0 2px rgba(37,99,235,0.4), 0 2px 6px rgba(0,0,0,0.2)' : 'none',
+                        border: isColorSelected ? '2.5px solid #1e3a8a' : '1.5px solid #cbd5e1',
+                        outline: isColorSelected ? '2px solid #ffffff' : 'none',
+                        outlineOffset: '-4px',
                         cursor: inStock ? 'pointer' : 'not-allowed',
-                        opacity: inStock ? 1 : 0.28,
+                        opacity: inStock ? 1 : 0.3,
                         position: 'relative',
                         overflow: 'hidden',
-                        transition: 'all 0.18s ease',
+                        transition: 'transform 0.15s ease',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         filter: inStock ? 'none' : 'grayscale(50%)',
                         '&:hover': {
-                          transform: inStock ? 'scale(1.12)' : 'none',
+                          transform: inStock ? 'scale(1.1)' : 'none',
                         },
                       }}
                     >
@@ -1284,15 +934,14 @@ const ProductDetails = () => {
                           sx={{
                             position: 'absolute',
                             width: '140%',
-                            height: '2.5px',
-                            bgcolor: '#ef4444',
+                            height: '2px',
+                            bgcolor: '#dc2626',
                             transform: 'rotate(-45deg)',
-                            boxShadow: '0 0 2px rgba(0,0,0,0.6)',
                           }}
                         />
                       )}
                       {isColorSelected && inStock && (
-                        <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#ffffff', boxShadow: '0 1px 2px rgba(0,0,0,0.5)' }} />
+                        <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#ffffff', border: '1px solid rgba(15,23,42,0.25)' }} />
                       )}
                     </Box>
                   </Tooltip>
@@ -1306,26 +955,32 @@ const ProductDetails = () => {
             customLength={customLength}
             onChangeCustomLength={setCustomLength}
             quantity={quantity}
-            onDecreaseQuantity={handleDecrease}
-            onIncreaseQuantity={handleIncrease}
+            onDecreaseQuantity={handleDecreaseQuantity}
+            onIncreaseQuantity={handleIncreaseQuantity}
             onQuantityInputChange={handleQuantityChange}
             onQuantityInputBlur={handleQuantityBlur}
           />
 
           {!isCurrentCoilInStock && (
-            <Alert severity="error" sx={{ mb: 2, borderRadius: 2.5, fontWeight: 700 }}>
-              Out of Stock: The {selectedColor} color finish is currently out of stock for {currentThickness}. Please select another thickness or color.
+            <Alert severity="error" sx={{ mb: 2, borderRadius: '8px', fontWeight: 600 }}>
+              This color finish ({selectedColor}) is temporarily out of stock for {currentThickness}. Please choose another thickness or color.
+            </Alert>
+          )}
+
+          {checkoutWarning && (
+            <Alert severity="warning" sx={{ mb: 2, borderRadius: '8px', fontWeight: 600 }}>
+              {checkoutWarning}
             </Alert>
           )}
 
           <Paper
             elevation={0}
             sx={{
-              p: 2.25,
-              borderRadius: 3,
-              border: '1px solid',
-              borderColor: 'divider',
-              bgcolor: 'background.paper',
+              p: 2.5,
+              borderRadius: '12px',
+              border: '1px solid #e2e8f0',
+              bgcolor: '#ffffff',
+              boxShadow: 'none',
             }}
           >
             <Box
@@ -1339,17 +994,27 @@ const ProductDetails = () => {
               }}
             >
               <Box>
-                <Typography variant="body2" fontWeight={800} color="text.primary">
-                  Total Order Price ({isPerMeter ? `${numLength}m × ` : ''}{quantity} {quantity === 1 ? (isPerMeter ? 'sheet' : 'pc') : (isPerMeter ? 'sheets' : 'pcs')})
+                <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 700, fontSize: '13.5px', color: '#0f172a' }}>
+                  Subtotal ({isPerMeter ? `${numLength}m × ` : ''}{quantity}{' '}
+                  {quantity === 1 ? (isPerMeter ? 'sheet' : 'piece') : isPerMeter ? 'sheets' : 'pieces'})
                 </Typography>
                 {hasDiscount && (
-                  <Typography variant="caption" sx={{ color: '#dc2626', fontWeight: 700, display: 'block', mt: 0.25 }}>
-                    Total Saved: ₱{totalSavings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({activeDiscountPct}% OFF)
+                  <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12px', color: '#b91c1c', fontWeight: 600, mt: 0.25 }}>
+                    You save ₱{totalSavings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({activeDiscountPct}% off)
                   </Typography>
                 )}
               </Box>
 
-              <Typography variant="h4" fontWeight={900} sx={{ color: '#16a34a', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>
+              <Typography
+                sx={{
+                  fontFamily: '"Montserrat", sans-serif',
+                  fontWeight: 900,
+                  fontSize: '1.75rem',
+                  color: '#0f172a',
+                  fontVariantNumeric: 'tabular-nums',
+                  lineHeight: 1.1,
+                }}
+              >
                 ₱{totalCalculatedPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Typography>
             </Box>
@@ -1358,7 +1023,7 @@ const ProductDetails = () => {
               sx={{
                 display: 'grid',
                 gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-                gap: 1.5,
+                gap: 1.25,
                 alignItems: 'stretch',
               }}
             >
@@ -1366,25 +1031,17 @@ const ProductDetails = () => {
                 <span style={{ display: 'block', width: '100%' }}>
                   <Button
                     fullWidth
-                    variant="outlined"
-                    color="primary"
-                    size="large"
                     onClick={handleOpen3DExperience}
                     sx={{
+                      ...customerSecondaryButtonSx,
                       height: '100%',
-                      minHeight: 48,
-                      borderRadius: 2.5,
-                      py: 1.35,
-                      px: 2.5,
-                      fontWeight: 800,
-                      fontSize: '0.95rem',
-                      textTransform: 'none',
-                      whiteSpace: 'nowrap',
-                      borderWidth: 2,
+                      borderColor: '#1e3a8a',
+                      color: '#1e3a8a',
                       opacity: !is3DSupported ? 0.85 : 1,
                       '&:hover': {
-                        borderWidth: 2,
-                        bgcolor: 'primary.50',
+                        bgcolor: '#eff6ff',
+                        borderColor: '#172554',
+                        boxShadow: 'none',
                       },
                     }}
                   >
@@ -1395,137 +1052,72 @@ const ProductDetails = () => {
 
               <Button
                 fullWidth
-                variant="contained"
-                color="primary"
-                size="large"
                 onClick={handleProceedToCheckout}
                 disabled={!canBuy}
-                sx={{
-                  minHeight: 48,
-                  borderRadius: 2.5,
-                  py: 1.35,
-                  px: 2.5,
-                  fontWeight: 800,
-                  fontSize: '0.95rem',
-                  textTransform: 'none',
-                  whiteSpace: 'nowrap',
-                  boxShadow: '0 8px 24px rgba(30, 58, 138, 0.3)',
-                  '&:hover': {
-                    boxShadow: '0 12px 28px rgba(30, 58, 138, 0.45)',
-                    transform: 'translateY(-1px)',
-                  },
-                }}
+                sx={{ ...customerPrimaryButtonSx, height: '100%' }}
               >
-                {additionalItems.length > 0 ? `Pre-Order All Items (${1 + additionalItems.length})` : 'Pre-Order Now'}
+                {additionalItems.length > 0
+                  ? `Continue to Checkout (${1 + additionalItems.length} Items)`
+                  : 'Continue to Checkout'}
               </Button>
             </Box>
           </Paper>
         </Box>
       </Box>
 
-      <Box ref={longDescRef} sx={{ mt: 8, scrollMarginTop: 100 }}>
-        <Paper elevation={0} sx={{ p: 4, borderRadius: 4, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
-          <Typography variant="h5" fontWeight="bold" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary' }}>
-           Product Details
+      <Box ref={longDescRef} sx={{ mt: 6, scrollMarginTop: 100 }}>
+        <Paper
+          elevation={0}
+          sx={{
+            p: { xs: 2.5, sm: 4 },
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            bgcolor: '#ffffff',
+            boxShadow: 'none',
+          }}
+        >
+          <Typography
+            component="h2"
+            sx={{
+              fontFamily: '"Montserrat", sans-serif',
+              fontWeight: 800,
+              fontSize: { xs: '1.2rem', sm: '1.35rem' },
+              color: '#0f172a',
+              mb: 2,
+            }}
+          >
+            Product Overview &amp; Specifications
           </Typography>
           <SafeProductDescription
             html={product.description}
             fallbackText="Detailed specifications and descriptions will appear here."
             sx={{
-              lineHeight: 1.8,
-              color: 'text.secondary',
-              '& ul': { pl: 4, mb: 2, listStyleType: 'disc' },
-              '& ol': { pl: 4, mb: 2, listStyleType: 'decimal' },
-              '& h1, & h2, & h3, & h4': { mt: 3, mb: 1.5, color: 'text.primary', fontWeight: 'bold' },
-              '& p': { mb: 2 },
-              '& a': { color: 'primary.main', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }
+              fontFamily: '"Inter", sans-serif',
+              fontSize: '14.5px',
+              lineHeight: 1.75,
+              color: '#475569',
+              '& ul': { pl: 3.5, mb: 2, listStyleType: 'disc' },
+              '& ol': { pl: 3.5, mb: 2, listStyleType: 'decimal' },
+              '& h1, & h2, & h3, & h4': {
+                mt: 2.5,
+                mb: 1,
+                fontFamily: '"Montserrat", sans-serif',
+                color: '#0f172a',
+                fontWeight: 700,
+              },
+              '& p': { mb: 1.5 },
+              '& a': { color: '#1e3a8a', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
             }}
           />
         </Paper>
       </Box>
 
-      <Box sx={{ mt: 8 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4, borderBottom: '1px solid', borderColor: 'divider', pb: 2 }}>
-          
-          <Typography variant="h5" fontWeight="bold" color="text.primary">Customer Reviews</Typography>
-          <Chip label={reviews.length || product.reviewCount || 0} size="small" sx={{ fontWeight: 'bold' }} />
-        </Box>
-
-        {fetchingReviews ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}><CircularProgress /></Box>
-        ) : reviews.length === 0 ? (
-          <Paper elevation={0} sx={{ p: 6, textAlign: 'center', borderRadius: 4, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
-            <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <CustomEmptyReviewsIcon size={56} />
-            </Box>
-            <Typography variant="h6" fontWeight="bold" gutterBottom>No reviews yet</Typography>
-            <Typography color="text.secondary">Customer reviews will appear here once this product has been purchased and rated by our community.</Typography>
-          </Paper>
-        ) : (
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
-            {reviews.map((review) => (
-              <Box key={review.id} sx={{ minWidth: 0 }}>
-                <Paper elevation={0} sx={{ p: 3, borderRadius: 4, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', height: '100%', boxSizing: 'border-box' }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
-                    <Stack direction="row" spacing={2} alignItems="center">
-                      <Avatar 
-                        src={(review.user?.id && user?.id && review.user.id === user.id)
-                          ? (user?.avatarUrl || review.user?.avatarUrl || review.user?.customerProfile?.avatarUrl || '/default-profile.png')
-                          : (review.user?.avatarUrl || review.user?.customerProfile?.avatarUrl || '/default-profile.png')} 
-                        alt={review.user?.name || 'Customer'}
-                        sx={{ bgcolor: 'grey.200', color: 'text.primary', fontWeight: 'bold' }}
-                      />
-                      <Box>
-                        <Typography variant="subtitle2" fontWeight="bold">{review.user?.name}</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {new Date(review.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-                        </Typography>
-                      </Box>
-                    </Stack>
-                    <Rating value={review.rating} size="small" readOnly />
-                  </Box>
-                  {review.title && <Typography variant="subtitle1" fontWeight="bold" gutterBottom>{review.title}</Typography>}
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: review.imageUrls?.length ? 2 : 0 }}>
-                    {review.comment}
-                  </Typography>
-                  {review.imageUrls && review.imageUrls.length > 0 && (
-                    <Stack direction="row" spacing={1} sx={{ mb: review.reply ? 2 : 0 }}>
-                      {review.imageUrls.map((img, idx) => (
-                        <Box key={idx} component="img" src={img} sx={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 1 }} />
-                      ))}
-                    </Stack>
-                  )}
-                  {review.reply && (
-                    <Box sx={{ mt: 2, pl: 2, borderLeft: '3px solid', borderColor: 'primary.main', bgcolor: 'action.hover', p: 1.5, borderRadius: 2 }}>
-                      <Stack direction="row" spacing={1} alignItems="center" mb={1}>
-                        <Avatar sx={{ width: 24, height: 24, fontSize: '0.75rem', bgcolor: 'primary.light', color: 'primary.contrastText', fontWeight: 'bold' }}>
-                          {review.reply.user?.name?.charAt(0).toUpperCase()}
-                        </Avatar>
-                        <Typography variant="subtitle2" fontWeight="bold" color="primary.dark">
-                          {review.reply.user?.name}
-                        </Typography>
-                        <Chip 
-                          label={review.reply.user?.role} 
-                          size="small" 
-                          color="primary" 
-                          variant="filled" 
-                          sx={{ height: 18, fontSize: '0.625rem', textTransform: 'uppercase', fontWeight: 'bold', borderRadius: 1 }} 
-                        />
-                        <Typography variant="caption" color="text.secondary">
-                          {new Date(review.reply.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-                        </Typography>
-                      </Stack>
-                      <Typography variant="body2" color="text.primary">
-                        {review.reply.comment}
-                      </Typography>
-                    </Box>
-                  )}
-                </Paper>
-              </Box>
-            ))}
-          </Box>
-        )}
-      </Box>
+      <ProductReviewsSection
+        reviews={reviews}
+        reviewCount={product.reviewCount}
+        fetchingReviews={fetchingReviews}
+        currentUser={user}
+      />
 
       <AddProductToOrderModal
         open={isAddProductModalOpen}
@@ -1537,100 +1129,81 @@ const ProductDetails = () => {
 
       <Dialog
         open={is3DUnavailableDialogOpen}
-        onClose={handleClose3DUnavailableDialog}
+        onClose={(_event, reason) => {
+          if (reason !== 'backdropClick') handleClose3DUnavailableDialog();
+        }}
         maxWidth="xs"
         fullWidth
         PaperProps={{
           sx: {
-            borderRadius: 3.5,
-            p: 1.5,
-            bgcolor: 'background.paper',
-            boxShadow: '0 20px 48px rgba(0, 0, 0, 0.22)',
-          }
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            bgcolor: '#ffffff',
+            boxShadow: '0 20px 44px rgba(15, 23, 42, 0.14)',
+            p: 1,
+          },
         }}
       >
-        <DialogTitle sx={{ textAlign: 'center', pt: 2, pb: 1 }}>
+        <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 0.5 }}>
+          <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '1.05rem', color: '#0f172a' }}>
+            3D Model Not Available
+          </Typography>
+          <IconButton
+            onClick={handleClose3DUnavailableDialog}
+            size="small"
+            aria-label="Close dialog"
+            sx={{ color: '#475569', bgcolor: '#f1f5f9', '&:hover': { bgcolor: '#e2e8f0' } }}
+          >
+            <i className="fi fi-rr-cross" style={{ fontSize: '12px' }} />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent sx={{ textAlign: 'center', pt: 2, pb: 2 }}>
           <Box
             sx={{
-              width: 56,
-              height: 56,
-              borderRadius: '50%',
-              bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(234, 179, 8, 0.15)' : 'rgba(234, 179, 8, 0.12)',
+              width: 54,
+              height: 54,
+              borderRadius: '12px',
+              bgcolor: '#fffbeb',
+              border: '1px solid #fde68a',
               color: '#d97706',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               mx: 'auto',
-              mb: 1.5
+              mb: 1.5,
             }}
           >
-            <i className="fi fi-rr-box" style={{ fontSize: '26px' }}></i>
+            <i className="fi fi-rr-box" style={{ fontSize: '24px' }} />
           </Box>
-          <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: '-0.02em' }}>
-            3D Model Not Available
-          </Typography>
-        </DialogTitle>
-        <DialogContent sx={{ textAlign: 'center', pb: 2 }}>
-          <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.6, mb: 1.5 }}>
+          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '14px', color: '#475569', lineHeight: 1.6, mb: 1.5 }}>
             There is currently no 3D model available for{' '}
-            <Box component="span" sx={{ fontWeight: 700, color: 'text.primary' }}>
-              {product?.name || 'this product'}
-            </Box>.
+            <Box component="span" sx={{ fontWeight: 700, color: '#0f172a' }}>
+              {product?.name || 'this item'}
+            </Box>
+            .
           </Typography>
-          <Typography
-            variant="caption"
+          <Box
             sx={{
-              color: 'text.secondary',
-              display: 'block',
-              bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : '#f8fafc',
-              p: 1.25,
-              borderRadius: 2,
-              border: '1px solid',
-              borderColor: 'divider',
-              lineHeight: 1.5
+              bgcolor: '#f8fafc',
+              p: 1.5,
+              borderRadius: '8px',
+              border: '1px solid #e2e8f0',
+              fontFamily: '"Inter", sans-serif',
+              fontSize: '12px',
+              color: '#475569',
+              lineHeight: 1.5,
             }}
           >
-            Our 3D roof previews currently support <strong>Pico Rib 1220</strong>, <strong>Mega Curved Roof</strong>, <strong>Hermosa Tile</strong>, <strong>Agua Corr 1220</strong>, <strong>Mega Hi-Rib</strong>, <strong>Mega Twin Rib</strong>, <strong>Mega Six Ribs</strong>, and <strong>Mega S-Rib</strong>.
-          </Typography>
+            Our interactive 3D roof previews currently support <strong>Pico Rib 1220</strong>,{' '}
+            <strong>Mega Curved Roof</strong>, <strong>Hermosa Tile</strong>,{' '}
+            <strong>Agua Corr 1220</strong>, <strong>Mega Hi-Rib</strong>,{' '}
+            <strong>Mega Twin Rib</strong>, <strong>Mega Six Ribs</strong>, and{' '}
+            <strong>Mega S-Rib</strong>.
+          </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 2, pb: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
-          <Button
-            fullWidth
-            variant="contained"
-            color="primary"
-            onClick={handleOpen3DCustomizationFromDialog}
-            sx={{
-              borderRadius: 2,
-              py: 1,
-              fontWeight: 700,
-              textTransform: 'none',
-              boxShadow: 'none',
-              '&:hover': {
-                bgcolor: 'primary.dark',
-                boxShadow: 'none'
-              }
-            }}
-          >
-            Open 3D Customization
-          </Button>
-          <Button
-            fullWidth
-            variant="outlined"
-            onClick={handleClose3DUnavailableDialog}
-            sx={{
-              borderRadius: 2,
-              py: 0.8,
-              fontWeight: 600,
-              textTransform: 'none',
-              borderColor: 'divider',
-              color: 'text.secondary',
-              '&:hover': {
-                borderColor: 'text.secondary',
-                bgcolor: 'rgba(0, 0, 0, 0.04)'
-              }
-            }}
-          >
-            Close
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button fullWidth onClick={handleOpen3DCustomizationFromDialog} sx={customerPrimaryButtonSx}>
+            Open 3D Roof Customizer
           </Button>
         </DialogActions>
       </Dialog>

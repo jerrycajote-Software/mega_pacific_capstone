@@ -40,7 +40,7 @@ const OwnerSalesQuotaPage = () => {
         setError(res.data?.message || 'Unable to load Business Sales Quota details.');
       }
     } catch (err) {
-      console.error('Hindi nakuha ang datos ng Owner sales quota:', err);
+      console.error('Failed to load Owner sales quota data:', err);
       setError(err.response?.data?.message || 'Failed to load Business Sales Quota data. Please try again.');
     } finally {
       setLoading(false);
@@ -66,7 +66,6 @@ const OwnerSalesQuotaPage = () => {
     };
   }, [fetchOwnerSalesQuota]);
 
-  // Retry loading the sales quota after a fetch error
   const handleRetryFetchOwnerQuota = () => {
     fetchOwnerSalesQuota(true);
   };
@@ -87,42 +86,30 @@ const OwnerSalesQuotaPage = () => {
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '1.5rem',
-        animation: 'fadeInUp 0.25s ease-out',
-        maxWidth: 1400,
-        margin: '0 auto',
-        width: '100%',
-        paddingBottom: '3rem'
-      }}
-    >
-      {/* Breadcrumb and page header for Business Sales Quota */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
           <Link
             to="/owner/dashboard"
             style={{
-              fontSize: '0.74rem',
-              color: 'var(--text-muted)',
+              fontSize: 11.5,
+              color: 'var(--erp-text-muted)',
               fontWeight: 600,
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
-              textDecoration: 'none'
+              textDecoration: 'none',
             }}
           >
             Business Overview
           </Link>
-          <ChevronRightIcon sx={{ fontSize: 13, color: 'var(--text-muted)' }} />
+          <ChevronRightIcon sx={{ fontSize: 13, color: 'var(--erp-text-muted)' }} />
           <span
             style={{
-              fontSize: '0.74rem',
-              color: '#d97706',
+              fontSize: 11.5,
+              color: 'var(--erp-accent-text)',
               fontWeight: 700,
               textTransform: 'uppercase',
-              letterSpacing: '0.04em'
+              letterSpacing: '0.04em',
             }}
           >
             Business Sales Quota
@@ -132,107 +119,89 @@ const OwnerSalesQuotaPage = () => {
         <h1
           style={{
             margin: 0,
-            fontSize: '1.75rem',
+            fontSize: 20,
             fontWeight: 800,
-            color: 'var(--text-primary)',
-            letterSpacing: '-0.025em'
+            color: 'var(--erp-text)',
+            letterSpacing: '-0.02em',
           }}
         >
           Business Sales Quota
         </h1>
-        <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+        <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
           Set target sales for your Sales team and monitor real-time achievement.
         </p>
       </div>
 
-      {/* Confirmation banner shown after sending a new quota target to the Sales team */}
       {quotaFeedback && (
         <div
+          className="erp-surface"
           style={{
-            padding: '0.9rem 1.15rem',
-            background: 'rgba(16, 185, 129, 0.12)',
-            border: '1px solid rgba(16, 185, 129, 0.35)',
-            color: 'var(--green)',
-            borderRadius: 10,
-            fontSize: '0.85rem',
-            fontWeight: 600
+            padding: '12px 16px',
+            background: 'var(--erp-success-soft)',
+            borderColor: 'var(--erp-success)',
+            color: 'var(--erp-success)',
+            fontSize: 13,
+            fontWeight: 600,
           }}
         >
           {quotaFeedback}
         </div>
       )}
 
-      {/* Loading indicator while fetching the current sales quota details */}
       {loading ? (
         <div
+          className="erp-surface"
           style={{
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
             alignItems: 'center',
-            minHeight: '38vh',
-            gap: 14,
-            background: 'var(--bg-secondary)',
-            border: '1px solid var(--border-light)',
-            borderRadius: 16
+            minHeight: '36vh',
+            gap: 12,
           }}
         >
-          <CircularProgress size={36} sx={{ color: '#f59e0b' }} />
-          <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+          <CircularProgress size={30} sx={{ color: 'var(--erp-accent)' }} />
+          <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--erp-text-muted)' }}>
             Loading Business Sales Quota...
           </span>
         </div>
       ) : error ? (
-        /* Error alert shown when the quota request fails, with a retry action button */
         <div
+          className="erp-surface"
           style={{
-            padding: '1.25rem',
-            background: 'rgba(239, 68, 68, 0.08)',
-            border: '1px solid rgba(239, 68, 68, 0.35)',
-            color: '#ef4444',
-            borderRadius: 12,
+            padding: '14px 18px',
+            background: 'var(--erp-danger-soft)',
+            borderColor: 'var(--erp-danger)',
+            color: 'var(--erp-danger)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             flexWrap: 'wrap',
-            gap: '1rem'
+            gap: 12,
           }}
         >
-          <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>{error}</span>
+          <span style={{ fontSize: 13, fontWeight: 600 }}>{error}</span>
           <button
             type="button"
+            className="erp-btn-secondary"
             onClick={handleRetryFetchOwnerQuota}
-            style={{
-              padding: '8px 16px',
-              borderRadius: 8,
-              border: '1px solid rgba(239, 68, 68, 0.45)',
-              background: 'rgba(239, 68, 68, 0.12)',
-              color: '#ef4444',
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              cursor: 'pointer'
-            }}
           >
             Reload Business Sales Quota
           </button>
         </div>
       ) : salesQuota ? (
-        /* Main widget for setting the business quota and tracking real-time sales progress */
         <OwnerSalesQuotaWidget
           salesQuota={salesQuota}
           onQuotaUpdated={handleSalesQuotaUpdated}
         />
       ) : (
-        /* Empty state message shown when no quota record was returned */
         <div
+          className="erp-surface"
           style={{
-            padding: '2rem',
+            padding: 28,
             textAlign: 'center',
-            background: 'var(--bg-secondary)',
-            border: '1px solid var(--border-light)',
-            borderRadius: 16,
-            color: 'var(--text-muted)',
-            fontSize: '0.9rem'
+            color: 'var(--erp-text-muted)',
+            fontSize: 13.5,
           }}
         >
           No Business Sales Quota record is currently available. Please refresh to load your quota settings.

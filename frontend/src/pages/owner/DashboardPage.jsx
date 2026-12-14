@@ -4,15 +4,11 @@ import axios from 'axios';
 import CircularProgress from '@mui/material/CircularProgress';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { useAdminTheme } from '../../context/ThemeContext';
-import {
-  CustomCheckCircleIcon as CheckCircleIcon,
-  CustomAccessTimeIcon as AccessTimeIcon,
-  CustomChevronRightIcon as ChevronRightIcon
-} from '../../components/icons';
+import { CustomChevronRightIcon as ChevronRightIcon } from '../../components/icons';
 import { formatOwnerPeso } from '../../services/ownerFinanceApi';
 
 // Tooltip showing daily collected revenue, PayPal fees, approved operating expenses, and net profit
-const OwnerProfitTooltip = ({ active, payload, label, isDark }) => {
+const OwnerProfitTooltip = ({ active, payload, label }) => {
   if (!active || !payload || payload.length === 0) return null;
   const point = payload[0]?.payload || {};
   const rev = Number(point.revenue || 0);
@@ -21,185 +17,190 @@ const OwnerProfitTooltip = ({ active, payload, label, isDark }) => {
   const net = typeof point.netProfit === 'number' ? point.netProfit : (rev - gatewayFees - exp);
 
   return (
-    <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 10, padding: '0.65rem 0.85rem', boxShadow: '0 8px 24px rgba(0,0,0,0.2)', fontSize: '0.78rem' }}>
-      <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>{label}</div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, color: isDark ? '#fbbf24' : '#b45309', fontWeight: 600 }}>
+    <div
+      style={{
+        background: 'var(--erp-surface)',
+        border: '1px solid var(--erp-border)',
+        borderRadius: 6,
+        padding: '10px 12px',
+        fontSize: 12,
+      }}
+    >
+      <div style={{ fontWeight: 700, color: 'var(--erp-text)', marginBottom: 6 }}>{label}</div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, color: 'var(--erp-accent-text)', fontWeight: 600 }}>
         <span>Revenue:</span>
-        <span>{formatOwnerPeso(rev)}</span>
+        <span className="erp-tabular">{formatOwnerPeso(rev)}</span>
       </div>
       {gatewayFees > 0 && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, color: isDark ? '#fdba74' : '#c2410c', fontWeight: 600, marginTop: 2 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, color: 'var(--erp-warning)', fontWeight: 600, marginTop: 2 }}>
           <span>PayPal Fees:</span>
-          <span>{formatOwnerPeso(gatewayFees)}</span>
+          <span className="erp-tabular">{formatOwnerPeso(gatewayFees)}</span>
         </div>
       )}
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, color: isDark ? '#f87171' : '#dc2626', fontWeight: 600, marginTop: 2 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, color: 'var(--erp-danger)', fontWeight: 600, marginTop: 2 }}>
         <span>Expenses:</span>
-        <span>{formatOwnerPeso(exp)}</span>
+        <span className="erp-tabular">{formatOwnerPeso(exp)}</span>
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, borderTop: '1px solid var(--border-light)', marginTop: 6, paddingTop: 5, fontWeight: 800, color: net >= 0 ? (isDark ? '#34d399' : '#047857') : (isDark ? '#f87171' : '#dc2626') }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          gap: 16,
+          borderTop: '1px solid var(--erp-border)',
+          marginTop: 6,
+          paddingTop: 5,
+          fontWeight: 700,
+          color: net >= 0 ? 'var(--erp-success)' : 'var(--erp-danger)',
+        }}
+      >
         <span>Net Profit:</span>
-        <span>{formatOwnerPeso(net)}</span>
+        <span className="erp-tabular">{formatOwnerPeso(net)}</span>
       </div>
     </div>
   );
 };
 
-const Widget = ({ title, action, children, style = {} }) => (
-  <div className="widget" style={{ ...style, background: 'var(--bg-secondary)', borderColor: 'var(--border-light)' }}>
-    <div className="widget-header">
-      <h3 className="widget-title" style={{ color: 'var(--text-primary)' }}>{title}</h3>
-      {action && (
-        <button
-          type="button"
-          onClick={action.fn}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 2, background: 'none', border: 'none', cursor: 'pointer', color: '#f59e0b', fontSize: '0.78rem', fontWeight: 700 }}
-        >
-          <span>{action.label}</span>
-          <ChevronRightIcon sx={{ fontSize: 15 }} />
-        </button>
-      )}
+const SurfaceSection = ({ title, subtitle, action, badge, children }) => (
+  <div className="erp-surface" style={{ overflow: 'hidden' }}>
+    <div
+      style={{
+        padding: '13px 18px',
+        borderBottom: '1px solid var(--erp-border)',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: 12,
+        flexWrap: 'wrap',
+      }}
+    >
+      <div>
+        <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--erp-text)' }}>{title}</h3>
+        {subtitle && (
+          <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--erp-text-muted)' }}>{subtitle}</p>
+        )}
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        {badge}
+        {action && (
+          <button
+            type="button"
+            onClick={action.fn}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 3,
+              background: 'none',
+              border: 'none',
+              padding: 0,
+              cursor: 'pointer',
+              color: 'var(--erp-accent-text)',
+              fontSize: 12.5,
+              fontWeight: 700,
+            }}
+          >
+            <span>{action.label}</span>
+            <ChevronRightIcon sx={{ fontSize: 15 }} />
+          </button>
+        )}
+      </div>
     </div>
     {children}
   </div>
 );
 
-// Card displaying each key business metric with theme-aware accent colors and hover glow
-const StatCard = ({
-  label,
-  value,
-  sub,
-  isDark,
-  accentColor,
-  lightValueColor,
-  darkValueColor,
-  hoverLightValueColor,
-  hoverDarkValueColor,
-  hoverGlow,
-  badgeColor,
-  darkBadgeColor,
-  badgeBg,
-  badgeBorder
-}) => {
-  const isLongVal = typeof value === 'string' && value.length > 12;
-  const restValueColor = isDark ? darkValueColor : lightValueColor;
-  const hoverValueColor = isDark ? hoverDarkValueColor : hoverLightValueColor;
-  const valueShadow = isDark ? `0 0 18px ${hoverGlow}` : `0 2px 12px ${hoverGlow}`;
+const MetricCell = ({ label, value, meta, chipText, chipTone = 'neutral', valueColor, borderRight = true }) => {
+  const toneStyles = {
+    accent: { bg: 'var(--erp-accent-soft)', color: 'var(--erp-accent-text)', border: 'var(--erp-accent-border)' },
+    success: { bg: 'var(--erp-success-soft)', color: 'var(--erp-success)', border: 'transparent' },
+    danger: { bg: 'var(--erp-danger-soft)', color: 'var(--erp-danger)', border: 'transparent' },
+    warning: { bg: 'var(--erp-warning-soft)', color: 'var(--erp-warning)', border: 'transparent' },
+    neutral: { bg: 'var(--erp-subtle)', color: 'var(--erp-text-secondary)', border: 'var(--erp-border)' },
+  }[chipTone] || { bg: 'var(--erp-subtle)', color: 'var(--erp-text-secondary)', border: 'var(--erp-border)' };
 
   return (
     <div
-      className="widget mpi-owner-kpi-card"
       style={{
-        padding: '1.4rem',
-        cursor: 'default',
-        borderRadius: 16,
-        border: '1px solid var(--border-light)',
-        background: 'var(--bg-secondary)',
-        boxShadow: '0 4px 20px -8px rgba(0,0,0,0.1)',
+        padding: '16px 18px',
+        borderRight: borderRight ? '1px solid var(--erp-border)' : 'none',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'space-between',
-        gap: '1rem',
-        '--kpi-accent': accentColor,
-        '--kpi-border': `${accentColor}88`,
-        '--kpi-glow': `${accentColor}2e`,
-        '--kpi-value-hover': hoverValueColor,
-        '--kpi-value-shadow': valueShadow,
+        gap: 6,
+        minWidth: 0,
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
-        <span
-          style={{
-            fontSize: '0.72rem',
-            fontWeight: 700,
-            padding: '4px 9px',
-            borderRadius: 8,
-            color: isDark ? darkBadgeColor : badgeColor,
-            background: badgeBg,
-            border: `1px solid ${badgeBorder}`,
-            letterSpacing: '0.02em',
-            textTransform: 'uppercase'
-          }}
-        >
-          {sub}
-        </span>
+      <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)' }}>
+        {label}
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'space-between' }}>
-        <div
-          className="mpi-owner-kpi-value"
-          style={{
-            fontSize: isLongVal ? '1.38rem' : '1.75rem',
-            fontWeight: 800,
-            lineHeight: 1.15,
-            color: restValueColor,
-            letterSpacing: '-0.02em',
-            fontVariantNumeric: 'tabular-nums',
-            wordBreak: 'break-word'
-          }}
-          title={typeof value === 'string' ? value : undefined}
-        >
-          {value}
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            marginTop: 14,
-            paddingTop: 12,
-            borderTop: '1px solid var(--border-light)'
-          }}
-        >
+      <div
+        className="erp-tabular"
+        style={{
+          fontSize: typeof value === 'string' && value.length > 13 ? 21 : 24,
+          fontWeight: 800,
+          letterSpacing: '-0.02em',
+          lineHeight: 1.15,
+          color: valueColor || 'var(--erp-text)',
+          wordBreak: 'break-word',
+        }}
+        title={typeof value === 'string' ? value : undefined}
+      >
+        {value}
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 2, flexWrap: 'wrap' }}>
+        <span style={{ fontSize: 12, color: 'var(--erp-text-secondary)' }}>{meta}</span>
+        {chipText && (
           <span
             style={{
-              width: 7,
-              height: 7,
-              borderRadius: '50%',
-              background: accentColor,
-              boxShadow: `0 0 8px ${accentColor}`,
-              flexShrink: 0
+              padding: '2px 8px',
+              borderRadius: 4,
+              fontSize: 11,
+              fontWeight: 700,
+              background: toneStyles.bg,
+              color: toneStyles.color,
+              border: `1px solid ${toneStyles.border}`,
+              whiteSpace: 'nowrap',
             }}
-          />
-          <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.01em' }}>
-            {label}
+          >
+            {chipText}
           </span>
-        </div>
+        )}
       </div>
     </div>
   );
 };
 
-
-const statusMap = {
-  Completed: { cls: 'badge-green', Icon: CheckCircleIcon },
-  Pending:   { cls: 'badge-amber', Icon: AccessTimeIcon },
+const getOrderChipStyle = (status) => {
+  const s = String(status || '').toLowerCase();
+  if (s === 'completed' || s === 'delivered') {
+    return { bg: 'var(--erp-success-soft)', color: 'var(--erp-success)' };
+  }
+  if (s === 'pending' || s === 'for verification') {
+    return { bg: 'var(--erp-warning-soft)', color: 'var(--erp-warning)' };
+  }
+  if (s === 'cancelled' || s === 'rejected') {
+    return { bg: 'var(--erp-danger-soft)', color: 'var(--erp-danger)' };
+  }
+  return { bg: 'var(--erp-accent-soft)', color: 'var(--erp-accent-text)' };
 };
-const StatusBadge = ({ status }) => {
-  const { cls, Icon } = statusMap[status] || { cls: 'badge-blue', Icon: AccessTimeIcon };
-  return (
-    <span className={cls} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-      <Icon sx={{ fontSize: 10 }} />
-      {status}
-    </span>
-  );
-};
 
-const th = {
-  padding: '0.625rem 1.25rem',
-  fontSize: '0.7rem',
-  fontWeight: 600,
-  letterSpacing: '0.08em',
+const thStyle = {
+  padding: '10px 16px',
+  fontSize: 11,
+  fontWeight: 700,
+  letterSpacing: '0.06em',
   textTransform: 'uppercase',
-  color: 'var(--text-muted)',
-  background: 'var(--bg-secondary)',
-  borderBottom: '1px solid var(--border-light)',
+  color: 'var(--erp-text-muted)',
+  background: 'var(--erp-surface-muted)',
+  borderBottom: '1px solid var(--erp-border)',
+  whiteSpace: 'nowrap',
+  textAlign: 'left',
 };
-const td = (right = false) => ({
-  padding: '0.8rem 1.25rem',
-  fontSize: '0.85rem',
-  color: 'var(--text-primary)',
+
+const tdStyle = (right = false) => ({
+  padding: '11px 16px',
+  fontSize: 13,
+  color: 'var(--erp-text)',
   textAlign: right ? 'right' : 'left',
-  borderBottom: '1px solid var(--border-light)',
+  borderBottom: '1px solid var(--erp-border)',
 });
 
 const OwnerDashboardPage = () => {
@@ -219,12 +220,14 @@ const OwnerDashboardPage = () => {
       const res = await axios.get(`${API_URL}/api/owner/dashboard`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      if (res.data.success) {
+      if (res.data?.success) {
         setData(res.data.data);
+      } else {
+        setError(res.data?.message || 'Unable to load dashboard metrics right now.');
       }
     } catch (err) {
       console.error('Failed to fetch owner dashboard data', err);
-      setError("Failed to load dashboard data.");
+      setError(err.response?.data?.message || 'Failed to load dashboard data. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -239,21 +242,44 @@ const OwnerDashboardPage = () => {
     };
   }, []);
 
-  if (loading || !data) {
+  if (loading && !data) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh', color: 'var(--text-muted)' }}>
-        <CircularProgress size={22} color="primary" sx={{ marginRight: '10px' }} />
-        Gathering Executive Insights...
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '55vh', color: 'var(--erp-text-muted)', gap: 10 }}>
+        <CircularProgress size={22} sx={{ color: 'var(--erp-accent)' }} />
+        <span style={{ fontSize: 13.5, fontWeight: 600 }}>Loading Executive Overview...</span>
       </div>
     );
   }
 
-  const { totals, revenueChartData, recentOrders, topProducts } = data;
+  if (error && !data) {
+    return (
+      <div
+        className="erp-surface"
+        style={{
+          padding: '18px 20px',
+          borderColor: 'var(--erp-danger)',
+          background: 'var(--erp-danger-soft)',
+          color: 'var(--erp-danger)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 12,
+          flexWrap: 'wrap',
+        }}
+      >
+        <span style={{ fontSize: 13.5, fontWeight: 600 }}>{error}</span>
+        <button type="button" className="erp-btn-secondary" onClick={fetchDashboardData}>
+          Reload Dashboard
+        </button>
+      </div>
+    );
+  }
 
-  const coilAlertCount = (data.coilHealth?.criticalCount || 0) + (data.coilHealth?.lowCount || 0);
+  const { totals = {}, revenueChartData = [], recentOrders = [], topProducts = [] } = data || {};
+  const coilAlertCount = (data?.coilHealth?.criticalCount || 0) + (data?.coilHealth?.lowCount || 0);
   const coilStockBadge = coilAlertCount > 0
     ? `${coilAlertCount} Low Stock`
-    : `${data.coilHealth?.uniqueColorCount || 14} Colors`;
+    : `${data?.coilHealth?.uniqueColorCount || 14} Colors`;
 
   const rawNetProfit = typeof totals.rawNetProfit === 'number'
     ? totals.rawNetProfit
@@ -263,337 +289,353 @@ const OwnerDashboardPage = () => {
     ? `${totals.profitMargin ?? 0}% Profit`
     : 'Net Loss';
 
-  const handleOpenOwnerExpensesPage = () => {
-    navigate('/owner/expenses?tab=expenses');
-  };
-
-  const handleOpenProfitBreakdownPage = () => {
-    navigate('/owner/expenses?tab=breakdown');
-  };
-
-  const handleOpenAllProductSalesPage = () => {
-    navigate('/owner/expenses?tab=products');
-  };
+  const revenueStroke = isDark ? '#fbbf24' : '#b45309';
+  const expenseStroke = isDark ? '#f87171' : '#dc2626';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)' }}>Business Overview</h2>
-            <span className="role-identity-pill">
-              <span className="role-identity-dot" />
-              Executive Overview
-            </span>
-          </div>
-          <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: 'var(--erp-text)', letterSpacing: '-0.02em' }}>
+            Business Overview
+          </h1>
+          <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
             {new Date().toLocaleDateString('en-PH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </p>
         </div>
+        <button
+          type="button"
+          className="erp-btn-primary"
+          onClick={() => navigate('/owner/expenses?tab=breakdown')}
+        >
+          View Profit Breakdown
+        </button>
       </div>
 
       {error && (
-        <div style={{ padding: '1rem', background: 'rgba(239,68,68,0.1)', border: '1px solid #ef4444', color: '#fca5a5', borderRadius: 8 }}>
+        <div
+          style={{
+            padding: '12px 16px',
+            borderRadius: 6,
+            background: 'var(--erp-danger-soft)',
+            border: '1px solid var(--erp-danger)',
+            color: 'var(--erp-danger)',
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
           {error}
         </div>
       )}
 
-      {/* Row 1: Financial Health KPIs (Revenue, Expenses, and Real Net Profit) */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+      {/* Row 1: Financial Health Joined 3-Column Strip */}
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 8 }}>
+          <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--erp-text-muted)' }}>
             Financial Health
-          </div>
+          </span>
           <button
             type="button"
-            onClick={handleOpenProfitBreakdownPage}
+            onClick={() => navigate('/owner/expenses?tab=breakdown')}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 2,
+              gap: 3,
               background: 'none',
               border: 'none',
+              padding: 0,
               cursor: 'pointer',
-              color: '#f59e0b',
-              fontSize: '0.78rem',
-              fontWeight: 700
+              color: 'var(--erp-accent-text)',
+              fontSize: 12.5,
+              fontWeight: 700,
             }}
           >
             <span>View Profit Breakdown</span>
             <ChevronRightIcon sx={{ fontSize: 15 }} />
           </button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem' }}>
-          <StatCard
+
+        <div
+          className="erp-surface"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+            overflow: 'hidden',
+          }}
+        >
+          <MetricCell
             label="Gross Collected Revenue"
             value={formatOwnerPeso(totals.rawRevenue, totals.revenue)}
-            sub={totals.rawPendingBalanceTotal > 0 ? `Pending 50%: ${formatOwnerPeso(totals.rawPendingBalanceTotal, totals.pendingBalanceTotal)}` : 'Collected Total'}
-            isDark={isDark}
-            accentColor="#f59e0b"
-            lightValueColor="#b45309"
-            darkValueColor="#fbbf24"
-            hoverLightValueColor="#92400e"
-            hoverDarkValueColor="#fde68a"
-            hoverGlow="rgba(245, 158, 11, 0.34)"
-            badgeColor="#b45309"
-            darkBadgeColor="#fbbf24"
-            badgeBg="rgba(245, 158, 11, 0.12)"
-            badgeBorder="rgba(245, 158, 11, 0.28)"
+            meta={totals.rawPendingBalanceTotal > 0
+              ? `Pending 50%: ${formatOwnerPeso(totals.rawPendingBalanceTotal, totals.pendingBalanceTotal)}`
+              : 'Collected Total'}
+            chipText="Collected"
+            chipTone="accent"
+            valueColor="var(--erp-accent-text)"
           />
-          <StatCard
+          <MetricCell
             label="Total Company Expenses"
             value={formatOwnerPeso(totals.rawTotalExpenses, totals.totalExpenses)}
-            sub={`${totals.expenseCategoriesCount || 0} ${(totals.expenseCategoriesCount || 0) === 1 ? 'Category' : 'Categories'}`}
-            isDark={isDark}
-            accentColor="#ef4444"
-            lightValueColor="#dc2626"
-            darkValueColor="#f87171"
-            hoverLightValueColor="#b91c1c"
-            hoverDarkValueColor="#fca5a5"
-            hoverGlow="rgba(239, 68, 68, 0.34)"
-            badgeColor="#dc2626"
-            darkBadgeColor="#f87171"
-            badgeBg="rgba(239, 68, 68, 0.12)"
-            badgeBorder="rgba(239, 68, 68, 0.28)"
+            meta={`${totals.expenseCategoriesCount || 0} ${(totals.expenseCategoriesCount || 0) === 1 ? 'Category' : 'Categories'}`}
+            chipText="Verified"
+            chipTone="danger"
+            valueColor="var(--erp-danger)"
           />
-          <StatCard
+          <MetricCell
             label="Net Profit"
             value={formatOwnerPeso(rawNetProfit, totals.netProfit)}
-            sub={profitMarginLabel}
-            isDark={isDark}
-            accentColor={isNetProfitPositive ? '#10b981' : '#ef4444'}
-            lightValueColor={isNetProfitPositive ? '#047857' : '#dc2626'}
-            darkValueColor={isNetProfitPositive ? '#34d399' : '#f87171'}
-            hoverLightValueColor={isNetProfitPositive ? '#065f46' : '#b91c1c'}
-            hoverDarkValueColor={isNetProfitPositive ? '#6ee7b7' : '#fca5a5'}
-            hoverGlow={isNetProfitPositive ? 'rgba(16, 185, 129, 0.34)' : 'rgba(239, 68, 68, 0.34)'}
-            badgeColor={isNetProfitPositive ? '#047857' : '#dc2626'}
-            darkBadgeColor={isNetProfitPositive ? '#34d399' : '#f87171'}
-            badgeBg={isNetProfitPositive ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)'}
-            badgeBorder={isNetProfitPositive ? 'rgba(16, 185, 129, 0.28)' : 'rgba(239, 68, 68, 0.28)'}
+            meta="After PayPal Fees & Expenses"
+            chipText={profitMarginLabel}
+            chipTone={isNetProfitPositive ? 'success' : 'danger'}
+            valueColor={isNetProfitPositive ? 'var(--erp-success)' : 'var(--erp-danger)'}
+            borderRight={false}
           />
         </div>
       </div>
 
-      {/* Row 2: Operations & Volume KPIs */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-        <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+      {/* Row 2: Operations & Volume Joined 3-Column Strip */}
+      <div>
+        <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--erp-text-muted)', marginBottom: 8 }}>
           Operations &amp; Volume
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem' }}>
-          <StatCard
+
+        <div
+          className="erp-surface"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+            overflow: 'hidden',
+          }}
+        >
+          <MetricCell
             label="Raw Coil Stock"
-            value={totals.rawCoilMeters || `${data.coilHealth?.totalCoils || 0} Coils`}
-            sub={coilStockBadge}
-            isDark={isDark}
-            accentColor="#0ea5e9"
-            lightValueColor="#0369a1"
-            darkValueColor="#38bdf8"
-            hoverLightValueColor="#075985"
-            hoverDarkValueColor="#7dd3fc"
-            hoverGlow="rgba(14, 165, 233, 0.34)"
-            badgeColor="#0369a1"
-            darkBadgeColor="#38bdf8"
-            badgeBg="rgba(14, 165, 233, 0.12)"
-            badgeBorder="rgba(14, 165, 233, 0.28)"
+            value={totals.rawCoilMeters || `${data?.coilHealth?.totalCoils || 0} Coils`}
+            meta="Imus Warehouse Coils"
+            chipText={coilStockBadge}
+            chipTone={coilAlertCount > 0 ? 'warning' : 'success'}
           />
-          <StatCard
+          <MetricCell
             label="Total Orders"
-            value={totals.orders}
-            sub="All Valid Orders"
-            isDark={isDark}
-            accentColor="#f43f5e"
-            lightValueColor="#be123c"
-            darkValueColor="#fb7185"
-            hoverLightValueColor="#9f1239"
-            hoverDarkValueColor="#fda4af"
-            hoverGlow="rgba(244, 63, 94, 0.34)"
-            badgeColor="#be123c"
-            darkBadgeColor="#fb7185"
-            badgeBg="rgba(244, 63, 94, 0.12)"
-            badgeBorder="rgba(244, 63, 94, 0.28)"
+            value={totals.orders ?? 0}
+            meta="All Valid Orders"
+            chipText="Active"
+            chipTone="neutral"
           />
-          <StatCard
+          <MetricCell
             label="Avg Order Value"
             value={formatOwnerPeso(totals.rawAvgOrderValue, totals.avgOrderValue)}
-            sub="Avg Spend"
-            isDark={isDark}
-            accentColor="#8b5cf6"
-            lightValueColor="#6d28d9"
-            darkValueColor="#a78bfa"
-            hoverLightValueColor="#5b21b6"
-            hoverDarkValueColor="#c4b5fd"
-            hoverGlow="rgba(139, 92, 246, 0.34)"
-            badgeColor="#6d28d9"
-            darkBadgeColor="#a78bfa"
-            badgeBg="rgba(139, 92, 246, 0.12)"
-            badgeBorder="rgba(139, 92, 246, 0.28)"
+            meta="Average Spend"
+            chipText="Order Avg"
+            chipTone="neutral"
+            borderRight={false}
           />
         </div>
       </div>
 
-      {/* Financial Analytics Row: 30-Day Revenue vs. Expenses Chart */}
-      <Widget
+      {/* 30-Day Revenue vs. Expenses Area Chart */}
+      <SurfaceSection
         title="30-Day Revenue vs. Expenses"
-        action={{ label: 'View All Expenses', fn: handleOpenOwnerExpensesPage }}
+        subtitle="Daily collected revenue compared against Finance-approved company expenses"
+        action={{ label: 'View All Expenses', fn: () => navigate('/owner/expenses?tab=expenses') }}
       >
-        <div style={{ width: '100%', height: 300, padding: '1rem' }}>
+        <div style={{ width: '100%', height: 300, padding: '16px 16px 12px' }}>
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={revenueChartData} margin={{ top: 10, right: 24, left: 0, bottom: 0 }}>
+            <AreaChart data={revenueChartData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
               <defs>
-                <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.65} />
-                  <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
+                <linearGradient id="ownerErpRevFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor={revenueStroke} stopOpacity={0.28} />
+                  <stop offset="95%" stopColor={revenueStroke} stopOpacity={0} />
                 </linearGradient>
-                <linearGradient id="colorExpenses" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#ef4444" stopOpacity={0.5} />
-                  <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
+                <linearGradient id="ownerErpExpFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor={expenseStroke} stopOpacity={0.22} />
+                  <stop offset="95%" stopColor={expenseStroke} stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-light)" vertical={false} />
-              <XAxis dataKey="date" stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} />
-              <YAxis stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `₱${value.toLocaleString()}`} />
-              <Tooltip content={<OwnerProfitTooltip isDark={isDark} />} />
-              <Legend wrapperStyle={{ fontSize: '0.78rem', paddingTop: 6 }} />
-              <Area type="monotone" dataKey="revenue" name="Collected Revenue" stroke="#f59e0b" strokeWidth={2.5} fillOpacity={1} fill="url(#colorRevenue)" />
-              <Area type="monotone" dataKey="expenses" name="Company Expenses" stroke="#ef4444" strokeWidth={2.5} fillOpacity={1} fill="url(#colorExpenses)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--erp-border)" vertical={false} />
+              <XAxis dataKey="date" stroke="var(--erp-text-muted)" fontSize={12} tickLine={false} axisLine={false} />
+              <YAxis stroke="var(--erp-text-muted)" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `₱${value.toLocaleString()}`} />
+              <Tooltip content={<OwnerProfitTooltip />} />
+              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: 6 }} />
+              <Area type="monotone" dataKey="revenue" name="Collected Revenue" stroke={revenueStroke} strokeWidth={2.2} fillOpacity={1} fill="url(#ownerErpRevFill)" />
+              <Area type="monotone" dataKey="expenses" name="Company Expenses" stroke={expenseStroke} strokeWidth={2} fillOpacity={1} fill="url(#ownerErpExpFill)" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
-      </Widget>
+      </SurfaceSection>
 
-      {/* Operations Row: Top Selling Products + Raw Material Coil Stock */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
-        <Widget
+      {/* Side-by-side Top Selling Products & Raw Material Coil Stock */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 18 }}>
+        <SurfaceSection
           title="Top Selling Products"
-          action={{ label: 'View All Product Sales', fn: handleOpenAllProductSalesPage }}
+          action={{ label: 'View All Product Sales', fn: () => navigate('/owner/expenses?tab=products') }}
         >
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <th style={th}>Product</th>
-                <th style={th}>Sold</th>
-                <th style={{ ...th, textAlign: 'right' }}>Generated Revenue</th>
-              </tr>
-            </thead>
-            <tbody>
-              {topProducts.map(p => (
-                <tr key={p.name}
-                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.02)'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                  style={{ transition: 'background 0.15s' }}
-                >
-                  <td style={td()}>
-                    <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{p.name}</div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{p.type}</div>
-                  </td>
-                  <td style={td()}>{p.sold}</td>
-                  <td style={{ ...td(true), color: isDark ? '#34d399' : '#047857', fontWeight: 600 }}>{p.revenueStr}</td>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr>
+                  <th style={thStyle}>Product</th>
+                  <th style={thStyle}>Sold</th>
+                  <th style={{ ...thStyle, textAlign: 'right' }}>Generated Revenue</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </Widget>
+              </thead>
+              <tbody>
+                {topProducts.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} style={{ padding: 28, textAlign: 'center', color: 'var(--erp-text-muted)', fontSize: 13 }}>
+                      No product sales recorded yet.
+                    </td>
+                  </tr>
+                ) : (
+                  topProducts.map((p) => (
+                    <tr key={p.name}>
+                      <td style={tdStyle()}>
+                        <div style={{ fontWeight: 600, color: 'var(--erp-text)' }}>{p.name}</div>
+                        <div style={{ fontSize: 11.5, color: 'var(--erp-text-muted)' }}>{p.type}</div>
+                      </td>
+                      <td style={tdStyle()} className="erp-tabular">{p.sold}</td>
+                      <td style={{ ...tdStyle(true), color: 'var(--erp-success)', fontWeight: 700 }} className="erp-tabular">
+                        {p.revenueStr}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </SurfaceSection>
 
-        <Widget title="Raw Material Coil Stock">
-          <div style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                 Steel coils across 14 colors
-               </span>
-               <span className="badge-green" style={{ fontSize: '0.7rem' }}>
-                 {(data.coilHealth?.totalCoils || 0).toLocaleString()} rolls in stock
-               </span>
-             </div>
+        <SurfaceSection
+          title="Raw Material Coil Stock"
+          badge={(
+            <span
+              className="erp-tabular"
+              style={{
+                padding: '2px 8px',
+                borderRadius: 4,
+                fontSize: 11.5,
+                fontWeight: 700,
+                background: 'var(--erp-success-soft)',
+                color: 'var(--erp-success)',
+              }}
+            >
+              {(data?.coilHealth?.totalCoils || 0).toLocaleString()} rolls in stock
+            </span>
+          )}
+        >
+          <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ fontSize: 12, color: 'var(--erp-text-muted)' }}>
+              Steel coils tracked across {data?.coilHealth?.uniqueColorCount || 14} finishes
+            </div>
 
-             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', maxHeight: 240 }}>
-                {data.coilHealth?.lowCoils && data.coilHealth.lowCoils.length > 0 ? (
-                  data.coilHealth.lowCoils.map(c => (
-                    <div key={c.name} style={{
-                      display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                      padding: '0.75rem', borderRadius: 8,
-                      background: (c.availableMeters || 0) === 0 ? 'rgba(239,68,68,0.1)' : 'rgba(245,158,11,0.08)',
-                      border: `1px solid ${(c.availableMeters || 0) === 0 ? 'rgba(239,68,68,0.2)' : 'rgba(245,158,11,0.2)'}`,
-                    }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', maxHeight: 240 }}>
+              {data?.coilHealth?.lowCoils && data.coilHealth.lowCoils.length > 0 ? (
+                data.coilHealth.lowCoils.map((c) => {
+                  const isEmpty = (c.availableMeters || 0) === 0;
+                  return (
+                    <div
+                      key={c.name}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '10px 12px',
+                        borderRadius: 6,
+                        background: isEmpty ? 'var(--erp-danger-soft)' : 'var(--erp-warning-soft)',
+                        border: `1px solid ${isEmpty ? 'var(--erp-danger)' : 'var(--erp-accent-border)'}`,
+                      }}
+                    >
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ color: (c.availableMeters || 0) === 0 ? '#ef4444' : '#f59e0b', fontSize: '0.85rem', fontWeight: 600 }}>
+                        <span style={{ color: isEmpty ? 'var(--erp-danger)' : 'var(--erp-warning)', fontSize: 13, fontWeight: 700 }}>
                           {c.name}
                         </span>
-                        <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>
-                          Min alert: {c.minAlertMeters || 1} roll
+                        <span style={{ color: 'var(--erp-text-muted)', fontSize: 11.5 }}>
+                          Minimum alert: {c.minAlertMeters || 1} roll
                         </span>
                       </div>
-                      <span className={(c.availableMeters || 0) === 0 ? 'badge-red' : 'badge-amber'}>
+                      <span
+                        className="erp-tabular"
+                        style={{
+                          padding: '2px 8px',
+                          borderRadius: 4,
+                          fontSize: 11.5,
+                          fontWeight: 700,
+                          background: 'var(--erp-surface)',
+                          color: isEmpty ? 'var(--erp-danger)' : 'var(--erp-warning)',
+                          border: `1px solid ${isEmpty ? 'var(--erp-danger)' : 'var(--erp-accent-border)'}`,
+                        }}
+                      >
                         {c.availableMeters || 0} {(c.availableMeters || 0) === 1 ? 'roll' : 'rolls'}
                       </span>
                     </div>
-                  ))
-                ) : (
-                  <div style={{ textAlign: 'center', padding: '2rem 0', color: '#10b981', fontSize: '0.85rem' }}>
-                    <CheckCircleIcon sx={{ fontSize: 26, mb: 1, display: 'block', margin: '0 auto 8px' }} />
-                    <p style={{ margin: 0, fontWeight: 600 }}>All {data.coilHealth?.totalCoils || 56} coils in optimal stock.</p>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Raw materials ready for roll-forming.</span>
-                  </div>
-                )}
-             </div>
+                  );
+                })
+              ) : (
+                <div style={{ textAlign: 'center', padding: '28px 12px', color: 'var(--erp-success)', fontSize: 13 }}>
+                  <p style={{ margin: 0, fontWeight: 700 }}>
+                    All {data?.coilHealth?.totalCoils || 56} steel coil rolls are in optimal stock.
+                  </p>
+                  <span style={{ fontSize: 12, color: 'var(--erp-text-muted)' }}>
+                    Raw materials ready for production.
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
-        </Widget>
+        </SurfaceSection>
       </div>
 
-      <Widget title="Recent Actionable Orders">
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr>
-              <th style={th}>Order ID</th>
-              <th style={th}>Customer</th>
-              <th style={th}>Status</th>
-              <th style={{ ...th, textAlign: 'right' }}>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {recentOrders.length === 0 ? (
+      {/* Recent Actionable Orders */}
+      <SurfaceSection title="Recent Actionable Orders">
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
               <tr>
-                <td colSpan={4} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
-                  No pending actionable orders right now.
-                </td>
+                <th style={thStyle}>Order ID</th>
+                <th style={thStyle}>Customer</th>
+                <th style={thStyle}>Status</th>
+                <th style={{ ...thStyle, textAlign: 'right' }}>Total</th>
               </tr>
-            ) : (
-              recentOrders.map(o => (
-                <tr key={o.id} style={{ transition: 'background 0.15s' }}
-                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.02)'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                >
-                  <td style={{ ...td(), fontFamily: 'monospace', color: isDark ? '#fbbf24' : '#b45309', fontSize: '0.8rem', fontWeight: 700 }}>{o.id}</td>
-                  <td style={{ ...td(), fontWeight: 500, color: 'var(--text-primary)' }}>{o.customer}</td>
-                  <td style={td()}><StatusBadge status={o.status} /></td>
-                  <td style={{ ...td(true), fontWeight: 600 }}>{o.total}</td>
+            </thead>
+            <tbody>
+              {recentOrders.length === 0 ? (
+                <tr>
+                  <td colSpan={4} style={{ padding: 28, textAlign: 'center', color: 'var(--erp-text-muted)', fontSize: 13 }}>
+                    No pending actionable orders right now.
+                  </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </Widget>
-
-      {/* Spinner animation and accent-colored hover transitions for Owner KPI cards */}
-      <style>{`
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        .mpi-owner-kpi-card {
-          transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
-        }
-        .mpi-owner-kpi-card:hover {
-          transform: translateY(-4px);
-          border-color: var(--kpi-border) !important;
-          box-shadow: 0 14px 28px -8px var(--kpi-glow), 0 4px 12px rgba(0, 0, 0, 0.08) !important;
-        }
-        .mpi-owner-kpi-value {
-          transition: color 0.22s ease, text-shadow 0.22s ease, transform 0.22s ease;
-        }
-        .mpi-owner-kpi-card:hover .mpi-owner-kpi-value {
-          color: var(--kpi-value-hover) !important;
-          text-shadow: var(--kpi-value-shadow);
-          transform: translateX(2px);
-        }
-      `}</style>
+              ) : (
+                recentOrders.map((o) => {
+                  const chipStyle = getOrderChipStyle(o.status);
+                  return (
+                    <tr key={o.id}>
+                      <td style={{ ...tdStyle(), color: 'var(--erp-accent-text)', fontWeight: 700 }} className="erp-mono">
+                        {o.id}
+                      </td>
+                      <td style={{ ...tdStyle(), fontWeight: 600 }}>{o.customer}</td>
+                      <td style={tdStyle()}>
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            padding: '2px 8px',
+                            borderRadius: 4,
+                            fontSize: 11.5,
+                            fontWeight: 700,
+                            background: chipStyle.bg,
+                            color: chipStyle.color,
+                          }}
+                        >
+                          {o.status}
+                        </span>
+                      </td>
+                      <td style={{ ...tdStyle(true), fontWeight: 700 }} className="erp-tabular">{o.total}</td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </SurfaceSection>
     </div>
   );
 };

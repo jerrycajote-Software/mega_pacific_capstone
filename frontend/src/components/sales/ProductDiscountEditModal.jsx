@@ -307,26 +307,11 @@ const ProductDiscountEditModalContent = ({
             </div>
           )}
 
-          {/* Focused footer action without redundant close button */}
           <button
             type="submit"
             disabled={isSaveDisabled}
-            style={{
-              width: '100%',
-              padding: '0.72rem 1rem',
-              borderRadius: 10,
-              border: 'none',
-              background: isSaveDisabled
-                ? '#64748b'
-                : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
-              color: '#ffffff',
-              fontSize: '0.86rem',
-              fontWeight: 700,
-              cursor: isSaveDisabled ? 'not-allowed' : 'pointer',
-              opacity: isSaveDisabled ? 0.65 : 1,
-              boxShadow: isSaveDisabled ? 'none' : '0 4px 14px rgba(37, 99, 235, 0.32)',
-              transition: 'all 0.15s ease'
-            }}
+            className="erp-btn-primary"
+            style={{ width: '100%', height: 40 }}
           >
             {saving ? 'Saving Discount...' : 'Save Product Discount'}
           </button>

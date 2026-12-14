@@ -4,12 +4,10 @@ import {
   Box,
   Typography,
   Paper,
-  Button,
   Grid,
   Stack,
   TextField,
   MenuItem,
-  Chip,
   CircularProgress,
   Table,
   TableBody,
@@ -126,8 +124,35 @@ const ReportsPage = () => {
   const refundAudit = reportData?.refundAudit || { total: 0, count: 0, items: [] };
   const totalDeductedCosts = (rec.totalOperatingExpenses || 0) + (rec.totalGatewayFees || 0);
 
+  const reportMetrics = [
+    {
+      label: 'Gross Collected Revenue',
+      value: formatPesoCurrency(rec.grossCollectedRevenue),
+      color: 'var(--erp-success)',
+      sub: `From ${rec.validOrdersCount || 0} valid orders (${rec.soldProductsCount || 0} products)`,
+    },
+    {
+      label: 'Operating Costs & Fees',
+      value: formatPesoCurrency(totalDeductedCosts),
+      color: 'var(--erp-danger)',
+      sub: `Expenses ${formatPesoCurrency(rec.totalOperatingExpenses)} + PayPal ${formatPesoCurrency(rec.totalGatewayFees)}`,
+    },
+    {
+      label: 'Overall Net Profit',
+      value: formatPesoCurrency(rec.netProfit),
+      color: (rec.netProfit || 0) >= 0 ? 'var(--erp-accent-text)' : 'var(--erp-danger)',
+      sub: `Profit Margin: ${rec.profitMargin || 0}%`,
+    },
+    {
+      label: 'Est. 12% Value Added Tax',
+      value: formatPesoCurrency(rec.vat12),
+      color: 'var(--erp-warning)',
+      sub: `BIR Ref · Net of Tax: ${formatPesoCurrency(rec.netSales)}`,
+    },
+  ];
+
   return (
-    <Box sx={{ p: { xs: 2.5, md: 4 }, animation: 'fadeIn 0.4s ease-in-out' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
       <Box
         sx={{
           display: 'flex',
@@ -135,41 +160,48 @@ const ReportsPage = () => {
           justifyContent: 'space-between',
           alignItems: { xs: 'flex-start', md: 'center' },
           gap: 2,
-          mb: 4
         }}
       >
-        <Box>
-          <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 0.5, flexWrap: 'wrap', gap: 1 }}>
-            <Typography variant="h4" fontWeight={800} sx={{ color: 'text.primary', letterSpacing: '-0.02em' }}>
-              Financial Reports
-            </Typography>
-            <Chip
-              label={reportData?.periodLabel || 'Loading...'}
-              size="small"
-              sx={{ bgcolor: 'rgba(37, 99, 235, 0.1)', color: '#2563EB', fontWeight: 700, fontSize: '0.72rem' }}
-            />
-          </Stack>
-          <Typography variant="body2" color="text.secondary">
-            Reconciled profit breakdown, all product sales, PayPal gateway fees, and BIR 12% VAT reference.
-          </Typography>
-        </Box>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--erp-text)' }}>
+              Financial Reports &amp; Statements
+            </h1>
+            <span
+              style={{
+                display: 'inline-flex',
+                padding: '2px 8px',
+                borderRadius: 4,
+                background: 'var(--erp-accent-soft)',
+                border: '1px solid var(--erp-accent-border)',
+                color: 'var(--erp-accent-text)',
+                fontSize: 11,
+                fontWeight: 600,
+              }}
+            >
+              {reportData?.periodLabel || 'Loading...'}
+            </span>
+          </div>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
+            Reconciled profit breakdown, product sales ledger, PayPal fees, and BIR 12% VAT reference.
+          </p>
+        </div>
 
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center" sx={{ width: { xs: '100%', sm: 'auto' } }}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems="center" sx={{ width: { xs: '100%', sm: 'auto' } }}>
           <TextField
             select
             size="small"
             value={period}
             onChange={handlePeriodChange}
             sx={{
-              minWidth: 225,
+              minWidth: 215,
               '& .MuiOutlinedInput-root': {
-                borderRadius: 2.5,
+                borderRadius: '6px',
                 fontWeight: 600,
-                fontSize: '0.85rem',
-                bgcolor: isDark ? '#141d2e' : '#ffffff',
-                '& fieldset': { borderColor: isDark ? '#334155' : '#e2e8f0' },
-                '&:hover fieldset': { borderColor: isDark ? '#475569' : '#cbd5e1' }
-              }
+                fontSize: 13,
+                bgcolor: 'var(--erp-surface)',
+                '& fieldset': { borderColor: 'var(--erp-border)' },
+              },
             }}
           >
             {PERIOD_OPTIONS.map((opt) => (
@@ -179,106 +211,99 @@ const ReportsPage = () => {
             ))}
           </TextField>
 
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleExportPDF}
-            disabled={loading || !reportData}
-            sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 2.5, py: 1, boxShadow: 'none' }}
-          >
-            Export PDF
-          </Button>
-
-          <Button
-            variant="outlined"
-            color="success"
+          <button
+            type="button"
+            className="erp-btn-secondary"
             onClick={handleExportExcel}
             disabled={loading || !reportData}
-            sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 2.5, py: 1, borderColor: 'success.main' }}
           >
             Export Excel
-          </Button>
+          </button>
+
+          <button
+            type="button"
+            className="erp-btn-primary"
+            onClick={handleExportPDF}
+            disabled={loading || !reportData}
+          >
+            Export Official PDF
+          </button>
         </Stack>
       </Box>
 
       {error && (
-        <Paper elevation={0} sx={{ p: 2, mb: 3, borderRadius: 3, border: '1px solid', borderColor: 'error.main', bgcolor: 'rgba(239, 68, 68, 0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
-          <Typography variant="body2" color="error.main" fontWeight={600}>{error}</Typography>
-          <Button size="small" variant="outlined" color="error" onClick={() => fetchReports(period)}>
+        <Box
+          sx={{
+            p: 2,
+            borderRadius: '6px',
+            border: '1px solid rgba(220, 38, 38, 0.35)',
+            bgcolor: 'var(--erp-danger-soft)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 2,
+            flexWrap: 'wrap',
+          }}
+        >
+          <Typography variant="body2" sx={{ color: 'var(--erp-danger)', fontWeight: 600 }}>{error}</Typography>
+          <button type="button" className="erp-btn-secondary" onClick={() => fetchReports(period)}>
             Retry Loading Reports
-          </Button>
-        </Paper>
+          </button>
+        </Box>
       )}
 
       {loading ? (
-        <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', gap: 2 }}>
-          <CircularProgress size={44} thickness={4} />
-          <Typography variant="body2" color="text.secondary">
+        <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '55vh', gap: 2 }}>
+          <CircularProgress size={32} thickness={4} sx={{ color: 'var(--erp-accent)' }} />
+          <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)' }}>
             Compiling profit reconciliation and product sales...
           </Typography>
         </Box>
       ) : (
         <>
-          <Grid container spacing={2.5} sx={{ mb: 4 }}>
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', height: '100%' }}>
-                <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                  Gross Collected Revenue
-                </Typography>
-                <Typography variant="h5" fontWeight={900} sx={{ my: 0.5, color: '#047857', fontVariantNumeric: 'tabular-nums' }}>
-                  {formatPesoCurrency(rec.grossCollectedRevenue)}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  From {rec.validOrdersCount || 0} valid orders ({rec.soldProductsCount || 0} products)
-                </Typography>
-              </Paper>
-            </Grid>
+          {/* Joined 4-column report summary strip */}
+          <Box
+            className="erp-surface"
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
+              overflow: 'hidden',
+            }}
+          >
+            {reportMetrics.map((metric, idx) => (
+              <Box
+                key={metric.label}
+                sx={{
+                  p: '16px 20px',
+                  borderBottom: { xs: idx < 3 ? '1px solid var(--erp-border)' : 'none', lg: 'none' },
+                  borderRight: { sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none', lg: idx < 3 ? '1px solid var(--erp-border)' : 'none' },
+                }}
+              >
+                <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+                  {metric.label}
+                </div>
+                <div className="erp-tabular" style={{ fontSize: 22, fontWeight: 700, color: metric.color, marginTop: 6 }}>
+                  {metric.value}
+                </div>
+                <div className="erp-tabular" style={{ fontSize: 12, color: 'var(--erp-text-muted)', marginTop: 6 }}>
+                  {metric.sub}
+                </div>
+              </Box>
+            ))}
+          </Box>
 
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', height: '100%' }}>
-                <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                  Operating Costs &amp; Fees
-                </Typography>
-                <Typography variant="h5" fontWeight={900} sx={{ my: 0.5, color: '#DC2626', fontVariantNumeric: 'tabular-nums' }}>
-                  {formatPesoCurrency(totalDeductedCosts)}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  Expenses {formatPesoCurrency(rec.totalOperatingExpenses)} + PayPal Fees {formatPesoCurrency(rec.totalGatewayFees)}
-                </Typography>
-              </Paper>
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', height: '100%' }}>
-                <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                  Overall Net Profit
-                </Typography>
-                <Typography variant="h5" fontWeight={900} sx={{ my: 0.5, color: (rec.netProfit || 0) >= 0 ? '#1D4ED8' : '#DC2626', fontVariantNumeric: 'tabular-nums' }}>
-                  {formatPesoCurrency(rec.netProfit)}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  Profit Margin: <strong style={{ color: '#2563EB' }}>{rec.profitMargin || 0}%</strong>
-                </Typography>
-              </Paper>
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', height: '100%' }}>
-                <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                  Est. 12% Value Added Tax
-                </Typography>
-                <Typography variant="h5" fontWeight={900} sx={{ my: 0.5, color: '#B45309', fontVariantNumeric: 'tabular-nums' }}>
-                  {formatPesoCurrency(rec.vat12)}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  BIR Tax Ref • Net of Tax: {formatPesoCurrency(rec.netSales)}
-                </Typography>
-              </Paper>
-            </Grid>
-          </Grid>
-
-          <Paper elevation={0} sx={{ borderRadius: 3.5, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
-            <Box sx={{ borderBottom: '1px solid', borderColor: 'divider', px: 3, pt: 1.5 }}>
+          <Paper
+            elevation={0}
+            className="erp-surface"
+            sx={{
+              bgcolor: 'var(--erp-surface)',
+              border: '1px solid var(--erp-border)',
+              borderRadius: '8px',
+              backgroundImage: 'none',
+              overflow: 'hidden',
+            }}
+          >
+            <Box sx={{ borderBottom: '1px solid var(--erp-border)', px: 2.5 }}>
               <Tabs
                 value={activeTab}
                 onChange={handleSelectReportTab}
@@ -287,10 +312,17 @@ const ReportsPage = () => {
                 sx={{
                   '& .MuiTab-root': {
                     textTransform: 'none',
-                    fontWeight: 700,
-                    fontSize: '0.85rem',
-                    minHeight: 48
-                  }
+                    fontWeight: 600,
+                    fontSize: 13,
+                    minHeight: 46,
+                    color: 'var(--erp-text-muted)',
+                  },
+                  '& .Mui-selected': {
+                    color: 'var(--erp-accent-text) !important',
+                  },
+                  '& .MuiTabs-indicator': {
+                    backgroundColor: 'var(--erp-accent)',
+                  },
                 }}
               >
                 <Tab label="Profit Breakdown (P&L)" />
@@ -321,37 +353,37 @@ const ReportsPage = () => {
             {activeTab === 2 && (
               <Box sx={{ p: 3 }}>
                 {refundAudit.count > 0 && (
-                  <Box sx={{ p: 2, mb: 2.5, borderRadius: 2, bgcolor: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.28)' }}>
-                    <Typography variant="body2" color="text.primary">
+                  <Box sx={{ p: 1.75, mb: 2.5, borderRadius: '6px', bgcolor: 'var(--erp-warning-soft)', border: '1px solid rgba(180, 83, 9, 0.25)' }}>
+                    <Typography variant="body2" sx={{ color: 'var(--erp-text)' }}>
                       <strong>Refund Audit Logs ({refundAudit.count}):</strong> Customer refunds totaling{' '}
-                      <strong>{formatPesoCurrency(refundAudit.total)}</strong> are shown separately from operating expenses because refunded orders are already excluded from Gross Collected Revenue.
+                      <strong className="erp-tabular">{formatPesoCurrency(refundAudit.total)}</strong> are listed separately because refunded orders are excluded from Gross Collected Revenue.
                     </Typography>
                   </Box>
                 )}
 
                 <Grid container spacing={3}>
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 2 }}>
+                    <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1.5, color: 'var(--erp-text)' }}>
                       Category Operating Expenses Summary
                     </Typography>
-                    <Stack spacing={2}>
+                    <Stack spacing={1.25}>
                       {categoryBreakdown.length === 0 ? (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)' }}>
                           No approved operating expenses recorded for this period.
                         </Typography>
                       ) : (
                         categoryBreakdown.map((cat) => (
                           <Box
                             key={cat.name}
-                            sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                            sx={{ p: 1.75, borderRadius: '6px', border: '1px solid var(--erp-border)', bgcolor: 'var(--erp-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
                           >
                             <Stack direction="row" spacing={1.5} alignItems="center">
-                              <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: 'error.main' }} />
-                              <Typography variant="body2" fontWeight={600}>
+                              <Box sx={{ width: 9, height: 9, borderRadius: '2px', bgcolor: 'var(--erp-accent)' }} />
+                              <Typography variant="body2" fontWeight={600} sx={{ color: 'var(--erp-text)' }}>
                                 {cat.name} ({cat.count})
                               </Typography>
                             </Stack>
-                            <Typography variant="body2" fontWeight={800} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                            <Typography variant="body2" fontWeight={700} className="erp-tabular" sx={{ color: 'var(--erp-text)' }}>
                               {formatPesoCurrency(cat.amount)}
                             </Typography>
                           </Box>
@@ -361,31 +393,31 @@ const ReportsPage = () => {
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
-                    <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 2 }}>
+                    <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1.5, color: 'var(--erp-text)' }}>
                       Operating Expense Records
                     </Typography>
-                    <TableContainer sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+                    <TableContainer sx={{ border: '1px solid var(--erp-border)', borderRadius: '6px' }}>
                       <Table size="small">
-                        <TableHead sx={{ bgcolor: isDark ? '#141d2e' : '#f8fafc' }}>
-                          <TableRow sx={{ '& th': { borderBottom: '1px solid', borderColor: 'divider', color: 'text.secondary' } }}>
-                            <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem' }}>Ref</TableCell>
-                            <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem' }}>Category</TableCell>
-                            <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem', textAlign: 'right' }}>Amount</TableCell>
+                        <TableHead sx={{ bgcolor: 'var(--erp-surface-muted)' }}>
+                          <TableRow sx={{ '& th': { borderBottom: '1px solid var(--erp-border)', color: 'var(--erp-text-muted)', fontWeight: 600, fontSize: 11, textTransform: 'uppercase' } }}>
+                            <TableCell>Ref</TableCell>
+                            <TableCell>Category</TableCell>
+                            <TableCell align="right">Amount</TableCell>
                           </TableRow>
                         </TableHead>
-                        <TableBody>
+                        <TableBody sx={{ '& td': { borderBottom: '1px solid var(--erp-border)', color: 'var(--erp-text)' } }}>
                           {operatingItems.length === 0 ? (
                             <TableRow>
-                              <TableCell colSpan={3} align="center" sx={{ py: 3, color: 'text.secondary' }}>
+                              <TableCell colSpan={3} align="center" sx={{ py: 3, color: 'var(--erp-text-muted)' }}>
                                 No operating expense entries in this period.
                               </TableCell>
                             </TableRow>
                           ) : (
                             operatingItems.map((e) => (
                               <TableRow key={e.id || e.reference}>
-                                <TableCell sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'error.main' }}>{e.reference}</TableCell>
-                                <TableCell sx={{ fontSize: '0.8rem' }}>{e.category}</TableCell>
-                                <TableCell sx={{ fontSize: '0.8rem', fontWeight: 700, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                                <TableCell className="erp-mono" sx={{ fontSize: 12.5, fontWeight: 600, color: 'var(--erp-danger)' }}>{e.reference}</TableCell>
+                                <TableCell sx={{ fontSize: 12.5 }}>{e.category}</TableCell>
+                                <TableCell align="right" className="erp-tabular" sx={{ fontSize: 12.5, fontWeight: 700 }}>
                                   {formatPesoCurrency(e.amount)}
                                 </TableCell>
                               </TableRow>

@@ -1,24 +1,21 @@
 import React, { useState } from 'react';
 import OwnerSalesQuotaModal from './OwnerSalesQuotaModal';
-import { useAdminTheme } from '../../context/ThemeContext';
 
-// Return colors for the quota status pill and progress bar based on achievement progress
+// Return status styles for the quota status chip and completion bar based on achievement progress
 const getQuotaStatusStyle = (statusLabel) => {
   switch (statusLabel) {
     case 'Target Reached':
-      return { color: '#10b981', bg: 'rgba(16, 185, 129, 0.14)', border: 'rgba(16, 185, 129, 0.35)', bar: '#10b981' };
+      return { color: 'var(--erp-success)', bg: 'var(--erp-success-soft)', bar: 'var(--erp-success)' };
     case 'On Track':
-      return { color: '#0284c7', bg: 'rgba(14, 165, 233, 0.14)', border: 'rgba(14, 165, 233, 0.35)', bar: '#0ea5e9' };
+      return { color: '#0369a1', bg: '#e0f2fe', bar: '#0284c7' };
     case 'In Progress':
-      return { color: '#d97706', bg: 'rgba(245, 158, 11, 0.14)', border: 'rgba(245, 158, 11, 0.35)', bar: '#f59e0b' };
+      return { color: 'var(--erp-accent-text)', bg: 'var(--erp-accent-soft)', bar: 'var(--erp-accent)' };
     default:
-      return { color: '#e11d48', bg: 'rgba(244, 63, 94, 0.14)', border: 'rgba(244, 63, 94, 0.35)', bar: '#f43f5e' };
+      return { color: 'var(--erp-danger)', bg: 'var(--erp-danger-soft)', bar: 'var(--erp-danger)' };
   }
 };
 
 const OwnerSalesQuotaWidget = ({ salesQuota, onQuotaUpdated }) => {
-  const { mode } = useAdminTheme();
-  const isLightMode = mode === 'light';
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleOpenSalesQuotaModal = () => setIsModalOpen(true);
@@ -32,143 +29,166 @@ const OwnerSalesQuotaWidget = ({ salesQuota, onQuotaUpdated }) => {
 
   return (
     <>
-      <div
-        className="widget"
-        style={{
-          background: 'var(--bg-secondary, #ffffff)',
-          border: '1px solid var(--border-light)',
-          boxShadow: isLightMode ? '0 2px 12px rgba(15, 23, 42, 0.05)' : 'none',
-          padding: '1.5rem',
-          borderRadius: 16,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '1.25rem'
-        }}
-      >
-        {/* Header title and action button to set or update the business sales quota */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {/* Header Bar & Quota Action */}
+        <div
+          className="erp-surface"
+          style={{
+            padding: '14px 18px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 12,
+          }}
+        >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                Business Sales Quota & Target
-              </h3>
+              <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--erp-text)' }}>
+                Business Sales Quota &amp; Target
+              </h2>
               <span
                 style={{
-                  fontSize: '0.72rem',
+                  fontSize: 11.5,
                   fontWeight: 700,
-                  padding: '3px 10px',
-                  borderRadius: 9999,
+                  padding: '2px 8px',
+                  borderRadius: 4,
                   color: statusStyle.color,
                   background: statusStyle.bg,
-                  border: `1px solid ${statusStyle.border}`
                 }}
               >
                 {salesQuota?.statusLabel || 'In Progress'}
               </span>
             </div>
-            <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Set target sales for your Sales team and monitor real-time achievement
+            <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--erp-text-muted)' }}>
+              Set target sales for your Sales team and monitor real-time achievement.
             </p>
           </div>
 
           <button
             type="button"
+            className="erp-btn-primary"
             onClick={handleOpenSalesQuotaModal}
-            style={{
-              padding: '0.6rem 1.15rem',
-              borderRadius: 10,
-              border: 'none',
-              background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-              color: '#ffffff',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              boxShadow: '0 4px 12px rgba(245, 158, 11, 0.28)'
-            }}
           >
             {salesQuota?.updatedAt ? 'Update Sales Quota Target' : 'Set Sales Quota Target'}
           </button>
         </div>
 
-        {/* Three main metrics: target quota, achieved sales, and remaining balance */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '1rem' }}>
-          <div style={{ padding: '1rem', borderRadius: 12, background: 'var(--bg-primary)', border: '1px solid var(--border-light)' }}>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
+        {/* Joined 3-column quota metric strip */}
+        <div
+          className="erp-surface"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            overflow: 'hidden',
+          }}
+        >
+          <div style={{ padding: '16px 18px', borderRight: '1px solid var(--erp-border)' }}>
+            <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)' }}>
               Target Sales Quota
             </div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: 4 }}>
+            <div className="erp-tabular" style={{ fontSize: 23, fontWeight: 800, color: 'var(--erp-text)', marginTop: 6 }}>
               {salesQuota?.formattedTargetAmount ?? '₱0'}
             </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: 'var(--erp-text-muted)', marginTop: 4 }}>
               {salesQuota?.periodLabel || 'Monthly Sales Target'} • {salesQuota?.periodRangeText || ''}
             </div>
           </div>
 
-          <div style={{ padding: '1rem', borderRadius: 12, background: 'var(--bg-primary)', border: '1px solid var(--border-light)' }}>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
+          <div style={{ padding: '16px 18px', borderRight: '1px solid var(--erp-border)' }}>
+            <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)' }}>
               Achieved Sales
             </div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--green)', marginTop: 4 }}>
+            <div className="erp-tabular" style={{ fontSize: 23, fontWeight: 800, color: 'var(--erp-success)', marginTop: 6 }}>
               {salesQuota?.formattedCurrentSales ?? '₱0'}
             </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: 'var(--erp-text-muted)', marginTop: 4 }}>
               {salesQuota?.currentOrdersCount ?? 0} valid orders{salesQuota?.targetOrders ? ` of ${salesQuota.targetOrders} target orders` : ''}
             </div>
           </div>
 
-          <div style={{ padding: '1rem', borderRadius: 12, background: 'var(--bg-primary)', border: '1px solid var(--border-light)' }}>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
+          <div style={{ padding: '16px 18px' }}>
+            <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)' }}>
               Remaining to Goal
             </div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: salesQuota?.isQuotaReached ? 'var(--green)' : (isLightMode ? '#d97706' : '#f59e0b'), marginTop: 4 }}>
+            <div
+              className="erp-tabular"
+              style={{
+                fontSize: 23,
+                fontWeight: 800,
+                color: salesQuota?.isQuotaReached ? 'var(--erp-success)' : 'var(--erp-accent-text)',
+                marginTop: 6,
+              }}
+            >
               {salesQuota?.isQuotaReached ? '₱0 (Goal Reached!)' : (salesQuota?.formattedRemainingAmount ?? '₱0')}
             </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: 'var(--erp-text-muted)', marginTop: 4 }}>
               {salesQuota?.rawProgressPercent ?? 0}% achieved
             </div>
           </div>
         </div>
 
-        {/* Visual progress bar showing overall quota completion percentage */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', fontWeight: 700 }}>
-            <span style={{ color: 'var(--text-muted)' }}>Quota Achievement Progress</span>
-            <span style={{ color: statusStyle.color }}>{salesQuota?.rawProgressPercent ?? 0}%</span>
-          </div>
-          <div style={{ width: '100%', height: 10, borderRadius: 9999, background: 'var(--bg-primary)', border: '1px solid var(--border-light)', overflow: 'hidden' }}>
-            <div
-              style={{
-                width: `${progressPercent}%`,
-                height: '100%',
-                borderRadius: 9999,
-                background: statusStyle.bar,
-                transition: 'width 0.35s ease'
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Owner directive message for the Sales team */}
+        {/* Completion Progress Bar and Note to Sales Staff */}
         <div
+          className="erp-surface"
           style={{
-            padding: '0.85rem 1rem',
-            borderRadius: 12,
-            background: isLightMode ? '#fffbeb' : 'rgba(245, 158, 11, 0.08)',
-            border: isLightMode ? '1px solid #fde68a' : '1px solid rgba(245, 158, 11, 0.22)',
+            padding: 18,
             display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 8
+            flexDirection: 'column',
+            gap: 14,
           }}
         >
-          <div style={{ fontSize: '0.82rem', color: 'var(--text-primary)' }}>
-            <strong style={{ color: isLightMode ? '#b45309' : '#f59e0b' }}>Direct to Sales Staff: </strong>
-            {salesQuota?.noteToSales || 'No message added yet for the Sales team.'}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5, fontWeight: 700 }}>
+              <span style={{ color: 'var(--erp-text-secondary)' }}>Quota Achievement Progress</span>
+              <span className="erp-tabular" style={{ color: statusStyle.color }}>{salesQuota?.rawProgressPercent ?? 0}%</span>
+            </div>
+            <div
+              style={{
+                width: '100%',
+                height: 10,
+                borderRadius: 999,
+                background: 'var(--erp-surface-muted)',
+                border: '1px solid var(--erp-border)',
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: 999,
+                  background: statusStyle.bar,
+                  transform: `scaleX(${progressPercent / 100})`,
+                  transformOrigin: 'left center',
+                  transition: 'transform 0.35s ease',
+                }}
+              />
+            </div>
           </div>
-          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-            {updatedTimeLabel}
-          </span>
+
+          {/* Owner goal note shared with the Sales team */}
+          <div
+            style={{
+              padding: '12px 14px',
+              borderRadius: 6,
+              background: 'var(--erp-warning-soft)',
+              border: '1px solid var(--erp-accent-border)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 8,
+            }}
+          >
+            <div style={{ fontSize: 13, color: 'var(--erp-text)' }}>
+              <strong style={{ color: 'var(--erp-accent-text)' }}>Note to Sales Staff: </strong>
+              {salesQuota?.noteToSales || 'No message added yet for the Sales team.'}
+            </div>
+            <span style={{ fontSize: 12, color: 'var(--erp-text-muted)', fontWeight: 600 }}>
+              {updatedTimeLabel}
+            </span>
+          </div>
         </div>
       </div>
 

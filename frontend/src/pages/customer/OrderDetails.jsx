@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { formatOrderNumber } from '../../utils/orderNumberFormatter';
@@ -12,6 +12,7 @@ import {
   CircularProgress,
   Avatar,
   Chip,
+  Link,
   Rating,
   TextField,
   IconButton,
@@ -22,6 +23,7 @@ import {
   Tooltip,
   Snackbar
 } from '@mui/material';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { createAppSocket } from '../../utils/socketClient';
 import OrderRefundRequestModal from '../../components/customer/OrderRefundRequestModal';
 import OrderDetailsProductsCard from '../../components/customer/OrderDetailsProductsCard';
@@ -263,7 +265,7 @@ const OrderDetails = () => {
   if (loading) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 15, gap: 2 }}>
-        <CircularProgress sx={{ color: '#4f772d' }} />
+        <CircularProgress sx={{ color: '#1e3a8a' }} />
         <Typography variant="body2" color="text.secondary">Loading order details...</Typography>
       </Box>
     );
@@ -416,49 +418,49 @@ const OrderDetails = () => {
   return (
     <Box sx={{ animation: 'fadeIn 0.35s ease-in-out', pb: 8, maxWidth: 1200, mx: 'auto', px: { xs: 1.5, sm: 2.5, md: 0 } }}>
       
-      <Box sx={{ mb: 2.5 }}>
-        <Button 
-          onClick={() => {
-            if (window.history.state && window.history.state.idx > 0) {
-              navigate(-1);
-            } else {
-              navigate('/orders');
-            }
-          }} 
-          startIcon={<i className="fi fi-rr-arrow-left" style={{ fontSize: '13px' }} />}
-          sx={{ 
-            color: 'text.secondary', 
-            textTransform: 'none', 
-            fontWeight: 600, 
-            fontSize: '0.85rem',
-            px: 1.5,
-            py: 0.6,
-            borderRadius: 2,
-            bgcolor: 'background.paper',
-            border: '1px solid',
-            borderColor: 'divider',
-            '&:hover': { bgcolor: 'action.hover', color: 'text.primary' }
-          }}
+      <Box
+        component="nav"
+        aria-label="Order breadcrumb"
+        sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 2.5, flexWrap: 'wrap' }}
+      >
+        <Link
+          component={RouterLink}
+          to="/dashboard"
+          underline="hover"
+          sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', fontWeight: 500, color: '#64748b' }}
         >
-          Back to Orders
-        </Button>
+          Home
+        </Link>
+        <ChevronRightIcon sx={{ fontSize: 16, color: '#94a3b8' }} />
+        <Link
+          component={RouterLink}
+          to="/orders"
+          underline="hover"
+          sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', fontWeight: 500, color: '#64748b' }}
+        >
+          My Orders
+        </Link>
+        <ChevronRightIcon sx={{ fontSize: 16, color: '#94a3b8' }} />
+        <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', fontWeight: 600, color: '#0f172a' }}>
+          {formattedOrderId}
+        </Typography>
       </Box>
 
       <Paper
         elevation={0}
         sx={{
           p: { xs: 2.5, sm: 3.5 },
-          borderRadius: 3.5,
+          borderRadius: '12px',
           border: '1px solid',
-          borderColor: isReadyForPickup ? '#8b5cf6' : 'divider',
-          bgcolor: 'background.paper',
-          mb: 3.5,
+          borderColor: isReadyForPickup ? '#7c3aed' : '#e2e8f0',
+          bgcolor: '#ffffff',
+          mb: 3,
           display: 'flex',
           flexDirection: { xs: 'column', md: 'row' },
           justifyContent: 'space-between',
           alignItems: { xs: 'flex-start', md: 'center' },
           gap: 2.5,
-          boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
+          boxShadow: 'none'
         }}
       >
         <Box>
@@ -584,18 +586,18 @@ const OrderDetails = () => {
         elevation={0} 
         sx={{ 
           p: { xs: 2.5, sm: 3.5 }, 
-          borderRadius: 3.5, 
+          borderRadius: '12px', 
           border: '1px solid', 
-          borderColor: isReadyForPickup ? '#8b5cf6' : 'divider', 
-          mb: 3.5, 
-          bgcolor: 'background.paper',
-          boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
+          borderColor: isReadyForPickup ? '#7c3aed' : '#e2e8f0', 
+          mb: 3, 
+          bgcolor: '#ffffff',
+          boxShadow: 'none'
         }}
       >
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <i className="fi fi-rr-route" style={{ fontSize: 18, color: '#4f772d' }} />
-            <Typography variant="subtitle1" fontWeight={800} color="text.primary">
+            <i className="fi fi-rr-route" style={{ fontSize: 18, color: '#1e3a8a' }} />
+            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '1.05rem', color: '#0f172a' }}>
               Order Progress
             </Typography>
           </Box>
@@ -665,9 +667,7 @@ const OrderDetails = () => {
               <Box 
                 sx={{ 
                   height: '100%', 
-                  background: isReadyForPickup 
-                    ? 'linear-gradient(90deg, #16a34a, #7c3aed)' 
-                    : 'linear-gradient(90deg, #4ade80, #16a34a)', 
+                  bgcolor: isReadyForPickup ? '#7c3aed' : '#1e3a8a', 
                   borderRadius: 3,
                   transition: 'width 0.8s cubic-bezier(0.4, 0, 0.2, 1)', 
                   width: `${(Math.max(currentStatusIndex, 0) / (currentSteps.length - 1)) * 100}%` 
@@ -680,57 +680,41 @@ const OrderDetails = () => {
                 const isStepCompleted = index < currentStatusIndex || (isCompleted && index === currentStatusIndex);
                 const isCurrentActive = index === currentStatusIndex && !isCompleted;
 
-                let nodeBg = 'linear-gradient(145deg, #ffffff, #f8fafc)';
+                let nodeBg = '#ffffff';
                 let nodeBorder = '2px solid #cbd5e1';
-                let nodeShadow = '0 2px 6px rgba(0,0,0,0.06)';
 
                 if (isStepCompleted) {
-                  nodeBg = 'linear-gradient(145deg, #ffffff, #f0fdf4)';
-                  nodeBorder = '2.5px solid #16a34a';
-                  nodeShadow = '0 4px 14px rgba(22, 163, 74, 0.25)';
+                  nodeBg = '#eff6ff';
+                  nodeBorder = '2px solid #1e3a8a';
                 } else if (isCurrentActive) {
-                  nodeBg = isReadyForPickup ? 'linear-gradient(145deg, #ffffff, #faf5ff)' : 'linear-gradient(145deg, #ffffff, #f0fdf4)';
-                  nodeBorder = `2.5px solid ${isReadyForPickup ? '#7c3aed' : '#16a34a'}`;
-                  nodeShadow = `0 6px 18px ${isReadyForPickup ? 'rgba(124, 58, 237, 0.35)' : 'rgba(22, 163, 74, 0.35)'}`;
+                  nodeBg = isReadyForPickup ? '#f5f3ff' : '#eff6ff';
+                  nodeBorder = `2.5px solid ${isReadyForPickup ? '#7c3aed' : '#1e3a8a'}`;
                 }
 
                 return (
                   <Box key={step.key} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: { xs: 78, sm: 114 } }}>
                     <Box
                       sx={{
-                        width: { xs: 46, sm: 54 },
-                        height: { xs: 46, sm: 54 },
+                        width: { xs: 46, sm: 52 },
+                        height: { xs: 46, sm: 52 },
                         borderRadius: '50%',
-                        background: nodeBg,
+                        bgcolor: nodeBg,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         border: nodeBorder,
-                        boxShadow: nodeShadow,
-                        transition: 'all 0.4s ease',
+                        transition: 'all 0.3s ease',
                         position: 'relative'
                       }}
                     >
-                      {isCurrentActive && (
-                        <Box
-                          sx={{
-                            position: 'absolute',
-                            inset: -5,
-                            borderRadius: '50%',
-                            border: `2px solid ${isReadyForPickup ? '#7c3aed' : '#16a34a'}`,
-                            opacity: 0.6,
-                            animation: 'pulse 2s infinite'
-                          }}
-                        />
-                      )}
                       {isStepCompleted ? (
-                        <CustomFulfillmentCompleteIcon size={28} />
+                        <CustomFulfillmentCompleteIcon size={26} />
                       ) : step.IconComponent ? (
-                        <step.IconComponent size={28} />
+                        <step.IconComponent size={26} />
                       ) : (
                         <i 
                           className={step.iconClass} 
-                          style={{ fontSize: 20 }} 
+                          style={{ fontSize: 19 }} 
                         />
                       )}
                     </Box>
@@ -738,9 +722,10 @@ const OrderDetails = () => {
                     <Typography 
                       sx={{ 
                         mt: 1.5, 
+                        fontFamily: '"Inter", sans-serif',
                         fontSize: { xs: '0.68rem', sm: '0.82rem' }, 
-                        fontWeight: isCurrentActive ? 800 : isStepCompleted ? 700 : 500, 
-                        color: isCurrentActive ? (isReadyForPickup ? '#7c3aed' : 'text.primary') : isStepCompleted ? 'text.primary' : 'text.disabled', 
+                        fontWeight: isCurrentActive ? 700 : isStepCompleted ? 700 : 500, 
+                        color: isCurrentActive ? (isReadyForPickup ? '#7c3aed' : '#1e3a8a') : isStepCompleted ? '#0f172a' : '#94a3b8', 
                         textAlign: 'center', 
                         lineHeight: 1.25 
                       }}
@@ -753,7 +738,7 @@ const OrderDetails = () => {
                       sx={{ 
                         display: { xs: 'none', sm: 'block' },
                         fontSize: '0.7rem', 
-                        color: isCurrentActive ? (isReadyForPickup ? '#7c3aed' : '#16a34a') : isStepCompleted ? 'text.secondary' : 'text.disabled',
+                        color: isCurrentActive ? (isReadyForPickup ? '#7c3aed' : '#1e3a8a') : isStepCompleted ? '#475569' : '#94a3b8',
                         fontWeight: isCurrentActive ? 700 : 400,
                         mt: 0.25
                       }}
@@ -839,7 +824,7 @@ const OrderDetails = () => {
                     Requirements for Pick-up:
                   </Typography>
                   <Typography variant="caption" color="#713f12" sx={{ lineHeight: 1.4 }}>
-                     ✅Order Receipt  <strong>{formattedOrderId}</strong> &nbsp;•&nbsp; If sending a third-party hauler, provide an authorization letter.
+                    Order Receipt <strong>{formattedOrderId}</strong> · If sending a third-party hauler, provide an authorization letter.
                   </Typography>
                 </Box>
               </Box>
@@ -937,26 +922,31 @@ const OrderDetails = () => {
 
       <Modal 
         open={reviewModalOpen} 
-        onClose={() => setReviewModalOpen(false)} 
+        onClose={(_event, reason) => {
+          if (reason !== 'backdropClick' && !submittingReview) setReviewModalOpen(false);
+        }} 
         sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2 }}
       >
         <Paper 
-          elevation={24} 
+          elevation={0} 
           sx={{ 
             width: '100%', 
             maxWidth: 720, 
             maxHeight: '90vh', 
             overflowY: 'auto', 
-            p: { xs: 3, sm: 4.5 }, 
-            borderRadius: 4, 
+            p: { xs: 3, sm: 4 }, 
+            borderRadius: '12px', 
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 20px 44px rgba(15, 23, 42, 0.16)',
             position: 'relative' 
           }}
         >
           <IconButton 
             onClick={() => setReviewModalOpen(false)} 
-            sx={{ position: 'absolute', top: 16, right: 16 }}
+            aria-label="Close review modal"
+            sx={{ position: 'absolute', top: 16, right: 16, bgcolor: '#f1f5f9', color: '#475569' }}
           >
-            <i className="fi fi-rr-cross" style={{ fontSize: 14 }} />
+            <i className="fi fi-rr-cross" style={{ fontSize: 13 }} />
           </IconButton>
           
           <Typography variant="h5" fontWeight={900} gutterBottom>
@@ -1039,7 +1029,7 @@ const OrderDetails = () => {
                           alignItems: 'center', 
                           justifyContent: 'center', 
                           cursor: 'pointer', 
-                          '&:hover': { borderColor: '#4f772d', color: '#4f772d' } 
+                          '&:hover': { borderColor: '#1e3a8a', color: '#1e3a8a' } 
                         }}
                       >
                         <i className="fi fi-rr-upload" style={{ fontSize: 16 }} />
@@ -1084,12 +1074,11 @@ const OrderDetails = () => {
               </Box>
 
               <Divider sx={{ my: 3 }} />
-              <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5, alignItems: 'stretch' }}>
                 <Button 
                   variant="outlined" 
-                  color="inherit" 
                   onClick={() => setReviewModalOpen(false)}
-                  sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+                  sx={{ minHeight: 44, borderRadius: '8px', textTransform: 'none', fontFamily: '"Montserrat", sans-serif', fontWeight: 700, borderColor: '#cbd5e1', color: '#0f172a' }}
                 >
                   Cancel
                 </Button>
@@ -1098,12 +1087,16 @@ const OrderDetails = () => {
                   type="submit" 
                   disabled={submittingReview}
                   sx={{ 
-                    borderRadius: 2, 
+                    minHeight: 44,
+                    borderRadius: '8px', 
                     textTransform: 'none', 
+                    fontFamily: '"Montserrat", sans-serif',
                     fontWeight: 700, 
+                    background: 'none',
                     bgcolor: '#1e3a8a',
                     color: '#ffffff',
-                    '&:hover': { bgcolor: '#172554' } 
+                    boxShadow: 'none',
+                    '&:hover': { background: 'none', bgcolor: '#172554', boxShadow: 'none' } 
                   }}
                 >
                   {submittingReview ? <CircularProgress size={20} color="inherit" /> : 'Submit Verified Review'}
@@ -1116,26 +1109,31 @@ const OrderDetails = () => {
 
       <Modal 
         open={viewReviewModalOpen} 
-        onClose={() => setViewReviewModalOpen(false)} 
+        onClose={(_event, reason) => {
+          if (reason !== 'backdropClick') setViewReviewModalOpen(false);
+        }} 
         sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2 }}
       >
         <Paper 
-          elevation={24} 
+          elevation={0} 
           sx={{ 
             width: '100%', 
             maxWidth: 680, 
             maxHeight: '90vh', 
             overflowY: 'auto', 
             p: { xs: 3, sm: 4 }, 
-            borderRadius: 4, 
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 20px 44px rgba(15, 23, 42, 0.16)',
             position: 'relative' 
           }}
         >
           <IconButton 
             onClick={() => setViewReviewModalOpen(false)} 
-            sx={{ position: 'absolute', top: 16, right: 16 }}
+            aria-label="Close review details"
+            sx={{ position: 'absolute', top: 16, right: 16, bgcolor: '#f1f5f9', color: '#475569' }}
           >
-            <i className="fi fi-rr-cross" style={{ fontSize: 14 }} />
+            <i className="fi fi-rr-cross" style={{ fontSize: 13 }} />
           </IconButton>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1, pr: 5 }}>
@@ -1265,18 +1263,18 @@ const OrderDetails = () => {
           )}
 
           {selectedReviewItem?.review?.reply && (
-            <Box sx={{ mt: 3, p: 2.5, bgcolor: '#f0fdf4', borderRadius: 2.5, border: '1px solid #bbf7d0', mb: 3 }}>
+            <Box sx={{ mt: 3, p: 2.5, bgcolor: '#eff6ff', borderRadius: '10px', border: '1px solid #bfdbfe', mb: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-                <Avatar sx={{ width: 28, height: 28, bgcolor: '#4f772d', fontSize: '0.75rem', fontWeight: 800 }}>
+                <Avatar sx={{ width: 28, height: 28, bgcolor: '#1e3a8a', fontSize: '0.75rem', fontWeight: 800 }}>
                   MP
                 </Avatar>
-                <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#166534' }}>
+                <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#0f172a' }}>
                   Response from {selectedReviewItem.review.reply.user?.name || 'Mega Pacific Team'}
                 </Typography>
                 <Chip 
                   label={selectedReviewItem.review.reply.user?.role || 'Staff'} 
                   size="small" 
-                  sx={{ height: 20, fontSize: '0.65rem', fontWeight: 800, bgcolor: '#16a34a', color: '#fff', textTransform: 'uppercase' }} 
+                  sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700, bgcolor: '#1e3a8a', color: '#ffffff', textTransform: 'uppercase' }} 
                 />
                 {selectedReviewItem.review.reply.createdAt && (
                   <Typography variant="caption" color="text.secondary" sx={{ ml: 'auto' }}>
@@ -1284,28 +1282,11 @@ const OrderDetails = () => {
                   </Typography>
                 )}
               </Box>
-              <Typography variant="body2" sx={{ color: '#14532d', lineHeight: 1.6, pl: 0.5 }}>
+              <Typography variant="body2" sx={{ color: '#475569', lineHeight: 1.6, pl: 0.5 }}>
                 {selectedReviewItem.review.reply.comment}
               </Typography>
             </Box>
           )}
-
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-            <Button 
-              variant="contained" 
-              onClick={() => setViewReviewModalOpen(false)}
-              sx={{ 
-                borderRadius: 2, 
-                textTransform: 'none', 
-                fontWeight: 700, 
-                bgcolor: '#1e3a8a',
-                color: '#ffffff',
-                '&:hover': { bgcolor: '#172554' } 
-              }}
-            >
-              Close
-            </Button>
-          </Box>
         </Paper>
       </Modal>
 

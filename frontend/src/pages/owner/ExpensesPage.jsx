@@ -113,98 +113,79 @@ const OwnerExpensesPage = () => {
   const rec = reportData?.reconciliation || {};
   const isProfitPositive = (rec.netProfit || 0) >= 0;
 
-  const kpiCards = [
+  const summaryCells = [
     {
       label: 'Gross Collected Revenue',
       value: formatPesoCurrency(rec.grossCollectedRevenue),
-      pill: reportData?.periodLabel || 'All Time',
-      accent: '#f59e0b',
-      lightColor: '#b45309',
-      darkColor: '#fbbf24',
-      hoverLight: '#92400e',
-      hoverDark: '#fde68a',
-      glow: 'rgba(245, 158, 11, 0.34)',
-      pillBg: 'rgba(245, 158, 11, 0.12)',
-      pillBorder: 'rgba(245, 158, 11, 0.28)'
+      meta: reportData?.periodLabel || 'All Time',
+      valueColor: 'var(--erp-accent-text)',
     },
     {
       label: 'PayPal Gateway Fees',
       value: formatPesoCurrency(rec.totalGatewayFees),
-      pill: `${rec.paypalOrdersCount || 0} PayPal ${(rec.paypalOrdersCount || 0) === 1 ? 'Order' : 'Orders'}`,
-      accent: '#d97706',
-      lightColor: '#b45309',
-      darkColor: '#fbbf24',
-      hoverLight: '#92400e',
-      hoverDark: '#fde68a',
-      glow: 'rgba(217, 119, 6, 0.34)',
-      pillBg: 'rgba(217, 119, 6, 0.12)',
-      pillBorder: 'rgba(217, 119, 6, 0.28)'
+      meta: `${rec.paypalOrdersCount || 0} PayPal ${(rec.paypalOrdersCount || 0) === 1 ? 'Order' : 'Orders'}`,
+      valueColor: 'var(--erp-warning)',
     },
     {
       label: 'Operating Expenses',
       value: formatPesoCurrency(rec.totalOperatingExpenses),
-      pill: `${rec.operatingExpensesCount || 0} ${(rec.operatingExpensesCount || 0) === 1 ? 'Entry' : 'Entries'}`,
-      accent: '#ef4444',
-      lightColor: '#dc2626',
-      darkColor: '#f87171',
-      hoverLight: '#b91c1c',
-      hoverDark: '#fca5a5',
-      glow: 'rgba(239, 68, 68, 0.34)',
-      pillBg: 'rgba(239, 68, 68, 0.12)',
-      pillBorder: 'rgba(239, 68, 68, 0.28)'
+      meta: `${rec.operatingExpensesCount || 0} ${(rec.operatingExpensesCount || 0) === 1 ? 'Entry' : 'Entries'}`,
+      valueColor: 'var(--erp-danger)',
     },
     {
       label: 'Overall Net Profit',
       value: formatPesoCurrency(rec.netProfit),
-      pill: isProfitPositive ? `${rec.profitMargin || 0}% Profit` : 'Net Loss',
-      accent: isProfitPositive ? '#10b981' : '#ef4444',
-      lightColor: isProfitPositive ? '#047857' : '#dc2626',
-      darkColor: isProfitPositive ? '#34d399' : '#f87171',
-      hoverLight: isProfitPositive ? '#065f46' : '#b91c1c',
-      hoverDark: isProfitPositive ? '#6ee7b7' : '#fca5a5',
-      glow: isProfitPositive ? 'rgba(16, 185, 129, 0.34)' : 'rgba(239, 68, 68, 0.34)',
-      pillBg: isProfitPositive ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
-      pillBorder: isProfitPositive ? 'rgba(16, 185, 129, 0.28)' : 'rgba(239, 68, 68, 0.28)'
-    }
+      meta: isProfitPositive ? `${rec.profitMargin || 0}% Profit` : 'Net Loss',
+      valueColor: isProfitPositive ? 'var(--erp-success)' : 'var(--erp-danger)',
+    },
   ];
 
   if (loading && !reportData) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '65vh', gap: 14 }}>
-        <CircularProgress size={34} color="primary" />
-        <span style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>Loading profit breakdown and product sales...</span>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '55vh', gap: 12 }}>
+        <CircularProgress size={30} sx={{ color: 'var(--erp-accent)' }} />
+        <span style={{ fontSize: 13.5, color: 'var(--erp-text-muted)' }}>Loading profit breakdown and product sales...</span>
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.65rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: 'var(--erp-text)', letterSpacing: '-0.02em' }}>
               Expenses &amp; Profit
-            </h2>
-            <span className="role-identity-pill">
-              <span className="role-identity-dot" />
+            </h1>
+            <span
+              style={{
+                padding: '2px 8px',
+                borderRadius: 4,
+                fontSize: 11,
+                fontWeight: 700,
+                background: 'var(--erp-accent-soft)',
+                color: 'var(--erp-accent-text)',
+                border: '1px solid var(--erp-accent-border)',
+              }}
+            >
               Read-Only Financial Audit
             </span>
           </div>
-          <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            Inspect how overall profit is calculated from all product sales, delivery fees, PayPal fees, and operating expenses.
+          <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
+            Inspect how overall profit is calculated from product sales, delivery fees, PayPal fees, and operating expenses.
           </p>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
           <div
             style={{
               display: 'inline-flex',
               flexWrap: 'wrap',
-              background: 'var(--bg-secondary)',
-              border: '1px solid var(--border-light)',
-              borderRadius: 12,
-              padding: 4,
-              gap: 4
+              background: 'var(--erp-surface)',
+              border: '1px solid var(--erp-border)',
+              borderRadius: 6,
+              padding: 3,
+              gap: 3,
             }}
           >
             {PERIOD_OPTIONS.map((option) => {
@@ -215,14 +196,14 @@ const OwnerExpensesPage = () => {
                   type="button"
                   onClick={() => handleSelectReportingPeriod(option.key)}
                   style={{
-                    padding: '7px 12px',
-                    borderRadius: 9,
+                    padding: '6px 11px',
+                    borderRadius: 4,
                     border: 'none',
-                    fontSize: '0.78rem',
+                    fontSize: 12,
                     fontWeight: 700,
                     cursor: 'pointer',
-                    background: active ? 'linear-gradient(135deg, #d97706, #b45309)' : 'transparent',
-                    color: active ? '#ffffff' : 'var(--text-muted)'
+                    background: active ? 'var(--erp-accent)' : 'transparent',
+                    color: active ? '#ffffff' : 'var(--erp-text-muted)',
                   }}
                 >
                   {option.label}
@@ -233,38 +214,18 @@ const OwnerExpensesPage = () => {
 
           <button
             type="button"
+            className="erp-btn-primary"
             onClick={handleExportOwnerPdf}
             disabled={!reportData}
-            style={{
-              padding: '8px 14px',
-              borderRadius: 10,
-              border: 'none',
-              background: '#2563eb',
-              color: '#ffffff',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              cursor: reportData ? 'pointer' : 'not-allowed',
-              opacity: reportData ? 1 : 0.5
-            }}
           >
             Export PDF
           </button>
 
           <button
             type="button"
+            className="erp-btn-secondary"
             onClick={handleExportOwnerExcel}
             disabled={!reportData}
-            style={{
-              padding: '8px 14px',
-              borderRadius: 10,
-              border: '1px solid #10b981',
-              background: 'transparent',
-              color: isDark ? '#34d399' : '#047857',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              cursor: reportData ? 'pointer' : 'not-allowed',
-              opacity: reportData ? 1 : 0.5
-            }}
           >
             Export Excel
           </button>
@@ -273,112 +234,79 @@ const OwnerExpensesPage = () => {
 
       {error && (
         <div
+          className="erp-surface"
           style={{
-            padding: '1rem 1.25rem',
-            borderRadius: 12,
-            background: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
-            color: isDark ? '#fca5a5' : '#b91c1c',
+            padding: '12px 16px',
+            borderColor: 'var(--erp-danger)',
+            background: 'var(--erp-danger-soft)',
+            color: 'var(--erp-danger)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: 12,
-            flexWrap: 'wrap'
+            flexWrap: 'wrap',
           }}
         >
-          <span style={{ fontSize: '0.86rem', fontWeight: 600 }}>{error}</span>
+          <span style={{ fontSize: 13, fontWeight: 600 }}>{error}</span>
           <button
             type="button"
+            className="erp-btn-secondary"
             onClick={() => loadProfitAndExpenses(period)}
-            style={{
-              padding: '6px 14px',
-              borderRadius: 8,
-              border: '1px solid rgba(239, 68, 68, 0.4)',
-              background: 'transparent',
-              color: 'inherit',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              cursor: 'pointer'
-            }}
           >
             Retry Loading Report
           </button>
         </div>
       )}
 
-      {/* Four unified financial KPI summary cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.15rem' }}>
-        {kpiCards.map((card) => (
+      {/* Joined 4-column financial summary strip */}
+      <div
+        className="erp-surface"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+          overflow: 'hidden',
+        }}
+      >
+        {summaryCells.map((cell, index) => (
           <div
-            key={card.label}
-            className="widget mpi-owner-kpi-card"
+            key={cell.label}
             style={{
-              padding: '1.3rem',
-              borderRadius: 16,
-              border: '1px solid var(--border-light)',
-              background: 'var(--bg-secondary)',
-              boxShadow: '0 4px 20px -8px rgba(0,0,0,0.08)',
+              padding: '16px 18px',
+              borderRight: index < summaryCells.length - 1 ? '1px solid var(--erp-border)' : 'none',
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: 'space-between',
-              gap: '0.85rem',
-              '--kpi-border': `${card.accent}88`,
-              '--kpi-glow': `${card.accent}2e`,
-              '--kpi-value-hover': isDark ? card.hoverDark : card.hoverLight,
-              '--kpi-value-shadow': isDark ? `0 0 18px ${card.glow}` : `0 2px 12px ${card.glow}`
+              gap: 6,
             }}
           >
-            <div>
-              <span
-                style={{
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  padding: '4px 9px',
-                  borderRadius: 8,
-                  color: isDark ? card.darkColor : card.lightColor,
-                  background: card.pillBg,
-                  border: `1px solid ${card.pillBorder}`,
-                  letterSpacing: '0.02em',
-                  textTransform: 'uppercase'
-                }}
-              >
-                {card.pill}
-              </span>
+            <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)' }}>
+              {cell.label}
             </div>
-
             <div
-              className="mpi-owner-kpi-value"
+              className="erp-tabular"
               style={{
-                fontSize: String(card.value).length > 12 ? '1.38rem' : '1.7rem',
+                fontSize: String(cell.value).length > 13 ? 20 : 23,
                 fontWeight: 800,
                 lineHeight: 1.15,
-                color: isDark ? card.darkColor : card.lightColor,
-                fontVariantNumeric: 'tabular-nums',
-                letterSpacing: '-0.02em'
+                color: cell.valueColor,
+                letterSpacing: '-0.02em',
               }}
             >
-              {card.value}
+              {cell.value}
             </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 11, borderTop: '1px solid var(--border-light)' }}>
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: card.accent, boxShadow: `0 0 8px ${card.accent}`, flexShrink: 0 }} />
-              <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)' }}>{card.label}</span>
+            <div style={{ fontSize: 12, color: 'var(--erp-text-secondary)' }}>
+              {cell.meta}
             </div>
           </div>
         ))}
       </div>
 
-      {/* Portal Tabs */}
+      {/* Bottom-bordered ERP Tabs */}
       <div
         style={{
-          display: 'inline-flex',
+          display: 'flex',
           flexWrap: 'wrap',
-          gap: 6,
-          padding: 5,
-          borderRadius: 12,
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          alignSelf: 'flex-start'
+          gap: 20,
+          borderBottom: '1px solid var(--erp-border)',
         }}
       >
         {TABS.map((tab) => {
@@ -389,14 +317,15 @@ const OwnerExpensesPage = () => {
               type="button"
               onClick={() => handleSelectTab(tab.key)}
               style={{
-                padding: '8px 16px',
-                borderRadius: 9,
+                padding: '10px 2px',
                 border: 'none',
-                fontSize: '0.82rem',
+                borderBottom: isActive ? '2px solid var(--erp-accent)' : '2px solid transparent',
+                marginBottom: -1,
+                background: 'transparent',
+                fontSize: 13,
                 fontWeight: 700,
                 cursor: 'pointer',
-                background: isActive ? 'rgba(245, 158, 11, 0.16)' : 'transparent',
-                color: isActive ? (isDark ? '#fbbf24' : '#b45309') : 'var(--text-muted)'
+                color: isActive ? 'var(--erp-accent-text)' : 'var(--erp-text-muted)',
               }}
             >
               {tab.label}
@@ -436,25 +365,6 @@ const OwnerExpensesPage = () => {
         onClose={() => setSelectedProductAudit(null)}
         isDark={isDark}
       />
-
-      <style>{`
-        .mpi-owner-kpi-card {
-          transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
-        }
-        .mpi-owner-kpi-card:hover {
-          transform: translateY(-4px);
-          border-color: var(--kpi-border) !important;
-          box-shadow: 0 14px 28px -8px var(--kpi-glow), 0 4px 12px rgba(0, 0, 0, 0.08) !important;
-        }
-        .mpi-owner-kpi-value {
-          transition: color 0.22s ease, text-shadow 0.22s ease, transform 0.22s ease;
-        }
-        .mpi-owner-kpi-card:hover .mpi-owner-kpi-value {
-          color: var(--kpi-value-hover) !important;
-          text-shadow: var(--kpi-value-shadow);
-          transform: translateX(2px);
-        }
-      `}</style>
     </div>
   );
 };

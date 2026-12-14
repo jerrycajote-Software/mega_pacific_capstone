@@ -1,50 +1,48 @@
 import React from 'react';
 import { Box, Chip, Typography } from '@mui/material';
 
-// Compact context strip shown on the Product Page when a customer arrived from 3D Customization
+// Context banner shown on the Product Page when a customer arrived from the 3D Roof Customizer
 const Product3DOriginBanner = ({ houseShortLabel = '' }) => {
   return (
     <Box
       role="status"
-      aria-label="3D Customization session context"
+      aria-label="3D Roof Customizer session context"
       sx={{
         mb: { xs: 2.5, md: 3 },
         px: { xs: 1.75, sm: 2.25 },
-        py: 1.35,
-        borderRadius: 2.5,
+        py: 1.4,
+        borderRadius: '10px',
         display: 'flex',
         flexDirection: { xs: 'column', sm: 'row' },
         alignItems: { xs: 'flex-start', sm: 'center' },
         justifyContent: 'space-between',
         gap: 1,
-        bgcolor: (theme) =>
-          theme.palette.mode === 'dark' ? 'rgba(30, 58, 138, 0.22)' : 'rgba(30, 58, 138, 0.06)',
-        border: '1px solid',
-        borderColor: (theme) =>
-          theme.palette.mode === 'dark' ? 'rgba(96, 165, 250, 0.35)' : 'rgba(30, 58, 138, 0.2)',
+        bgcolor: '#eff6ff',
+        border: '1px solid #bfdbfe',
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
         <Chip
-          label="From 3D Customization"
+          label="3D Roof Customizer Active"
           size="small"
           sx={{
-            bgcolor: 'primary.main',
+            bgcolor: '#1e3a8a',
             color: '#ffffff',
-            fontWeight: 800,
-            fontSize: '0.72rem',
+            fontFamily: '"Montserrat", sans-serif',
+            fontWeight: 700,
+            fontSize: '11.5px',
             height: 24,
-            borderRadius: 1.5,
-            '& .MuiChip-label': { px: 1.1 },
+            borderRadius: '6px',
+            '& .MuiChip-label': { px: 1.25 },
           }}
         />
         {houseShortLabel && (
           <Typography
-            variant="body2"
             sx={{
-              fontWeight: 800,
-              color: 'text.primary',
-              fontSize: '0.84rem',
+              fontFamily: '"Montserrat", sans-serif',
+              fontWeight: 700,
+              color: '#0f172a',
+              fontSize: '13.5px',
             }}
           >
             House Model: {houseShortLabel}
@@ -53,14 +51,15 @@ const Product3DOriginBanner = ({ houseShortLabel = '' }) => {
       </Box>
 
       <Typography
-        variant="caption"
         sx={{
-          color: 'text.secondary',
-          fontWeight: 600,
+          fontFamily: '"Inter", sans-serif',
+          fontSize: '12.5px',
+          color: '#1e3a8a',
+          fontWeight: 500,
           lineHeight: 1.45,
         }}
       >
-        Changes to thickness, color, or sheet quantity will sync when you return to 3D Customization.
+        Changes to thickness, color, or sheet count will sync when you return to the 3D Customizer.
       </Typography>
     </Box>
   );

@@ -1,28 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link as RouterLink, useLocation } from 'react-router-dom';
+import { Alert, Box, Button, CircularProgress, Link, Typography } from '@mui/material';
 import { useAuth } from '../../context/AuthContext';
 import { validateRealisticEmail } from '../../utils/emailValidator';
-import {
-  Box,
-  Typography,
-  TextField,
-  Button,
-  Alert,
-  InputAdornment,
-  IconButton,
-  CircularProgress,
-  Paper,
-  Link,
-  FormControl,
-  InputLabel,
-  OutlinedInput,
-} from '@mui/material';
-import {
-  CustomVisibilityIcon as Visibility,
-  CustomVisibilityOffIcon as VisibilityOff
-} from '../../components/icons';
+import AuthPageShell from '../../components/auth/AuthPageShell';
+import AuthTextField from '../../components/auth/AuthTextField';
+import { authNoticeBoxSx, authPrimaryButtonSx } from '../../components/auth/authStyles';
 
-
+// Customer sign-in page matching the approved centered light Figma design
 const CustomerLoginPage = () => {
   const { login, logout, token, user } = useAuth();
   const navigate = useNavigate();
@@ -34,15 +19,12 @@ const CustomerLoginPage = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState(() => location.state?.message || '');
-
   const [requiresOtp, setRequiresOtp] = useState(false);
   const [otp, setOtp] = useState('');
 
   useEffect(() => {
-    if (token) {
-      if (user?.role === 'customer') {
-        navigate('/dashboard', { replace: true });
-      }
+    if (token && user?.role === 'customer') {
+      navigate('/dashboard', { replace: true });
     }
   }, [token, user, navigate]);
 
@@ -56,17 +38,17 @@ const CustomerLoginPage = () => {
     return null;
   }
 
-  const handleCustomerLogin = async (e) => {
-    e.preventDefault();
+  const handleCustomerLogin = async (event) => {
+    event.preventDefault();
     setError('');
     setSuccessMessage('');
 
     if (!email && !password) {
-      setError('Please type your valid credentials');
+      setError('Please type your email address and password to sign in.');
       return;
     }
     if (!email) {
-      setError('Please type your email address');
+      setError('Please type your email address.');
       return;
     }
     const emailCheck = validateRealisticEmail(email.trim());
@@ -75,229 +57,138 @@ const CustomerLoginPage = () => {
       return;
     }
     if (!password) {
-      setError('Please type your correct password');
+      setError('Please type your password.');
       return;
     }
     if (requiresOtp && otp.replace(/\D/g, '').length !== 6) {
-      setError('Please enter the full 6-digit login OTP code.');
+      setError('Please enter the full 6-digit login code from your email.');
       return;
     }
 
     setLoading(true);
-
-    let cleanOtp = null;
-    if (requiresOtp && otp) {
-      cleanOtp = `LOG-${otp.replace(/\D/g, '')}`;
-    }
-
+    const cleanOtp = requiresOtp && otp ? `LOG-${otp.replace(/\D/g, '')}` : null;
     const result = await login(email, password, cleanOtp, ['customer']);
 
     if (result.requiresOtp) {
       setRequiresOtp(true);
-      setSuccessMessage(result.message || 'OTP sent to your email.');
+      setSuccessMessage(result.message || 'We sent a 6-digit login code to your email.');
     } else if (result.success) {
       if (result.user?.role !== 'customer') {
         logout();
-        setError('Staff accounts cannot access the customer portal. Please use the staff login.');
+        setError('Staff accounts cannot use the customer portal. Please use the staff login page.');
         setLoading(false);
         return;
       }
       navigate('/dashboard', { replace: true });
+    } else if (result.error === 'Email not verified' && result.email) {
+      navigate('/verify-email', { state: { email: result.email } });
     } else {
-      if (result.error === 'Email not verified' && result.email) {
-        navigate('/verify-email', { state: { email: result.email } });
-      } else {
-        setError(result.error);
-      }
+      setError(result.error);
     }
     setLoading(false);
   };
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        bgcolor: 'background.default',
-        px: { xs: 2.5, sm: 4 },
-        py: { xs: 4, sm: 6 },
-      }}
+    <AuthPageShell
+      promptText="New to Mega Pacific?"
+      actionLabel="Create an account"
+      actionTo="/register"
+      sheetMaxWidth={460}
     >
-      <Box sx={{ width: '100%', maxWidth: 440 }}>
-        <Box sx={{ textAlign: 'center', mb: 3.5 }}>
-          <Box
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontFamily: 'Arial, sans-serif',
-              fontWeight: 900,
-              fontSize: { xs: 28, sm: 32 },
-              letterSpacing: '0.05em',
-              lineHeight: 1,
-              mb: 0.5,
-            }}
-          >
-            <Typography component="span" sx={{ color: '#1e3a8a', fontSize: 'inherit', fontWeight: 'inherit' }}>MEGA</Typography>
-            <Typography component="span" sx={{ color: (theme) => theme.palette.mode === 'dark' ? '#f8fafc' : '#0f172a', fontSize: 'inherit', fontWeight: 'inherit' }}>PACIFIC</Typography>
-          </Box>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <Typography
+            component="h1"
             sx={{
-              color: '#64748b',
-              fontSize: '10px',
+              fontFamily: '"Montserrat", sans-serif',
               fontWeight: 800,
-              letterSpacing: '0.2em',
-              fontFamily: 'Arial, sans-serif',
+              fontSize: { xs: '1.5rem', sm: '26px' },
+              lineHeight: '34px',
+              letterSpacing: '-0.6px',
+              color: '#0f172a',
             }}
           >
-            METAL AND STEEL CORP
+            Sign in to your account
+          </Typography>
+          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '14px', lineHeight: '21px', color: '#475569' }}>
+            Access your saved 3D roof configurations, order progress, and official payment receipts.
           </Typography>
         </Box>
 
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 3, sm: 4.5 },
-            borderRadius: 3,
-            border: '1px solid',
-            borderColor: 'divider',
-            bgcolor: 'background.paper',
-            boxShadow: (theme) =>
-              theme.palette.mode === 'dark'
-                ? '0 12px 36px rgba(0,0,0,0.45)'
-                : '0 12px 36px rgba(15,23,42,0.06)',
-          }}
-        >
-          <Typography variant="h5" component="h1" fontWeight={700} color="text.primary" gutterBottom>
-            Welcome back!
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 3.5 }}>
-            Sign in to your account to continue shopping.
-          </Typography>
+        {successMessage && <Alert severity="success" sx={{ borderRadius: '8px' }}>{successMessage}</Alert>}
+        {error && <Alert severity="error" sx={{ borderRadius: '8px' }}>{error}</Alert>}
 
-          {successMessage && (
-            <Alert severity="success" sx={{ mb: 3, borderRadius: 2 }}>
-              {successMessage}
-            </Alert>
-          )}
+        <Box component="form" onSubmit={handleCustomerLogin} noValidate sx={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <AuthTextField
+            id="customer-login-email"
+            label="Email Address"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="name@example.com"
+            slotProps={{ htmlInput: { autoComplete: 'email', inputMode: 'email', autoCapitalize: 'none', spellCheck: false } }}
+          />
 
-          {error && (
-            <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
-              {error}
-            </Alert>
-          )}
-
-          <Box component="form" onSubmit={handleCustomerLogin} noValidate>
-            <TextField
-              fullWidth
-              label="Email Address"
-              type="email"
-              variant="outlined"
-              margin="normal"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              sx={{ mb: 0 }}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <AuthTextField
+              id="customer-login-password"
+              label="Password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              isTextVisible={showPassword}
+              onToggleVisibility={() => setShowPassword((previous) => !previous)}
+              slotProps={{ htmlInput: { autoComplete: 'current-password' } }}
+              sx={{ '& input::-ms-reveal, & input::-ms-clear': { display: 'none' } }}
             />
-
-            <FormControl fullWidth variant="outlined" margin="normal" required>
-              <InputLabel htmlFor="password">Password</InputLabel>
-              <OutlinedInput
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                sx={{
-                  '& input::-ms-reveal, & input::-ms-clear': {
-                    display: 'none',
-                  },
-                }}
-                endAdornment={
-                  <InputAdornment position="end">
-                    <IconButton
-                      aria-label="toggle password visibility"
-                      onClick={() => setShowPassword(!showPassword)}
-                      onMouseDown={(e) => e.preventDefault()}
-                      edge="end"
-                      size="small"
-                      sx={{ color: 'text.primary', bgcolor: 'rgba(255,255,255,0.1)' }}
-                    >
-                      {showPassword ? <Visibility fontSize="small" /> : <VisibilityOff fontSize="small" />}
-                    </IconButton>
-                  </InputAdornment>
-                }
-                label="Password"
-              />
-            </FormControl>
-
-            <Box sx={{ textAlign: 'right', mt: 0.5, mb: 1 }}>
+            <Box sx={{ textAlign: 'right' }}>
               <Link
                 component={RouterLink}
                 to="/forgot-password"
-                color="primary"
-                fontWeight={600}
                 underline="hover"
-                variant="body2"
+                sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 600, fontSize: '13px', color: '#1e3a8a' }}
               >
-                Forgot Password?
+                Forgot your password?
               </Link>
             </Box>
+          </Box>
 
-            {requiresOtp && (
-              <TextField
-                fullWidth
-                label="Login OTP Code"
-                type="text"
-                variant="outlined"
-                margin="normal"
-                required
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="123456"
-                helperText="Enter the 6-digit login code from your email."
-                sx={{ mb: 1 }}
-                inputProps={{
+          {requiresOtp && (
+            <AuthTextField
+              id="customer-login-otp"
+              label="6-Digit Login Code"
+              value={otp}
+              onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder="123456"
+              helperText="Enter the 6-digit login code we sent to your email."
+              slotProps={{
+                htmlInput: {
                   inputMode: 'numeric',
                   pattern: '[0-9]{6}',
                   maxLength: 6,
                   autoComplete: 'one-time-code',
-                  style: { letterSpacing: '0.15em', textAlign: 'center', fontWeight: 'bold' },
-                }}
-              />
+                  style: { letterSpacing: '0.15em', textAlign: 'center', fontWeight: 700 },
+                },
+              }}
+            />
+          )}
+
+          <Button type="submit" fullWidth disabled={loading} sx={authPrimaryButtonSx}>
+            {loading ? (
+              <CircularProgress size={22} color="inherit" />
+            ) : requiresOtp ? (
+              'Verify Code and Sign In'
+            ) : (
+              'Sign In to Customer Portal'
             )}
+          </Button>
+        </Box>
 
-            <Button
-              type="submit"
-              fullWidth
-              variant="contained"
-              color="primary"
-              size="large"
-              disabled={loading}
-              sx={{ mt: 3, mb: 2, py: 1.6, borderRadius: 2, fontSize: '1rem', fontWeight: 700 }}
-            >
-              {loading ? (
-                <CircularProgress size={24} color="inherit" />
-              ) : requiresOtp ? (
-                'Verify OTP & Sign In'
-              ) : (
-                'Sign In'
-              )}
-            </Button>
-          </Box>
-
-          <Box textAlign="center" sx={{ mt: 1 }}>
-            <Typography variant="body2" color="text.secondary">
-              Don&apos;t have an account?{' '}
-              <Link component={RouterLink} to="/register" color="primary" fontWeight={700} underline="hover">
-                Create account
-              </Link>
-            </Typography>
-          </Box>
-        </Paper>
+        <Box sx={authNoticeBoxSx}>
+          Protected by email verification. When signing in from a new browser session, a 6-digit login code may be sent to your email.
+        </Box>
       </Box>
-    </Box>
+    </AuthPageShell>
   );
 };
 

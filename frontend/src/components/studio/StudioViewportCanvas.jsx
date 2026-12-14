@@ -1,11 +1,12 @@
 import React, { useEffect, useState, Suspense } from 'react';
-import { Box, Typography, Paper, Button, IconButton, Tooltip, CircularProgress } from '@mui/material';
+import { Box, Typography, Paper, Button, CircularProgress } from '@mui/material';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, Environment, ContactShadows } from '@react-three/drei';
 import ConfigurableRoofModel from '../ConfigurableRoofModel';
-import InternalStructureControlPanel from '../InternalStructureControlPanel';
 import FloatingStructuralMemberInspector from '../FloatingStructuralMemberInspector';
 import GuideHiddenObjectsAssistant from '../GuideHiddenObjectsAssistant';
+import StudioCameraDock from './StudioCameraDock';
+import { CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
 // Local error boundary isolating WebGL or GLTF loading failures from crashing the entire app
 class Studio3DErrorBoundary extends React.Component {
@@ -19,9 +20,7 @@ class Studio3DErrorBoundary extends React.Component {
   }
 
   componentDidCatch() {
-    if (this.props.onError) {
-      this.props.onError();
-    }
+    this.props.onError?.();
   }
 
   componentDidUpdate(prevProps) {
@@ -31,6 +30,7 @@ class Studio3DErrorBoundary extends React.Component {
   }
 
   render() {
+    const theme = this.props.studioTheme;
     if (this.state.hasError) {
       return (
         <Box
@@ -41,8 +41,8 @@ class Studio3DErrorBoundary extends React.Component {
             alignItems: 'center',
             justifyContent: 'center',
             p: 4,
-            bgcolor: '#0f172a',
-            color: '#f8fafc',
+            bgcolor: theme.shellBg,
+            color: theme.inkPrimary,
             textAlign: 'center',
             gap: 2,
           }}
@@ -50,18 +50,25 @@ class Studio3DErrorBoundary extends React.Component {
           <Typography variant="h6" fontWeight={800}>
             Unable to Load 3D House Model
           </Typography>
-          <Typography variant="body2" sx={{ color: '#94a3b8', maxWidth: 440 }}>
+          <Typography variant="body2" sx={{ color: theme.inkMuted, maxWidth: 440 }}>
             The 3D view ran into a loading issue. Try loading the model again or go back to the store.
           </Typography>
           <Box sx={{ display: 'flex', gap: 1.5 }}>
             <Button
               variant="contained"
-              color="primary"
               onClick={() => {
                 this.setState({ hasError: false });
-                if (this.props.onRetry) this.props.onRetry();
+                this.props.onRetry?.();
               }}
-              sx={{ borderRadius: 2, fontWeight: 700, textTransform: 'none' }}
+              sx={{
+                background: 'none',
+                bgcolor: '#1e3a8a',
+                borderRadius: '8px',
+                fontWeight: 700,
+                textTransform: 'none',
+                boxShadow: 'none',
+                '&:hover': { background: 'none', bgcolor: '#172554', boxShadow: 'none' },
+              }}
             >
               Retry 3D View
             </Button>
@@ -69,7 +76,13 @@ class Studio3DErrorBoundary extends React.Component {
               <Button
                 variant="outlined"
                 onClick={this.props.onExitStudio}
-                sx={{ borderRadius: 2, fontWeight: 700, textTransform: 'none', color: '#cbd5e1', borderColor: 'rgba(255,255,255,0.25)' }}
+                sx={{
+                  borderRadius: '8px',
+                  fontWeight: 700,
+                  textTransform: 'none',
+                  color: theme.inkSecondary,
+                  borderColor: theme.borderStrong,
+                }}
               >
                 Exit 3D Customization
               </Button>
@@ -169,8 +182,9 @@ const StudioTouchpadHandler = ({ orbitControlsRef, enabled = true }) => {
   return null;
 };
 
-// Interactive 3D Canvas Viewport with loading banner overlay, camera presets, structure explorer, and part inspector
+// Uncluttered 3D Canvas Viewport supporting Light & Dark studio themes with floating camera dock
 const StudioViewportCanvas = ({
+  studioTheme,
   activeModel,
   isModelLoading = false,
   onModelLoaded,
@@ -183,23 +197,20 @@ const StudioViewportCanvas = ({
   onToggleSubstructure,
   layerVisibility,
   onToggleLayerVisibility,
-  onIsolateInternalStructure,
   onRestoreAllLayers,
-  structurePanelOpen,
-  onToggleStructurePanel,
   explodeFactor,
-  onChangeExplodeFactor,
   xraySheets,
-  onToggleXraySheets,
   selectedMeshName,
   onSelectMeshPart,
   onClearSelectedMesh,
   viewFullRoof,
   onToggleFullRoofPreview,
   touchpadControlsEnabled,
+  showTouchpadToggle = true,
   onToggleTouchpadControls,
   isInspectEdgeActive,
   inspectEdgeTrigger,
+  activeCameraView = 'default',
   onSetCameraView,
   onRotateCameraStep,
   onZoomIn,
@@ -210,6 +221,7 @@ const StudioViewportCanvas = ({
   const [renderErrorModelPath, setRenderErrorModelPath] = useState(null);
   const hasRenderError = renderErrorModelPath === activeModel.modelPath;
   const allowUpwardOrbit = layerVisibility?.base_house === false;
+  const coveragePct = Math.min(100, Math.round((effectiveSheetQty / activeModel.totalSheets) * 100));
 
   return (
     <Box
@@ -218,7 +230,7 @@ const StudioViewportCanvas = ({
         position: 'relative',
         overflow: 'hidden',
         minHeight: 0,
-        background: 'linear-gradient(180deg, #1e293b 0%, #0f172a 100%)',
+        background: studioTheme.canvasGradient,
       }}
     >
       {contextLost ? (
@@ -230,8 +242,8 @@ const StudioViewportCanvas = ({
             alignItems: 'center',
             justifyContent: 'center',
             p: 4,
-            bgcolor: '#0f172a',
-            color: '#f8fafc',
+            bgcolor: studioTheme.shellBg,
+            color: studioTheme.inkPrimary,
             textAlign: 'center',
             gap: 2,
           }}
@@ -239,14 +251,20 @@ const StudioViewportCanvas = ({
           <Typography variant="h6" fontWeight={800}>
             3D View Paused
           </Typography>
-          <Typography variant="body2" sx={{ color: '#94a3b8', maxWidth: 420 }}>
+          <Typography variant="body2" sx={{ color: studioTheme.inkMuted, maxWidth: 420 }}>
             Your browser paused the 3D view to save memory. Tap Restore 3D View to continue customizing.
           </Typography>
           <Button
             variant="contained"
-            color="primary"
             onClick={() => setContextLost(false)}
-            sx={{ borderRadius: 2, fontWeight: 700, textTransform: 'none' }}
+            sx={{
+              background: 'none',
+              bgcolor: '#1e3a8a',
+              borderRadius: '8px',
+              fontWeight: 700,
+              textTransform: 'none',
+              boxShadow: 'none',
+            }}
           >
             Restore 3D View
           </Button>
@@ -254,6 +272,7 @@ const StudioViewportCanvas = ({
       ) : (
         <Studio3DErrorBoundary
           resetKey={activeModel.modelPath}
+          studioTheme={studioTheme}
           onExitStudio={onExitStudio}
           onError={() => setRenderErrorModelPath(activeModel.modelPath)}
           onRetry={() => setRenderErrorModelPath(null)}
@@ -261,7 +280,7 @@ const StudioViewportCanvas = ({
           <Canvas
             shadows
             camera={{ position: activeModel.cameraDefaultPos || [5.6, 3.8, 5.6], fov: 35, near: 0.1, far: 100 }}
-            style={{ width: '100%', height: '100%', background: 'linear-gradient(180deg, #1e293b 0%, #0f172a 100%)' }}
+            style={{ width: '100%', height: '100%', background: studioTheme.canvasGradient }}
             gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
             onCreated={({ gl }) => {
               gl.domElement.addEventListener('webglcontextlost', (e) => {
@@ -270,9 +289,9 @@ const StudioViewportCanvas = ({
               });
             }}
           >
-            <color attach="background" args={['#131d31']} />
-            <ambientLight intensity={0.75} />
-            <hemisphereLight args={['#e2e8f0', '#334155', 0.8]} />
+            <color attach="background" args={[studioTheme.canvasBg]} />
+            <ambientLight intensity={studioTheme.ambientIntensity} />
+            <hemisphereLight args={studioTheme.hemisphereArgs} />
             <directionalLight
               position={[12, 18, 12]}
               intensity={1.45}
@@ -280,7 +299,7 @@ const StudioViewportCanvas = ({
               shadow-mapSize-width={2048}
               shadow-mapSize-height={2048}
             />
-            <directionalLight position={[-8, 10, -8]} intensity={0.6} />
+            <directionalLight position={[-8, 10, -8]} intensity={0.65} />
 
             {/* Keep Environment inside its own Suspense + error boundary so HDRI loading never blocks the house */}
             <EnvironmentFallbackBoundary>
@@ -289,7 +308,13 @@ const StudioViewportCanvas = ({
               </Suspense>
             </EnvironmentFallbackBoundary>
 
-            <ContactShadows position={[0, -0.01, 0]} opacity={0.5} scale={24} blur={2.2} far={10} />
+            <ContactShadows
+              position={[0, -0.01, 0]}
+              opacity={studioTheme.contactShadowOpacity}
+              scale={24}
+              blur={2.2}
+              far={10}
+            />
 
             <Suspense fallback={null}>
               <ConfigurableRoofModel
@@ -324,7 +349,6 @@ const StudioViewportCanvas = ({
         </Studio3DErrorBoundary>
       )}
 
-      {/* Prominent HTML Loading Banner whenever a house or roof 3D asset is still downloading/mounting */}
       {isModelLoading && !contextLost && !hasRenderError && (
         <Box
           sx={{
@@ -334,7 +358,7 @@ const StudioViewportCanvas = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            bgcolor: 'rgba(11, 17, 32, 0.82)',
+            bgcolor: studioTheme.overlayScrim,
             backdropFilter: 'blur(8px)',
             p: 3,
           }}
@@ -344,10 +368,9 @@ const StudioViewportCanvas = ({
             sx={{
               px: 4,
               py: 3,
-              borderRadius: 3.5,
-              bgcolor: 'rgba(15, 23, 42, 0.96)',
-              border: '1px solid rgba(74, 222, 128, 0.35)',
-              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.55)',
+              borderRadius: '12px',
+              bgcolor: studioTheme.panelBg,
+              border: `1px solid ${studioTheme.borderStrong}`,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -356,18 +379,20 @@ const StudioViewportCanvas = ({
               maxWidth: 420,
             }}
           >
-            <CircularProgress size={42} sx={{ color: '#4ade80' }} />
-            <Typography variant="subtitle1" fontWeight={800} sx={{ color: '#f8fafc' }}>
+            <CircularProgress size={40} sx={{ color: '#1e3a8a' }} />
+            <Typography
+              variant="subtitle1"
+              sx={{ fontFamily: CUSTOMER_FONTS.heading, fontWeight: 800, color: studioTheme.inkPrimary }}
+            >
               Loading 3D Model: {activeModel.shortLabel}
             </Typography>
-            <Typography variant="body2" sx={{ color: '#94a3b8', lineHeight: 1.5 }}>
-              Preparing <strong style={{ color: '#86efac' }}>{activeModel.profileName}</strong> roof panels, trusses, and framing layers. Please wait...
+            <Typography variant="body2" sx={{ color: studioTheme.inkSecondary, lineHeight: 1.5 }}>
+              Preparing <strong>{activeModel.profileName}</strong> roof panels, trusses, and framing layers. Please wait...
             </Typography>
           </Paper>
         </Box>
       )}
 
-      {/* Responsive Top HUD Overlay Container (prevents overlapping on phones & tablets) */}
       <Box
         sx={{
           position: 'absolute',
@@ -377,272 +402,114 @@ const StudioViewportCanvas = ({
           zIndex: 20,
           pointerEvents: 'none',
           display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
+          flexDirection: { xs: 'column', sm: 'row' },
           justifyContent: 'space-between',
-          alignItems: { xs: 'stretch', md: 'flex-start' },
-          gap: { xs: 1, md: 1.5 },
+          alignItems: { xs: 'stretch', sm: 'flex-start' },
+          gap: 1.25,
         }}
       >
-        {/* Top-Left Coverage HUD */}
-        <Box sx={{ pointerEvents: 'auto', maxWidth: { xs: '100%', md: 320 } }}>
-          <Paper
-            elevation={0}
-            sx={{
-              p: { xs: 1.1, sm: 1.5 },
-              px: { xs: 1.4, sm: 2 },
-              borderRadius: 2.5,
-              bgcolor: 'rgba(15, 23, 42, 0.88)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              backdropFilter: 'blur(8px)',
-              color: '#ffffff',
-            }}
-          >
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: { xs: 'center', md: 'flex-start' },
-                justifyContent: 'space-between',
-                flexDirection: { xs: 'row', md: 'column' },
-                gap: 1,
-                flexWrap: 'wrap',
-              }}
-            >
-              <Box>
-                <Typography variant="caption" sx={{ color: '#94a3b8', display: 'block', fontWeight: 700, fontSize: { xs: '0.66rem', sm: '0.72rem' } }}>
-                  {activeModel.shortLabel.toUpperCase()} • {activeModel.profileName.toUpperCase()}
-                </Typography>
-                <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#4ade80', fontSize: { xs: '0.8rem', sm: '0.88rem' } }}>
-                  {effectiveSheetQty} of {activeModel.totalSheets} sheets ({Math.min(100, Math.round((effectiveSheetQty / activeModel.totalSheets) * 100))}%)
-                </Typography>
-              </Box>
-
-              <Button
-                size="small"
-                onClick={onToggleFullRoofPreview}
-                sx={{
-                  color: viewFullRoof ? '#4ade80' : '#e2e8f0',
-                  bgcolor: viewFullRoof ? 'rgba(74, 222, 128, 0.15)' : 'rgba(255, 255, 255, 0.08)',
-                  border: '1px solid',
-                  borderColor: viewFullRoof ? 'rgba(74, 222, 128, 0.4)' : 'rgba(255, 255, 255, 0.15)',
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  py: 0.3,
-                  px: 1.1,
-                  borderRadius: 1.5,
-                  textTransform: 'none',
-                  whiteSpace: 'nowrap',
-                  '&:hover': {
-                    bgcolor: viewFullRoof ? 'rgba(74, 222, 128, 0.25)' : 'rgba(255, 255, 255, 0.15)',
-                  },
-                }}
-              >
-                {viewFullRoof
-                  ? `Full Roof (${activeModel.totalSheets} Sheets)`
-                  : `Preview Full Roof (${activeModel.totalSheets})`}
-              </Button>
-            </Box>
-
-            {effectiveSheetQty < activeModel.totalSheets ? (
-              <Typography variant="caption" sx={{ color: '#fde047', display: 'block', mt: 0.35, fontSize: { xs: '0.68rem', sm: '0.74rem' } }}>
-                {activeModel.totalSheets - effectiveSheetQty} roof sections open (framing visible underneath)
-              </Typography>
-            ) : (
-              <Typography variant="caption" sx={{ color: '#86efac', display: { xs: 'none', sm: 'block' }, mt: 0.35 }}>
-                Complete roof coverage ({currentColor})
-              </Typography>
-            )}
-
-            <Typography variant="caption" sx={{ color: '#94a3b8', display: { xs: 'none', sm: 'block' }, mt: 0.5, fontSize: '0.68rem' }}>
-              Rotate: Drag or 2-finger touchpad swipe • Zoom: Scroll wheel or pinch
-            </Typography>
-          </Paper>
-        </Box>
-
-        {/* Top-Right Camera Presets, Controls & Guide Stack */}
-        <Box
+        <Paper
+          elevation={0}
           sx={{
+            pointerEvents: 'auto',
+            px: { xs: 1.5, sm: 1.75 },
+            py: { xs: 1, sm: 1.15 },
+            borderRadius: '10px',
+            bgcolor: studioTheme.hudBg,
+            border: `1px solid ${studioTheme.borderStrong}`,
+            backdropFilter: 'blur(10px)',
             display: 'flex',
-            flexDirection: 'column',
-            alignItems: { xs: 'stretch', md: 'flex-end' },
-            gap: 0.9,
-            minWidth: 0,
-            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 1.5,
+            boxShadow: studioTheme.isLight ? '0 8px 20px rgba(15, 23, 42, 0.08)' : 'none',
           }}
         >
-          <Box
-            sx={{
-              pointerEvents: 'auto',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.75,
-              flexWrap: { xs: 'nowrap', md: 'wrap' },
-              overflowX: { xs: 'auto', md: 'visible' },
-              justifyContent: { xs: 'flex-start', md: 'flex-end' },
-              pb: { xs: 0.25, md: 0 },
-              '&::-webkit-scrollbar': { height: 4 },
-              '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(148, 163, 184, 0.35)', borderRadius: 2 },
-            }}
-          >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.1 }}>
             <Box
               sx={{
-                display: 'flex',
-                alignItems: 'center',
+                width: 9,
+                height: 9,
+                borderRadius: '50%',
+                bgcolor: effectiveSheetQty < activeModel.totalSheets ? '#f59e0b' : '#16a34a',
                 flexShrink: 0,
-                bgcolor: 'rgba(15, 23, 42, 0.88)',
-                borderRadius: 2,
-                p: 0.35,
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                backdropFilter: 'blur(8px)',
-                gap: 0.35,
               }}
-            >
-              {[
-                { id: 'default', label: 'Default View', color: '#e2e8f0' },
-                { id: 'front', label: 'Front Slope', color: '#e2e8f0' },
-                { id: 'top', label: 'Roof Top', color: '#e2e8f0' },
-                { id: 'edge', label: 'Inspect Sheet Edge', color: '#86efac' },
-                { id: 'internal', label: 'Internal Truss View', color: '#38bdf8' },
-              ].map((preset) => (
-                <Button
-                  key={preset.id}
-                  size="small"
-                  onClick={() => onSetCameraView(preset.id)}
-                  sx={{
-                    color: preset.color,
-                    fontSize: { xs: '0.69rem', sm: '0.72rem' },
-                    fontWeight: 700,
-                    px: { xs: 0.95, sm: 1.2 },
-                    py: 0.38,
-                    minWidth: 0,
-                    whiteSpace: 'nowrap',
-                    borderRadius: 1.5,
-                    textTransform: 'none',
-                    '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.1)' },
-                  }}
-                >
-                  {preset.label}
-                </Button>
-              ))}
+            />
+            <Box>
+              <Typography
+                sx={{
+                  fontFamily: CUSTOMER_FONTS.heading,
+                  fontWeight: 800,
+                  fontSize: { xs: '0.78rem', sm: '0.84rem' },
+                  color: studioTheme.inkPrimary,
+                  lineHeight: 1.25,
+                }}
+              >
+                {effectiveSheetQty} of {activeModel.totalSheets} sheets ({coveragePct}%)
+              </Typography>
+              <Typography
+                sx={{
+                  fontFamily: CUSTOMER_FONTS.body,
+                  fontSize: '0.7rem',
+                  color: studioTheme.inkMuted,
+                }}
+              >
+                {effectiveSheetQty < activeModel.totalSheets
+                  ? `${activeModel.totalSheets - effectiveSheetQty} sections open`
+                  : `Full roof • ${currentColor}`}
+              </Typography>
             </Box>
-
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                flexShrink: 0,
-                bgcolor: 'rgba(15, 23, 42, 0.88)',
-                borderRadius: 2,
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                backdropFilter: 'blur(8px)',
-              }}
-            >
-              <Tooltip title="Rotate Left 30°" arrow>
-                <IconButton size="small" onClick={() => onRotateCameraStep(-30)} aria-label="Rotate camera left" sx={{ color: '#e2e8f0', p: 0.6 }}>
-                  <i className="fi fi-rr-undo" style={{ fontSize: '12px' }}></i>
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="Rotate Right 30°" arrow>
-                <IconButton size="small" onClick={() => onRotateCameraStep(30)} aria-label="Rotate camera right" sx={{ color: '#e2e8f0', p: 0.6 }}>
-                  <i className="fi fi-rr-redo" style={{ fontSize: '12px' }}></i>
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="Zoom In" arrow>
-                <IconButton size="small" onClick={onZoomIn} aria-label="Zoom in closer" sx={{ color: '#e2e8f0', p: 0.6 }}>
-                  <i className="fi fi-rr-plus" style={{ fontSize: '12px' }}></i>
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="Zoom Out" arrow>
-                <IconButton size="small" onClick={onZoomOut} aria-label="Zoom out" sx={{ color: '#e2e8f0', p: 0.6 }}>
-                  <i className="fi fi-rr-minus" style={{ fontSize: '12px' }}></i>
-                </IconButton>
-              </Tooltip>
-            </Box>
-
-            <Button
-              variant="outlined"
-              size="small"
-              onClick={onToggleTouchpadControls}
-              sx={{
-                display: { xs: 'none', sm: 'inline-flex' },
-                flexShrink: 0,
-                whiteSpace: 'nowrap',
-                bgcolor: touchpadControlsEnabled ? 'rgba(56, 189, 248, 0.2)' : 'rgba(15, 23, 42, 0.88)',
-                borderColor: touchpadControlsEnabled ? '#38bdf8' : 'rgba(255, 255, 255, 0.15)',
-                color: touchpadControlsEnabled ? '#38bdf8' : '#e2e8f0',
-                fontWeight: 700,
-                fontSize: '0.75rem',
-                borderRadius: 2,
-                px: 1.2,
-                py: 0.5,
-                textTransform: 'none',
-                backdropFilter: 'blur(8px)',
-              }}
-            >
-              {touchpadControlsEnabled ? 'Touchpad: On' : 'Touchpad: Off'}
-            </Button>
-
-            <Button
-              variant="outlined"
-              size="small"
-              onClick={onToggleSubstructure}
-              sx={{
-                flexShrink: 0,
-                whiteSpace: 'nowrap',
-                bgcolor: 'rgba(15, 23, 42, 0.88)',
-                borderColor: 'rgba(255, 255, 255, 0.15)',
-                color: '#e2e8f0',
-                fontWeight: 700,
-                fontSize: { xs: '0.7rem', sm: '0.75rem' },
-                borderRadius: 2,
-                px: { xs: 1.1, sm: 1.4 },
-                py: 0.48,
-                textTransform: 'none',
-                backdropFilter: 'blur(8px)',
-              }}
-            >
-              {showSubstructure ? 'Hide Timber Framing' : 'Show Timber Framing'}
-            </Button>
           </Box>
 
-          {/* Guide for Hidden Structural Layers (inline in right stack so it never overlaps HUDs) */}
-          <GuideHiddenObjectsAssistant
-            inlineLayout
-            layerVisibility={layerVisibility}
-            showSubstructure={showSubstructure}
-            onToggleLayer={onToggleLayerVisibility}
-            onRestoreAllLayers={onRestoreAllLayers}
-            onToggleSubstructure={onToggleSubstructure}
-            isInspectEdgeActive={isInspectEdgeActive}
-            inspectEdgeTrigger={inspectEdgeTrigger}
-            productName={activeModel.profileName}
-          />
-        </Box>
+          <Button
+            size="small"
+            onClick={onToggleFullRoofPreview}
+            sx={{
+              bgcolor: viewFullRoof ? studioTheme.successBg : studioTheme.panelSubtleBg,
+              color: viewFullRoof ? studioTheme.successText : studioTheme.inkPrimary,
+              border: `1px solid ${viewFullRoof ? studioTheme.successBorder : studioTheme.borderStrong}`,
+              fontFamily: CUSTOMER_FONTS.heading,
+              fontSize: '0.7rem',
+              fontWeight: 700,
+              px: 1.15,
+              py: 0.35,
+              borderRadius: '6px',
+              textTransform: 'none',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {viewFullRoof ? 'Full Roof' : `Fill All (${activeModel.totalSheets})`}
+          </Button>
+        </Paper>
+
+        <GuideHiddenObjectsAssistant
+          inlineLayout
+          studioTheme={studioTheme}
+          layerVisibility={layerVisibility}
+          showSubstructure={showSubstructure}
+          onToggleLayer={onToggleLayerVisibility}
+          onRestoreAllLayers={onRestoreAllLayers}
+          onToggleSubstructure={onToggleSubstructure}
+          isInspectEdgeActive={isInspectEdgeActive}
+          inspectEdgeTrigger={inspectEdgeTrigger}
+          productName={activeModel.profileName}
+        />
       </Box>
 
-      {/* Internal 7-Layer Structure Explorer */}
-      <InternalStructureControlPanel
-        open={structurePanelOpen}
-        onToggleOpen={onToggleStructurePanel}
-        layerVisibility={layerVisibility}
-        onToggleLayer={onToggleLayerVisibility}
-        onIsolateInternalStructure={onIsolateInternalStructure}
-        onRestoreAllLayers={onRestoreAllLayers}
-        explodeFactor={explodeFactor}
-        onChangeExplodeFactor={onChangeExplodeFactor}
-        xraySheets={xraySheets}
-        onToggleXraySheets={onToggleXraySheets}
-        selectedMeshName={selectedMeshName}
-        onClearSelectedMesh={onClearSelectedMesh}
-        currentThickness={currentThickness}
-        currentColor={currentColor}
-        sheetsPerSlope={activeModel.sheetsPerSlope || 8}
-        currentLength={activeModel.recommendedLength}
-        productName={activeModel.profileName}
-        onFocusInternalCamera={() => onSetCameraView('internal')}
+      <StudioCameraDock
+        studioTheme={studioTheme}
+        activeCameraView={activeCameraView}
+        touchpadControlsEnabled={touchpadControlsEnabled}
+        showTouchpadToggle={showTouchpadToggle}
+        onSetCameraView={onSetCameraView}
+        onRotateCameraStep={onRotateCameraStep}
+        onZoomIn={onZoomIn}
+        onZoomOut={onZoomOut}
+        onToggleTouchpadControls={onToggleTouchpadControls}
       />
 
-      {/* Floating Part Inspector HUD */}
       <FloatingStructuralMemberInspector
+        studioTheme={studioTheme}
         selectedMeshName={selectedMeshName}
         onClear={onClearSelectedMesh}
         currentThickness={currentThickness}
