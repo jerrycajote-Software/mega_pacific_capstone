@@ -4,7 +4,6 @@ import { createAppSocket } from '../../utils/socketClient';
 import {
   Box,
   Typography,
-  Chip,
   TextField,
   MenuItem,
   Button,
@@ -13,10 +12,7 @@ import {
 } from '@mui/material';
 import {
   CustomSearchIcon,
-  CustomChevronRightIcon,
-  CustomAdminSecurityFlagsIcon,
-  CustomWarningIcon,
-  CustomCheckCircleIcon
+  CustomChevronRightIcon
 } from '../../components/icons';
 import { useAuth } from '../../context/AuthContext';
 import ErrorReportDetailModal from '../../components/admin/ErrorReportDetailModal';
@@ -28,50 +24,29 @@ const PORTAL_FILTERS = [
   { value: 'finance', label: 'Finance' },
   { value: 'logistic', label: 'Logistic' },
   { value: 'owner', label: 'Owner' },
-  { value: 'guest', label: 'Guest / Login' }
+  { value: 'guest', label: 'Guest / Login' },
 ];
 
 const STATUS_FILTERS = [
   { value: 'all', label: 'All Statuses' },
   { value: 'open', label: 'Open' },
   { value: 'investigating', label: 'Investigating' },
-  { value: 'resolved', label: 'Resolved' }
+  { value: 'resolved', label: 'Resolved' },
 ];
 
 const PORTAL_BADGE_STYLES = {
-  customer: { color: '#3b82f6', bg: 'rgba(59,130,246,0.14)', label: 'Customer' },
-  sales: { color: '#10b981', bg: 'rgba(16,185,129,0.14)', label: 'Sales' },
-  finance: { color: '#06b6d4', bg: 'rgba(6,182,212,0.14)', label: 'Finance' },
-  logistic: { color: '#f59e0b', bg: 'rgba(245,158,11,0.14)', label: 'Logistic' },
-  owner: { color: '#8b5cf6', bg: 'rgba(139,92,246,0.14)', label: 'Owner' },
-  guest: { color: '#64748b', bg: 'rgba(100,116,139,0.14)', label: 'Guest' }
+  customer: { color: '#1d4ed8', bg: 'rgba(37,99,235,0.12)', label: 'Customer' },
+  sales: { color: '#2563eb', bg: 'rgba(37,99,235,0.12)', label: 'Sales' },
+  finance: { color: '#1e3a8a', bg: 'rgba(30,58,138,0.12)', label: 'Finance' },
+  logistic: { color: '#0369a1', bg: 'rgba(3,105,161,0.12)', label: 'Logistic' },
+  owner: { color: '#b45309', bg: 'rgba(180,83,9,0.12)', label: 'Owner' },
+  guest: { color: 'var(--erp-text-muted)', bg: 'var(--erp-surface-muted)', label: 'Guest' },
 };
 
 const STATUS_BADGE_STYLES = {
-  open: { color: '#ef4444', bg: 'rgba(239,68,68,0.14)', label: 'Open' },
-  investigating: { color: '#f59e0b', bg: 'rgba(245,158,11,0.14)', label: 'Investigating' },
-  resolved: { color: '#16a34a', bg: 'rgba(22,163,74,0.14)', label: 'Resolved' }
-};
-
-const thStyle = {
-  padding: '0.85rem 1.1rem',
-  fontSize: '0.72rem',
-  fontWeight: 700,
-  letterSpacing: '0.05em',
-  textTransform: 'uppercase',
-  color: 'var(--text-muted)',
-  background: 'rgba(148,163,184,0.06)',
-  borderBottom: '1px solid var(--border-light)',
-  whiteSpace: 'nowrap',
-  textAlign: 'left'
-};
-
-const tdStyle = {
-  padding: '0.95rem 1.1rem',
-  fontSize: '0.84rem',
-  color: 'var(--text-primary)',
-  borderBottom: '1px solid var(--border-light)',
-  verticalAlign: 'middle'
+  open: { color: 'var(--erp-danger)', bg: 'var(--erp-danger-soft)', label: 'Open' },
+  investigating: { color: 'var(--erp-warning)', bg: 'var(--erp-warning-soft)', label: 'Investigating' },
+  resolved: { color: 'var(--erp-success)', bg: 'var(--erp-success-soft)', label: 'Resolved' },
 };
 
 // Admin center for viewing, filtering, tracing, and resolving end-user error reports in real time
@@ -98,9 +73,9 @@ const ErrorReportsPage = () => {
         params: {
           portal: filterPortal,
           status: filterStatus,
-          search: searchTerm.trim() || undefined
+          search: searchTerm.trim() || undefined,
         },
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (res.data?.success) {
@@ -152,75 +127,58 @@ const ErrorReportsPage = () => {
     fetchErrorReportsList(false);
   };
 
+  const metricCells = [
+    { label: 'Open Reports', value: summary.open, color: summary.open > 0 ? 'var(--erp-danger)' : 'var(--erp-text)' },
+    { label: 'Investigating', value: summary.investigating, color: summary.investigating > 0 ? 'var(--erp-warning)' : 'var(--erp-text)' },
+    { label: 'Resolved', value: summary.resolved, color: 'var(--erp-success)' },
+    { label: 'Reported Today', value: summary.todayCount, color: 'var(--erp-accent-text)' },
+  ];
+
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, maxWidth: 1440, mx: 'auto' }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, mb: 3 }}>
-        <Box>
-          <Typography variant="h4" fontWeight={800} sx={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-            Error Reports & Monitoring
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: 0.5 }}>
-            Review errors reported by Customer, Sales, Finance, Logistics, and Owner users and match Reference Codes directly with server terminal logs.
-          </Typography>
-        </Box>
-        <Button
-          variant="outlined"
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
+        <div>
+          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--erp-text)', letterSpacing: '-0.02em' }}>
+            Error Reports &amp; Monitoring
+          </h1>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
+            Review errors reported across portals and match Reference Codes directly with server terminal logs.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="erp-btn-secondary"
           onClick={() => fetchErrorReportsList(true)}
-          sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 2.5 }}
         >
           Refresh Reports
-        </Button>
+        </button>
       </Box>
 
-      {/* Summary KPI Cards */}
+      {/* Joined 4-column summary strip */}
       <Box
+        className="erp-surface"
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr 1fr', lg: 'repeat(4, 1fr)' },
-          gap: 2,
-          mb: 3
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
+          overflow: 'hidden',
         }}
       >
-        {[
-          { label: 'Open Reports', value: summary.open, color: '#ef4444', icon: <CustomWarningIcon size={20} color="#ef4444" /> },
-          { label: 'Investigating', value: summary.investigating, color: '#f59e0b', icon: <CustomAdminSecurityFlagsIcon size={20} /> },
-          { label: 'Resolved', value: summary.resolved, color: '#16a34a', icon: <CustomCheckCircleIcon size={20} color="#16a34a" /> },
-          { label: 'Reported Today', value: summary.todayCount, color: '#3b82f6', icon: <CustomAdminSecurityFlagsIcon size={20} /> }
-        ].map((card) => (
+        {metricCells.map((cell, idx) => (
           <Box
-            key={card.label}
+            key={cell.label}
             sx={{
-              p: 2.25,
-              borderRadius: 3,
-              bgcolor: 'var(--bg-secondary)',
-              border: '1px solid var(--border-light)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 1.5
+              p: '16px 20px',
+              borderBottom: { xs: idx < 3 ? '1px solid var(--erp-border)' : 'none', lg: 'none' },
+              borderRight: { sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none', lg: idx < 3 ? '1px solid var(--erp-border)' : 'none' },
             }}
           >
-            <Box>
-              <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
-                {card.label}
-              </Typography>
-              <Typography variant="h4" fontWeight={800} sx={{ color: card.color, mt: 0.5 }}>
-                {card.value}
-              </Typography>
-            </Box>
-            <Box
-              sx={{
-                width: 44,
-                height: 44,
-                borderRadius: 2.5,
-                bgcolor: 'rgba(148,163,184,0.1)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
-            >
-              {card.icon}
-            </Box>
+            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+              {cell.label}
+            </div>
+            <div className="erp-tabular" style={{ fontSize: 22, fontWeight: 700, color: cell.color, marginTop: 6 }}>
+              {cell.value}
+            </div>
           </Box>
         ))}
       </Box>
@@ -228,14 +186,9 @@ const ErrorReportsPage = () => {
       {/* Filter Bar */}
       <Box
         sx={{
-          p: 2,
-          mb: 3,
-          borderRadius: 3,
-          bgcolor: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: '1fr 200px 200px' },
-          gap: 2
+          gridTemplateColumns: { xs: '1fr', md: '1fr 190px 190px' },
+          gap: 1.5,
         }}
       >
         <TextField
@@ -243,13 +196,14 @@ const ErrorReportsPage = () => {
           size="small"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search by Reference Code (ex. ERR-2026...), error message, user email, or page..."
+          placeholder="Search by Reference Code (ex. ERR-2026...), message, user email, or page..."
           InputProps={{
             startAdornment: (
-              <Box sx={{ mr: 1, display: 'flex', alignItems: 'center', color: 'var(--text-muted)' }}>
+              <Box sx={{ mr: 1, display: 'flex', alignItems: 'center', color: 'var(--erp-text-muted)' }}>
                 <CustomSearchIcon size={16} />
               </Box>
-            )
+            ),
+            sx: { bgcolor: 'var(--erp-surface)', borderRadius: '6px' },
           }}
         />
 
@@ -259,6 +213,7 @@ const ErrorReportsPage = () => {
           label="Portal"
           value={filterPortal}
           onChange={(e) => setFilterPortal(e.target.value)}
+          sx={{ '& .MuiOutlinedInput-root': { bgcolor: 'var(--erp-surface)', borderRadius: '6px' } }}
         >
           {PORTAL_FILTERS.map((opt) => (
             <MenuItem key={opt.value} value={opt.value}>
@@ -273,6 +228,7 @@ const ErrorReportsPage = () => {
           label="Status"
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
+          sx={{ '& .MuiOutlinedInput-root': { bgcolor: 'var(--erp-surface)', borderRadius: '6px' } }}
         >
           {STATUS_FILTERS.map((opt) => (
             <MenuItem key={opt.value} value={opt.value}>
@@ -285,7 +241,7 @@ const ErrorReportsPage = () => {
       {fetchError && (
         <Alert
           severity="error"
-          sx={{ mb: 3, borderRadius: 2.5 }}
+          sx={{ borderRadius: '6px' }}
           action={
             <Button color="inherit" size="small" onClick={() => fetchErrorReportsList(true)}>
               Retry
@@ -297,41 +253,34 @@ const ErrorReportsPage = () => {
       )}
 
       {/* Error Reports Table */}
-      <Box
-        sx={{
-          borderRadius: 3,
-          bgcolor: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          overflow: 'hidden'
-        }}
-      >
+      <div className="erp-surface" style={{ overflow: 'hidden' }}>
         {loading ? (
-          <Box sx={{ py: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-            <CircularProgress size={36} />
-            <Typography variant="body2" sx={{ color: 'var(--text-muted)' }}>
+          <Box sx={{ py: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
+            <CircularProgress size={30} sx={{ color: 'var(--erp-accent)' }} />
+            <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)' }}>
               Loading error reports...
             </Typography>
           </Box>
         ) : reports.length === 0 ? (
-          <Box sx={{ py: 10, px: 3, textAlign: 'center' }}>
-            <Typography variant="h6" fontWeight={800} sx={{ color: 'var(--text-primary)', mb: 0.75 }}>
+          <Box sx={{ py: 8, px: 3, textAlign: 'center' }}>
+            <Typography variant="subtitle1" fontWeight={700} sx={{ color: 'var(--erp-text)', mb: 0.5 }}>
               No Error Reports Found
             </Typography>
-            <Typography variant="body2" sx={{ color: 'var(--text-muted)' }}>
-              When customers or staff report an error from any portal, it will appear here immediately with its Reference Code and stack trace.
+            <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)' }}>
+              When customers or staff submit an error report, it appears here immediately with its Reference Code and trace details.
             </Typography>
           </Box>
         ) : (
-          <Box sx={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
               <thead>
-                <tr>
-                  <th style={thStyle}>Reference Code</th>
-                  <th style={thStyle}>Portal & Reporter</th>
-                  <th style={thStyle}>Page & Error Summary</th>
-                  <th style={thStyle}>Status</th>
-                  <th style={thStyle}>Reported At</th>
-                  <th style={{ ...thStyle, textAlign: 'right' }}>Action</th>
+                <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
+                  <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Reference Code</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Portal &amp; Reporter</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Page &amp; Error Summary</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Status</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Reported At</th>
+                  <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', textAlign: 'right', whiteSpace: 'nowrap' }}>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -340,131 +289,119 @@ const ErrorReportsPage = () => {
                   const statusBadge = STATUS_BADGE_STYLES[report.status] || STATUS_BADGE_STYLES.open;
 
                   return (
-                    <tr key={report.id}>
-                      <td style={tdStyle}>
-                        <Typography
-                          variant="caption"
-                          sx={{
-                            fontFamily: 'monospace',
-                            fontWeight: 800,
-                            px: 1,
-                            py: 0.4,
-                            borderRadius: 1.5,
-                            bgcolor: 'rgba(239, 68, 68, 0.12)',
-                            color: '#ef4444',
-                            display: 'inline-block'
+                    <tr key={report.id} style={{ borderBottom: '1px solid var(--erp-border)' }}>
+                      <td style={{ padding: '12px 16px' }}>
+                        <span
+                          className="erp-mono"
+                          style={{
+                            fontWeight: 700,
+                            padding: '2px 8px',
+                            borderRadius: 4,
+                            background: 'var(--erp-danger-soft)',
+                            color: 'var(--erp-danger)',
+                            fontSize: 12,
+                            display: 'inline-block',
                           }}
                         >
                           {report.traceId}
-                        </Typography>
+                        </span>
                       </td>
 
-                      <td style={tdStyle}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.35 }}>
-                          <Chip
-                            label={portalBadge.label}
-                            size="small"
-                            sx={{
-                              bgcolor: portalBadge.bg,
+                      <td style={{ padding: '12px 14px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                          <span
+                            style={{
+                              padding: '2px 7px',
+                              borderRadius: 4,
+                              background: portalBadge.bg,
                               color: portalBadge.color,
-                              fontWeight: 700,
-                              height: 22,
-                              fontSize: '0.7rem'
+                              fontWeight: 600,
+                              fontSize: 11,
                             }}
-                          />
-                          <Typography variant="body2" fontWeight={700}>
+                          >
+                            {portalBadge.label}
+                          </span>
+                          <span style={{ fontWeight: 600, color: 'var(--erp-text)' }}>
                             {report.reporterName || report.reporterRole}
-                          </Typography>
-                        </Box>
+                          </span>
+                        </div>
                         {report.reporterEmail && (
-                          <Typography variant="caption" sx={{ color: 'var(--text-muted)' }}>
+                          <div className="erp-mono" style={{ fontSize: 11.5, color: 'var(--erp-text-muted)' }}>
                             {report.reporterEmail}
-                          </Typography>
+                          </div>
                         )}
                       </td>
 
-                      <td style={{ ...tdStyle, maxWidth: 380 }}>
-                        <Typography
-                          variant="body2"
-                          fontWeight={700}
-                          sx={{
-                            display: '-webkit-box',
-                            WebkitLineClamp: 1,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden'
+                      <td style={{ padding: '12px 14px', maxWidth: 380 }}>
+                        <div
+                          style={{
+                            fontWeight: 600,
+                            color: 'var(--erp-text)',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
                           }}
                         >
                           {report.errorMessage}
-                        </Typography>
-                        <Typography
-                          variant="caption"
-                          sx={{ color: 'var(--text-muted)', display: 'block', fontFamily: 'monospace' }}
-                        >
+                        </div>
+                        <div className="erp-mono" style={{ fontSize: 11.5, color: 'var(--erp-text-muted)', marginTop: 2 }}>
                           {report.pageUrl}
-                        </Typography>
+                        </div>
                         {report.userDescription && (
-                          <Typography
-                            variant="caption"
-                            sx={{
-                              color: '#3b82f6',
-                              display: '-webkit-box',
-                              WebkitLineClamp: 1,
-                              WebkitBoxOrient: 'vertical',
+                          <div
+                            style={{
+                              fontSize: 11.5,
+                              color: 'var(--erp-accent-text)',
+                              whiteSpace: 'nowrap',
                               overflow: 'hidden',
-                              mt: 0.25
+                              textOverflow: 'ellipsis',
+                              marginTop: 2,
                             }}
                           >
                             Note: {report.userDescription}
-                          </Typography>
+                          </div>
                         )}
                       </td>
 
-                      <td style={tdStyle}>
-                        <Chip
-                          label={statusBadge.label}
-                          size="small"
-                          sx={{
-                            bgcolor: statusBadge.bg,
-                            color: statusBadge.color,
-                            fontWeight: 800,
-                            fontSize: '0.72rem'
-                          }}
-                        />
-                      </td>
-
-                      <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>
-                        <Typography variant="caption" sx={{ color: 'var(--text-muted)' }}>
-                          {new Date(report.createdAt).toLocaleString('en-PH')}
-                        </Typography>
-                      </td>
-
-                      <td style={{ ...tdStyle, textAlign: 'right', whiteSpace: 'nowrap' }}>
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          onClick={() => handleInspectReport(report)}
-                          sx={{
-                            borderRadius: 2,
-                            textTransform: 'none',
-                            fontWeight: 700,
-                            px: 1.5,
+                      <td style={{ padding: '12px 14px' }}>
+                        <span
+                          style={{
                             display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 0.5
+                            padding: '2px 8px',
+                            borderRadius: 4,
+                            background: statusBadge.bg,
+                            color: statusBadge.color,
+                            fontWeight: 600,
+                            fontSize: 11.5,
                           }}
+                        >
+                          {statusBadge.label}
+                        </span>
+                      </td>
+
+                      <td className="erp-tabular" style={{ padding: '12px 14px', whiteSpace: 'nowrap', fontSize: 12, color: 'var(--erp-text-muted)' }}>
+                        {new Date(report.createdAt).toLocaleString('en-PH')}
+                      </td>
+
+                      <td style={{ padding: '12px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => handleInspectReport(report)}
+                          className="erp-btn-secondary"
+                          style={{ height: 32, padding: '0 10px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}
                         >
                           <span>Inspect Report</span>
                           <CustomChevronRightIcon size={14} />
-                        </Button>
+                        </button>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
-          </Box>
+          </div>
         )}
-      </Box>
+      </div>
 
       <ErrorReportDetailModal
         open={Boolean(selectedReport)}

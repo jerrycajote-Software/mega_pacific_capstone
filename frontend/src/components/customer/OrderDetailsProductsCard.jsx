@@ -18,11 +18,10 @@ const OrderDetailsProductsCard = ({
       elevation={0}
       sx={{
         p: { xs: 2.5, sm: 3 },
-        borderRadius: 3.5,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.03)',
+        borderRadius: '12px',
+        border: '1px solid #e2e8f0',
+        bgcolor: '#ffffff',
+        boxShadow: 'none',
       }}
     >
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 2, mb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
@@ -37,7 +36,7 @@ const OrderDetailsProductsCard = ({
       </Box>
 
       {isCompleted && (
-        <Box sx={{ my: 2, p: 1.75, borderRadius: 2.5, bgcolor: '#f0fdf4', border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        <Box sx={{ my: 2, p: 1.75, borderRadius: '10px', bgcolor: '#eff6ff', border: '1px solid #bfdbfe', display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Box
             component="img"
             src="/receive_order.png"
@@ -45,11 +44,11 @@ const OrderDetailsProductsCard = ({
             sx={{ width: 40, height: 40, objectFit: 'contain', flexShrink: 0 }}
           />
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#15803d', lineHeight: 1.3 }}>
-              {isPickup ? 'Order Received & Picked Up!' : 'Order Successfully Delivered!'}
+            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '14px', color: '#1e3a8a', lineHeight: 1.3 }}>
+              {isPickup ? 'Order Received & Picked Up' : 'Order Successfully Delivered'}
             </Typography>
-            <Typography variant="caption" sx={{ color: '#166534', display: 'block', mt: 0.25 }}>
-              Help fellow builders and contractors by sharing your verified product review below.
+            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12.5px', color: '#475569', display: 'block', mt: 0.25 }}>
+              Share your experience below to help other homeowners and contractors.
             </Typography>
           </Box>
         </Box>
@@ -170,18 +169,19 @@ const OrderDetailsProductsCard = ({
                           size="small"
                           onClick={() => (item?.isReviewed ? onOpenViewReview(item) : onOpenWriteReview(item))}
                           sx={{
-                            borderRadius: 1.75,
+                            borderRadius: '6px',
                             textTransform: 'none',
-                            py: 0.25,
+                            py: 0.35,
                             px: 1.5,
+                            fontFamily: '"Inter", sans-serif',
                             fontWeight: 700,
-                            fontSize: '0.73rem',
-                            borderColor: item?.isReviewed ? '#86efac' : 'divider',
-                            color: item?.isReviewed ? '#15803d' : 'text.primary',
-                            bgcolor: item?.isReviewed ? '#f0fdf4' : 'transparent',
+                            fontSize: '0.75rem',
+                            borderColor: item?.isReviewed ? '#bfdbfe' : '#cbd5e1',
+                            color: item?.isReviewed ? '#1e3a8a' : '#0f172a',
+                            bgcolor: item?.isReviewed ? '#eff6ff' : '#ffffff',
                             '&:hover': {
-                              bgcolor: item?.isReviewed ? '#dcfce7' : 'action.hover',
-                              borderColor: item?.isReviewed ? '#4ade80' : '#f59e0b',
+                              bgcolor: item?.isReviewed ? '#dbeafe' : '#f8fafc',
+                              borderColor: '#1e3a8a',
                             },
                           }}
                         >

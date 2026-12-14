@@ -1,803 +1,635 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { Box, CircularProgress } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import {
-  CustomGrossRevenueIcon,
-  CustomOrderPipelineIcon,
-  CustomActiveDispatchIcon,
-  CustomCustomerSentimentIcon,
-  CustomWarningAmberIcon as WarningAmberIcon,
-  CustomStarIcon as StarIcon,
-  CustomChevronRightIcon as ChevronRightIcon
-} from '../../components/icons';
+import { CustomChevronRightIcon as ChevronRightIcon } from '../../components/icons';
 
+// Sales Operations Overview structured as an Industrial ERP workspace
 const SalesDashboard = () => {
-  const { user } = useAuth();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
   const [lastUpdated, setLastUpdated] = useState(new Date());
   const [hoveredBarIndex, setHoveredBarIndex] = useState(null);
   const [coilSummary, setCoilSummary] = useState(null);
 
   const API_URL = import.meta.env.VITE_API_URL || '';
 
-  const fetchData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
+      setFetchError('');
       const token = localStorage.getItem('appToken');
       const res = await axios.get(`${API_URL}/api/sales/dashboard`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      if (res.data.success) {
+      if (res.data?.success) {
         setData(res.data.data);
         setLastUpdated(new Date());
+      } else {
+        setFetchError(res.data?.message || 'Unable to load sales dashboard right now.');
       }
 
       try {
         const coilRes = await axios.get(`${API_URL}/api/logistic/coils/summary`, {
           headers: { Authorization: `Bearer ${token}` }
         });
-        if (coilRes.data.success) {
+        if (coilRes.data?.success) {
           setCoilSummary(coilRes.data.data);
         }
       } catch {
-        // Ignore coil summary errors so core dashboard data still renders
+        // Ignore coil summary errors so core sales metrics still render
       }
     } catch (err) {
       console.error('Failed to fetch sales dashboard data', err);
+      setFetchError(
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        'Unable to connect to the server to load Sales Overview.'
+      );
     } finally {
       setLoading(false);
     }
-  };
+  }, [API_URL]);
 
   useEffect(() => {
-    fetchData();
-
-    const handleFocus = () => {
-      fetchData();
-    };
+    fetchDashboardData();
+    const handleFocus = () => fetchDashboardData();
     window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [fetchDashboardData]);
 
-    return () => {
-      window.removeEventListener('focus', handleFocus);
-    };
-  }, []);
-
-  const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Good morning';
-    if (hour < 18) return 'Good afternoon';
-    return 'Good evening';
+  const handleRetryDashboardLoad = () => {
+    setLoading(true);
+    fetchDashboardData();
   };
 
-  if (loading || !data) {
+  if (loading) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '65vh', gap: 16 }}>
-        <div style={{
-          width: 44,
-          height: 44,
-          borderRadius: '50%',
-          border: '3px solid var(--border-light)',
-          borderTopColor: 'var(--role-accent)',
-          animation: 'spin 0.8s linear infinite'
-        }} />
-        <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-          Loading Sales Dashboard...
+      <div className="erp-surface" style={{ minHeight: '55vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+        <CircularProgress size={28} sx={{ color: 'var(--erp-accent)' }} />
+        <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--erp-text-muted)' }}>
+          Loading Sales Overview...
         </span>
-        <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
+      </div>
+    );
+  }
+
+  if (fetchError || !data) {
+    return (
+      <div className="erp-surface" style={{ padding: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+        <span style={{ fontSize: '13px', fontWeight: 600, color: '#dc2626' }}>
+          {fetchError || 'No dashboard metrics available.'}
+        </span>
+        <button type="button" className="erp-btn-secondary" onClick={handleRetryDashboardLoad}>
+          Retry Loading Overview
+        </button>
       </div>
     );
   }
 
   const {
     counts = {},
-    lowStockProducts = [],
     dailyActivity = {},
     totals = {},
     topProducts = [],
     salesTrend = [],
-    customerService = {}
+    customerService = {},
+    salesQuota = null
   } = data;
 
   const totalPipelineActive = (counts.pending || 0) + (counts.processing || 0);
-  const maxWeeklyOrders = Math.max(...(salesTrend.map(s => s.orders || 0)), 1);
+  const maxWeeklyOrders = Math.max(...(salesTrend.map((s) => s.orders || 0)), 1);
+  const peakSlot = salesTrend.reduce((best, slot) => ((slot.orders || 0) >= (best?.orders || 0) ? slot : best), salesTrend[0] || null);
+  const hoveredSlot = hoveredBarIndex !== null ? salesTrend[hoveredBarIndex] : null;
+
+  const criticalCoils = Number(coilSummary?.criticalCount || 0);
+  const lowCoils = Number(coilSummary?.lowCount || 0);
+  const lowCoilTotal = criticalCoils + lowCoils;
+
+  const attentionItems = [];
+  if ((counts.pending || 0) > 0) {
+    attentionItems.push({
+      id: 'pending-orders',
+      dotColor: '#f59e0b',
+      text: `${counts.pending} customer ${counts.pending === 1 ? 'order is' : 'orders are'} awaiting Sales approval`,
+      actionLabel: 'Review Orders',
+      path: '/sales/orders',
+    });
+  }
+  if ((customerService?.openInquiries || 0) > 0) {
+    attentionItems.push({
+      id: 'open-inquiries',
+      dotColor: 'var(--erp-accent)',
+      text: `${customerService.openInquiries} open customer support ${customerService.openInquiries === 1 ? 'inquiry requires' : 'inquiries require'} a reply`,
+      actionLabel: 'Open Support',
+      path: '/sales/customer-service',
+    });
+  }
+  if (lowCoilTotal > 0) {
+    attentionItems.push({
+      id: 'low-coils',
+      dotColor: criticalCoils > 0 ? '#ef4444' : '#f59e0b',
+      text: `${lowCoilTotal} steel coil ${lowCoilTotal === 1 ? 'gauge is' : 'gauges are'} ${criticalCoils > 0 ? 'at critical stock level' : 'running low'}`,
+      actionLabel: 'Check Products',
+      path: '/sales/pre-order-products',
+    });
+  }
+  if ((customerService?.pendingReviews || 0) > 0) {
+    attentionItems.push({
+      id: 'pending-reviews',
+      dotColor: '#64748b',
+      text: `${customerService.pendingReviews} customer ${customerService.pendingReviews === 1 ? 'review has' : 'reviews have'} no Sales reply yet`,
+      actionLabel: 'Reply to Reviews',
+      path: '/sales/reviews',
+    });
+  }
+
+  const maxProductSold = Math.max(...(topProducts || []).map((p) => p.sold || 0), 1);
+  const quotaPct = Math.min(Math.max(Number(salesQuota?.progressPercent ?? 0), 0), 100);
+  const rawQuotaPct = Number(salesQuota?.rawProgressPercent ?? 0);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem', paddingBottom: '3rem', animation: 'fadeInUp 0.25s ease-out' }}>
-      
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        flexWrap: 'wrap',
-        gap: '1.25rem',
-        padding: '1.5rem',
-        background: 'var(--bg-secondary)',
-        border: '1px solid var(--border-light)',
-        borderRadius: 16,
-        boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-      }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <h1 style={{
-              margin: 0,
-              fontSize: '1.75rem',
-              fontWeight: 800,
-              color: 'var(--text-primary)',
-              letterSpacing: '-0.025em'
-            }}>
-              {getGreeting()}, {user?.name?.split(' ')[0] || 'Sales Rep'}!
-            </h1>
-            <span className="role-identity-pill">
-              <span className="role-identity-dot" />
-              Sales Operations
-            </span>
-            <span style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              fontSize: '0.75rem',
-              color: 'var(--text-muted)',
-              fontWeight: 500
-            }}>
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
-              Live Updates
-            </span>
-          </div>
-
-          <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', paddingBottom: '24px' }}>
+      {/* Page title row with synced timestamp */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+        <div>
+          <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: 'var(--erp-text)', letterSpacing: '-0.02em' }}>
+            Sales Overview
+          </h1>
+          <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--erp-text-muted)' }}>
             {new Date().toLocaleDateString('en-PH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-            {' • '}
+            {' · '}
             Synced {lastUpdated.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' })}
           </p>
         </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <button
-            onClick={() => navigate('/sales/orders')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '8px 14px',
-              borderRadius: 10,
-              background: 'var(--bg-primary)',
-              border: '1px solid var(--border-light)',
-              color: 'var(--text-primary)',
-              fontSize: '0.8rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: 'all 0.18s ease'
-            }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--role-accent)'; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-light)'; }}
-          >
-            
-            Manage Orders
-          </button>
-
-          <button
-            onClick={() => navigate('/sales/customer-service')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '8px 14px',
-              borderRadius: 10,
-              background: 'var(--bg-primary)',
-              border: '1px solid var(--border-light)',
-              color: 'var(--text-primary)',
-              fontSize: '0.8rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: 'all 0.18s ease'
-            }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--role-accent)'; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-light)'; }}
-          >
-            
-            Inquiries
-            {customerService?.openInquiries > 0 && (
-              <span style={{
-                background: '#8b5cf6',
-                color: '#fff',
-                fontSize: '0.7rem',
-                fontWeight: 700,
-                padding: '1px 6px',
-                borderRadius: 9999
-              }}>
-                {customerService.openInquiries}
-              </span>
-            )}
-          </button>
-
-
-        </div>
       </div>
 
-      {(counts.pending > 0 || customerService?.openInquiries > 0 || lowStockProducts.length > 0 || (coilSummary && (coilSummary.lowCount + coilSummary.criticalCount > 0))) && (
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 12,
-          padding: '0.9rem 1.25rem',
-          borderRadius: 12,
-          background: 'rgba(245, 158, 11, 0.06)',
-          border: '1px solid rgba(245, 158, 11, 0.25)'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <span style={{
-              display: 'inline-flex',
+      {/* Joined 4-Column Summary Strip */}
+      <Box
+        className="erp-surface"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(4, minmax(0, 1fr))' },
+          overflow: 'hidden',
+          '& > div': {
+            p: '18px 20px',
+            borderBottom: { xs: '1px solid var(--erp-border)', xl: 'none' },
+            borderRight: { sm: '1px solid var(--erp-border)' },
+          },
+          '& > div:last-child': {
+            borderBottom: 'none',
+            borderRight: 'none',
+          },
+          '& > div:nth-of-type(2)': {
+            borderRight: { xs: 'none', sm: 'none', xl: '1px solid var(--erp-border)' },
+          },
+          '& > div:nth-of-type(3)': {
+            borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' },
+          },
+        }}
+      >
+        <div>
+          <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--erp-text-muted)' }}>Gross Revenue</div>
+          <div className="erp-tabular" style={{ fontSize: '24px', fontWeight: 700, color: 'var(--erp-text)', marginTop: 4, letterSpacing: '-0.02em' }}>
+            {totals?.revenue || '₱0'}
+          </div>
+          <div className="erp-tabular" style={{ fontSize: '12px', color: 'var(--erp-text-secondary)', marginTop: 4 }}>
+            {totals?.orders || 0} orders
+            {totals?.rawPendingBalanceTotal > 0 && (
+              <>
+                {' · '}
+                <span style={{ color: '#d97706', fontWeight: 600 }}>Pending 50%: {totals.pendingBalanceTotal}</span>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--erp-text-muted)' }}>Orders in Progress</div>
+          <div className="erp-tabular" style={{ fontSize: '24px', fontWeight: 700, color: 'var(--erp-text)', marginTop: 4, letterSpacing: '-0.02em' }}>
+            {totalPipelineActive}
+          </div>
+          <div className="erp-tabular" style={{ fontSize: '12px', color: 'var(--erp-text-secondary)', marginTop: 4 }}>
+            {counts.pending || 0} pending approval · {counts.processing || 0} in production
+          </div>
+        </div>
+
+        <div>
+          <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--erp-text-muted)' }}>Out for Delivery</div>
+          <div className="erp-tabular" style={{ fontSize: '24px', fontWeight: 700, color: 'var(--erp-text)', marginTop: 4, letterSpacing: '-0.02em' }}>
+            {counts.delivery || 0}
+          </div>
+          <div className="erp-tabular" style={{ fontSize: '12px', color: 'var(--erp-text-secondary)', marginTop: 4 }}>
+            {dailyActivity.delivered || 0} delivered today by truck
+          </div>
+        </div>
+
+        <div>
+          <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--erp-text-muted)' }}>Customer Rating</div>
+          <div className="erp-tabular" style={{ fontSize: '24px', fontWeight: 700, color: 'var(--erp-text)', marginTop: 4, letterSpacing: '-0.02em' }}>
+            {customerService?.averageRating || '4.9'} / 5.0
+          </div>
+          <div className="erp-tabular" style={{ fontSize: '12px', color: 'var(--erp-text-secondary)', marginTop: 4 }}>
+            {customerService?.openInquiries || 0} open inquiries · {customerService?.pendingReviews || 0} awaiting reply
+          </div>
+        </div>
+      </Box>
+
+      {/* Needs Attention Triage Ledger */}
+      {attentionItems.length > 0 && (
+        <div className="erp-surface" style={{ overflow: 'hidden' }}>
+          <div
+            style={{
+              padding: '10px 16px',
+              backgroundColor: 'var(--erp-subtle)',
+              borderBottom: '1px solid var(--erp-border)',
+              display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              width: 28,
-              height: 28,
-              borderRadius: '50%',
-              background: 'rgba(245, 158, 11, 0.15)',
-              color: '#f59e0b'
-            }}>
-              <WarningAmberIcon sx={{ fontSize: 16 }} />
+              justifyContent: 'space-between',
+            }}
+          >
+            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--erp-text)' }}>Needs Attention</span>
+            <span className="erp-tabular" style={{ fontSize: '12px', color: 'var(--erp-text-muted)' }}>
+              {attentionItems.length} {attentionItems.length === 1 ? 'item' : 'items'}
             </span>
-            <span style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-              Action Needed:
-            </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              {counts.pending > 0 && (
-                <span
-                  onClick={() => navigate('/sales/orders')}
-                  style={{
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
-                    color: '#f59e0b',
-                    background: 'rgba(245, 158, 11, 0.12)',
-                    padding: '3px 8px',
-                    borderRadius: 6,
-                    cursor: 'pointer'
-                  }}
-                >
-                  ⚡ {counts.pending} Orders Awaiting Approval
-                </span>
-              )}
-              {customerService?.openInquiries > 0 && (
-                <span
-                  onClick={() => navigate('/sales/customer-service')}
-                  style={{
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
-                    color: '#8b5cf6',
-                    background: 'rgba(139, 92, 246, 0.12)',
-                    padding: '3px 8px',
-                    borderRadius: 6,
-                    cursor: 'pointer'
-                  }}
-                >
-                  💬 {customerService.openInquiries} Inquiries Requiring Reply
-                </span>
-              )}
-              {coilSummary && (coilSummary.lowCount + coilSummary.criticalCount > 0) && (
-                <span
-                  onClick={() => navigate('/sales/pre-order-products')}
-                  style={{
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
-                    color: coilSummary.criticalCount > 0 ? '#ef4444' : '#f59e0b',
-                    background: coilSummary.criticalCount > 0 ? 'rgba(239, 68, 68, 0.12)' : 'rgba(245, 158, 11, 0.12)',
-                    padding: '3px 8px',
-                    borderRadius: 6,
-                    cursor: 'pointer'
-                  }}
-                >
-                  ⚡ Raw Material Coils: {coilSummary.criticalCount > 0 ? `${coilSummary.criticalCount} Critical Gauges` : `${coilSummary.lowCount} Gauges Low`}
-                </span>
-              )}
-              <span
-                onClick={() => navigate('/sales/pre-order-products')}
+          </div>
+          <div>
+            {attentionItems.map((item, idx) => (
+              <div
+                key={item.id}
+                onClick={() => navigate(item.path)}
                 style={{
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  color: '#3b82f6',
-                  background: 'rgba(59, 130, 246, 0.12)',
-                  padding: '3px 8px',
-                  borderRadius: 6,
-                  cursor: 'pointer'
+                  padding: '11px 16px',
+                  borderBottom: idx < attentionItems.length - 1 ? '1px solid var(--erp-border)' : 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  cursor: 'pointer',
+                  backgroundColor: 'var(--erp-surface)',
                 }}
               >
-                🛠️ Manage Pre-Order Products
-              </span>
-            </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: item.dotColor, flexShrink: 0 }} />
+                  <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--erp-text)' }}>{item.text}</span>
+                </div>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: '12px', fontWeight: 600, color: 'var(--erp-accent-text)', whiteSpace: 'nowrap' }}>
+                  {item.actionLabel}
+                  <ChevronRightIcon sx={{ fontSize: 15 }} />
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       )}
 
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-        gap: '1.25rem'
-      }}>
-        <div style={{
-          padding: '1.35rem',
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 16,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 12,
-          position: 'relative',
-          overflow: 'hidden',
-          transition: 'all 0.2s ease',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
+      {/* Asymmetric 2-Column Workspace */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', xl: '8fr 4fr' },
+          gap: '20px',
+          alignItems: 'start',
         }}
-        onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.borderColor = 'var(--green)'; }}
-        onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = 'var(--border-light)'; }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Gross Revenue
-            </span>
-            <div style={{
-              width: 38,
-              height: 38,
-              borderRadius: 10,
-              background: 'rgba(34, 197, 94, 0.1)',
-              border: '1px solid rgba(34, 197, 94, 0.2)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <CustomGrossRevenueIcon size={24} />
-            </div>
-          </div>
-
-          <div>
-            <div style={{ fontSize: '1.875rem', fontWeight: 800, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-              {totals?.revenue || '₱0'}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              <span style={{
-                color: 'var(--green)',
-                fontWeight: 700,
-                background: 'rgba(34, 197, 94, 0.1)',
-                padding: '2px 6px',
-                borderRadius: 4
-              }}>
-                {totals?.orders || 0} orders
-              </span>
-              {totals?.rawPendingBalanceTotal > 0 ? (
-                <span style={{ color: '#d97706', fontWeight: 600 }}>
-                  Pending 50%: {totals.pendingBalanceTotal}
-                </span>
-              ) : (
-                <span>across all products</span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div style={{
-          padding: '1.35rem',
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 16,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 12,
-          position: 'relative',
-          overflow: 'hidden',
-          transition: 'all 0.2s ease',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-        }}
-        onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.borderColor = '#f59e0b'; }}
-        onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = 'var(--border-light)'; }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Orders in Progress
-            </span>
-            <div style={{
-              width: 38,
-              height: 38,
-              borderRadius: 10,
-              background: 'rgba(245, 158, 11, 0.1)',
-              border: '1px solid rgba(245, 158, 11, 0.2)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <CustomOrderPipelineIcon size={24} />
-            </div>
-          </div>
-
-          <div>
-            <div style={{ fontSize: '1.875rem', fontWeight: 800, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-              {totalPipelineActive}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: '0.75rem' }}>
-              <span style={{
-                color: '#f59e0b',
-                fontWeight: 700,
-                background: 'rgba(245, 158, 11, 0.12)',
-                padding: '2px 6px',
-                borderRadius: 4
-              }}>
-                {counts.pending || 0} Pending
-              </span>
-              <span style={{
-                color: '#3b82f6',
-                fontWeight: 700,
-                background: 'rgba(59, 130, 246, 0.12)',
-                padding: '2px 6px',
-                borderRadius: 4
-              }}>
-                {counts.processing || 0} In Production
+      >
+        {/* Left Column: 7-Day Volume + Top Selling Roofing Profiles */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0 }}>
+          {/* 7-Day Order Volume */}
+          <div className="erp-surface" style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--erp-text)' }}>
+                  7-Day Order Volume
+                </h2>
+                <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--erp-text-muted)' }}>
+                  Daily order counts and sales across the past 7 days
+                </p>
+              </div>
+              <span
+                className="erp-tabular"
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  padding: '4px 10px',
+                  borderRadius: 6,
+                  backgroundColor: 'var(--erp-subtle)',
+                  border: '1px solid var(--erp-border)',
+                  color: 'var(--erp-text-secondary)',
+                }}
+              >
+                {hoveredSlot
+                  ? `${hoveredSlot.date}: ${hoveredSlot.orders} ${hoveredSlot.orders === 1 ? 'order' : 'orders'} · ₱${Number(hoveredSlot.revenue || 0).toLocaleString()}`
+                  : peakSlot
+                    ? `Peak: ${peakSlot.orders || 0} ${peakSlot.orders === 1 ? 'order' : 'orders'} (${peakSlot.date || peakSlot.day})`
+                    : 'No weekly data'}
               </span>
             </div>
-          </div>
-        </div>
 
-        <div style={{
-          padding: '1.35rem',
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 16,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 12,
-          position: 'relative',
-          overflow: 'hidden',
-          transition: 'all 0.2s ease',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-        }}
-        onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.borderColor = '#0ea5e9'; }}
-        onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = 'var(--border-light)'; }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Out for Delivery
-            </span>
-            <div style={{
-              width: 38,
-              height: 38,
-              borderRadius: 10,
-              background: 'rgba(14, 165, 233, 0.1)',
-              border: '1px solid rgba(14, 165, 233, 0.2)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <CustomActiveDispatchIcon size={24} />
-            </div>
-          </div>
+            <div style={{ position: 'relative', paddingTop: '12px' }}>
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  top: 12,
+                  bottom: 26,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  pointerEvents: 'none',
+                }}
+              >
+                <div style={{ borderBottom: '1px dashed var(--erp-border)' }} />
+                <div style={{ borderBottom: '1px dashed var(--erp-border)' }} />
+                <div style={{ borderBottom: '1px dashed var(--erp-border)' }} />
+                <div style={{ borderBottom: '1px solid var(--erp-border)' }} />
+              </div>
 
-          <div>
-            <div style={{ fontSize: '1.875rem', fontWeight: 800, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-              {counts.delivery || 0}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              <span style={{
-                color: '#0ea5e9',
-                fontWeight: 700,
-                background: 'rgba(14, 165, 233, 0.1)',
-                padding: '2px 6px',
-                borderRadius: 4
-              }}>
-                {dailyActivity.delivered || 0} delivered today
-              </span>
-              <span>by delivery truck</span>
-            </div>
-          </div>
-        </div>
-
-        <div style={{
-          padding: '1.35rem',
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 16,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 12,
-          position: 'relative',
-          overflow: 'hidden',
-          transition: 'all 0.2s ease',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-        }}
-        onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.borderColor = '#8b5cf6'; }}
-        onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = 'var(--border-light)'; }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Customer Feedback
-            </span>
-            <div style={{
-              width: 38,
-              height: 38,
-              borderRadius: 10,
-              background: 'rgba(139, 92, 246, 0.1)',
-              border: '1px solid rgba(139, 92, 246, 0.2)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <CustomCustomerSentimentIcon size={24} />
-            </div>
-          </div>
-
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: '1.875rem', fontWeight: 800, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-                {customerService?.averageRating || 4.9}
-              </span>
-              <div style={{ display: 'flex', alignItems: 'center', color: '#eab308' }}>
-                <StarIcon sx={{ fontSize: 18 }} />
+              <div
+                style={{
+                  position: 'relative',
+                  zIndex: 1,
+                  height: 156,
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(${Math.max(salesTrend.length, 1)}, minmax(0, 1fr))`,
+                  gap: '10px',
+                  alignItems: 'end',
+                }}
+              >
+                {salesTrend.map((slot, idx) => {
+                  const pct = maxWeeklyOrders > 0 ? Math.max(Math.round(((slot.orders || 0) / maxWeeklyOrders) * 100), 8) : 8;
+                  const isHovered = hoveredBarIndex === idx;
+                  return (
+                    <div
+                      key={slot.date || slot.day || idx}
+                      onMouseEnter={() => setHoveredBarIndex(idx)}
+                      onMouseLeave={() => setHoveredBarIndex(null)}
+                      style={{
+                        height: '100%',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'flex-end',
+                        gap: '6px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <span
+                        className="erp-tabular"
+                        style={{
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          color: isHovered ? 'var(--erp-accent-text)' : 'var(--erp-text-muted)',
+                        }}
+                      >
+                        {slot.orders || 0}
+                      </span>
+                      <div
+                        style={{
+                          width: '100%',
+                          maxWidth: 38,
+                          height: `${pct}%`,
+                          minHeight: 8,
+                          borderRadius: '3px 3px 0 0',
+                          backgroundColor: (slot.orders || 0) > 0 ? 'var(--erp-accent)' : 'var(--erp-border)',
+                          opacity: isHovered ? 1 : ((slot.orders || 0) > 0 ? 0.85 : 0.55),
+                          transition: 'opacity 0.15s ease',
+                        }}
+                      />
+                      <span
+                        style={{
+                          fontSize: '12px',
+                          fontWeight: isHovered ? 600 : 400,
+                          color: isHovered ? 'var(--erp-text)' : 'var(--erp-text-muted)',
+                        }}
+                      >
+                        {slot.day}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: '0.75rem' }}>
-              <span style={{
-                color: '#8b5cf6',
-                fontWeight: 700,
-                background: 'rgba(139, 92, 246, 0.12)',
-                padding: '2px 6px',
-                borderRadius: 4
-              }}>
-                {customerService?.openInquiries || 0} Open Tickets
-              </span>
-              <span style={{ color: 'var(--text-muted)' }}>
-                {customerService?.pendingReviews || 0} reviews pending reply
-              </span>
+          </div>
+
+          {/* Top Selling Roofing Profiles Table */}
+          <div className="erp-surface" style={{ overflow: 'hidden' }}>
+            <div
+              style={{
+                padding: '14px 20px',
+                borderBottom: '1px solid var(--erp-border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+              }}
+            >
+              <div>
+                <h2 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--erp-text)' }}>
+                  Top Selling Roofing Profiles
+                </h2>
+                <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--erp-text-muted)' }}>
+                  Ranked by units sold across non-cancelled orders
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/sales/pre-order-products')}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 3,
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: 'var(--erp-accent-text)',
+                  cursor: 'pointer',
+                }}
+              >
+                View Catalog
+                <ChevronRightIcon sx={{ fontSize: 15 }} />
+              </button>
             </div>
+
+            {(!topProducts || topProducts.length === 0) ? (
+              <div style={{ padding: '28px', textAlign: 'center', fontSize: '13px', color: 'var(--erp-text-muted)' }}>
+                No product sales recorded yet.
+              </div>
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: 'var(--erp-subtle)', borderBottom: '1px solid var(--erp-border)', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted)' }}>
+                      <th style={{ padding: '10px 16px', width: 44 }}>#</th>
+                      <th style={{ padding: '10px 16px' }}>Product</th>
+                      <th style={{ padding: '10px 16px' }}>Profile</th>
+                      <th style={{ padding: '10px 16px', minWidth: 160 }}>Volume</th>
+                      <th style={{ padding: '10px 16px', textAlign: 'right' }}>Revenue</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {topProducts.map((product, idx) => {
+                      const pct = Math.max(Math.round(((product.sold || 0) / maxProductSold) * 100), 6);
+                      const rankText = String(idx + 1).padStart(2, '0');
+                      return (
+                        <tr
+                          key={product.name || idx}
+                          style={{
+                            borderBottom: idx < topProducts.length - 1 ? '1px solid var(--erp-border)' : 'none',
+                            fontSize: '13px',
+                          }}
+                        >
+                          <td className="erp-mono" style={{ padding: '12px 16px', fontSize: '12px', color: 'var(--erp-text-muted)' }}>
+                            {rankText}
+                          </td>
+                          <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--erp-text)' }}>
+                            {product.name}
+                          </td>
+                          <td style={{ padding: '12px 16px', fontSize: '12px', color: 'var(--erp-text-secondary)' }}>
+                            {product.type}
+                          </td>
+                          <td className="erp-tabular" style={{ padding: '12px 16px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                              <div style={{ flex: 1, height: 6, borderRadius: 99, backgroundColor: 'var(--erp-subtle)', overflow: 'hidden' }}>
+                                <div style={{ height: '100%', width: `${pct}%`, borderRadius: 99, backgroundColor: 'var(--erp-accent)' }} />
+                              </div>
+                              <span style={{ fontSize: '12px', color: 'var(--erp-text-secondary)', minWidth: 52, textAlign: 'right' }}>
+                                {product.sold || 0} pcs
+                              </span>
+                            </div>
+                          </td>
+                          <td className="erp-tabular" style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: 'var(--erp-text)' }}>
+                            {product.revenue}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
-      </div>
 
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-        gap: '1.25rem'
-      }}>
-        <div style={{
-          padding: '1.5rem',
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 16,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 16
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                7-Day Order Trends
-              </h3>
-              <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Daily order volume distribution over the past week
-              </p>
+        {/* Right Column: Business Sales Target + Today's Activity */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0 }}>
+          {/* Monthly Sales Target */}
+          <div className="erp-surface" style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <h2 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--erp-text)' }}>
+                {salesQuota?.periodLabel || 'Business Sales Target'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => navigate('/sales/sales-target')}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 3,
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: 'var(--erp-accent-text)',
+                  cursor: 'pointer',
+                }}
+              >
+                Details
+                <ChevronRightIcon sx={{ fontSize: 15 }} />
+              </button>
             </div>
-            <span style={{
-              fontSize: '0.72rem',
-              fontWeight: 700,
-              color: 'var(--green)',
-              background: 'rgba(34, 197, 94, 0.1)',
-              padding: '3px 8px',
-              borderRadius: 6
-            }}>
-              Highest: {maxWeeklyOrders} {maxWeeklyOrders === 1 ? 'order' : 'orders'}
-            </span>
-          </div>
 
-          <div style={{
-            display: 'flex',
-            alignItems: 'flex-end',
-            justifyContent: 'space-between',
-            gap: 8,
-            height: 140,
-            paddingTop: 16,
-            paddingBottom: 4
-          }}>
-            {salesTrend.map((slot, idx) => {
-              const heightPercent = maxWeeklyOrders > 0 ? Math.max((slot.orders / maxWeeklyOrders) * 100, 10) : 10;
-              const isHovered = hoveredBarIndex === idx;
-
-              return (
-                <div
-                  key={idx}
-                  style={{
-                    flex: 1,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 8,
-                    height: '100%',
-                    justifyContent: 'flex-end',
-                    cursor: 'pointer',
-                    position: 'relative'
-                  }}
-                  onMouseEnter={() => setHoveredBarIndex(idx)}
-                  onMouseLeave={() => setHoveredBarIndex(null)}
-                >
-                  {isHovered && (
-                    <div style={{
-                      position: 'absolute',
-                      bottom: '100%',
-                      marginBottom: 8,
-                      background: 'var(--text-primary)',
-                      color: 'var(--bg-primary)',
-                      padding: '6px 10px',
-                      borderRadius: 8,
-                      fontSize: '0.72rem',
-                      whiteSpace: 'nowrap',
-                      pointerEvents: 'none',
-                      zIndex: 20,
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                      textAlign: 'center'
-                    }}>
-                      <div style={{ fontWeight: 700 }}>{slot.date}</div>
-                      <div>{slot.orders} orders ({slot.revenue ? `₱${slot.revenue.toLocaleString()}` : '₱0'})</div>
-                    </div>
-                  )}
-
-                  <span style={{
-                    fontSize: '0.7rem',
-                    fontWeight: 700,
-                    color: isHovered ? 'var(--green)' : 'var(--text-muted)',
-                    fontVariantNumeric: 'tabular-nums'
-                  }}>
-                    {slot.orders}
-                  </span>
-
-                  <div style={{
-                    width: '100%',
-                    maxWidth: 36,
-                    height: `${heightPercent}%`,
-                    minHeight: 12,
-                    borderRadius: '6px 6px 2px 2px',
-                    background: isHovered
-                      ? 'var(--green)'
-                      : slot.orders > 0
-                        ? 'rgba(34, 197, 94, 0.45)'
-                        : 'rgba(0,0,0,0.06)',
-                    transition: 'all 0.18s ease'
-                  }} />
-
-                  <span style={{
-                    fontSize: '0.72rem',
-                    fontWeight: isHovered ? 700 : 500,
-                    color: isHovered ? 'var(--text-primary)' : 'var(--text-muted)'
-                  }}>
-                    {slot.day}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <div style={{
-        background: 'var(--bg-secondary)',
-        border: '1px solid var(--border-light)',
-        borderRadius: 16,
-        padding: '1.25rem',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-      }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-          <div>
-            <h3 style={{ margin: 0, fontSize: '0.975rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-              Top Selling Roofing Products
-            </h3>
-            <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              Highest volume metal roofing profiles and accessories
-            </p>
-          </div>
-          <button
-            onClick={() => navigate('/sales/pre-order-products')}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--green)',
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 2
-            }}
-          >
-            View
-            <ChevronRightIcon sx={{ fontSize: 16 }} />
-          </button>
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {(!topProducts || topProducts.length === 0) ? (
-            <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-              No top selling product analytics recorded yet.
-            </div>
-          ) : (
-            topProducts.map((p, idx) => {
-              const maxSold = Math.max(...topProducts.map(t => t.sold || 0), 1);
-              const progressPct = Math.max(((p.sold || 0) / maxSold) * 100, 5);
-
-              const rankBadges = ['🥇', '🥈', '🥉', '4th'];
-
-              return (
-                <div
-                  key={idx}
-                  style={{
-                    padding: '0.9rem 1rem',
-                    borderRadius: 12,
-                    background: 'var(--bg-primary)',
-                    border: '1px solid var(--border-light)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 8,
-                    transition: 'all 0.15s ease'
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: '0.9rem' }}>{rankBadges[idx] || `#${idx + 1}`}</span>
-                      <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                        {p.name}
-                      </span>
-                      <span style={{
-                        fontSize: '0.7rem',
-                        padding: '2px 6px',
-                        borderRadius: 4,
-                        background: 'rgba(0,0,0,0.04)',
-                        color: 'var(--text-muted)',
-                        fontWeight: 600
-                      }}>
-                        {p.type}
-                      </span>
-                    </div>
-
-                    <div style={{ textAlign: 'right' }}>
-                      <span style={{ fontSize: '0.875rem', fontWeight: 800, color: 'var(--green)', fontVariantNumeric: 'tabular-nums' }}>
-                        {p.revenue}
-                      </span>
-                    </div>
+            {salesQuota ? (
+              <>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+                    <span className="erp-tabular" style={{ fontSize: '20px', fontWeight: 700, color: 'var(--erp-text)' }}>
+                      {salesQuota.formattedCurrentSales ?? '₱0'}
+                    </span>
+                    <span className="erp-tabular" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--erp-accent-text)' }}>
+                      {rawQuotaPct}%
+                    </span>
                   </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <div style={{
-                      flex: 1,
-                      height: 6,
-                      borderRadius: 9999,
-                      background: 'rgba(0,0,0,0.06)',
-                      overflow: 'hidden'
-                    }}>
-                      <div style={{
-                        height: '100%',
-                        width: `${progressPct}%`,
-                        borderRadius: 9999,
-                        background: 'var(--green)'
-                      }} />
-                    </div>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
-                      {p.sold} units sold
+                  <div style={{ height: 7, borderRadius: 99, backgroundColor: 'var(--erp-subtle)', overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${quotaPct}%`, borderRadius: 99, backgroundColor: 'var(--erp-accent)' }} />
+                  </div>
+                  <div className="erp-tabular" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--erp-text-muted)' }}>
+                    <span>Target: {salesQuota.formattedTargetAmount ?? '₱0'}</span>
+                    <span>
+                      {salesQuota.isQuotaReached ? 'Target reached' : `${salesQuota.formattedRemainingAmount ?? '₱0'} left`}
                     </span>
                   </div>
                 </div>
-              );
-            })
-          )}
-        </div>
-      </div>
 
-      <style>{`
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(6px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
+                {salesQuota.noteToSales && (
+                  <div
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: 6,
+                      backgroundColor: 'var(--erp-subtle)',
+                      border: '1px solid var(--erp-border)',
+                      fontSize: '12px',
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    <div style={{ fontWeight: 600, color: 'var(--erp-text)', marginBottom: 2 }}>Note from Owner</div>
+                    <div style={{ color: 'var(--erp-text-secondary)' }}>{salesQuota.noteToSales}</div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--erp-text-muted)' }}>
+                No active sales target has been set by the Business Owner yet.
+              </p>
+            )}
+          </div>
+
+          {/* Today's Activity Ledger */}
+          <div className="erp-surface" style={{ overflow: 'hidden' }}>
+            <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--erp-border)' }}>
+              <h2 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--erp-text)' }}>
+                Today&apos;s Activity
+              </h2>
+            </div>
+            <div>
+              {[
+                { label: 'New orders placed', value: dailyActivity.newOrders ?? 0 },
+                { label: 'In production / processing', value: counts.processing ?? 0 },
+                { label: 'Delivered today', value: dailyActivity.delivered ?? 0 },
+                { label: 'Pending approvals', value: counts.pending ?? 0, highlight: (counts.pending || 0) > 0 },
+              ].map((row, idx, arr) => (
+                <div
+                  key={row.label}
+                  style={{
+                    padding: '11px 20px',
+                    borderBottom: idx < arr.length - 1 ? '1px solid var(--erp-border)' : 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    fontSize: '12.5px',
+                  }}
+                >
+                  <span style={{ color: 'var(--erp-text-secondary)' }}>{row.label}</span>
+                  <span
+                    className="erp-tabular"
+                    style={{
+                      fontWeight: 600,
+                      color: row.highlight ? '#d97706' : 'var(--erp-text)',
+                    }}
+                  >
+                    {row.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Box>
     </div>
   );
 };

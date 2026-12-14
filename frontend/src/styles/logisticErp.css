@@ -1,0 +1,50 @@
+/* Light-first Industrial ERP surface and Ocean Steel Blue tokens for the Logistics Operations portal */
+[data-portal-role="logistic"][data-theme="light"] {
+  --erp-canvas: #f8fafc;
+  --erp-surface: #ffffff;
+  --erp-surface-muted: #f1f5f9;
+  --erp-subtle: #f1f5f9;
+  --erp-hover: #f8fafc;
+  --erp-border: #e2e8f0;
+  --erp-border-strong: #cbd5e1;
+  --erp-text: #0f172a;
+  --erp-text-secondary: #334155;
+  --erp-text-muted: #64748b;
+  --erp-accent: #0369a1;
+  --erp-accent-hover: #075985;
+  --erp-accent-soft: #e0f2fe;
+  --erp-accent-text: #0369a1;
+  --erp-accent-border: #bae6fd;
+  --erp-rail-bg: #ffffff;
+  --erp-success: #15803d;
+  --erp-success-soft: #dcfce7;
+  --erp-warning: #b45309;
+  --erp-warning-soft: #fef3c7;
+  --erp-danger: #b91c1c;
+  --erp-danger-soft: #fee2e2;
+}
+
+[data-portal-role="logistic"][data-theme="dark"] {
+  --erp-canvas: #0b0f17;
+  --erp-surface: #111827;
+  --erp-surface-muted: #1e293b;
+  --erp-subtle: #1e293b;
+  --erp-hover: #172033;
+  --erp-border: #1f2937;
+  --erp-border-strong: #334155;
+  --erp-text: #f8fafc;
+  --erp-text-secondary: #cbd5e1;
+  --erp-text-muted: #94a3b8;
+  --erp-accent: #0284c7;
+  --erp-accent-hover: #0369a1;
+  --erp-accent-soft: rgba(14, 165, 233, 0.16);
+  --erp-accent-text: #38bdf8;
+  --erp-accent-border: rgba(56, 189, 248, 0.35);
+  --erp-rail-bg: #0f1623;
+  --erp-success: #34d399;
+  --erp-success-soft: rgba(16, 185, 129, 0.14);
+  --erp-warning: #fbbf24;
+  --erp-warning-soft: rgba(245, 158, 11, 0.14);
+  --erp-danger: #f87171;
+  --erp-danger-soft: rgba(239, 68, 68, 0.14);
+}

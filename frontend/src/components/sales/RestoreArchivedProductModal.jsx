@@ -81,26 +81,10 @@ const RestoreArchivedProductModal = ({
           type="button"
           disabled={isRestoring}
           onClick={() => onConfirmRestore && onConfirmRestore()}
-          style={{
-            width: '100%',
-            minHeight: 42,
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            padding: '0.6rem 1.25rem',
-            borderRadius: 10,
-            border: 'none',
-            background: '#16a34a',
-            color: '#ffffff',
-            fontSize: '0.86rem',
-            fontWeight: 700,
-            cursor: isRestoring ? 'not-allowed' : 'pointer',
-            opacity: isRestoring ? 0.75 : 1
-          }}
+          className="erp-btn-primary"
+          style={{ width: '100%', minHeight: 40 }}
         >
-          {isRestoring && <CircularProgress size={16} sx={{ color: '#ffffff' }} />}
-          <span>{isRestoring ? 'Restoring Product...' : 'Confirm Restore to Catalog'}</span>
+          {isRestoring ? 'Restoring Product...' : 'Confirm Restore to Catalog'}
         </button>
       </div>
     </Dialog>

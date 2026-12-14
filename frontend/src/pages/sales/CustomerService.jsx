@@ -1,16 +1,13 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import axios from 'axios';
-import { Avatar, CircularProgress, Dialog } from '@mui/material';
+import { Avatar, Box, CircularProgress, Dialog } from '@mui/material';
 import {
   CustomSearchIcon as SearchIcon,
-  CustomSupportAgentIcon as SupportAgentIcon,
   CustomClearIcon as ClearIcon,
   CustomChatBubbleOutlinedIcon as ChatBubbleOutlinedIcon,
   CustomMailOutlinedIcon as MailOutlinedIcon,
   CustomPhoneInTalkOutlinedIcon as PhoneInTalkOutlinedIcon,
   CustomPlaceOutlinedIcon as PlaceOutlinedIcon,
-  CustomAccessTimeIcon as AccessTimeIcon,
-  CustomFiberManualRecordIcon as FiberManualRecordIcon,
   CustomImageOutlinedIcon as ImageOutlinedIcon,
   CustomCloseIcon as CloseIcon
 } from '../../components/icons';
@@ -20,10 +17,10 @@ import { isMobileBrowser } from '../../utils/deviceDetect';
 import { parseMessageContent, formatMessagePreview, compressChatImage } from '../../utils/chatImageHelper';
 
 const QUICK_MACROS = [
-  { label: '👋 Greeting', text: 'Hello! Thank you for reaching out to Mega Pacific. How may I assist you with your roofing materials today?' },
-  { label: '📦 Stock Check', text: 'We are currently reviewing our warehouse inventory for your requested specifications. Give us a moment to confirm availability.' },
-  { label: '🚚 Logistics ETA', text: 'Your delivery is being processed with our logistics team. We will update you with the estimated delivery schedule shortly.' },
-  { label: '✅ Resolution', text: 'We have updated your inquiry with the requested information. Please let us know if you need any additional assistance!' },
+  { label: 'Greeting', text: 'Hello! Thank you for reaching out to Mega Pacific. How may I assist you with your roofing materials today?' },
+  { label: 'Stock Check', text: 'We are currently reviewing our warehouse inventory for your requested specifications. Give us a moment to confirm availability.' },
+  { label: 'Delivery Update', text: 'Your delivery is being processed with our logistics team. We will update you with the estimated delivery schedule shortly.' },
+  { label: 'Resolution', text: 'We have updated your inquiry with the requested information. Please let us know if you need any additional assistance!' },
 ];
 
 const CustomerService = () => {
@@ -61,7 +58,7 @@ const CustomerService = () => {
         return data.length > 0 ? data[0].id : null;
       });
     } catch (error) {
-      console.error("Error fetching inquiries", error);
+      console.error('Error fetching inquiries', error);
     } finally {
       setLoading(false);
     }
@@ -90,17 +87,17 @@ const CustomerService = () => {
     });
 
     newSocket.on('new_inquiry', (inquiry) => {
-      setInquiries(prev => {
-        if (prev.some(i => i.id === inquiry.id)) return prev;
+      setInquiries((prev) => {
+        if (prev.some((i) => i.id === inquiry.id)) return prev;
         return [inquiry, ...prev];
       });
     });
 
     newSocket.on('inquiry_updated', ({ inquiryId, message }) => {
-      const targetId = parseInt(inquiryId);
-      setInquiries(prev => prev.map(inq => {
+      const targetId = parseInt(inquiryId, 10);
+      setInquiries((prev) => prev.map((inq) => {
         if (inq.id === targetId) {
-          const exists = inq.messages?.some(m => m.id === message.id);
+          const exists = inq.messages?.some((m) => m.id === message.id);
           const updatedMessages = exists ? inq.messages : [...(inq.messages || []), message];
           return { ...inq, messages: updatedMessages, updatedAt: new Date().toISOString() };
         }
@@ -109,7 +106,7 @@ const CustomerService = () => {
     });
 
     newSocket.on('inquiry_status_updated', (updated) => {
-      setInquiries(prev => prev.map(inq => inq.id === updated.id ? { ...inq, status: updated.status } : inq));
+      setInquiries((prev) => prev.map((inq) => (inq.id === updated.id ? { ...inq, status: updated.status } : inq)));
     });
 
     const handleFocus = () => {
@@ -124,17 +121,17 @@ const CustomerService = () => {
   }, [fetchInquiries, API_URL, token, user]);
 
   const selectedInquiry = useMemo(() => {
-    return inquiries.find(i => i.id === selectedInquiryId) || null;
+    return inquiries.find((i) => i.id === selectedInquiryId) || null;
   }, [inquiries, selectedInquiryId]);
 
   useEffect(() => {
     if (socket && selectedInquiryId) {
       socket.emit('join_room', `inquiry_${selectedInquiryId}`);
-      
+
       const handleRoomMessage = (msg) => {
-        setInquiries(prev => prev.map(inq => {
+        setInquiries((prev) => prev.map((inq) => {
           if (inq.id === selectedInquiryId) {
-            const exists = inq.messages?.some(m => m.id === msg.id);
+            const exists = inq.messages?.some((m) => m.id === msg.id);
             if (exists) return inq;
             return { ...inq, messages: [...(inq.messages || []), msg], updatedAt: new Date().toISOString() };
           }
@@ -143,7 +140,7 @@ const CustomerService = () => {
       };
 
       const handleRoomStatus = (updated) => {
-        setInquiries(prev => prev.map(inq => inq.id === updated.id ? { ...inq, status: updated.status } : inq));
+        setInquiries((prev) => prev.map((inq) => (inq.id === updated.id ? { ...inq, status: updated.status } : inq)));
       };
 
       socket.on('new_message', handleRoomMessage);
@@ -158,11 +155,9 @@ const CustomerService = () => {
 
   useEffect(() => {
     if (selectedInquiry) {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [selectedInquiry?.messages?.length, selectedInquiryId]);
-
-
 
   const handleSendInquiryMessage = async (e) => {
     if (e) e.preventDefault();
@@ -180,9 +175,9 @@ const CustomerService = () => {
 
       const createdMessage = res.data;
       if (createdMessage && createdMessage.id) {
-        setInquiries(prev => prev.map(inq => {
+        setInquiries((prev) => prev.map((inq) => {
           if (inq.id === selectedInquiry.id) {
-            const exists = inq.messages?.some(m => m.id === createdMessage.id);
+            const exists = inq.messages?.some((m) => m.id === createdMessage.id);
             if (exists) return inq;
             return {
               ...inq,
@@ -193,14 +188,14 @@ const CustomerService = () => {
           return inq;
         }));
       }
-      
+
       setNewMessage('');
       setAttachedImage(null);
       if (textareaRef.current) {
         textareaRef.current.focus();
       }
     } catch (error) {
-      console.error("Error sending message", error);
+      console.error('Error sending message', error);
     } finally {
       setSending(false);
     }
@@ -208,11 +203,7 @@ const CustomerService = () => {
 
   const handleComposerKeyDown = (e) => {
     const isMobile = isMobileBrowser() || (typeof window !== 'undefined' && window.innerWidth < 768);
-    if (isMobile) {
-      // On mobile virtual keyboards, allow Enter to insert a new line naturally.
-      // Messages on mobile can only be submitted by tapping the Send button.
-      return;
-    }
+    if (isMobile) return;
 
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -242,9 +233,7 @@ const CustomerService = () => {
       alert(err.message || 'Failed to process the selected image.');
     } finally {
       setCompressing(false);
-      if (e.target) {
-        e.target.value = '';
-      }
+      if (e.target) e.target.value = '';
     }
   };
 
@@ -268,8 +257,7 @@ const CustomerService = () => {
     if (!dateString) return '';
     const date = new Date(dateString);
     const now = new Date();
-    const diffMs = now - date;
-    const diffSec = Math.floor(diffMs / 1000);
+    const diffSec = Math.floor((now - date) / 1000);
     const diffMin = Math.floor(diffSec / 60);
     const diffHour = Math.floor(diffMin / 60);
     const diffDay = Math.floor(diffHour / 24);
@@ -284,7 +272,7 @@ const CustomerService = () => {
   };
 
   const filteredInquiries = useMemo(() => {
-    return inquiries.filter(inquiry => {
+    return inquiries.filter((inquiry) => {
       const customerName = getCustomerName(inquiry).toLowerCase();
       const email = (inquiry.customer?.email || '').toLowerCase();
       const subject = (inquiry.subject || '').toLowerCase();
@@ -293,7 +281,7 @@ const CustomerService = () => {
         : '';
       const lastMsgParsed = parseMessageContent(lastMsgRaw);
       const lastMsgPreview = (lastMsgParsed.text || (lastMsgParsed.image ? 'photo attachment' : '')).toLowerCase();
-      
+
       const q = searchTerm.toLowerCase();
       return customerName.includes(q) || email.includes(q) || subject.includes(q) || lastMsgPreview.includes(q);
     });
@@ -301,84 +289,107 @@ const CustomerService = () => {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '60vh', gap: 16, color: 'var(--text-muted)' }}>
-        <CircularProgress size={32} sx={{ color: 'var(--green)' }} />
-        <span style={{ fontSize: '0.9rem', fontWeight: 500 }}>Connecting to Customer Support Gateway...</span>
+      <div className="erp-surface" style={{ minHeight: '55vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
+        <CircularProgress size={28} sx={{ color: 'var(--erp-accent)' }} />
+        <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--erp-text-muted)' }}>
+          Connecting to Customer Support Inbox...
+        </span>
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', height: 'calc(100vh - 110px)', animation: 'fadeIn 0.3s ease', maxWidth: 1600, margin: '0 auto', width: '100%' }}>
-      
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexShrink: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', height: 'calc(100vh - 116px)', minHeight: 540 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', flexShrink: 0 }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <h2 style={{ margin: 0, fontSize: '1.65rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-              Customer Support Desk
-            </h2>
-            <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 10px', borderRadius: 20,
-              background: isLiveConnected ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)',
-              color: isLiveConnected ? 'var(--green)' : '#ef4444',
-              border: `1px solid ${isLiveConnected ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}`,
-              fontSize: '0.74rem', fontWeight: 700
-            }}>
-              <FiberManualRecordIcon sx={{ fontSize: 9, animation: isLiveConnected ? 'pulse 2s infinite' : 'none' }} />
-              {isLiveConnected ? 'Live Updates' : 'Connecting...'}
-            </div>
-          </div>
-          <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Real-time direct messaging desk for resolving buyer inquiries and technical specifications.
+          <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: 'var(--erp-text)', letterSpacing: '-0.02em' }}>
+            Customer Support
+          </h1>
+          <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--erp-text-muted)' }}>
+            Respond directly to customer inquiries and technical roofing questions.
           </p>
+        </div>
+
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '4px 10px',
+            borderRadius: 6,
+            backgroundColor: 'var(--erp-surface)',
+            border: '1px solid var(--erp-border)',
+            fontSize: '12px',
+            fontWeight: 600,
+            color: isLiveConnected ? '#15803d' : '#dc2626',
+          }}
+        >
+          <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: isLiveConnected ? '#16a34a' : '#dc2626' }} />
+          {isLiveConnected ? 'Live Connected' : 'Connecting...'}
         </div>
       </div>
 
-      <div style={{
-        display: 'grid', gridTemplateColumns: '380px 1fr', gap: '1.25rem',
-        flexGrow: 1, minHeight: 0, overflow: 'hidden'
-      }}>
-        
-        <div style={{
-          background: 'var(--bg-secondary)', borderRadius: 18, border: '1px solid var(--border)',
-          display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 4px 16px rgba(0,0,0,0.03)'
-        }}>
-          
-          <div style={{ padding: '1.1rem', borderBottom: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            
-            <div style={{ position: 'relative', width: '100%' }}>
-              <SearchIcon sx={{ fontSize: 17, color: 'var(--text-muted)', position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
+      {/* Split 2-Pane Support Inbox */}
+      <Box
+        className="erp-surface"
+        sx={{
+          flexGrow: 1,
+          minHeight: 0,
+          overflow: 'hidden',
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: '340px 1fr' },
+        }}
+      >
+        {/* Left Thread List */}
+        <div
+          style={{
+            borderRight: '1px solid var(--erp-border)',
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: 0,
+            overflow: 'hidden',
+          }}
+        >
+          <div style={{ padding: '12px', borderBottom: '1px solid var(--erp-border)' }}>
+            <div style={{ position: 'relative' }}>
+              <SearchIcon sx={{ fontSize: 16, color: 'var(--erp-text-muted)', position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)' }} />
               <input
                 type="text"
-                placeholder="Search customer, or message..."
+                placeholder="Search customer or message..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 style={{
-                  width: '100%', background: 'var(--bg-primary)', border: '1px solid var(--border-light)',
-                  padding: '9px 32px 9px 36px', borderRadius: 10, color: 'var(--text-primary)', fontSize: '0.84rem',
-                  outline: 'none', transition: 'border-color 0.2s', boxSizing: 'border-box'
+                  width: '100%',
+                  height: 36,
+                  backgroundColor: 'var(--erp-canvas)',
+                  border: '1px solid var(--erp-border)',
+                  padding: '0 30px 0 32px',
+                  borderRadius: 6,
+                  color: 'var(--erp-text)',
+                  fontSize: '12.5px',
+                  outline: 'none',
+                  boxSizing: 'border-box',
                 }}
-                onFocus={e => e.target.style.borderColor = 'var(--green)'}
-                onBlur={e => e.target.style.borderColor = 'var(--border-light)'}
               />
               {searchTerm && (
                 <button
+                  type="button"
                   onClick={() => setSearchTerm('')}
-                  style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}
+                  aria-label="Clear search"
+                  style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--erp-text-muted)', cursor: 'pointer', display: 'flex' }}
                 >
                   <ClearIcon sx={{ fontSize: 14 }} />
                 </button>
               )}
             </div>
-
           </div>
 
-          <div style={{ flexGrow: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ flexGrow: 1, overflowY: 'auto' }}>
             {filteredInquiries.length === 0 ? (
-              <div style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-                <ChatBubbleOutlinedIcon sx={{ fontSize: 36, opacity: 0.3 }} />
-                <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>No inquiries found</span>
-                <span style={{ fontSize: '0.78rem' }}>Try clearing the search filter.</span>
+              <div style={{ padding: '40px 16px', textAlign: 'center', color: 'var(--erp-text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                <ChatBubbleOutlinedIcon sx={{ fontSize: 28, opacity: 0.35 }} />
+                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--erp-text)' }}>No inquiries found</span>
+                <span style={{ fontSize: '12px' }}>Try clearing the search filter.</span>
               </div>
             ) : (
               filteredInquiries.map((inquiry) => {
@@ -394,44 +405,45 @@ const CustomerService = () => {
                     key={inquiry.id}
                     onClick={() => handleSelectInquiry(inquiry.id)}
                     style={{
-                      padding: '1rem 1.15rem',
-                      borderBottom: '1px solid var(--border-light)',
-                      borderLeft: isSelected ? '4px solid var(--green)' : '4px solid transparent',
-                      background: isSelected ? 'rgba(34,197,94,0.06)' : 'transparent',
-                      cursor: 'pointer', transition: 'all 0.15s cubic-bezier(0.4,0,0.2,1)',
-                      display: 'flex', flexDirection: 'column', gap: 6
+                      padding: '12px 14px',
+                      borderBottom: '1px solid var(--erp-border)',
+                      borderLeft: isSelected ? '3px solid var(--erp-accent)' : '3px solid transparent',
+                      backgroundColor: isSelected ? 'var(--erp-accent-soft)' : 'transparent',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 4,
                     }}
-                    onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = 'var(--bg-tertiary)'; }}
-                    onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = 'transparent'; }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                      <Avatar 
-                        src={inquiry.user?.customerProfile?.avatarUrl || '/default-profile.png'}
-                        alt={customerName}
-                        sx={{
-                          width: 28, height: 28, fontSize: '0.75rem', fontWeight: 700,
-                          bgcolor: isSelected ? 'var(--green)' : '#4f772d',
-                          color: isSelected ? '#000000' : '#ffffff'
-                        }}
-                      />
-                      <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {customerName}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                        <Avatar
+                          src={inquiry.user?.customerProfile?.avatarUrl || '/default-profile.png'}
+                          alt={customerName}
+                          sx={{ width: 24, height: 24, fontSize: '11px', fontWeight: 700, bgcolor: 'var(--erp-accent)', color: '#ffffff' }}
+                        />
+                        <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--erp-text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {customerName}
+                        </span>
+                      </div>
+                      <span className="erp-tabular" style={{ fontSize: '11px', color: 'var(--erp-text-muted)', flexShrink: 0 }}>
+                        {formatRelativeTime(inquiry.updatedAt || inquiry.createdAt)}
                       </span>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+                      <span className="erp-mono" style={{ fontSize: '11px', fontWeight: 600, color: 'var(--erp-text-muted)' }}>
                         #INQ-{inquiry.id.toString().padStart(4, '0')}
                       </span>
-                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--erp-text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {inquiry.subject || 'Customer Inquiry'}
                       </span>
                     </div>
 
-                    <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.4 }}>
+                    <div style={{ fontSize: '12px', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {lastMsg ? (
                         <>
-                          <span style={{ fontWeight: 600, color: isLastMsgFromStaff ? 'var(--green)' : 'var(--text-primary)' }}>
+                          <span style={{ fontWeight: 600, color: isLastMsgFromStaff ? 'var(--erp-accent-text)' : 'var(--erp-text-secondary)' }}>
                             {isLastMsgFromStaff ? 'You: ' : `${customerName.split(' ')[0]}: `}
                           </span>
                           <span>{formatMessagePreview(lastMsg.content)}</span>
@@ -440,96 +452,114 @@ const CustomerService = () => {
                         'No messages yet.'
                       )}
                     </div>
-
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                        <AccessTimeIcon sx={{ fontSize: 11 }} />
-                        {formatRelativeTime(inquiry.updatedAt || inquiry.createdAt)}
-                      </span>
-                    </div>
-
                   </div>
                 );
               })
             )}
           </div>
-
         </div>
 
-        <div style={{
-          background: 'var(--bg-secondary)', borderRadius: 18, border: '1px solid var(--border)',
-          display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 4px 16px rgba(0,0,0,0.03)'
-        }}>
+        {/* Right Conversation Canvas */}
+        <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', backgroundColor: 'var(--erp-surface)' }}>
           {selectedInquiry ? (
             <>
-              <div style={{
-                padding: '1rem 1.5rem', borderBottom: '1px solid var(--border)',
-                background: 'var(--bg-secondary)', display: 'flex', justifyContent: 'space-between',
-                alignItems: 'center', flexWrap: 'wrap', gap: '1rem', flexShrink: 0
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <Avatar 
+              {/* Thread Header */}
+              <div
+                style={{
+                  padding: '12px 20px',
+                  borderBottom: '1px solid var(--erp-border)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 12,
+                  flexShrink: 0,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                  <Avatar
                     src={selectedInquiry.user?.customerProfile?.avatarUrl || '/default-profile.png'}
                     alt={getCustomerName(selectedInquiry)}
-                    sx={{
-                      width: 44, height: 44, bgcolor: '#4f772d', color: '#ffffff',
-                      fontWeight: 800, fontSize: '1.1rem', boxShadow: '0 2px 8px rgba(79,119,45,0.3)'
-                    }}
+                    sx={{ width: 38, height: 38, bgcolor: 'var(--erp-accent)', color: '#ffffff', fontWeight: 700, fontSize: '15px' }}
                   />
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--erp-text)' }}>
                         {getCustomerName(selectedInquiry)}
                       </span>
-                      <span style={{
-                        fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: 6,
-                        background: 'var(--bg-tertiary)', color: 'var(--text-muted)', border: '1px solid var(--border-light)', fontFamily: 'monospace'
-                      }}>
+                      <span
+                        className="erp-mono"
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          padding: '2px 6px',
+                          borderRadius: 4,
+                          backgroundColor: 'var(--erp-subtle)',
+                          border: '1px solid var(--erp-border)',
+                          color: 'var(--erp-text-muted)',
+                        }}
+                      >
                         #INQ-{selectedInquiry.id.toString().padStart(4, '0')}
                       </span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, flexWrap: 'wrap' }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                        <MailOutlinedIcon sx={{ fontSize: 14 }} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 2, flexWrap: 'wrap', fontSize: '12px', color: 'var(--erp-text-muted)' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <MailOutlinedIcon sx={{ fontSize: 13 }} />
                         {selectedInquiry.customer?.email}
                       </span>
                       {selectedInquiry.customer?.customerProfile?.contactNumber && (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                          <PhoneInTalkOutlinedIcon sx={{ fontSize: 14 }} />
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <PhoneInTalkOutlinedIcon sx={{ fontSize: 13 }} />
                           {selectedInquiry.customer.customerProfile.contactNumber}
                         </span>
                       )}
                       {selectedInquiry.customer?.customerProfile?.city && (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                          <PlaceOutlinedIcon sx={{ fontSize: 14 }} />
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <PlaceOutlinedIcon sx={{ fontSize: 13 }} />
                           {selectedInquiry.customer.customerProfile.city}
                         </span>
                       )}
                     </div>
                   </div>
                 </div>
-
               </div>
 
-              <div style={{
-                flexGrow: 1, overflowY: 'auto', padding: '1.5rem',
-                background: 'var(--bg-primary)', display: 'flex', flexDirection: 'column', gap: 14
-              }}>
-                
-                <div style={{
-                  padding: '10px 14px', borderRadius: 12, background: 'var(--bg-secondary)',
-                  border: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-                }}>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                    Inquiry Topic: <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{selectedInquiry.subject || 'General Inquiry'}</span>
-                  </div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                    Created on {new Date(selectedInquiry.createdAt).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                  </div>
+              {/* Message Feed */}
+              <div
+                style={{
+                  flexGrow: 1,
+                  overflowY: 'auto',
+                  padding: '16px 20px',
+                  backgroundColor: 'var(--erp-canvas)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 12,
+                }}
+              >
+                <div
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: 6,
+                    backgroundColor: 'var(--erp-surface)',
+                    border: '1px solid var(--erp-border)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 8,
+                    fontSize: '12px',
+                  }}
+                >
+                  <span style={{ color: 'var(--erp-text-muted)' }}>
+                    Topic: <strong style={{ color: 'var(--erp-text)' }}>{selectedInquiry.subject || 'General Inquiry'}</strong>
+                  </span>
+                  <span style={{ color: 'var(--erp-text-muted)' }}>
+                    Created {new Date(selectedInquiry.createdAt).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                  </span>
                 </div>
 
                 {(!selectedInquiry.messages || selectedInquiry.messages.length === 0) ? (
-                  <div style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2rem', fontSize: '0.85rem' }}>
+                  <div style={{ textAlign: 'center', color: 'var(--erp-text-muted)', padding: '32px', fontSize: '13px' }}>
                     No messages recorded yet. Start the conversation below.
                   </div>
                 ) : (
@@ -548,58 +578,45 @@ const CustomerService = () => {
                           display: 'flex',
                           flexDirection: 'column',
                           alignItems: isStaff ? 'flex-end' : 'flex-start',
-                          gap: 4
+                          gap: 4,
                         }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                          <span>{isStaff ? `You (${staffName})` : customerSenderName}</span>
-                          <span>•</span>
-                          <span>{new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        <div style={{ fontSize: '11.5px', color: 'var(--erp-text-muted)', fontWeight: 500 }}>
+                          {isStaff ? `You (${staffName})` : customerSenderName} · {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
 
                         <div
                           style={{
-                            padding: text ? '12px 16px' : '8px 8px',
-                            borderRadius: 16,
-                            borderTopLeftRadius: !isStaff ? 4 : 16,
-                            borderTopRightRadius: isStaff ? 4 : 16,
-                            background: isStaff
-                              ? 'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)'
-                              : 'var(--bg-secondary)',
-                            color: isStaff ? '#ffffff' : 'var(--text-primary)',
-                            border: isStaff ? 'none' : '1px solid var(--border-light)',
-                            fontSize: '0.88rem',
-                            lineHeight: 1.55,
-                            boxShadow: isStaff ? '0 4px 14px rgba(34,197,94,0.25)' : '0 2px 8px rgba(0,0,0,0.04)',
+                            padding: text ? '10px 14px' : '6px',
+                            borderRadius: 8,
+                            backgroundColor: isStaff ? 'var(--erp-accent)' : 'var(--erp-surface)',
+                            color: isStaff ? '#ffffff' : 'var(--erp-text)',
+                            border: isStaff ? 'none' : '1px solid var(--erp-border)',
+                            fontSize: '13px',
+                            lineHeight: 1.5,
                             wordBreak: 'break-word',
-                            whiteSpace: 'pre-wrap'
+                            whiteSpace: 'pre-wrap',
                           }}
                         >
                           {text && <div>{text}</div>}
 
                           {image && (
                             <div
+                              onClick={() => handleOpenImagePreviewModal(image)}
                               style={{
                                 marginTop: text ? 8 : 0,
                                 cursor: 'pointer',
-                                borderRadius: 10,
+                                borderRadius: 6,
                                 overflow: 'hidden',
                                 border: '1px solid rgba(255,255,255,0.2)',
-                                maxWidth: 320,
+                                maxWidth: 300,
                                 position: 'relative',
-                                transition: 'transform 0.15s ease, opacity 0.15s ease'
                               }}
-                              onClick={() => handleOpenImagePreviewModal(image)}
                             >
                               <img
                                 src={image}
                                 alt="Attachment"
-                                style={{
-                                  display: 'block',
-                                  width: '100%',
-                                  maxHeight: 240,
-                                  objectFit: 'cover'
-                                }}
+                                style={{ display: 'block', width: '100%', maxHeight: 220, objectFit: 'cover' }}
                                 loading="lazy"
                               />
                               <div
@@ -607,12 +624,12 @@ const CustomerService = () => {
                                   position: 'absolute',
                                   bottom: 6,
                                   right: 6,
-                                  background: 'rgba(0,0,0,0.7)',
+                                  background: 'rgba(15,23,42,0.75)',
                                   color: '#ffffff',
                                   borderRadius: 4,
-                                  padding: '2px 8px',
-                                  fontSize: '0.68rem',
-                                  fontWeight: 700
+                                  padding: '2px 7px',
+                                  fontSize: '11px',
+                                  fontWeight: 600,
                                 }}
                               >
                                 View Full Image
@@ -627,28 +644,39 @@ const CustomerService = () => {
                 <div ref={messagesEndRef} />
               </div>
 
-              <div style={{
-                padding: '1rem 1.5rem', borderTop: '1px solid var(--border)',
-                background: 'var(--bg-secondary)', display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0
-              }}>
-                
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
-                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', flexShrink: 0 }}>
-                    Quick Macros:
+              {/* Composer */}
+              <div
+                style={{
+                  padding: '12px 16px',
+                  borderTop: '1px solid var(--erp-border)',
+                  backgroundColor: 'var(--erp-surface)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 8,
+                  flexShrink: 0,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, overflowX: 'auto' }}>
+                  <span style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--erp-text-muted)', flexShrink: 0 }}>
+                    Quick Replies:
                   </span>
-                  {QUICK_MACROS.map((m, idx) => (
+                  {QUICK_MACROS.map((m) => (
                     <button
-                      key={idx}
+                      key={m.label}
                       type="button"
                       onClick={() => setNewMessage(m.text)}
                       style={{
-                        padding: '4px 10px', borderRadius: 8, background: 'var(--bg-tertiary)',
-                        border: '1px solid var(--border-light)', color: 'var(--text-primary)',
-                        fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
-                        transition: 'all 0.15s ease', flexShrink: 0
+                        padding: '4px 10px',
+                        borderRadius: 4,
+                        backgroundColor: 'var(--erp-subtle)',
+                        border: '1px solid var(--erp-border)',
+                        color: 'var(--erp-text)',
+                        fontSize: '12px',
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap',
+                        flexShrink: 0,
                       }}
-                      onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--green)'; }}
-                      onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-light)'; }}
                     >
                       {m.label}
                     </button>
@@ -656,35 +684,39 @@ const CustomerService = () => {
                 </div>
 
                 {attachedImage && (
-                  <div style={{
-                    display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px',
-                    borderRadius: 10, background: 'var(--bg-primary)', border: '1px solid var(--border-light)',
-                    maxWidth: 320
-                  }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: '6px 10px',
+                      borderRadius: 6,
+                      backgroundColor: 'var(--erp-subtle)',
+                      border: '1px solid var(--erp-border)',
+                      maxWidth: 300,
+                    }}
+                  >
                     <img
                       src={attachedImage}
                       alt="Attachment preview"
-                      style={{ width: 44, height: 44, borderRadius: 6, objectFit: 'cover', border: '1px solid var(--border-light)' }}
+                      style={{ width: 40, height: 40, borderRadius: 4, objectFit: 'cover', border: '1px solid var(--erp-border)' }}
                     />
-                    <div style={{ flexGrow: 1, minWidth: 0, fontSize: '0.78rem' }}>
-                      <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>Image attached</div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Ready to send</div>
+                    <div style={{ flexGrow: 1, minWidth: 0, fontSize: '12px' }}>
+                      <div style={{ fontWeight: 600, color: 'var(--erp-text)' }}>Image attached</div>
+                      <div style={{ fontSize: '11px', color: 'var(--erp-text-muted)' }}>Ready to send</div>
                     </div>
                     <button
                       type="button"
                       onClick={handleRemoveImageAttachment}
-                      style={{
-                        background: 'transparent', border: 'none', cursor: 'pointer',
-                        color: 'var(--text-muted)', padding: 4, display: 'flex', alignItems: 'center'
-                      }}
-                      title="Remove attached image"
+                      aria-label="Remove attached image"
+                      style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--erp-text-muted)', padding: 4, display: 'flex' }}
                     >
-                      <CloseIcon sx={{ fontSize: 16 }} />
+                      <CloseIcon sx={{ fontSize: 15 }} />
                     </button>
                   </div>
                 )}
 
-                <form onSubmit={handleSendInquiryMessage} style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
+                <form onSubmit={handleSendInquiryMessage} style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
                   <input
                     type="file"
                     ref={fileInputRef}
@@ -697,125 +729,101 @@ const CustomerService = () => {
                     type="button"
                     onClick={handleTriggerImageFileInput}
                     disabled={sending || compressing}
+                    aria-label="Attach image"
                     style={{
-                      height: 52, width: 48, borderRadius: 12, border: '1px solid var(--border-light)',
-                      background: attachedImage ? 'rgba(34,197,94,0.15)' : 'var(--bg-primary)',
-                      color: attachedImage ? 'var(--green)' : 'var(--text-muted)',
-                      cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      flexShrink: 0, transition: 'all 0.15s ease'
+                      height: 46,
+                      width: 44,
+                      borderRadius: 6,
+                      border: '1px solid var(--erp-border)',
+                      backgroundColor: attachedImage ? 'var(--erp-accent-soft)' : 'var(--erp-canvas)',
+                      color: attachedImage ? 'var(--erp-accent-text)' : 'var(--erp-text-muted)',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
                     }}
-                    title="Attach image or diagram"
                   >
-                    {compressing ? <CircularProgress size={18} color="inherit" /> : <ImageOutlinedIcon sx={{ fontSize: 20 }} />}
+                    {compressing ? <CircularProgress size={16} color="inherit" /> : <ImageOutlinedIcon sx={{ fontSize: 18 }} />}
                   </button>
 
-                  <div style={{ position: 'relative', flexGrow: 1 }}>
-                    <textarea
-                      ref={textareaRef}
-                      value={newMessage}
-                      onChange={(e) => setNewMessage(e.target.value)}
-                      onKeyDown={handleComposerKeyDown}
-                      placeholder="Type your response... (Press Enter to send, Shift+Enter for new line)"
-                      rows={2}
-                      style={{
-                        width: '100%', background: 'var(--bg-primary)', border: '1px solid var(--border-light)',
-                        padding: '10px 14px', borderRadius: 12, color: 'var(--text-primary)', fontSize: '0.88rem',
-                        outline: 'none', resize: 'none', lineHeight: 1.5, boxSizing: 'border-box',
-                        fontFamily: 'inherit', transition: 'border-color 0.2s'
-                      }}
-                      onFocus={e => e.target.style.borderColor = 'var(--green)'}
-                      onBlur={e => e.target.style.borderColor = 'var(--border-light)'}
-                    />
-                  </div>
+                  <textarea
+                    ref={textareaRef}
+                    value={newMessage}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                    onKeyDown={handleComposerKeyDown}
+                    placeholder="Type your response... (Enter to send, Shift+Enter for new line)"
+                    rows={2}
+                    style={{
+                      flex: 1,
+                      backgroundColor: 'var(--erp-canvas)',
+                      border: '1px solid var(--erp-border)',
+                      padding: '8px 12px',
+                      borderRadius: 6,
+                      color: 'var(--erp-text)',
+                      fontSize: '13px',
+                      outline: 'none',
+                      resize: 'none',
+                      lineHeight: 1.45,
+                      fontFamily: 'inherit',
+                      boxSizing: 'border-box',
+                    }}
+                  />
 
                   <button
                     type="submit"
+                    className="erp-btn-primary"
                     disabled={(!newMessage.trim() && !attachedImage) || sending || compressing}
-                    style={{
-                      height: 52, padding: '0 24px', borderRadius: 12, border: 'none',
-                      background: 'var(--green)', color: '#000000', fontSize: '0.85rem', fontWeight: 700,
-                      cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      opacity: ((!newMessage.trim() && !attachedImage) || sending || compressing) ? 0.5 : 1,
-                      boxShadow: '0 4px 14px rgba(34,197,94,0.3)', transition: 'all 0.2s cubic-bezier(0.4,0,0.2,1)',
-                      flexShrink: 0
-                    }}
+                    style={{ height: 46, padding: '0 18px', flexShrink: 0 }}
                   >
-                    {sending ? (
-                      <CircularProgress size={18} color="inherit" />
-                    ) : (
-                      <span>Send Message</span>
-                    )}
+                    {sending ? <CircularProgress size={16} color="inherit" /> : 'Send Message'}
                   </button>
                 </form>
-
               </div>
             </>
           ) : (
-            
-            <div style={{
-              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-              height: '100%', padding: '3rem', color: 'var(--text-muted)', textAlign: 'center', gap: 16
-            }}>
-              <div style={{
-                width: 80, height: 80, borderRadius: 24, background: 'rgba(34,197,94,0.1)',
-                border: '1px solid rgba(34,197,94,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center'
-              }}>
-                <SupportAgentIcon sx={{ fontSize: 44, color: 'var(--green)' }} />
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', padding: '32px', color: 'var(--erp-text-muted)', textAlign: 'center', gap: 10 }}>
+              <ChatBubbleOutlinedIcon sx={{ fontSize: 34, opacity: 0.35 }} />
+              <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--erp-text)' }}>
+                Select an Inquiry to Respond
               </div>
-              <div>
-                <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-                  Select an Inquiry to Start Assisting
-                </h3>
-                <p style={{ margin: '8px 0 0', fontSize: '0.85rem', maxWidth: 420, lineHeight: 1.6 }}>
-                  Choose an active customer ticket from the left panel to review previous messages, send real-time replies, and track resolution status.
-                </p>
-              </div>
-
-              <div style={{
-                display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12,
-                marginTop: 12, width: '100%', maxWidth: 540
-              }}>
-                <div style={{ background: 'var(--bg-primary)', padding: '12px', borderRadius: 12, border: '1px solid var(--border-light)', textAlign: 'left' }}>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--green)', marginBottom: 2 }}>⚡ Target SLA</div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Respond to new inquiries within 15 minutes for peak buyer satisfaction.</div>
-                </div>
-                <div style={{ background: 'var(--bg-primary)', padding: '12px', borderRadius: 12, border: '1px solid var(--border-light)', textAlign: 'left' }}>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--green)', marginBottom: 2 }}>💬 Quick Macros</div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Use 1-click canned responses to confirm stock and logistics updates swiftly.</div>
-                </div>
-              </div>
+              <p style={{ margin: 0, fontSize: '12.5px', maxWidth: 380, lineHeight: 1.55 }}>
+                Choose a customer inquiry from the left list to read messages, share images, and reply in real time.
+              </p>
             </div>
           )}
         </div>
-
-      </div>
+      </Box>
 
       <Dialog
         open={Boolean(previewImage)}
-        onClose={handleCloseImagePreviewModal}
+        onClose={(_event, reason) => {
+          if (reason !== 'backdropClick') handleCloseImagePreviewModal();
+        }}
         maxWidth="md"
         fullWidth
         PaperProps={{
           style: {
-            borderRadius: 16,
-            background: 'var(--bg-primary)',
-            color: 'var(--text-primary)',
-            overflow: 'hidden'
+            borderRadius: 10,
+            backgroundColor: 'var(--erp-surface)',
+            color: 'var(--erp-text)',
+            border: '1px solid var(--erp-border)',
+            overflow: 'hidden',
           }
         }}
       >
-        <div style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border-light)' }}>
-          <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Image Attachment Preview</div>
+        <div style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--erp-border)' }}>
+          <div style={{ fontWeight: 600, fontSize: '14px' }}>Image Attachment Preview</div>
           <button
             type="button"
             onClick={handleCloseImagePreviewModal}
-            style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}
+            style={{ background: 'transparent', border: 'none', color: 'var(--erp-text-muted)', cursor: 'pointer', display: 'flex' }}
             aria-label="Close image preview"
           >
             <CloseIcon sx={{ fontSize: 18 }} />
           </button>
         </div>
-        <div style={{ padding: 16, display: 'flex', justifyContent: 'center', alignItems: 'center', background: '#000000', maxHeight: '75vh', overflow: 'auto' }}>
+        <div style={{ padding: 16, display: 'flex', justifyContent: 'center', alignItems: 'center', background: '#0f172a', maxHeight: '75vh', overflow: 'auto' }}>
           <img
             src={previewImage}
             alt="Enlarged attachment"
@@ -823,12 +831,6 @@ const CustomerService = () => {
           />
         </div>
       </Dialog>
-
-      <style>{`
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
-      `}</style>
     </div>
   );
 };

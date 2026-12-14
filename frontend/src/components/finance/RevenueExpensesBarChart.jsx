@@ -4,7 +4,6 @@ import {
   Paper,
   Typography,
   Stack,
-  Chip,
   ToggleButton,
   ToggleButtonGroup,
   useTheme
@@ -23,13 +22,9 @@ import {
   Legend
 } from 'recharts';
 
-const REVENUE_COLOR = '#10B981';
-const EXPENSES_COLOR = '#EF4444';
-const NET_PROFIT_COLOR = '#2563EB';
-
 const CHART_VIEW_OPTIONS = [
   { value: 'combo', label: 'Combo', ariaLabel: 'Show Combo Bar and Net Profit Line Chart' },
-  { value: 'line', label: 'Line', ariaLabel: 'Show Clean Line Chart' }
+  { value: 'line', label: 'Line', ariaLabel: 'Show Clean Line Chart' },
 ];
 
 // Format Y-axis currency ticks cleanly for positive and negative values
@@ -50,7 +45,7 @@ const formatFullPeso = (value) => {
 };
 
 // Render detailed hover card showing monthly Revenue, PayPal Fees, Expenses, and Net Profit
-const RevenueExpensesTooltip = ({ active, payload, label, chartView }) => {
+const RevenueExpensesTooltip = ({ active, payload, label, chartView, colors }) => {
   if (!active || !payload || payload.length === 0) return null;
 
   const point = payload[0]?.payload || {};
@@ -60,35 +55,35 @@ const RevenueExpensesTooltip = ({ active, payload, label, chartView }) => {
   const netVal = Number(point.netProfit ?? (revenueVal - gatewayFeesVal - expensesVal));
 
   const primaryRows = [
-    { name: 'Revenue', value: revenueVal, color: REVENUE_COLOR },
-    ...(gatewayFeesVal > 0 ? [{ name: 'PayPal Fees', value: gatewayFeesVal, color: '#F59E0B' }] : []),
-    { name: 'Expenses', value: expensesVal, color: EXPENSES_COLOR }
+    { name: 'Revenue', value: revenueVal, color: colors.revenue },
+    ...(gatewayFeesVal > 0 ? [{ name: 'PayPal Fees', value: gatewayFeesVal, color: '#d97706' }] : []),
+    { name: 'Expenses', value: expensesVal, color: colors.expenses },
   ];
 
   return (
     <Paper
-      elevation={4}
+      elevation={2}
       sx={{
         p: 1.5,
-        minWidth: 180,
-        borderRadius: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper'
+        minWidth: 195,
+        borderRadius: '6px',
+        border: '1px solid var(--erp-border)',
+        bgcolor: 'var(--erp-surface)',
+        backgroundImage: 'none',
       }}
     >
-      <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: 'block', mb: 0.75 }}>
+      <Typography variant="caption" fontWeight={700} sx={{ color: 'var(--erp-text-muted)', display: 'block', mb: 0.75 }}>
         {label}
       </Typography>
       {primaryRows.map((item) => (
         <Box key={item.name} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, my: 0.35 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box sx={{ width: 8, height: 8, borderRadius: 0.75, bgcolor: item.color }} />
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+            <Box sx={{ width: 8, height: 8, borderRadius: '2px', bgcolor: item.color }} />
+            <Typography variant="caption" sx={{ color: 'var(--erp-text-secondary)' }}>
               {item.name}
             </Typography>
           </Box>
-          <Typography variant="caption" fontWeight={700} sx={{ color: item.color }}>
+          <Typography variant="caption" fontWeight={700} className="erp-tabular" sx={{ color: item.color }}>
             {formatFullPeso(item.value)}
           </Typography>
         </Box>
@@ -97,23 +92,22 @@ const RevenueExpensesTooltip = ({ active, payload, label, chartView }) => {
         sx={{
           mt: 0.75,
           pt: 0.75,
-          borderTop: '1px solid',
-          borderColor: 'divider',
+          borderTop: '1px solid var(--erp-border)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 2
+          gap: 2,
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {chartView === 'combo' && (
-            <Box sx={{ width: 8, height: 3, borderRadius: 1, bgcolor: NET_PROFIT_COLOR }} />
+            <Box sx={{ width: 8, height: 3, borderRadius: 1, bgcolor: colors.net }} />
           )}
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-            Net Profit
+          <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>
+            Net Income
           </Typography>
         </Box>
-        <Typography variant="caption" fontWeight={800} sx={{ color: netVal >= 0 ? REVENUE_COLOR : EXPENSES_COLOR }}>
+        <Typography variant="caption" fontWeight={700} className="erp-tabular" sx={{ color: netVal >= 0 ? colors.net : colors.expenses }}>
           {formatFullPeso(netVal)}
         </Typography>
       </Box>
@@ -124,7 +118,14 @@ const RevenueExpensesTooltip = ({ active, payload, label, chartView }) => {
 // Display monthly Revenue vs. Expenses with a switchable Combo and Line view
 const RevenueExpensesBarChart = ({ trendData = [] }) => {
   const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const [chartView, setChartView] = useState('combo');
+
+  const colors = {
+    revenue: isDark ? '#3b82f6' : '#1e3a8a',
+    expenses: isDark ? '#64748b' : '#94a3b8',
+    net: isDark ? '#34d399' : '#15803d',
+  };
 
   // Switch the active chart view when Finance staff choose Combo or Line
   const handleSelectChartView = (_, nextView) => {
@@ -149,55 +150,70 @@ const RevenueExpensesBarChart = ({ trendData = [] }) => {
     [safeTrendData]
   );
 
-  // Shared configuration objects passed directly to Recharts children
-  const gridProps = { strokeDasharray: '3 3', stroke: theme.palette.divider, vertical: false };
+  const borderStroke = isDark ? '#1f2937' : '#e2e8f0';
+  const axisColor = isDark ? '#94a3b8' : '#64748b';
+  const gridProps = { strokeDasharray: '3 3', stroke: borderStroke, vertical: false };
   const xAxisProps = {
     dataKey: 'month',
-    stroke: theme.palette.text.secondary,
+    stroke: axisColor,
     fontSize: 12,
     tickLine: false,
-    axisLine: { stroke: theme.palette.divider }
+    axisLine: { stroke: borderStroke },
   };
   const yAxisProps = {
-    stroke: theme.palette.text.secondary,
+    stroke: axisColor,
     fontSize: 12,
     tickLine: false,
     axisLine: false,
-    tickFormatter: formatAxisPeso
+    tickFormatter: formatAxisPeso,
   };
   const legendProps = {
     verticalAlign: 'top',
     align: 'right',
-    iconType: 'circle',
+    iconType: 'square',
     iconSize: 9,
-    wrapperStyle: { paddingBottom: 16, fontSize: '0.8rem' }
+    wrapperStyle: { paddingBottom: 14, fontSize: '0.78rem' },
   };
-  const barCursor = { fill: theme.palette.action.hover, radius: 6 };
-  const lineCursor = { stroke: theme.palette.divider, strokeWidth: 1.5 };
-  const dotStroke = theme.palette.background.paper;
+  const barCursor = { fill: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(15,23,42,0.03)', radius: 4 };
+  const lineCursor = { stroke: borderStroke, strokeWidth: 1.5 };
+  const dotStroke = isDark ? '#111827' : '#ffffff';
 
   return (
     <Paper
       elevation={0}
+      className="erp-surface"
       sx={{
-        p: 3,
-        borderRadius: 3.5,
-        border: '1px solid',
-        borderColor: 'divider',
+        bgcolor: 'var(--erp-surface)',
+        border: '1px solid var(--erp-border)',
+        borderRadius: '8px',
+        backgroundImage: 'none',
         height: '100%',
         display: 'flex',
-        flexDirection: 'column'
+        flexDirection: 'column',
+        overflow: 'hidden',
       }}
     >
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
-        <Box>
-          <Typography variant="h6" fontWeight={700} sx={{ letterSpacing: '-0.01em' }}>
-            Revenue & Expenses Trend
+      <Box
+        sx={{
+          px: '18px',
+          py: '14px',
+          borderBottom: '1px solid var(--erp-border)',
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 1.5,
+        }}
+      >
+        <div>
+          <Typography variant="subtitle1" fontWeight={700} sx={{ color: 'var(--erp-text)', letterSpacing: '-0.01em' }}>
+            Revenue &amp; Expenses Trend
           </Typography>
-          <Typography variant="caption" color="text.secondary">
-            Monthly performance comparison (Past 6 Months)
+          <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)' }}>
+            Monthly ledger comparison (Past 6 Months)
           </Typography>
-        </Box>
+        </div>
+
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
           <ToggleButtonGroup
             value={chartView}
@@ -206,27 +222,25 @@ const RevenueExpensesBarChart = ({ trendData = [] }) => {
             size="small"
             aria-label="Revenue and expenses chart type"
             sx={{
-              bgcolor: (t) => (t.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'grey.100'),
-              p: 0.35,
-              borderRadius: 2,
-              border: '1px solid',
-              borderColor: 'divider',
+              bgcolor: 'var(--erp-surface-muted)',
+              p: '2px',
+              borderRadius: '6px',
+              border: '1px solid var(--erp-border)',
               '& .MuiToggleButtonGroup-grouped': {
                 border: 0,
-                borderRadius: '6px !important',
+                borderRadius: '4px !important',
                 px: 1.5,
-                py: 0.4,
-                fontSize: '0.75rem',
+                py: 0.35,
+                fontSize: '0.74rem',
                 fontWeight: 600,
                 textTransform: 'none',
-                color: 'text.secondary',
+                color: 'var(--erp-text-muted)',
                 '&.Mui-selected': {
-                  bgcolor: 'background.paper',
-                  color: 'text.primary',
-                  boxShadow: (t) => (t.palette.mode === 'dark' ? '0 1px 3px rgba(0,0,0,0.4)' : '0 1px 2px rgba(15,23,42,0.1)'),
-                  '&:hover': { bgcolor: 'background.paper' }
-                }
-              }
+                  bgcolor: 'var(--erp-surface)',
+                  color: 'var(--erp-text)',
+                  '&:hover': { bgcolor: 'var(--erp-surface)' },
+                },
+              },
             }}
           >
             {CHART_VIEW_OPTIONS.map((option) => (
@@ -235,82 +249,82 @@ const RevenueExpensesBarChart = ({ trendData = [] }) => {
               </ToggleButton>
             ))}
           </ToggleButtonGroup>
-          <Chip label="Profit & Loss" size="small" variant="outlined" sx={{ fontWeight: 600, fontSize: '0.7rem' }} />
         </Stack>
       </Box>
 
-      {safeTrendData.length === 0 ? (
-        <Box
-          sx={{
-            flex: 1,
-            minHeight: 300,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderRadius: 2,
-            border: '1px dashed',
-            borderColor: 'divider',
-            p: 3
-          }}
-        >
-          <Typography variant="body2" color="text.secondary">
-            No monthly revenue or expense records available yet.
-          </Typography>
-        </Box>
-      ) : (
-        <Box sx={{ width: '100%', height: 320, flex: 1, minHeight: 300 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            {chartView === 'line' ? (
-              <LineChart data={safeTrendData} margin={{ top: 10, right: 16, left: -10, bottom: 0 }}>
-                <CartesianGrid {...gridProps} />
-                <XAxis {...xAxisProps} />
-                <YAxis {...yAxisProps} />
-                <RechartsTooltip content={<RevenueExpensesTooltip chartView={chartView} />} cursor={lineCursor} />
-                <Legend {...legendProps} />
-                <Line
-                  type="linear"
-                  dataKey="revenue"
-                  name="Revenue"
-                  stroke={REVENUE_COLOR}
-                  strokeWidth={2.5}
-                  dot={{ r: 4.5, fill: REVENUE_COLOR, stroke: dotStroke, strokeWidth: 2 }}
-                  activeDot={{ r: 6.5, fill: REVENUE_COLOR, stroke: dotStroke, strokeWidth: 2 }}
-                />
-                <Line
-                  type="linear"
-                  dataKey="expenses"
-                  name="Expenses"
-                  stroke={EXPENSES_COLOR}
-                  strokeWidth={2.5}
-                  strokeDasharray="6 4"
-                  dot={{ r: 4.5, fill: EXPENSES_COLOR, stroke: dotStroke, strokeWidth: 2 }}
-                  activeDot={{ r: 6.5, fill: EXPENSES_COLOR, stroke: dotStroke, strokeWidth: 2 }}
-                />
-              </LineChart>
-            ) : (
-              <ComposedChart data={safeTrendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }} barGap={6} barCategoryGap="24%">
-                <CartesianGrid {...gridProps} />
-                <XAxis {...xAxisProps} />
-                <YAxis {...yAxisProps} />
-                <RechartsTooltip content={<RevenueExpensesTooltip chartView={chartView} />} cursor={barCursor} />
-                <Legend {...legendProps} />
-                {hasNegativeNet && <ReferenceLine y={0} stroke={theme.palette.text.disabled} strokeWidth={1.2} />}
-                <Bar dataKey="revenue" name="Revenue" fill={REVENUE_COLOR} fillOpacity={0.88} radius={[6, 6, 0, 0]} maxBarSize={26} />
-                <Bar dataKey="expenses" name="Expenses" fill={EXPENSES_COLOR} fillOpacity={0.88} radius={[6, 6, 0, 0]} maxBarSize={26} />
-                <Line
-                  type="linear"
-                  dataKey="netProfit"
-                  name="Net Profit"
-                  stroke={NET_PROFIT_COLOR}
-                  strokeWidth={2.5}
-                  dot={{ r: 4, fill: NET_PROFIT_COLOR, stroke: dotStroke, strokeWidth: 2 }}
-                  activeDot={{ r: 6, fill: NET_PROFIT_COLOR, stroke: dotStroke, strokeWidth: 2 }}
-                />
-              </ComposedChart>
-            )}
-          </ResponsiveContainer>
-        </Box>
-      )}
+      <Box sx={{ p: '18px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+        {safeTrendData.length === 0 ? (
+          <Box
+            sx={{
+              flex: 1,
+              minHeight: 280,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: '6px',
+              border: '1px dashed var(--erp-border)',
+              p: 3,
+            }}
+          >
+            <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)' }}>
+              No monthly revenue or expense records available yet.
+            </Typography>
+          </Box>
+        ) : (
+          <Box sx={{ width: '100%', height: 300, flex: 1, minHeight: 280 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              {chartView === 'line' ? (
+                <LineChart data={safeTrendData} margin={{ top: 10, right: 16, left: -10, bottom: 0 }}>
+                  <CartesianGrid {...gridProps} />
+                  <XAxis {...xAxisProps} />
+                  <YAxis {...yAxisProps} />
+                  <RechartsTooltip content={<RevenueExpensesTooltip chartView={chartView} colors={colors} />} cursor={lineCursor} />
+                  <Legend {...legendProps} />
+                  <Line
+                    type="linear"
+                    dataKey="revenue"
+                    name="Revenue"
+                    stroke={colors.revenue}
+                    strokeWidth={2.5}
+                    dot={{ r: 4, fill: colors.revenue, stroke: dotStroke, strokeWidth: 2 }}
+                    activeDot={{ r: 6, fill: colors.revenue, stroke: dotStroke, strokeWidth: 2 }}
+                  />
+                  <Line
+                    type="linear"
+                    dataKey="expenses"
+                    name="Expenses"
+                    stroke={colors.expenses}
+                    strokeWidth={2.2}
+                    strokeDasharray="6 4"
+                    dot={{ r: 4, fill: colors.expenses, stroke: dotStroke, strokeWidth: 2 }}
+                    activeDot={{ r: 6, fill: colors.expenses, stroke: dotStroke, strokeWidth: 2 }}
+                  />
+                </LineChart>
+              ) : (
+                <ComposedChart data={safeTrendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }} barGap={4} barCategoryGap="26%">
+                  <CartesianGrid {...gridProps} />
+                  <XAxis {...xAxisProps} />
+                  <YAxis {...yAxisProps} />
+                  <RechartsTooltip content={<RevenueExpensesTooltip chartView={chartView} colors={colors} />} cursor={barCursor} />
+                  <Legend {...legendProps} />
+                  {hasNegativeNet && <ReferenceLine y={0} stroke={axisColor} strokeWidth={1.2} />}
+                  <Bar dataKey="revenue" name="Revenue" fill={colors.revenue} radius={[3, 3, 0, 0]} maxBarSize={22} />
+                  <Bar dataKey="expenses" name="Expenses" fill={colors.expenses} radius={[3, 3, 0, 0]} maxBarSize={22} />
+                  <Line
+                    type="linear"
+                    dataKey="netProfit"
+                    name="Net Income"
+                    stroke={colors.net}
+                    strokeWidth={2.2}
+                    dot={{ r: 3.5, fill: colors.net, stroke: dotStroke, strokeWidth: 2 }}
+                    activeDot={{ r: 5.5, fill: colors.net, stroke: dotStroke, strokeWidth: 2 }}
+                  />
+                </ComposedChart>
+              )}
+            </ResponsiveContainer>
+          </Box>
+        )}
+      </Box>
     </Paper>
   );
 };

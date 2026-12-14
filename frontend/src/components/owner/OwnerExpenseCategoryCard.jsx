@@ -2,7 +2,7 @@ import React from 'react';
 import { CustomChevronRightIcon as ChevronRightIcon } from '../icons';
 import { formatOwnerPeso } from '../../services/ownerFinanceApi';
 
-const CATEGORY_COLORS = ['#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#0ea5e9'];
+const CATEGORY_COLORS = ['#dc2626', '#b45309', '#1d4ed8', '#6d28d9', '#047857', '#0369a1'];
 
 // Reusable breakdown card displaying company expense totals and shares per category
 const OwnerExpenseCategoryCard = ({
@@ -14,26 +14,27 @@ const OwnerExpenseCategoryCard = ({
   onSelectCategory = null,
   actionLabel = '',
   onActionClick = null,
-  isDark = false
 }) => {
   const safeCategories = Array.isArray(categories) ? categories : [];
 
   return (
-    <div
-      className="widget"
-      style={{
-        background: 'var(--bg-secondary)',
-        borderColor: 'var(--border-light)',
-        borderRadius: 16
-      }}
-    >
-      <div className="widget-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+    <div className="erp-surface" style={{ overflow: 'hidden' }}>
+      <div
+        style={{
+          padding: '13px 18px',
+          borderBottom: '1px solid var(--erp-border)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 12,
+        }}
+      >
         <div>
-          <h3 className="widget-title" style={{ color: 'var(--text-primary)', margin: 0 }}>
+          <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--erp-text)' }}>
             {title}
           </h3>
           {subtitle && (
-            <p style={{ margin: '3px 0 0', fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+            <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--erp-text-muted)' }}>
               {subtitle}
             </p>
           )}
@@ -45,14 +46,15 @@ const OwnerExpenseCategoryCard = ({
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 2,
+              gap: 3,
               background: 'none',
               border: 'none',
-              color: isDark ? '#fbbf24' : '#b45309',
-              fontSize: '0.78rem',
+              padding: 0,
+              color: 'var(--erp-accent-text)',
+              fontSize: 12.5,
               fontWeight: 700,
               cursor: 'pointer',
-              whiteSpace: 'nowrap'
+              whiteSpace: 'nowrap',
             }}
           >
             <span>{actionLabel}</span>
@@ -61,9 +63,9 @@ const OwnerExpenseCategoryCard = ({
         )}
       </div>
 
-      <div style={{ padding: '1.15rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+      <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
         {safeCategories.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '1.75rem 1rem', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+          <div style={{ textAlign: 'center', padding: '24px 12px', color: 'var(--erp-text-muted)', fontSize: 13 }}>
             No approved company expenses recorded for this period yet.
           </div>
         ) : (
@@ -93,41 +95,43 @@ const OwnerExpenseCategoryCard = ({
                     : undefined
                 }
                 style={{
-                  padding: '0.75rem 0.9rem',
-                  borderRadius: 11,
-                  background: isSelected ? 'rgba(239, 68, 68, 0.08)' : 'var(--bg-primary)',
-                  border: `1px solid ${isSelected ? 'rgba(239, 68, 68, 0.45)' : 'var(--border-light)'}`,
+                  padding: '10px 12px',
+                  borderRadius: 6,
+                  background: isSelected ? 'var(--erp-danger-soft)' : 'var(--erp-canvas)',
+                  border: `1px solid ${isSelected ? 'var(--erp-danger)' : 'var(--erp-border)'}`,
                   cursor: onSelectCategory ? 'pointer' : 'default',
-                  transition: 'border-color 0.18s ease, background 0.18s ease'
+                  transition: 'border-color 0.15s ease, background 0.15s ease',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 6 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                     <span style={{ width: 8, height: 8, borderRadius: '50%', background: barColor, flexShrink: 0 }} />
-                    <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--erp-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {item.name}
                     </span>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                    <span style={{ fontSize: 11.5, color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>
                       ({item.count} {item.count === 1 ? 'entry' : 'entries'})
                     </span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                    <span style={{ fontSize: '0.84rem', fontWeight: 800, color: isDark ? '#f87171' : '#dc2626', fontVariantNumeric: 'tabular-nums' }}>
+                    <span className="erp-tabular" style={{ fontSize: 13, fontWeight: 800, color: 'var(--erp-danger)' }}>
                       {formatOwnerPeso(item.amount)}
                     </span>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', minWidth: 42, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                    <span className="erp-tabular" style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--erp-text-muted)', minWidth: 42, textAlign: 'right' }}>
                       {share}%
                     </span>
                   </div>
                 </div>
-                <div style={{ width: '100%', height: 6, borderRadius: 999, background: 'rgba(148, 163, 184, 0.16)', overflow: 'hidden' }}>
+                <div style={{ width: '100%', height: 6, borderRadius: 999, background: 'var(--erp-surface-muted)', overflow: 'hidden' }}>
                   <div
                     style={{
-                      width: `${Math.max(Math.min(share, 100), 3)}%`,
+                      width: '100%',
                       height: '100%',
                       borderRadius: 999,
                       background: barColor,
-                      transition: 'width 0.3s ease'
+                      transform: `scaleX(${Math.max(Math.min(share, 100), 3) / 100})`,
+                      transformOrigin: 'left center',
+                      transition: 'transform 0.3s ease',
                     }}
                   />
                 </div>

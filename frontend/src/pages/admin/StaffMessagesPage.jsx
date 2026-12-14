@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Box } from '@mui/material';
 import { createAppSocket } from '../../utils/socketClient';
 import { useAuth } from '../../context/AuthContext';
 import StaffThreadListSidebar from '../../components/staffSupport/StaffThreadListSidebar';
@@ -205,48 +206,57 @@ const StaffMessagesPage = () => {
   };
 
   const kpiCards = [
-    { label: 'Open Conversations', value: summary.open + summary.inProgress, color: '#f59e0b' },
-    { label: 'Active System Problems', value: summary.systemProblems, color: '#ef4444' },
-    { label: 'Active Feature Requests', value: summary.featureRequests, color: '#3b82f6' },
-    { label: 'Unread Messages', value: summary.unreadMessages, color: '#16a34a' }
+    { label: 'Open Conversations', value: summary.open + summary.inProgress, color: 'var(--erp-warning)' },
+    { label: 'Active System Problems', value: summary.systemProblems, color: 'var(--erp-danger)' },
+    { label: 'Active Feature Requests', value: summary.featureRequests, color: 'var(--erp-accent-text)' },
+    { label: 'Unread Messages', value: summary.unreadMessages, color: 'var(--erp-success)' },
   ];
 
   return (
-    <div style={{ padding: '1.75rem 2rem', maxWidth: 1440, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
       <div>
-        <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+        <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--erp-text)', letterSpacing: '-0.02em' }}>
           Staff Messages
         </h1>
-        <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+        <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
           Respond to system issues, feature requests, and questions from Logistics, Finance, Sales, and Owner teams.
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.9rem' }}>
-        {kpiCards.map((card) => (
-          <div
+      {/* Joined 4-column summary strip */}
+      <Box
+        className="erp-surface"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
+          overflow: 'hidden',
+        }}
+      >
+        {kpiCards.map((card, idx) => (
+          <Box
             key={card.label}
-            style={{
-              background: 'var(--bg-secondary)',
-              border: '1px solid var(--border-light)',
-              borderRadius: 14,
-              padding: '1rem 1.15rem'
+            sx={{
+              p: '16px 20px',
+              borderBottom: { xs: idx < 3 ? '1px solid var(--erp-border)' : 'none', lg: 'none' },
+              borderRight: { sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none', lg: idx < 3 ? '1px solid var(--erp-border)' : 'none' },
             }}
           >
-            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: card.value > 0 ? card.color : 'var(--text-primary)' }}>
+            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+              {card.label}
+            </div>
+            <div className="erp-tabular" style={{ fontSize: 22, fontWeight: 700, color: card.value > 0 ? card.color : 'var(--erp-text)', marginTop: 6 }}>
               {card.value}
             </div>
-            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>{card.label}</div>
-          </div>
+          </Box>
         ))}
-      </div>
+      </Box>
 
-      <div
-        style={{
+      <Box
+        sx={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(300px, 380px) 1fr',
-          gap: '1.25rem',
-          alignItems: 'stretch'
+          gridTemplateColumns: { xs: '1fr', lg: 'minmax(300px, 370px) 1fr' },
+          gap: 2.5,
+          alignItems: 'stretch',
         }}
       >
         <StaffThreadListSidebar
@@ -276,8 +286,8 @@ const StaffMessagesPage = () => {
           onSendReply={handleSendAdminReply}
           onUpdateStatus={handleChangeThreadStatus}
         />
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 };
 

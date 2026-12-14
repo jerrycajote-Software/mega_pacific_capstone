@@ -11,30 +11,11 @@ import {
   rejectAdminDeletionRequest
 } from '../../services/accountDeletionApi';
 
-const thStyle = {
-  padding: '0.875rem 1.25rem',
-  fontSize: '0.72rem',
-  fontWeight: 600,
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
-  color: 'var(--text-muted)',
-  background: 'rgba(255,255,255,0.02)',
-  borderBottom: '1px solid var(--border-light)',
-  whiteSpace: 'nowrap'
-};
-
-const tdStyle = {
-  padding: '0.95rem 1.25rem',
-  fontSize: '0.85rem',
-  color: 'var(--text-primary)',
-  borderBottom: '1px solid var(--border-light)'
-};
-
 const statusBadgeStyles = {
-  pending: { label: 'Pending Review', color: '#d97706', bg: 'rgba(245,158,11,0.14)' },
-  approved: { label: 'Approved & Deleted', color: '#dc2626', bg: 'rgba(239,68,68,0.14)' },
-  rejected: { label: 'Rejected', color: '#64748b', bg: 'rgba(100,116,139,0.16)' },
-  cancelled: { label: 'Cancelled by Customer', color: '#64748b', bg: 'rgba(100,116,139,0.14)' }
+  pending: { label: 'Pending Review', color: 'var(--erp-warning)', bg: 'var(--erp-warning-soft)' },
+  approved: { label: 'Approved & Deleted', color: 'var(--erp-danger)', bg: 'var(--erp-danger-soft)' },
+  rejected: { label: 'Rejected', color: 'var(--erp-text-muted)', bg: 'var(--erp-surface-muted)' },
+  cancelled: { label: 'Cancelled by Customer', color: 'var(--erp-text-muted)', bg: 'var(--erp-surface-muted)' },
 };
 
 const DeletionRequestsTab = ({ onRequestsChanged }) => {
@@ -56,7 +37,7 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
     try {
       const res = await fetchAdminDeletionRequests({
         status: statusFilter,
-        search: searchTerm
+        search: searchTerm,
       });
       if (res?.success) {
         setRequests(res.data ?? []);
@@ -123,21 +104,21 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {feedbackMessage && (
         <div
           style={{
-            padding: '0.85rem 1.15rem',
-            borderRadius: 12,
-            background: 'rgba(22,163,74,0.12)',
-            border: '1px solid rgba(22,163,74,0.3)',
-            color: '#16a34a',
-            fontSize: '0.85rem',
-            fontWeight: 700,
+            padding: '12px 16px',
+            borderRadius: 6,
+            background: 'var(--erp-success-soft)',
+            border: '1px solid rgba(21, 128, 61, 0.28)',
+            color: 'var(--erp-success)',
+            fontSize: 13,
+            fontWeight: 600,
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: 12
+            gap: 12,
           }}
         >
           <span>{feedbackMessage}</span>
@@ -145,29 +126,17 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
             type="button"
             aria-label="Dismiss notification"
             onClick={() => setFeedbackMessage('')}
-            style={{ background: 'transparent', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 800 }}
+            style={{ background: 'transparent', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 700 }}
           >
             ✕
           </button>
         </div>
       )}
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          background: 'var(--bg-secondary)',
-          padding: '0.875rem 1.25rem',
-          borderRadius: 14,
-          border: '1px solid var(--border-light)',
-          flexWrap: 'wrap',
-          gap: 12
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 260, flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative', flex: 1, minWidth: 220, maxWidth: 380 }}>
-            <SearchIcon sx={{ fontSize: 18, color: 'var(--text-muted)', position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 260, flexWrap: 'wrap' }}>
+          <div style={{ position: 'relative', flex: 1, minWidth: 220, maxWidth: 360 }}>
+            <SearchIcon sx={{ fontSize: 17, color: 'var(--erp-text-muted)', position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
             <input
               type="text"
               placeholder="Search by customer name, email, or reason..."
@@ -175,14 +144,15 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{
                 width: '100%',
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-light)',
-                padding: '9px 12px 9px 38px',
-                borderRadius: 10,
-                color: 'var(--text-primary)',
-                fontSize: '0.84rem',
+                height: 36,
+                background: 'var(--erp-surface)',
+                border: '1px solid var(--erp-border)',
+                padding: '0 12px 0 34px',
+                borderRadius: 6,
+                color: 'var(--erp-text)',
+                fontSize: 13,
                 outline: 'none',
-                boxSizing: 'border-box'
+                boxSizing: 'border-box',
               }}
             />
           </div>
@@ -191,14 +161,16 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             style={{
-              background: 'var(--bg-primary)',
-              border: '1px solid var(--border-light)',
-              padding: '9px 14px',
-              borderRadius: 10,
-              color: 'var(--text-primary)',
-              fontSize: '0.82rem',
+              height: 36,
+              background: 'var(--erp-surface)',
+              border: '1px solid var(--erp-border)',
+              padding: '0 12px',
+              borderRadius: 6,
+              color: 'var(--erp-text)',
+              fontSize: 12.5,
               fontWeight: 600,
-              cursor: 'pointer'
+              outline: 'none',
+              cursor: 'pointer',
             }}
           >
             <option value="pending">Pending Review ({summary.pending})</option>
@@ -209,62 +181,41 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
           </select>
         </div>
 
-        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+        <div className="erp-tabular" style={{ fontSize: 12.5, color: 'var(--erp-text-muted)' }}>
           Showing <strong>{requests.length}</strong> deletion {requests.length === 1 ? 'request' : 'requests'}
         </div>
       </div>
 
-      <div
-        style={{
-          background: 'var(--bg-secondary)',
-          borderRadius: 16,
-          border: '1px solid var(--border-light)',
-          overflow: 'hidden',
-          boxShadow: '0 4px 20px -8px rgba(0,0,0,0.1)'
-        }}
-      >
+      <div className="erp-surface" style={{ overflow: 'hidden' }}>
         {loading ? (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3.5rem', gap: 12 }}>
-            <CircularProgress size={32} sx={{ color: '#4f772d' }} />
-            <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>Loading deletion requests...</span>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '48px 16px', gap: 12 }}>
+            <CircularProgress size={28} sx={{ color: 'var(--erp-accent)' }} />
+            <span style={{ fontSize: 13, color: 'var(--erp-text-muted)' }}>Loading deletion requests...</span>
           </div>
         ) : error ? (
-          <div style={{ padding: '2rem', textAlign: 'center', color: '#ef4444', fontSize: '0.88rem' }}>
+          <div style={{ padding: 28, textAlign: 'center', color: 'var(--erp-danger)', fontSize: 13 }}>
             <div>{error}</div>
-            <button
-              type="button"
-              onClick={loadDeletionRequests}
-              style={{
-                marginTop: 12,
-                padding: '7px 16px',
-                borderRadius: 8,
-                border: '1px solid var(--border-light)',
-                background: 'var(--bg-primary)',
-                color: 'var(--text-primary)',
-                fontWeight: 700,
-                cursor: 'pointer'
-              }}
-            >
+            <button type="button" className="erp-btn-secondary" onClick={loadDeletionRequests} style={{ marginTop: 12 }}>
               Retry Loading
             </button>
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
               <thead>
-                <tr>
-                  <th style={{ ...thStyle, minWidth: 210 }}>Customer</th>
-                  <th style={{ ...thStyle, minWidth: 200 }}>Reason</th>
-                  <th style={{ ...thStyle, minWidth: 190 }}>Order &amp; Refund Check</th>
-                  <th style={{ ...thStyle, minWidth: 140 }}>Status</th>
-                  <th style={{ ...thStyle, minWidth: 130 }}>Requested Date</th>
-                  <th style={{ ...thStyle, minWidth: 130, textAlign: 'right' }}>Action</th>
+                <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
+                  <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Customer</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Reason</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Order &amp; Refund Check</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Status</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Requested Date</th>
+                  <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', textAlign: 'right' }}>Action</th>
                 </tr>
               </thead>
               <tbody>
                 {requests.length === 0 ? (
                   <tr>
-                    <td colSpan="6" style={{ padding: '3.25rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                    <td colSpan="6" style={{ padding: '44px 16px', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
                       No account deletion requests found for this filter.
                     </td>
                   </tr>
@@ -277,61 +228,50 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
                     const refundCount = eligibility?.pendingRefundsCount || 0;
 
                     return (
-                      <tr key={item.id}>
-                        <td style={tdStyle}>
-                          <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{item.customerName || 'Customer'}</div>
-                          <div style={{ fontSize: '0.76rem', fontFamily: 'monospace', color: 'var(--text-muted)', marginTop: 2 }}>
+                      <tr key={item.id} style={{ borderBottom: '1px solid var(--erp-border)' }}>
+                        <td style={{ padding: '12px 16px' }}>
+                          <div style={{ fontWeight: 600, color: 'var(--erp-text)' }}>{item.customerName || 'Customer'}</div>
+                          <div className="erp-mono" style={{ fontSize: 11.5, color: 'var(--erp-text-muted)', marginTop: 2 }}>
                             {item.customerEmail || 'N/A'}
                           </div>
                         </td>
-                        <td style={{ ...tdStyle, maxWidth: 240 }}>
-                          <div style={{ fontSize: '0.82rem', color: item.reason ? 'var(--text-primary)' : 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <td style={{ padding: '12px 14px', maxWidth: 240 }}>
+                          <div style={{ fontSize: 12.5, color: item.reason ? 'var(--erp-text)' : 'var(--erp-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {item.reason || 'No reason provided'}
                           </div>
                         </td>
-                        <td style={tdStyle}>
+                        <td style={{ padding: '12px 14px' }}>
                           {isPending && eligibility ? (
                             eligibility.eligible ? (
-                              <span style={{ padding: '4px 9px', borderRadius: 6, background: 'rgba(34,197,94,0.12)', color: '#16a34a', fontSize: '0.74rem', fontWeight: 700 }}>
+                              <span style={{ padding: '2px 8px', borderRadius: 4, background: 'var(--erp-success-soft)', color: 'var(--erp-success)', fontSize: 11.5, fontWeight: 600 }}>
                                 Ready to Approve
                               </span>
                             ) : (
-                              <span style={{ padding: '4px 9px', borderRadius: 6, background: 'rgba(239,68,68,0.12)', color: '#ef4444', fontSize: '0.74rem', fontWeight: 700 }}>
+                              <span className="erp-tabular" style={{ padding: '2px 8px', borderRadius: 4, background: 'var(--erp-danger-soft)', color: 'var(--erp-danger)', fontSize: 11.5, fontWeight: 600 }}>
                                 Blocked ({ongoingCount} order{ongoingCount === 1 ? '' : 's'}, {refundCount} refund{refundCount === 1 ? '' : 's'})
                               </span>
                             )
                           ) : (
-                            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Completed</span>
+                            <span style={{ fontSize: 12, color: 'var(--erp-text-muted)' }}>Completed</span>
                           )}
                         </td>
-                        <td style={tdStyle}>
-                          <span style={{ padding: '4px 9px', borderRadius: 6, background: badge.bg, color: badge.color, fontSize: '0.74rem', fontWeight: 700 }}>
+                        <td style={{ padding: '12px 14px' }}>
+                          <span style={{ padding: '2px 8px', borderRadius: 4, background: badge.bg, color: badge.color, fontSize: 11.5, fontWeight: 600 }}>
                             {badge.label}
                           </span>
                         </td>
-                        <td style={{ ...tdStyle, fontSize: '0.8rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                        <td className="erp-tabular" style={{ padding: '12px 14px', fontSize: 12.5, color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>
                           {item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
                         </td>
-                        <td style={{ ...tdStyle, textAlign: 'right' }}>
+                        <td style={{ padding: '12px 16px', textAlign: 'right' }}>
                           <button
                             type="button"
                             onClick={() => handleOpenReviewModal(item)}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: 4,
-                              padding: '6px 12px',
-                              borderRadius: 8,
-                              border: '1px solid var(--border-light)',
-                              background: isPending ? 'rgba(30,58,138,0.14)' : 'var(--bg-primary)',
-                              color: isPending ? '#60a5fa' : 'var(--text-primary)',
-                              fontSize: '0.78rem',
-                              fontWeight: 700,
-                              cursor: 'pointer'
-                            }}
+                            className={isPending ? 'erp-btn-primary' : 'erp-btn-secondary'}
+                            style={{ height: 32, padding: '0 10px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}
                           >
                             <span>{isPending ? 'Review Request' : 'View Decision'}</span>
-                            <ChevronRightIcon sx={{ fontSize: 15 }} />
+                            <ChevronRightIcon sx={{ fontSize: 14 }} />
                           </button>
                         </td>
                       </tr>

@@ -28,16 +28,14 @@ const CustomerBottomNav = () => {
         left: 0,
         right: 0,
         zIndex: 1150,
-        bgcolor: 'background.paper',
-        borderTop: '1px solid',
-        borderColor: 'divider',
-        boxShadow: '0 -4px 16px rgba(0, 0, 0, 0.08)',
+        bgcolor: '#ffffff',
+        borderTop: '1px solid #e2e8f0',
+        boxShadow: '0 -2px 12px rgba(15, 23, 42, 0.06)',
         py: 0.75,
         px: 1,
         pb: 'max(8px, env(safe-area-inset-bottom))',
         justifyContent: 'space-around',
         alignItems: 'center',
-        backdropFilter: 'blur(12px)',
       }}
     >
       {NAV_ITEMS.map((item) => {
@@ -57,16 +55,17 @@ const CustomerBottomNav = () => {
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              minWidth: 56,
-              py: 0.5,
-              px: 1,
-              borderRadius: 2,
+              minWidth: 64,
+              py: 0.55,
+              px: 1.5,
+              borderRadius: '8px',
+              bgcolor: isActive ? '#eff6ff' : 'transparent',
               cursor: 'pointer',
               userSelect: 'none',
               transition: 'all 0.18s ease',
-              color: isActive ? 'primary.main' : 'text.secondary',
+              color: isActive ? '#1e3a8a' : '#64748b',
               '&:active': {
-                transform: 'scale(0.92)',
+                transform: 'scale(0.94)',
               },
             }}
           >
@@ -77,8 +76,9 @@ const CustomerBottomNav = () => {
             <Typography
               variant="caption"
               sx={{
+                fontFamily: isActive ? '"Montserrat", sans-serif' : '"Inter", sans-serif',
                 fontSize: '0.68rem',
-                fontWeight: isActive ? 800 : 500,
+                fontWeight: isActive ? 700 : 500,
                 lineHeight: 1,
                 letterSpacing: '0.01em',
               }}

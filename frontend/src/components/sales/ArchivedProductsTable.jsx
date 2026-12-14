@@ -100,23 +100,23 @@ const ArchivedProductsTable = ({
     <div style={{ overflowX: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
         <thead>
-          <tr style={{ background: 'rgba(0,0,0,0.06)', borderBottom: '1px solid var(--border-light)' }}>
-            <th style={{ padding: '1rem 1.25rem', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+          <tr style={{ background: 'var(--erp-subtle, rgba(0,0,0,0.04))', borderBottom: '1px solid var(--erp-border, var(--border-light))' }}>
+            <th style={{ padding: '10px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
               Product Profile
             </th>
-            <th style={{ padding: '1rem', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+            <th style={{ padding: '10px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
               Status
             </th>
-            <th style={{ padding: '1rem', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+            <th style={{ padding: '10px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
               Pricing &amp; Variants
             </th>
-            <th style={{ padding: '1rem', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+            <th style={{ padding: '10px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
               Order History
             </th>
-            <th style={{ padding: '1rem', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+            <th style={{ padding: '10px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
               Last Updated
             </th>
-            <th style={{ padding: '1rem 1.25rem', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', textAlign: 'right' }}>
+            <th style={{ padding: '10px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))', textAlign: 'right' }}>
               Actions
             </th>
           </tr>
@@ -208,29 +208,20 @@ const ArchivedProductsTable = ({
                   {formatDateLabel(product.updatedAt)}
                 </td>
 
-                <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle', textAlign: 'right' }}>
+                <td style={{ padding: '12px 16px', verticalAlign: 'middle', textAlign: 'right' }}>
                   <button
                     type="button"
                     disabled={isRestoringRow}
                     onClick={() => onRequestRestore && onRequestRestore(product)}
+                    className="erp-btn-secondary"
                     style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 6,
-                      padding: '0.45rem 0.9rem',
-                      borderRadius: 8,
-                      border: '1px solid rgba(16,185,129,0.35)',
-                      background: 'rgba(16,185,129,0.12)',
-                      color: '#10b981',
-                      fontSize: '0.78rem',
-                      fontWeight: 700,
-                      cursor: isRestoringRow ? 'not-allowed' : 'pointer',
-                      opacity: isRestoringRow ? 0.7 : 1
+                      height: 32,
+                      padding: '0 12px',
+                      fontSize: '12px',
+                      color: 'var(--erp-accent-text, #1d4ed8)',
                     }}
                   >
-                    {isRestoringRow && <CircularProgress size={14} sx={{ color: '#10b981' }} />}
-                    <span>{isRestoringRow ? 'Restoring...' : 'Restore Product'}</span>
+                    {isRestoringRow ? 'Restoring...' : 'Restore Product'}
                   </button>
                 </td>
               </tr>

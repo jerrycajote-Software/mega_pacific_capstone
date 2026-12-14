@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="302" height="172" viewBox="0 0 302 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Profile CAD Vector" clip-path="url(#clip0_0_275)">
+<path id="Vector" d="M302 0H0V172H302V0Z" fill="#F1F5F9"/>
+<path id="Vector_2" d="M0 132H302" stroke="#E2E8F0"/>
+<path id="Vector_3" d="M46 96L116 44L256 62L186 114L46 96Z" fill="#8B2626" stroke-width="1.5" stroke="#5C1515"/>
+<path id="Vector_4" d="M68 80C86 72 104 86 122 78C140 70 158 84 176 76C194 68 212 82 230 74" stroke-width="1.8" stroke="#FCA5A5" stroke-opacity="0.7"/>
+<path id="Vector_5" d="M54 94C72 86 90 100 108 92C126 84 144 98 162 90C180 82 198 96 216 88" stroke-width="1.8" stroke="#FCA5A5" stroke-opacity="0.7"/>
+<path id="Vector_6" d="M36 150C48 138 60 138 72 150C84 138 96 138 108 150C120 138 132 138 144 150C156 138 168 138 180 150C192 138 204 138 216 150C228 138 240 138 252 150H266" stroke-width="2" stroke="#8B2626"/>
+</g>
+<defs>
+<clipPath id="clip0_0_275">
+<rect width="302" height="172" fill="white"/>
+</clipPath>
+</defs>
+</svg>

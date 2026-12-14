@@ -82,15 +82,17 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
         sx={{
           p: { xs: 2.5, sm: 4 },
           mb: 3,
-          borderRadius: 3,
+          borderRadius: '12px',
           border: '1px solid',
           borderColor: 'divider',
-          bgcolor: 'background.paper'
+          bgcolor: 'background.paper',
+          boxShadow: 'none'
         }}
       >
         <Typography
           variant="overline"
           sx={{
+            fontFamily: '"Montserrat", sans-serif',
             fontWeight: 800,
             letterSpacing: '0.1em',
             color: (theme) => (theme.palette.mode === 'dark' ? '#93c5fd' : '#1e3a8a')
@@ -101,6 +103,7 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
         <Typography
           variant="h4"
           sx={{
+            fontFamily: '"Montserrat", sans-serif',
             fontWeight: 800,
             fontSize: { xs: '1.6rem', sm: '2rem' },
             color: 'text.primary',
@@ -128,11 +131,11 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
           }}
         >
           {KEY_POLICY_HIGHLIGHTS.map((item) => (
-            <Box
+              <Box
               key={item.id}
               sx={{
                 p: 1.75,
-                borderRadius: 2,
+                borderRadius: '8px',
                 border: '1px solid',
                 borderColor: 'divider',
                 bgcolor: (theme) =>
@@ -165,10 +168,11 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
         elevation={0}
         sx={{
           mb: 3,
-          borderRadius: 3,
+          borderRadius: '12px',
           border: '1px solid',
           borderColor: 'divider',
           bgcolor: 'background.paper',
+          boxShadow: 'none',
           px: { xs: 1, sm: 2 }
         }}
       >
@@ -180,6 +184,7 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
           scrollButtons="auto"
           sx={{
             '& .MuiTab-root': {
+              fontFamily: '"Montserrat", sans-serif',
               textTransform: 'none',
               fontWeight: 700,
               fontSize: '0.92rem',
@@ -206,10 +211,11 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
           elevation={0}
           sx={{
             p: 2.25,
-            borderRadius: 3,
+            borderRadius: '12px',
             border: '1px solid',
             borderColor: 'divider',
             bgcolor: 'background.paper',
+            boxShadow: 'none',
             position: { md: 'sticky' },
             top: { md: 88 }
           }}
@@ -242,7 +248,7 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
                   gap: 1,
                   px: 1.25,
                   py: 1,
-                  borderRadius: 1.5,
+                  borderRadius: '8px',
                   border: 'none',
                   bgcolor: 'transparent',
                   cursor: 'pointer',
@@ -279,13 +285,14 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
             elevation={0}
             sx={{
               p: { xs: 2.5, sm: 3.5 },
-              borderRadius: 3,
+              borderRadius: '12px',
               border: '1px solid',
               borderColor: 'divider',
-              bgcolor: 'background.paper'
+              bgcolor: 'background.paper',
+              boxShadow: 'none'
             }}
           >
-            <Typography variant="h6" sx={{ fontWeight: 800, fontSize: '1.08rem', color: 'text.primary', mb: 0.75 }}>
+            <Typography variant="h6" sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '1.08rem', color: 'text.primary', mb: 0.75 }}>
               Questions About Orders, Refunds, or Your Privacy?
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65, mb: 2 }}>
@@ -312,11 +319,15 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
                 variant="contained"
                 onClick={handleOpenSupportFromPolicy}
                 sx={{
+                  background: 'none',
                   bgcolor: '#1e3a8a',
-                  '&:hover': { bgcolor: '#172554' },
+                  boxShadow: 'none',
+                  '&:hover': { background: 'none', bgcolor: '#172554', boxShadow: 'none' },
                   textTransform: 'none',
+                  fontFamily: '"Montserrat", sans-serif',
                   fontWeight: 700,
-                  borderRadius: 2,
+                  borderRadius: '8px',
+                  minHeight: 42,
                   px: 2.5
                 }}
               >
@@ -327,9 +338,14 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
                 onClick={handleNavigateToHome}
                 sx={{
                   textTransform: 'none',
+                  fontFamily: '"Montserrat", sans-serif',
                   fontWeight: 700,
-                  borderRadius: 2,
-                  px: 2.5
+                  borderRadius: '8px',
+                  borderColor: '#cbd5e1',
+                  color: '#0f172a',
+                  minHeight: 42,
+                  px: 2.5,
+                  '&:hover': { bgcolor: '#f8fafc', borderColor: '#94a3b8' }
                 }}
               >
                 Return to Home

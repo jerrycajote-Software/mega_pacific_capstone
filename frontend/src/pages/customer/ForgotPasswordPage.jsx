@@ -1,173 +1,133 @@
 import React, { useState } from 'react';
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import {
-  Box,
-  Typography,
-  TextField,
-  Button,
-  Alert,
-  CircularProgress,
-  Link,
-  Paper,
-} from '@mui/material';
-
+import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
+import AuthPageShell from '../../components/auth/AuthPageShell';
+import AuthTextField from '../../components/auth/AuthTextField';
+import { authNoticeBoxSx, authPrimaryButtonSx } from '../../components/auth/authStyles';
 import { validateRealisticEmail } from '../../utils/emailValidator';
 
+// Customer password recovery page matching the unified Navy & Slate auth design
 const ForgotPasswordPage = () => {
-  const [email, setEmail]           = useState('');
+  const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
-  const [loading, setLoading]       = useState(false);
-  const [error, setError]           = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const navigate = useNavigate();
 
-  const handleEmailChange = (e) => {
-    setEmail(e.target.value);
+  const handleEmailChange = (event) => {
+    setEmail(event.target.value);
     if (emailError) setEmailError('');
     if (error) setError('');
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleRequestResetCode = async (event) => {
+    event.preventDefault();
     setError('');
     setEmailError('');
 
-    const trimmed = email.trim();
-    if (!trimmed) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
       setEmailError('Please enter your registered email address.');
       return;
     }
 
-    const check = validateRealisticEmail(trimmed);
-    if (!check.isValid) {
-      setEmailError(check.error);
+    const emailCheck = validateRealisticEmail(trimmedEmail);
+    if (!emailCheck.isValid) {
+      setEmailError(emailCheck.error);
       return;
     }
 
     setLoading(true);
     try {
       const API_URL = import.meta.env.VITE_API_URL || '';
-      await axios.post(`${API_URL}/api/auth/forgot-password`, { email: trimmed });
-      
-      navigate('/reset-password', { state: { email: trimmed } });
+      await axios.post(`${API_URL}/api/auth/forgot-password`, { email: trimmedEmail });
+      navigate('/reset-password', { state: { email: trimmedEmail } });
     } catch (err) {
       console.error(err);
-      setError(err.response?.data?.error || 'Failed to send reset code. Please try again.');
+      setError(err.response?.data?.error || 'Could not send a password reset code right now. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        bgcolor: 'background.default',
-        px: { xs: 2.5, sm: 4 },
-        py: { xs: 4, sm: 6 },
-      }}
+    <AuthPageShell
+      promptText="Remembered your password?"
+      actionLabel="Back to Sign In"
+      actionTo="/login"
+      sheetMaxWidth={460}
     >
-      <Box sx={{ width: '100%', maxWidth: 440 }}>
-        <Box sx={{ textAlign: 'center', mb: 3.5 }}>
-          <Box
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <Typography
+            component="h1"
             sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontFamily: 'Arial, sans-serif',
-              fontWeight: 900,
-              fontSize: { xs: 28, sm: 32 },
-              letterSpacing: '0.05em',
-              lineHeight: 1,
-              mb: 0.5,
+              fontFamily: '"Montserrat", sans-serif',
+              fontWeight: 800,
+              fontSize: { xs: '1.5rem', sm: '26px' },
+              lineHeight: '34px',
+              letterSpacing: '-0.6px',
+              color: '#0f172a',
             }}
           >
-            <Typography component="span" sx={{ color: '#1e3a8a', fontSize: 'inherit', fontWeight: 'inherit' }}>MEGA</Typography>
-            <Typography component="span" sx={{ color: (theme) => theme.palette.mode === 'dark' ? '#f8fafc' : '#0f172a', fontSize: 'inherit', fontWeight: 'inherit' }}>PACIFIC</Typography>
-          </Box>
+            Reset your password
+          </Typography>
           <Typography
             sx={{
-              color: '#64748b',
-              fontSize: '10px',
-              fontWeight: 800,
-              letterSpacing: '0.2em',
-              fontFamily: 'Arial, sans-serif',
+              fontFamily: '"Inter", sans-serif',
+              fontSize: '14px',
+              lineHeight: '21px',
+              color: '#475569',
             }}
           >
-            METAL AND STEEL CORP
+            Enter the email address linked to your customer account and we will send a 6-digit verification code.
           </Typography>
         </Box>
 
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 3, sm: 4.5 },
-            borderRadius: 3,
-            border: '1px solid',
-            borderColor: 'divider',
-            bgcolor: 'background.paper',
-            boxShadow: (theme) =>
-              theme.palette.mode === 'dark'
-                ? '0 12px 36px rgba(0,0,0,0.45)'
-                : '0 12px 36px rgba(15,23,42,0.06)',
-          }}
+        {error && (
+          <Alert severity="error" sx={{ borderRadius: '8px' }}>
+            {error}
+          </Alert>
+        )}
+
+        <Box
+          component="form"
+          onSubmit={handleRequestResetCode}
+          noValidate
+          sx={{ display: 'flex', flexDirection: 'column', gap: '18px' }}
         >
+          <AuthTextField
+            id="forgot-password-email"
+            label="Email Address"
+            type="email"
+            required
+            value={email}
+            onChange={handleEmailChange}
+            error={emailError}
+            placeholder="ex. juan.delacruz@gmail.com"
+            helperText="We will send your 6-digit reset code to this email address."
+            slotProps={{
+              htmlInput: {
+                autoComplete: 'email',
+                inputMode: 'email',
+                autoCapitalize: 'none',
+                spellCheck: false,
+              },
+            }}
+          />
 
-          <Typography variant="h5" component="h1" fontWeight={700} color="text.primary" gutterBottom>
-            Forgot password?
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 3.5, lineHeight: 1.7 }}>
-            No worries! Enter your registered email address and we'll send you a verification code to reset your password.
-          </Typography>
+          <Button type="submit" fullWidth disabled={loading} sx={authPrimaryButtonSx}>
+            {loading ? <CircularProgress size={22} color="inherit" /> : 'Send Verification Code'}
+          </Button>
+        </Box>
 
-          {error && (
-            <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
-              {error}
-            </Alert>
-          )}
-
-          <Box component="form" onSubmit={handleSubmit} noValidate>
-            <TextField
-              fullWidth
-              label="Email Address"
-              type="email"
-              variant="outlined"
-              required
-              value={email}
-              onChange={handleEmailChange}
-              error={Boolean(emailError)}
-              helperText={emailError || 'Enter your registered email'}
-              sx={{ mb: 3 }}
-            />
-
-            <Button
-              type="submit"
-              fullWidth
-              variant="contained"
-              color="primary"
-              size="large"
-              disabled={loading}
-              sx={{ py: 1.6, borderRadius: 2, fontSize: '1rem', fontWeight: 700, mb: 2 }}
-            >
-              {loading ? <CircularProgress size={24} color="inherit" /> : 'Send Reset Code'}
-            </Button>
-          </Box>
-
-          <Box textAlign="center" sx={{ mt: 1 }}>
-            <Typography variant="body2" color="text.secondary">
-              Remember your password?{' '}
-              <Link component={RouterLink} to="/login" color="primary" fontWeight={700} underline="hover">
-                Back to Sign In
-              </Link>
-            </Typography>
-          </Box>
-        </Paper>
+        <Box sx={authNoticeBoxSx}>
+          Check your spam or promotions folder if the code does not arrive within a minute. For security, reset codes expire shortly after they are sent.
+        </Box>
       </Box>
-    </Box>
+    </AuthPageShell>
   );
 };
 

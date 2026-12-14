@@ -271,12 +271,11 @@ export const AuthProvider = ({ children }) => {
                 setSuspendedModal(false);
                 const role = user?.role;
                 let redirectUrl = '/login';
-                if (role === 'admin') redirectUrl = '/admin-1megapacific/login';
-                else if (role === 'sales') redirectUrl = '/sales-1megapacific/login';
-                else if (role === 'finance') redirectUrl = '/finance-1megapacific/login';
-                else if (role === 'logistic') redirectUrl = '/logistic-1megapacific/login';
-                else if (role === 'owner') redirectUrl = '/owner-1megapacific/login';
-                else if (role === 'superadmin' || role === 'super_admin') redirectUrl = '/superadmin-0megapacific/login';
+                if (['admin', 'sales', 'finance', 'logistic', 'owner'].includes(role)) {
+                  redirectUrl = '/staff/login';
+                } else if (role === 'superadmin' || role === 'super_admin') {
+                  redirectUrl = '/superadmin-0megapacific/login';
+                }
                 
                 logout();
                 window.location.replace(redirectUrl);

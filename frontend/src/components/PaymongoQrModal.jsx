@@ -236,23 +236,24 @@ const PaymongoQrModal = ({
       fullWidth
       PaperProps={{
         sx: {
-          borderRadius: 4,
+          borderRadius: '12px',
           overflow: 'hidden',
-          border: '1.5px solid #cbd5e1',
-          boxShadow: '0 24px 48px rgba(15, 23, 42, 0.22)'
+          border: '1px solid #cbd5e1',
+          boxShadow: '0 20px 44px rgba(15, 23, 42, 0.16)'
         }
       }}
     >
       {/* Top Header */}
       <Box
         sx={{
-          bgcolor: '#005ce6',
+          bgcolor: '#0b1528',
           color: '#ffffff',
           px: 2.5,
           py: 2,
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between'
+          justifyContent: 'space-between',
+          borderBottom: '1px solid rgba(255,255,255,0.08)'
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
@@ -482,12 +483,14 @@ const PaymongoQrModal = ({
               onClick={handleVerifyGcashQrPaymentNow}
               sx={{
                 py: 1.35,
-                borderRadius: 2.5,
-                bgcolor: '#005ce6',
-                fontWeight: 800,
+                borderRadius: '8px',
+                bgcolor: '#1e3a8a',
+                fontFamily: '"Montserrat", sans-serif',
+                fontWeight: 700,
                 textTransform: 'none',
                 fontSize: '0.92rem',
-                '&:hover': { bgcolor: '#0047b3' }
+                boxShadow: 'none',
+                '&:hover': { bgcolor: '#172554', boxShadow: 'none' }
               }}
             >
               {checkingManual ? 'Verifying GCash Payment with PayMongo...' : 'I Have Scanned and Paid via GCash'}

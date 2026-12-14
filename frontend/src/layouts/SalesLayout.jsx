@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import { NavLink, Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { Tooltip } from '@mui/material';
 import {
   CustomDashboardIcon,
   CustomPreOrderIcon,
@@ -9,6 +10,7 @@ import {
   CustomSupportIcon,
   CustomSalesTargetIcon,
   CustomNavToggleIcon,
+  CustomChevronRightIcon as ChevronRightIcon,
   CustomLogoutIcon as LogoutIcon,
   CustomLightModeIcon as LightModeIcon,
   CustomDarkModeIcon as DarkModeIcon
@@ -20,19 +22,46 @@ import NotificationPermissionBanner from '../components/NotificationPermissionBa
 import PortalNotificationAlerts from '../components/PortalNotificationAlerts';
 import { usePortalNotificationManager } from '../hooks/usePortalNotificationManager';
 import { useStaffSupportUnreadBadge } from '../hooks/useStaffSupportUnreadBadge';
-import { Tooltip } from '@mui/material';
 import { usePreventBackToLogin } from '../hooks/usePreventBackToLogin';
 import ErrorBoundary from '../components/ErrorBoundary';
+import '../styles/salesErp.css';
 
-// Sales portal sidebar navigation items including the dedicated Business Sales Target and Message Admin views
-const navItems = [
-  { name: 'Dashboard',             path: '/sales/dashboard',          icon: <CustomDashboardIcon size={20} /> },
-  { name: 'Pre-Order Products',    path: '/sales/pre-order-products', icon: <CustomPreOrderIcon size={20} /> },
-  { name: 'Orders',                path: '/sales/orders',             icon: <CustomOrdersIcon size={20} /> },
-  { name: 'Reviews',               path: '/sales/reviews',            icon: <CustomReviewsIcon size={20} /> },
-  { name: 'Support',               path: '/sales/customer-service',   icon: <CustomSupportIcon size={20} /> },
-  { name: 'Business Sales Target', path: '/sales/sales-target',       icon: <CustomSalesTargetIcon size={20} /> },
-  { name: 'Message Admin',         path: '/sales/admin-support',      icon: <CustomSupportIcon size={20} /> },
+// Grouped Sales navigation matching the Industrial ERP docked rail
+const NAV_GROUPS = [
+  {
+    groupLabel: 'Workspace',
+    items: [
+      { name: 'Overview',           path: '/sales/dashboard',          icon: <CustomDashboardIcon size={18} /> },
+      { name: 'Orders',             path: '/sales/orders',             icon: <CustomOrdersIcon size={18} /> },
+      { name: 'Pre-Order Products', path: '/sales/pre-order-products', icon: <CustomPreOrderIcon size={18} /> },
+    ]
+  },
+  {
+    groupLabel: 'Customers',
+    items: [
+      { name: 'Support', path: '/sales/customer-service', icon: <CustomSupportIcon size={18} /> },
+      { name: 'Reviews', path: '/sales/reviews',          icon: <CustomReviewsIcon size={18} /> },
+    ]
+  },
+  {
+    groupLabel: 'Performance',
+    items: [
+      { name: 'Business Sales Target', path: '/sales/sales-target',  icon: <CustomSalesTargetIcon size={18} /> },
+      { name: 'Message Admin',         path: '/sales/admin-support', icon: <CustomSupportIcon size={18} /> },
+    ]
+  }
+];
+
+const ROUTE_TITLES = [
+  { prefix: '/sales/orders',             title: 'Customer Orders' },
+  { prefix: '/sales/pre-order-products', title: 'Pre-Order Products' },
+  { prefix: '/sales/inventory',          title: 'Pre-Order Products' },
+  { prefix: '/sales/customer-service',   title: 'Customer Support' },
+  { prefix: '/sales/reviews',            title: 'Product Reviews' },
+  { prefix: '/sales/sales-target',       title: 'Business Sales Target' },
+  { prefix: '/sales/admin-support',      title: 'Message Admin' },
+  { prefix: '/sales/dashboard',          title: 'Overview' },
+  { prefix: '/sales',                    title: 'Overview' },
 ];
 
 const SalesLayout = () => {
@@ -42,7 +71,9 @@ const SalesLayout = () => {
   const isDark = mode === 'dark';
   const navigate = useNavigate();
   const location = useLocation();
+
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     return localStorage.getItem('mega_admin_sidebar_collapsed') === 'true';
   });
@@ -158,8 +189,12 @@ const SalesLayout = () => {
     fetchPendingReminder: fetchSalesReminders
   });
 
-  const handleLogout = () => {
+  const handleOpenLogoutModal = () => {
     setIsLogoutOpen(true);
+  };
+
+  const handleNavigateToOrders = () => {
+    navigate('/sales/orders');
   };
 
   const checkIsActive = (itemPath) => {
@@ -179,120 +214,267 @@ const SalesLayout = () => {
     return false;
   };
 
+  const currentPathLower = (location.pathname || '').toLowerCase();
+  const currentPageTitle =
+    ROUTE_TITLES.find((entry) => currentPathLower.startsWith(entry.prefix))?.title || 'Overview';
+  const isOrdersPage = currentPathLower.startsWith('/sales/orders');
+
   return (
-    <div className="admin-shell">
+    <div className="erp-shell">
+      <div
+        className={`erp-mobile-backdrop${mobileMenuOpen ? ' open' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
+      />
 
-      <aside className={`admin-sidebar ${isSidebarCollapsed ? 'collapsed' : ''}`}>
-
-        <div className="sidebar-brand-box">
-          <Tooltip title="Mega Pacific Sales Dashboard" placement="right" arrow disableHoverListener={!isSidebarCollapsed}>
-            <Link to="/sales/dashboard" className="sidebar-brand-link">
-              <div className="sidebar-brand-full">
-                <div style={{ display: 'flex', alignItems: 'center', fontFamily: 'Arial, sans-serif', fontWeight: 900, fontSize: '20px', letterSpacing: '0.04em', lineHeight: 1 }}>
-                  <span style={{ color: 'var(--text-primary)', WebkitTextStroke: '1px var(--role-accent-strong)' }}>MEGA</span>
-                  <span style={{ color: 'var(--text-primary)', WebkitTextStroke: '1px var(--role-accent)' }}>PACIFIC</span>
-                </div>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--role-accent-text)', fontSize: '9px', fontWeight: 800, letterSpacing: '0.18em', marginTop: '5px', fontFamily: 'Arial, sans-serif' }}>
-                  <span className="role-identity-dot" style={{ width: 6, height: 6 }} />
-                  SALES DASHBOARD
-                </div>
+      {/* Docked Left Navigation Rail */}
+      <aside className={`erp-rail${isSidebarCollapsed ? ' collapsed' : ''}${mobileMenuOpen ? ' mobile-open' : ''}`}>
+        <div className="erp-rail-brand">
+          <Link
+            to="/sales/dashboard"
+            onClick={() => setMobileMenuOpen(false)}
+            style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', minWidth: 0 }}
+          >
+            {isSidebarCollapsed && !mobileMenuOpen ? (
+              <div
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 6,
+                  backgroundColor: 'var(--erp-accent)',
+                  color: '#ffffff',
+                  fontFamily: '"Montserrat", sans-serif',
+                  fontWeight: 900,
+                  fontSize: '13px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                MP
               </div>
-              <div className="sidebar-brand-compact">
-                <div className="sidebar-brand-badge">
-                  MP
+            ) : (
+              <>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    fontFamily: '"Montserrat", sans-serif',
+                    fontWeight: 900,
+                    fontSize: '15px',
+                    letterSpacing: '0.06em',
+                    lineHeight: 1,
+                  }}
+                >
+                  <span style={{ color: 'var(--erp-accent)' }}>MEGA</span>
+                  <span style={{ color: 'var(--erp-text)' }}>PACIFIC</span>
                 </div>
-              </div>
-            </Link>
-          </Tooltip>
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    color: 'var(--erp-text-muted)',
+                    marginTop: '3px',
+                  }}
+                >
+                  Sales Operations
+                </span>
+              </>
+            )}
+          </Link>
         </div>
 
-        <div className="sidebar-header-box">
-          <div className="sidebar-header-content">
-            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {user?.name || 'Sales'}
+        {/* Staff identity & desktop collapse toggle */}
+        <div className="erp-rail-identity">
+          <div className="erp-rail-hide-collapsed" style={{ minWidth: 0, flex: 1 }}>
+            <div
+              style={{
+                fontWeight: 600,
+                fontSize: '13px',
+                color: 'var(--erp-text)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {user?.name || 'Sales Staff'}
             </div>
-            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div
+              style={{
+                fontSize: '12px',
+                color: 'var(--erp-text-muted)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
               {user?.email}
             </div>
           </div>
 
-          <Tooltip title={isSidebarCollapsed ? "Expand Navigation" : "Hide Navigation"} arrow placement={isSidebarCollapsed ? "right" : "left"}>
+          <Tooltip
+            title={isSidebarCollapsed ? 'Expand Navigation' : 'Collapse Navigation'}
+            arrow
+            placement={isSidebarCollapsed ? 'right' : 'left'}
+          >
             <button
               type="button"
-              className="sidebar-toggle-btn"
+              className="erp-rail-toggle-btn"
               onClick={handleToggleSidebarNavigation}
-              aria-label={isSidebarCollapsed ? "Expand Navigation" : "Hide Navigation"}
+              aria-label={isSidebarCollapsed ? 'Expand Navigation' : 'Collapse Navigation'}
             >
-              <CustomNavToggleIcon isCollapsed={isSidebarCollapsed} size={19} />
+              <CustomNavToggleIcon isCollapsed={isSidebarCollapsed} size={16} />
             </button>
           </Tooltip>
         </div>
 
-        <div className="sidebar-section-title">
-          Operations
-        </div>
-
-        <nav className="sidebar-nav">
-          {navItems.map((item) => {
-            const isTabActive = checkIsActive(item.path);
-            return (
-              <Tooltip key={item.name} title={item.name} placement="right" arrow disableHoverListener={!isSidebarCollapsed}>
-                <NavLink
-                  to={item.path}
-                  data-active={isTabActive ? "true" : undefined}
-                  className={`nav-link${isTabActive ? ' active' : ''}`}
-                >
-                  <span className="nav-icon">{item.icon}</span>
-                  <span className="sidebar-nav-label">
-                    {item.name}
-                  </span>
-                  {item.path === '/sales/admin-support' && unreadAdminReplies > 0 && (
-                    <span style={{ marginLeft: 'auto', minWidth: 20, height: 20, padding: '0 6px', borderRadius: 999, background: '#ef4444', color: '#ffffff', fontSize: '0.7rem', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                      {unreadAdminReplies > 99 ? '99+' : unreadAdminReplies}
-                    </span>
-                  )}
-                </NavLink>
-              </Tooltip>
-            );
-          })}
+        {/* Grouped Navigation Items */}
+        <nav style={{ flex: 1, padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {NAV_GROUPS.map((group) => (
+            <div key={group.groupLabel} style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+              <div className="erp-rail-group-label">{group.groupLabel}</div>
+              {group.items.map((item) => {
+                const isTabActive = checkIsActive(item.path);
+                return (
+                  <Tooltip
+                    key={item.name}
+                    title={item.name}
+                    placement="right"
+                    arrow
+                    disableHoverListener={!isSidebarCollapsed || mobileMenuOpen}
+                  >
+                    <NavLink
+                      to={item.path}
+                      onClick={() => setMobileMenuOpen(false)}
+                      data-active={isTabActive ? 'true' : undefined}
+                      className={`erp-nav-item${isTabActive ? ' active' : ''}`}
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                        {item.icon}
+                      </span>
+                      <span className="erp-rail-hide-collapsed" style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {item.name}
+                      </span>
+                      {item.path === '/sales/admin-support' && unreadAdminReplies > 0 && (
+                        <span
+                          className="erp-rail-hide-collapsed erp-tabular"
+                          style={{
+                            minWidth: 20,
+                            height: 20,
+                            padding: '0 6px',
+                            borderRadius: 4,
+                            background: '#ef4444',
+                            color: '#ffffff',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          {unreadAdminReplies > 99 ? '99+' : unreadAdminReplies}
+                        </span>
+                      )}
+                    </NavLink>
+                  </Tooltip>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
-        <div className="sidebar-footer">
-          <Tooltip title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"} placement="right" arrow disableHoverListener={!isSidebarCollapsed}>
+        {/* Rail Footer: Theme Switch & Sign Out */}
+        <div style={{ padding: '10px', borderTop: '1px solid var(--erp-border)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <Tooltip
+            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            placement="right"
+            arrow
+            disableHoverListener={!isSidebarCollapsed || mobileMenuOpen}
+          >
             <button
               type="button"
               onClick={toggleTheme}
-              className="sidebar-theme-btn"
-              aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="erp-nav-item"
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
-              <span className="nav-icon">
-                {isDark ? <LightModeIcon sx={{ fontSize: 18, color: '#fbbf24' }} /> : <DarkModeIcon sx={{ fontSize: 18, color: '#475569' }} />}
+              <span style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                {isDark ? <LightModeIcon sx={{ fontSize: 17, color: '#fbbf24' }} /> : <DarkModeIcon sx={{ fontSize: 17 }} />}
               </span>
-              <span className="sidebar-nav-label">{isDark ? "Light Mode" : "Dark Mode"}</span>
+              <span className="erp-rail-hide-collapsed">{isDark ? 'Light Mode' : 'Dark Mode'}</span>
             </button>
           </Tooltip>
 
-          <Tooltip title="Sign Out" placement="right" arrow disableHoverListener={!isSidebarCollapsed}>
+          <Tooltip
+            title="Sign Out"
+            placement="right"
+            arrow
+            disableHoverListener={!isSidebarCollapsed || mobileMenuOpen}
+          >
             <button
               type="button"
-              onClick={handleLogout}
-              className="sidebar-signout-btn"
+              onClick={handleOpenLogoutModal}
+              className="erp-nav-item"
               aria-label="Sign Out"
             >
-              <span className="nav-icon">
-                <LogoutIcon sx={{ fontSize: 18 }} />
+              <span style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                <LogoutIcon sx={{ fontSize: 17 }} />
               </span>
-              <span className="sidebar-nav-label">Sign Out</span>
+              <span className="erp-rail-hide-collapsed">Sign Out</span>
             </button>
           </Tooltip>
         </div>
       </aside>
 
-      <div className={`admin-main ${isSidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
-        <div className="admin-content">
+      {/* Main Workspace Column */}
+      <div className={`erp-main${isSidebarCollapsed ? ' collapsed' : ''}`}>
+        <header className="erp-topbar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+            <button
+              type="button"
+              className="erp-mobile-menu-btn"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', minWidth: 0 }}>
+              <span style={{ color: 'var(--erp-text-muted)', fontWeight: 500 }}>Sales</span>
+              <ChevronRightIcon sx={{ fontSize: 15, color: 'var(--erp-text-muted)', flexShrink: 0 }} />
+              <span
+                style={{
+                  color: 'var(--erp-text)',
+                  fontWeight: 600,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {currentPageTitle}
+              </span>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
+            {!isOrdersPage && (
+              <button
+                type="button"
+                className="erp-btn-primary"
+                onClick={handleNavigateToOrders}
+              >
+                Review Pending Orders
+              </button>
+            )}
+          </div>
+        </header>
+
+        <div className="erp-content">
           <NotificationPermissionBanner
             bannerKey="megapacific_sales_banner_dismissed"
-            sx={{ mx: { xs: 2, md: 5 }, mt: 2, mb: 0 }}
+            sx={{ mb: 2.5 }}
             title="Turn On Live Sales Order & Customer Alerts"
             description="Allow browser alerts in Chrome, Edge, or Safari to get instant reminders for new orders needing approval, customer messages, product reviews, and sales target updates."
             deniedDescription="To receive live Sales pop-ups in Chrome, Edge, or Safari, allow notifications for this website in your browser address bar settings."
@@ -309,13 +491,14 @@ const SalesLayout = () => {
           </ErrorBoundary>
         </div>
       </div>
+
       {isLogoutOpen && (
         <LogoutConfirmModal
           onClose={() => setIsLogoutOpen(false)}
           onConfirm={() => {
             setIsLogoutOpen(false);
             logout();
-            navigate('/sales-1megapacific/login', { replace: true });
+            navigate('/staff/login', { replace: true });
           }}
         />
       )}

@@ -895,8 +895,10 @@ const resendOtp = async (req, res) => {
   }
 };
 
+const BUSINESS_RESET_ROLES = ["sales", "finance", "logistic", "owner", "admin"];
+
 const forgotPassword = async (req, res) => {
-  const { email } = req.body;
+  const { email, portalScope } = req.body;
   if (!email) {
     return res.status(400).json({ error: "Email is required." });
   }
@@ -913,12 +915,25 @@ const forgotPassword = async (req, res) => {
     });
 
     if (!user || user.status === "deleted") {
-      return res.status(404).json({ 
-        error: "This email address is not registered in our system." 
+      return res.status(404).json({
+        error: "This email address is not registered in our system."
       });
     }
 
-    if (user.role !== "customer") {
+    const isStaffScope = portalScope === "staff";
+    if (isStaffScope) {
+      // Allow only the 5 business roles and avoid revealing hidden system roles
+      if (!BUSINESS_RESET_ROLES.includes(user.role)) {
+        return res.status(403).json({
+          error: "This email address is not eligible for password reset on this portal."
+        });
+      }
+      if (user.status !== "active") {
+        return res.status(403).json({
+          error: "Your account is currently disabled or pending approval. Please contact your System Administrator."
+        });
+      }
+    } else if (user.role !== "customer") {
       return res.status(403).json({ error: "Password reset is only available for customer accounts." });
     }
 
@@ -929,7 +944,7 @@ const forgotPassword = async (req, res) => {
     }
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const resetOtpExpiresAt = new Date(Date.now() + 10 * 60 * 1000); 
+    const resetOtpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
     await prisma.user.update({
       where: { id: user.id },
@@ -948,7 +963,7 @@ const forgotPassword = async (req, res) => {
 
 
 const resetPassword = async (req, res) => {
-  const { email, otp, newPassword } = req.body;
+  const { email, otp, newPassword, portalScope } = req.body;
 
   const emailCheck = validateRealisticEmail(email);
   if (!emailCheck.isValid) {
@@ -962,6 +977,19 @@ const resetPassword = async (req, res) => {
     });
     if (!user || user.status === "deleted") {
       return res.status(404).json({ error: "User not found." });
+    }
+
+    if (portalScope === "staff") {
+      if (!BUSINESS_RESET_ROLES.includes(user.role)) {
+        return res.status(403).json({
+          error: "This email address is not eligible for password reset on this portal."
+        });
+      }
+      if (user.status !== "active") {
+        return res.status(403).json({
+          error: "Your account is currently disabled or pending approval. Please contact your System Administrator."
+        });
+      }
     }
 
     if (!user.resetOtpCode || !verifyOtpMatch(user.resetOtpCode, otp, 'RST')) {
@@ -983,25 +1011,40 @@ const resetPassword = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-    // Atomically update the password and consume the reset code so simultaneous requests cannot reuse it
-    const resetClaim = await prisma.user.updateMany({
-      where: {
-        id: user.id,
-        resetOtpCode: user.resetOtpCode,
-        resetOtpExpiresAt: { gt: new Date() }
-      },
-      data: {
-        password: hashedPassword,
-        resetOtpCode: null,
-        resetOtpExpiresAt: null,
-      },
+    // Atomically update the password, clear the reset code, and sign out active business sessions
+    const resetClaim = await prisma.$transaction(async (tx) => {
+      const claim = await tx.user.updateMany({
+        where: {
+          id: user.id,
+          resetOtpCode: user.resetOtpCode,
+          resetOtpExpiresAt: { gt: new Date() }
+        },
+        data: {
+          password: hashedPassword,
+          resetOtpCode: null,
+          resetOtpExpiresAt: null,
+        },
+      });
+
+      if (claim.count > 0 && BUSINESS_RESET_ROLES.includes(user.role)) {
+        await tx.userSession.updateMany({
+          where: { userId: user.id, isActive: true },
+          data: { isActive: false, loggedOutAt: new Date() }
+        });
+      }
+
+      return claim;
     });
 
     if (resetClaim.count === 0) {
       return res.status(400).json({ error: "This reset code has already been used or expired. Please request a new one." });
     }
 
-    res.status(200).json({ message: "Password has been reset successfully. You can now log in with your new password." });
+    const successMessage = BUSINESS_RESET_ROLES.includes(user.role)
+      ? "Password updated and previous device sessions signed out. You can now log in with your new password."
+      : "Password has been reset successfully. You can now log in with your new password.";
+
+    res.status(200).json({ message: successMessage });
   } catch (error) {
     console.error("Reset Password Error:", error);
     res.status(500).json({ error: "Failed to reset password." });

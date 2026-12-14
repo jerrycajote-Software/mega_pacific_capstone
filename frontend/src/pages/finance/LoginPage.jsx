@@ -1,18 +1,6 @@
 import React from 'react';
-import StaffPortalLogin from '../../components/StaffPortalLogin';
+import { Navigate } from 'react-router-dom';
 
-const LoginPage = () => (
-  <StaffPortalLogin
-    portalId="finance"
-    portalTitle="Finance Portal"
-    portalSubtitle="Sign in with your finance staff account to continue."
-    allowedRoles={['finance']}
-    authenticatedRoles={['finance']}
-    redirectPath="/finance/dashboard"
-    accessDeniedMessage="Access denied. Finance portal requires finance privileges."
-    signInButtonLabel="Sign In"
-    accentTheme="financeNavy"
-  />
-);
+const LoginPage = () => <Navigate to="/staff/login" replace />;
 
 export default LoginPage;

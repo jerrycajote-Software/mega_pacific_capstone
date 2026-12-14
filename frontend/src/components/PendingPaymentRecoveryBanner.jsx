@@ -139,7 +139,7 @@ const PendingPaymentRecoveryBanner = () => {
     return (
       <Alert
         severity="info"
-        sx={{ mb: 2.5, borderRadius: 3, alignItems: 'center' }}
+        sx={{ mb: 2.5, borderRadius: '12px', alignItems: 'center', border: '1px solid #bfdbfe', bgcolor: '#eff6ff', color: '#0f172a' }}
         icon={<CircularProgress size={18} color="inherit" />}
       >
         <Typography variant="body2" fontWeight={700}>
@@ -154,14 +154,24 @@ const PendingPaymentRecoveryBanner = () => {
       <Alert
         severity="success"
         onClose={handleDismissRecoveryBanner}
-        sx={{ mb: 2.5, borderRadius: 3, alignItems: 'center' }}
+        sx={{ mb: 2.5, borderRadius: '12px', alignItems: 'center', border: '1px solid #bbf7d0' }}
         action={
           <Button
             variant="contained"
             color="primary"
             size="small"
             onClick={handleViewRecoveredOrder}
-            sx={{ fontWeight: 700, textTransform: 'none', whiteSpace: 'nowrap' }}
+            sx={{
+              background: 'none',
+              bgcolor: '#1e3a8a',
+              boxShadow: 'none',
+              borderRadius: '8px',
+              fontFamily: '"Montserrat", sans-serif',
+              fontWeight: 700,
+              textTransform: 'none',
+              whiteSpace: 'nowrap',
+              '&:hover': { background: 'none', bgcolor: '#172554', boxShadow: 'none' }
+            }}
           >
             View Saved Order
           </Button>
@@ -177,14 +187,24 @@ const PendingPaymentRecoveryBanner = () => {
   return (
     <Alert
       severity="warning"
-      sx={{ mb: 2.5, borderRadius: 3, alignItems: 'center' }}
+      sx={{ mb: 2.5, borderRadius: '12px', alignItems: 'center', border: '1px solid #fde68a' }}
       action={
         <Button
           variant="contained"
           color="primary"
           size="small"
           onClick={attemptPaymentRecovery}
-          sx={{ fontWeight: 700, textTransform: 'none', whiteSpace: 'nowrap' }}
+          sx={{
+            background: 'none',
+            bgcolor: '#1e3a8a',
+            boxShadow: 'none',
+            borderRadius: '8px',
+            fontFamily: '"Montserrat", sans-serif',
+            fontWeight: 700,
+            textTransform: 'none',
+            whiteSpace: 'nowrap',
+            '&:hover': { background: 'none', bgcolor: '#172554', boxShadow: 'none' }
+          }}
         >
           Retry Recovery
         </Button>

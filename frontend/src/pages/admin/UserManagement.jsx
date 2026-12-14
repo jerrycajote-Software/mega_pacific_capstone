@@ -1,42 +1,18 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
-import CircularProgress from '@mui/material/CircularProgress';
+import { Box, CircularProgress } from '@mui/material';
 import DeletionRequestsTab from '../../components/admin/DeletionRequestsTab';
 import { fetchAdminDeletionRequests } from '../../services/accountDeletionApi';
 import {
-  CustomAdminCustomersIcon,
-  CustomAdminUserAccountIcon,
-  CustomAdminSuspendedIcon,
   CustomSearchIcon as SearchIcon,
-  CustomFilterListIcon as FilterListIcon,
   CustomMailIcon as MailIcon,
   CustomPhoneIcon as PhoneIcon,
   CustomLocationOnIcon as LocationOnIcon,
   CustomChevronLeftIcon as ChevronLeftIcon,
   CustomChevronRightIcon as ChevronRightIcon,
-  CustomWarningIcon as WarningIcon
+  CustomCloseIcon as CloseIcon
 } from '../../components/icons';
-
-
-const th = {
-  padding: '0.875rem 1.25rem',
-  fontSize: '0.72rem',
-  fontWeight: 600,
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
-  color: 'var(--text-muted)',
-  background: 'rgba(255,255,255,0.02)',
-  borderBottom: '1px solid var(--border-light)',
-  whiteSpace: 'nowrap'
-};
-
-const td = {
-  padding: '0.95rem 1.25rem',
-  fontSize: '0.85rem',
-  color: 'var(--text-primary)',
-  borderBottom: '1px solid var(--border-light)',
-};
 
 const UserManagement = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -77,7 +53,7 @@ const UserManagement = () => {
       const API_URL = import.meta.env.VITE_API_URL || '';
       const res = await axios.get(`${API_URL}/api/admin/users`, {
         params: { role: 'customer' },
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (res.data.success) {
         setUsers(res.data.data);
@@ -110,7 +86,7 @@ const UserManagement = () => {
     }
   };
 
-  // Sync the account status filter with the URL query string so dashboard drill-downs stay bookmarked
+  // Sync account status filter with URL query string
   const handleFilterStatusChange = (nextStatus) => {
     const nextParams = new URLSearchParams(searchParams);
     if (nextStatus === 'All') {
@@ -122,7 +98,7 @@ const UserManagement = () => {
     setCurrentPage(1);
   };
 
-  // Sync the email verification filter with the URL query string so dashboard drill-downs stay bookmarked
+  // Sync email verification filter with URL query string
   const handleFilterVerificationChange = (nextVerification) => {
     const nextParams = new URLSearchParams(searchParams);
     if (nextVerification === 'All') {
@@ -147,7 +123,8 @@ const UserManagement = () => {
     try {
       const token = localStorage.getItem('appToken');
       const API_URL = import.meta.env.VITE_API_URL || '';
-      await axios.patch(`${API_URL}/api/admin/users/${user.id}/status`, 
+      await axios.patch(
+        `${API_URL}/api/admin/users/${user.id}/status`,
         { status: newStatus },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -157,7 +134,6 @@ const UserManagement = () => {
     }
   };
 
-  // Keep only customer accounts for KPI metrics and table display
   const customerUsers = useMemo(() => {
     return (Array.isArray(users) ? users : []).filter(
       (user) => (user?.role || '').toLowerCase() === 'customer'
@@ -168,7 +144,7 @@ const UserManagement = () => {
     return {
       totalCustomers: customerUsers.length,
       activeCustomers: customerUsers.filter((u) => u.status === 'active').length,
-      suspendedCustomers: customerUsers.filter((u) => u.status === 'suspended').length
+      suspendedCustomers: customerUsers.filter((u) => u.status === 'suspended').length,
     };
   }, [customerUsers]);
 
@@ -189,7 +165,6 @@ const UserManagement = () => {
 
       const matchesStatus = filterStatus === 'All' || status === filterStatus.toLowerCase();
 
-      // Match the Admin Dashboard KPI definition by excluding soft-deleted accounts from verification buckets
       const matchesVerification =
         filterVerification === 'All' ||
         (filterVerification === 'verified' && isVerified && status !== 'deleted') ||
@@ -208,82 +183,83 @@ const UserManagement = () => {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '65vh', gap: 16 }}>
-        <CircularProgress size={40} sx={{ color: '#4f772d' }} />
-        <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Loading customer accounts...</span>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '65vh', gap: 14 }}>
+        <CircularProgress size={32} sx={{ color: 'var(--erp-accent)' }} />
+        <span style={{ fontSize: 13, color: 'var(--erp-text-muted)' }}>Loading customer accounts...</span>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: '1.75rem 2rem', maxWidth: 1400, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      {/* Header section */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
-        <div>
-          <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-            User Management
-          </h1>
-          <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Oversee registered customer accounts, contact details, account deletion requests, and access states.
-          </p>
-        </div>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+      <div>
+        <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--erp-text)', letterSpacing: '-0.02em' }}>
+          Customer Accounts
+        </h1>
+        <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
+          Review registered customer accounts, contact details, deletion requests, and access states.
+        </p>
+      </div>
 
-        <div style={{ display: 'inline-flex', background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 12, padding: 4, gap: 4 }}>
-          <button
-            type="button"
-            onClick={() => handleSwitchUserManagementTab('accounts')}
-            style={{
-              padding: '8px 16px',
-              borderRadius: 9,
-              border: 'none',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              background: activeTab === 'accounts' ? '#4f772d' : 'transparent',
-              color: activeTab === 'accounts' ? '#ffffff' : 'var(--text-muted)'
-            }}
-          >
-            All Accounts
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSwitchUserManagementTab('deletion-requests')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '8px 16px',
-              borderRadius: 9,
-              border: 'none',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              background: activeTab === 'deletion-requests' ? '#4f772d' : 'transparent',
-              color: activeTab === 'deletion-requests' ? '#ffffff' : 'var(--text-muted)'
-            }}
-          >
-            <span>Deletion Requests</span>
-            {pendingDeletionCount > 0 && (
-              <span
-                style={{
-                  minWidth: 20,
-                  height: 20,
-                  padding: '0 6px',
-                  borderRadius: 999,
-                  background: '#ef4444',
-                  color: '#ffffff',
-                  fontSize: '0.7rem',
-                  fontWeight: 800,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-              >
-                {pendingDeletionCount > 99 ? '99+' : pendingDeletionCount}
-              </span>
-            )}
-          </button>
-        </div>
+      {/* Bottom-bordered module tabs */}
+      <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--erp-border)' }}>
+        <button
+          type="button"
+          onClick={() => handleSwitchUserManagementTab('accounts')}
+          style={{
+            padding: '10px 14px',
+            border: 'none',
+            borderBottom: activeTab === 'accounts' ? '2px solid var(--erp-accent)' : '2px solid transparent',
+            background: 'transparent',
+            color: activeTab === 'accounts' ? 'var(--erp-accent-text)' : 'var(--erp-text-muted)',
+            fontSize: 13,
+            fontWeight: activeTab === 'accounts' ? 600 : 500,
+            cursor: 'pointer',
+            marginBottom: -1,
+          }}
+        >
+          All Customer Accounts ({metrics.totalCustomers})
+        </button>
+        <button
+          type="button"
+          onClick={() => handleSwitchUserManagementTab('deletion-requests')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '10px 14px',
+            border: 'none',
+            borderBottom: activeTab === 'deletion-requests' ? '2px solid var(--erp-accent)' : '2px solid transparent',
+            background: 'transparent',
+            color: activeTab === 'deletion-requests' ? 'var(--erp-accent-text)' : 'var(--erp-text-muted)',
+            fontSize: 13,
+            fontWeight: activeTab === 'deletion-requests' ? 600 : 500,
+            cursor: 'pointer',
+            marginBottom: -1,
+          }}
+        >
+          <span>Deletion Requests</span>
+          {pendingDeletionCount > 0 && (
+            <span
+              className="erp-mono"
+              style={{
+                minWidth: 20,
+                height: 18,
+                padding: '0 6px',
+                borderRadius: 4,
+                background: '#dc2626',
+                color: '#ffffff',
+                fontSize: 11,
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {pendingDeletionCount > 99 ? '99+' : pendingDeletionCount}
+            </span>
+          )}
+        </button>
       </div>
 
       {activeTab === 'deletion-requests' ? (
@@ -295,565 +271,436 @@ const UserManagement = () => {
         />
       ) : (
         <>
-
-      {/* Customer KPI summary cards */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-        gap: '1rem'
-      }}>
-        {/* Customer Accounts */}
-        <div className="mpi-admin-kpi-card" style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 14,
-          padding: '1.15rem',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 14,
-          boxShadow: '0 4px 18px -6px rgba(0,0,0,0.1)'
-        }}>
-          <div className="mpi-admin-badge" style={{
-            width: 44,
-            height: 44,
-            borderRadius: 12,
-            background: 'rgba(37,99,235,0.08)',
-            border: '1px solid rgba(37,99,235,0.18)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            boxShadow: '0 2px 8px rgba(37,99,235,0.1)'
-          }}>
-            <CustomAdminCustomersIcon size={26} />
-          </div>
-          <div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>{metrics.totalCustomers}</div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>Customer Accounts</div>
-          </div>
-        </div>
-
-        {/* Active Accounts */}
-        <div className="mpi-admin-kpi-card" style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 14,
-          padding: '1.15rem',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 14,
-          boxShadow: '0 4px 18px -6px rgba(0,0,0,0.1)'
-        }}>
-          <div className="mpi-admin-badge" style={{
-            width: 44,
-            height: 44,
-            borderRadius: 12,
-            background: 'rgba(16,185,129,0.08)',
-            border: '1px solid rgba(16,185,129,0.2)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            boxShadow: '0 2px 8px rgba(16,185,129,0.1)'
-          }}>
-            <CustomAdminUserAccountIcon size={26} />
-          </div>
-          <div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>{metrics.activeCustomers}</div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>Active Accounts</div>
-          </div>
-        </div>
-
-        {/* Suspended Accounts */}
-        <div className="mpi-admin-kpi-card" style={{
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 14,
-          padding: '1.15rem',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 14,
-          boxShadow: '0 4px 18px -6px rgba(0,0,0,0.1)'
-        }}>
-          <div className="mpi-admin-badge" style={{
-            width: 44,
-            height: 44,
-            borderRadius: 12,
-            background: metrics.suspendedCustomers > 0 ? 'rgba(239,68,68,0.09)' : 'rgba(16,185,129,0.08)',
-            border: `1px solid ${metrics.suspendedCustomers > 0 ? 'rgba(239,68,68,0.22)' : 'rgba(16,185,129,0.2)'}`,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            boxShadow: `0 2px 8px ${metrics.suspendedCustomers > 0 ? 'rgba(239,68,68,0.12)' : 'rgba(16,185,129,0.1)'}`
-          }}>
-            <CustomAdminSuspendedIcon size={26} isSuspended={metrics.suspendedCustomers > 0} />
-          </div>
-          <div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: metrics.suspendedCustomers > 0 ? '#ef4444' : 'var(--text-primary)', lineHeight: 1.1 }}>
-              {metrics.suspendedCustomers}
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>Suspended Accounts</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Search and status filter toolbar */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        background: 'var(--bg-secondary)',
-        padding: '0.875rem 1.25rem',
-        borderRadius: 14,
-        border: '1px solid var(--border-light)',
-        flexWrap: 'wrap',
-        gap: 12
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 280, flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative', flex: 1, minWidth: 240, maxWidth: 420 }}>
-            <SearchIcon sx={{ fontSize: 18, color: 'var(--text-muted)', position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
-            <input
-              type="text"
-              placeholder="Search by name, email, or contact number..."
-              value={searchTerm}
-              onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-              style={{
-                width: '100%',
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-light)',
-                padding: '9px 12px 9px 38px',
-                borderRadius: 10,
-                color: 'var(--text-primary)',
-                fontSize: '0.84rem',
-                outline: 'none',
-                boxSizing: 'border-box'
-              }}
-            />
-          </div>
-
-          <div style={{ position: 'relative' }}>
-            <FilterListIcon sx={{
-              fontSize: 16,
-              color: filterStatus === 'suspended' ? '#ef4444' : filterStatus === 'active' ? '#22c55e' : 'var(--text-muted)',
-              position: 'absolute',
-              left: 12,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              pointerEvents: 'none'
-            }} />
-            <select
-              aria-label="Filter customer accounts by status"
-              value={filterStatus}
-              onChange={(e) => handleFilterStatusChange(e.target.value)}
-              style={{
-                appearance: 'none',
-                background: filterStatus === 'suspended'
-                  ? 'rgba(239,68,68,0.1)'
-                  : filterStatus === 'active'
-                    ? 'rgba(34,197,94,0.1)'
-                    : 'var(--bg-primary)',
-                border: `1px solid ${
-                  filterStatus === 'suspended'
-                    ? 'rgba(239,68,68,0.4)'
-                    : filterStatus === 'active'
-                      ? 'rgba(34,197,94,0.4)'
-                      : 'var(--border-light)'
-                }`,
-                padding: '9px 24px 9px 34px',
-                borderRadius: 10,
-                color: filterStatus === 'suspended'
-                  ? '#ef4444'
-                  : filterStatus === 'active'
-                    ? '#22c55e'
-                    : 'var(--text-primary)',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                outline: 'none',
-                cursor: 'pointer'
-              }}
-            >
-              <option value="All" style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>All Statuses</option>
-              <option value="active" style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>Active Only</option>
-              <option value="suspended" style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>Suspended Only</option>
-              <option value="deleted" style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>Deleted Only</option>
-            </select>
-          </div>
-
-          <select
-            aria-label="Filter customer accounts by email verification"
-            value={filterVerification}
-            onChange={(e) => handleFilterVerificationChange(e.target.value)}
-            style={{
-              appearance: 'none',
-              background: filterVerification === 'pending_otp'
-                ? 'rgba(245,158,11,0.1)'
-                : filterVerification === 'verified'
-                  ? 'rgba(34,197,94,0.1)'
-                  : 'var(--bg-primary)',
-              border: `1px solid ${
-                filterVerification === 'pending_otp'
-                  ? 'rgba(245,158,11,0.4)'
-                  : filterVerification === 'verified'
-                    ? 'rgba(34,197,94,0.4)'
-                    : 'var(--border-light)'
-              }`,
-              padding: '9px 18px',
-              borderRadius: 10,
-              color: filterVerification === 'pending_otp'
-                ? '#f59e0b'
-                : filterVerification === 'verified'
-                  ? '#22c55e'
-                  : 'var(--text-primary)',
-              fontSize: '0.82rem',
-              fontWeight: 600,
-              outline: 'none',
-              cursor: 'pointer'
+          {/* Joined 3-column summary strip */}
+          <Box
+            className="erp-surface"
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' },
+              overflow: 'hidden',
             }}
           >
-            <option value="All" style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>All Verification</option>
-            <option value="verified" style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>Verified Only</option>
-            <option value="pending_otp" style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>Pending OTP Only</option>
-          </select>
-        </div>
+            <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
+              <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+                Customer Accounts
+              </div>
+              <div className="erp-tabular" style={{ fontSize: 22, fontWeight: 700, color: 'var(--erp-text)', marginTop: 6 }}>
+                {metrics.totalCustomers}
+              </div>
+            </Box>
 
-        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-          Showing <strong>{filteredUsers.length}</strong> matching customer accounts
-        </div>
-      </div>
+            <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
+              <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+                Active Accounts
+              </div>
+              <div className="erp-tabular" style={{ fontSize: 22, fontWeight: 700, color: 'var(--erp-success)', marginTop: 6 }}>
+                {metrics.activeCustomers}
+              </div>
+            </Box>
 
-      {/* Customer accounts table */}
-      <div style={{
-        background: 'var(--bg-secondary)',
-        borderRadius: 16,
-        border: '1px solid var(--border-light)',
-        overflow: 'hidden',
-        boxShadow: '0 4px 20px -8px rgba(0,0,0,0.1)'
-      }}>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead>
-              <tr>
-                <th style={{ ...th, minWidth: 200 }}>Customer Profile</th>
-                <th style={{ ...th, minWidth: 220 }}>Contact Info</th>
-                <th style={{ ...th, minWidth: 220, whiteSpace: 'nowrap' }}>Registered Location</th>
-                <th style={{ ...th, minWidth: 140, whiteSpace: 'nowrap' }}>Email Verification</th>
-                <th style={{ ...th, minWidth: 120, whiteSpace: 'nowrap' }}>Account Status</th>
-                <th style={{ ...th, minWidth: 130, whiteSpace: 'nowrap' }}>Registered Date</th>
-                <th style={{ ...th, minWidth: 120, textAlign: 'right', whiteSpace: 'nowrap' }}>Access Control</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginatedUsers.length === 0 ? (
-                <tr>
-                  <td colSpan="7" style={{ padding: '3.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                    No customer accounts found matching your search or filter.
-                  </td>
-                </tr>
-              ) : (
-                paginatedUsers.map(user => {
-                  const isActive = user.status === 'active';
-                  const isDeleted = user.status === 'deleted';
-                  const isEmailVerified = Boolean(user?.isEmailVerified);
+            <Box sx={{ p: '16px 20px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
+                Suspended Accounts
+              </div>
+              <div className="erp-tabular" style={{ fontSize: 22, fontWeight: 700, color: metrics.suspendedCustomers > 0 ? 'var(--erp-danger)' : 'var(--erp-text)', marginTop: 6 }}>
+                {metrics.suspendedCustomers}
+              </div>
+            </Box>
+          </Box>
 
-                  return (
-                    <tr
-                      key={user.id}
-                      style={{ transition: 'background 0.15s' }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.02)'}
-                      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                    >
-                      <td style={td}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                          <div style={{
-                            width: 36,
-                            height: 36,
-                            borderRadius: '50%',
-                            background: 'rgba(59,130,246,0.12)',
-                            color: '#3b82f6',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontWeight: 800,
-                            fontSize: '0.9rem',
-                            flexShrink: 0
-                          }}>
-                            {(user?.name || 'C').charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.88rem' }}>
-                              {user?.name || 'Unknown'}
-                            </div>
-                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
-                              ID: #{user?.id?.toString().padStart(4, '0')}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td style={td}>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', fontFamily: 'monospace', color: 'var(--text-primary)' }}>
-                            <MailIcon sx={{ fontSize: 13, color: 'var(--text-muted)' }} />
-                            <span>{user?.email || 'N/A'}</span>
-                          </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', fontFamily: 'monospace', color: user.contactNumber ? '#4f772d' : 'var(--text-muted)' }}>
-                            <PhoneIcon sx={{ fontSize: 12, color: 'var(--text-muted)' }} />
-                            <span>{user?.contactNumber || 'No phone set'}</span>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td style={{ ...td, whiteSpace: 'nowrap' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                          <LocationOnIcon sx={{ fontSize: 15, color: '#3b82f6', flexShrink: 0 }} />
-                          <span style={{ whiteSpace: 'nowrap' }}>{user?.location || 'CALABARZON, Region IV\u2011A'}</span>
-                        </div>
-                      </td>
-
-                      <td style={{ ...td, whiteSpace: 'nowrap' }}>
-                        {isDeleted ? (
-                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                            —
-                          </span>
-                        ) : (
-                          <span style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 4,
-                            padding: '3px 8px',
-                            borderRadius: 6,
-                            background: isEmailVerified ? 'rgba(34,197,94,0.12)' : 'rgba(245,158,11,0.12)',
-                            color: isEmailVerified ? '#22c55e' : '#f59e0b',
-                            fontSize: '0.74rem',
-                            fontWeight: 700,
-                            whiteSpace: 'nowrap'
-                          }}>
-                            {isEmailVerified ? '✓ Verified' : 'Pending OTP'}
-                          </span>
-                        )}
-                      </td>
-
-                      <td style={td}>
-                        <span style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 5,
-                          padding: '3px 8px',
-                          borderRadius: 6,
-                          background: isDeleted
-                            ? 'rgba(100,116,139,0.16)'
-                            : isActive
-                              ? 'rgba(34,197,94,0.12)'
-                              : 'rgba(239,68,68,0.12)',
-                          color: isDeleted ? '#94a3b8' : isActive ? '#22c55e' : '#ef4444',
-                          fontSize: '0.74rem',
-                          fontWeight: 700
-                        }}>
-                          <span style={{ width: 6, height: 6, borderRadius: '50%', background: isDeleted ? '#94a3b8' : isActive ? '#22c55e' : '#ef4444' }} />
-                          <span>{isDeleted ? 'Deleted' : isActive ? 'Active' : 'Suspended'}</span>
-                        </span>
-                      </td>
-
-                      <td style={{ ...td, color: 'var(--text-muted)', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
-                        {user?.createdAt ? new Date(user.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
-                      </td>
-
-                      <td style={{ ...td, textAlign: 'right' }}>
-                        {isDeleted ? (
-                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                            Archived
-                          </span>
-                        ) : (
-                          <button
-                            onClick={() => handleToggleStatusClick(user)}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: 5,
-                              padding: '5px 11px',
-                              borderRadius: 8,
-                              fontSize: '0.76rem',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                              transition: 'all 0.18s',
-                              border: `1px solid ${isActive ? 'rgba(239,68,68,0.3)' : 'rgba(34,197,94,0.3)'}`,
-                              background: isActive ? 'rgba(239,68,68,0.08)' : 'rgba(34,197,94,0.08)',
-                              color: isActive ? '#f87171' : '#4ade80'
-                            }}
-                          >
-                            <span>{isActive ? 'Suspend' : 'Activate'}</span>
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination Bar */}
-        {totalPages > 1 && (
-          <div style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '1rem 1.25rem',
-            borderTop: '1px solid var(--border-light)',
-            flexWrap: 'wrap',
-            gap: 12
-          }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Showing <strong>{(safeCurrentPage - 1) * itemsPerPage + 1}</strong> to <strong>{Math.min(safeCurrentPage * itemsPerPage, filteredUsers.length)}</strong> of <strong>{filteredUsers.length}</strong> customer accounts
-            </span>
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              <button
-                onClick={() => setCurrentPage(Math.max(1, safeCurrentPage - 1))}
-                disabled={safeCurrentPage === 1}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: 'var(--bg-primary)',
-                  border: '1px solid var(--border-light)',
-                  color: safeCurrentPage === 1 ? 'var(--text-muted)' : 'var(--text-primary)',
-                  padding: '6px',
-                  borderRadius: 8,
-                  cursor: safeCurrentPage === 1 ? 'not-allowed' : 'pointer',
-                  opacity: safeCurrentPage === 1 ? 0.4 : 1
-                }}
-              >
-                <ChevronLeftIcon sx={{ fontSize: 16 }} />
-              </button>
-              {Array.from({ length: totalPages }).map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setCurrentPage(idx + 1)}
+          {/* Search and filter toolbar */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 260, flexWrap: 'wrap' }}>
+              <div style={{ position: 'relative', flex: 1, minWidth: 220, maxWidth: 360 }}>
+                <SearchIcon sx={{ fontSize: 17, color: 'var(--erp-text-muted)', position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+                <input
+                  type="text"
+                  placeholder="Search by name, email, or contact number..."
+                  value={searchTerm}
+                  onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
                   style={{
-                    background: safeCurrentPage === idx + 1 ? 'linear-gradient(135deg, #4f772d, #3d5c22)' : 'var(--bg-primary)',
-                    border: `1px solid ${safeCurrentPage === idx + 1 ? '#4f772d' : 'var(--border-light)'}`,
-                    color: '#fff',
-                    fontWeight: safeCurrentPage === idx + 1 ? 800 : 500,
-                    width: 30,
-                    height: 30,
-                    borderRadius: 8,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '0.8rem'
+                    width: '100%',
+                    height: 36,
+                    background: 'var(--erp-surface)',
+                    border: '1px solid var(--erp-border)',
+                    padding: '0 12px 0 34px',
+                    borderRadius: 6,
+                    color: 'var(--erp-text)',
+                    fontSize: 13,
+                    outline: 'none',
+                    boxSizing: 'border-box',
                   }}
-                >
-                  {idx + 1}
-                </button>
-              ))}
-              <button
-                onClick={() => setCurrentPage(Math.min(totalPages, safeCurrentPage + 1))}
-                disabled={safeCurrentPage === totalPages}
+                />
+              </div>
+
+              <select
+                aria-label="Filter customer accounts by status"
+                value={filterStatus}
+                onChange={(e) => handleFilterStatusChange(e.target.value)}
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: 'var(--bg-primary)',
-                  border: '1px solid var(--border-light)',
-                  color: safeCurrentPage === totalPages ? 'var(--text-muted)' : 'var(--text-primary)',
-                  padding: '6px',
-                  borderRadius: 8,
-                  cursor: safeCurrentPage === totalPages ? 'not-allowed' : 'pointer',
-                  opacity: safeCurrentPage === totalPages ? 0.4 : 1
+                  height: 36,
+                  background: 'var(--erp-surface)',
+                  border: '1px solid var(--erp-border)',
+                  padding: '0 12px',
+                  borderRadius: 6,
+                  color: 'var(--erp-text)',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  outline: 'none',
+                  cursor: 'pointer',
                 }}
               >
-                <ChevronRightIcon sx={{ fontSize: 16 }} />
-              </button>
+                <option value="All">All Statuses</option>
+                <option value="active">Active Only</option>
+                <option value="suspended">Suspended Only</option>
+                <option value="deleted">Deleted Only</option>
+              </select>
+
+              <select
+                aria-label="Filter customer accounts by email verification"
+                value={filterVerification}
+                onChange={(e) => handleFilterVerificationChange(e.target.value)}
+                style={{
+                  height: 36,
+                  background: 'var(--erp-surface)',
+                  border: '1px solid var(--erp-border)',
+                  padding: '0 12px',
+                  borderRadius: 6,
+                  color: 'var(--erp-text)',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  outline: 'none',
+                  cursor: 'pointer',
+                }}
+              >
+                <option value="All">All Verification</option>
+                <option value="verified">Verified Only</option>
+                <option value="pending_otp">Pending OTP Only</option>
+              </select>
+            </div>
+
+            <div className="erp-tabular" style={{ fontSize: 12.5, color: 'var(--erp-text-muted)' }}>
+              Showing <strong>{filteredUsers.length}</strong> customer accounts
             </div>
           </div>
-        )}
-      </div>
+
+          {/* Customer accounts table */}
+          <div className="erp-surface" style={{ overflow: 'hidden' }}>
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
+                <thead>
+                  <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
+                    <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Customer Profile</th>
+                    <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Contact Info</th>
+                    <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Registered Location</th>
+                    <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Verification</th>
+                    <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Status</th>
+                    <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Registered</th>
+                    <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', textAlign: 'right', whiteSpace: 'nowrap' }}>Access Control</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginatedUsers.length === 0 ? (
+                    <tr>
+                      <td colSpan="7" style={{ padding: '44px 16px', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
+                        No customer accounts found matching your search or filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    paginatedUsers.map((user) => {
+                      const isActive = user.status === 'active';
+                      const isDeleted = user.status === 'deleted';
+                      const isEmailVerified = Boolean(user?.isEmailVerified);
+
+                      return (
+                        <tr key={user.id} style={{ borderBottom: '1px solid var(--erp-border)' }}>
+                          <td style={{ padding: '12px 16px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                              <div
+                                style={{
+                                  width: 32,
+                                  height: 32,
+                                  borderRadius: 6,
+                                  background: 'var(--erp-accent-soft)',
+                                  color: 'var(--erp-accent-text)',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  fontWeight: 700,
+                                  fontSize: 13,
+                                  flexShrink: 0,
+                                }}
+                              >
+                                {(user?.name || 'C').charAt(0).toUpperCase()}
+                              </div>
+                              <div>
+                                <div style={{ fontWeight: 600, color: 'var(--erp-text)' }}>{user?.name || 'Unknown'}</div>
+                                <div className="erp-mono" style={{ fontSize: 11, color: 'var(--erp-text-muted)' }}>
+                                  #{user?.id?.toString().padStart(4, '0')}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td style={{ padding: '12px 14px' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                              <div className="erp-mono" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--erp-text)' }}>
+                                <MailIcon sx={{ fontSize: 13, color: 'var(--erp-text-muted)' }} />
+                                <span>{user?.email || 'N/A'}</span>
+                              </div>
+                              <div className="erp-mono" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: user.contactNumber ? 'var(--erp-accent-text)' : 'var(--erp-text-muted)' }}>
+                                <PhoneIcon sx={{ fontSize: 12, color: 'var(--erp-text-muted)' }} />
+                                <span>{user?.contactNumber || 'No phone set'}</span>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td style={{ padding: '12px 14px', whiteSpace: 'nowrap' }}>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--erp-text-muted)' }}>
+                              <LocationOnIcon sx={{ fontSize: 14, color: 'var(--erp-accent-text)', flexShrink: 0 }} />
+                              <span>{user?.location || 'CALABARZON, Region IV-A'}</span>
+                            </div>
+                          </td>
+
+                          <td style={{ padding: '12px 14px', whiteSpace: 'nowrap' }}>
+                            {isDeleted ? (
+                              <span style={{ fontSize: 12, color: 'var(--erp-text-muted)' }}>—</span>
+                            ) : (
+                              <span
+                                style={{
+                                  display: 'inline-flex',
+                                  padding: '2px 8px',
+                                  borderRadius: 4,
+                                  background: isEmailVerified ? 'var(--erp-success-soft)' : 'var(--erp-warning-soft)',
+                                  color: isEmailVerified ? 'var(--erp-success)' : 'var(--erp-warning)',
+                                  fontSize: 11.5,
+                                  fontWeight: 600,
+                                }}
+                              >
+                                {isEmailVerified ? 'Verified' : 'Pending OTP'}
+                              </span>
+                            )}
+                          </td>
+
+                          <td style={{ padding: '12px 14px' }}>
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 5,
+                                padding: '2px 8px',
+                                borderRadius: 4,
+                                background: isDeleted ? 'var(--erp-surface-muted)' : isActive ? 'var(--erp-success-soft)' : 'var(--erp-danger-soft)',
+                                color: isDeleted ? 'var(--erp-text-muted)' : isActive ? 'var(--erp-success)' : 'var(--erp-danger)',
+                                fontSize: 11.5,
+                                fontWeight: 600,
+                              }}
+                            >
+                              {isDeleted ? 'Deleted' : isActive ? 'Active' : 'Suspended'}
+                            </span>
+                          </td>
+
+                          <td className="erp-tabular" style={{ padding: '12px 14px', color: 'var(--erp-text-muted)', fontSize: 12.5, whiteSpace: 'nowrap' }}>
+                            {user?.createdAt ? new Date(user.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
+                          </td>
+
+                          <td style={{ padding: '12px 16px', textAlign: 'right' }}>
+                            {isDeleted ? (
+                              <span style={{ fontSize: 12, color: 'var(--erp-text-muted)', fontWeight: 500 }}>Archived</span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleToggleStatusClick(user)}
+                                className={isActive ? 'erp-btn-secondary' : 'erp-btn-primary'}
+                                style={{
+                                  height: 30,
+                                  padding: '0 10px',
+                                  fontSize: 12,
+                                  color: isActive ? 'var(--erp-danger)' : '#ffffff',
+                                }}
+                              >
+                                {isActive ? 'Suspend' : 'Activate'}
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {totalPages > 1 && (
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '12px 16px',
+                  borderTop: '1px solid var(--erp-border)',
+                  flexWrap: 'wrap',
+                  gap: 12,
+                }}
+              >
+                <span className="erp-tabular" style={{ fontSize: 12.5, color: 'var(--erp-text-muted)' }}>
+                  Showing <strong>{(safeCurrentPage - 1) * itemsPerPage + 1}</strong> to{' '}
+                  <strong>{Math.min(safeCurrentPage * itemsPerPage, filteredUsers.length)}</strong> of{' '}
+                  <strong>{filteredUsers.length}</strong> accounts
+                </span>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage(Math.max(1, safeCurrentPage - 1))}
+                    disabled={safeCurrentPage === 1}
+                    aria-label="Previous page"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: 'var(--erp-surface)',
+                      border: '1px solid var(--erp-border)',
+                      color: 'var(--erp-text)',
+                      width: 30,
+                      height: 30,
+                      borderRadius: 4,
+                      cursor: safeCurrentPage === 1 ? 'not-allowed' : 'pointer',
+                      opacity: safeCurrentPage === 1 ? 0.4 : 1,
+                    }}
+                  >
+                    <ChevronLeftIcon sx={{ fontSize: 15 }} />
+                  </button>
+                  {Array.from({ length: totalPages }).map((_, idx) => {
+                    const active = safeCurrentPage === idx + 1;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setCurrentPage(idx + 1)}
+                        className="erp-tabular"
+                        style={{
+                          background: active ? 'var(--erp-accent)' : 'var(--erp-surface)',
+                          border: `1px solid ${active ? 'var(--erp-accent)' : 'var(--erp-border)'}`,
+                          color: active ? '#ffffff' : 'var(--erp-text)',
+                          fontWeight: active ? 700 : 500,
+                          width: 30,
+                          height: 30,
+                          borderRadius: 4,
+                          cursor: 'pointer',
+                          fontSize: 12.5,
+                        }}
+                      >
+                        {idx + 1}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage(Math.min(totalPages, safeCurrentPage + 1))}
+                    disabled={safeCurrentPage === totalPages}
+                    aria-label="Next page"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: 'var(--erp-surface)',
+                      border: '1px solid var(--erp-border)',
+                      color: 'var(--erp-text)',
+                      width: 30,
+                      height: 30,
+                      borderRadius: 4,
+                      cursor: safeCurrentPage === totalPages ? 'not-allowed' : 'pointer',
+                      opacity: safeCurrentPage === totalPages ? 0.4 : 1,
+                    }}
+                  >
+                    <ChevronRightIcon sx={{ fontSize: 15 }} />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </>
       )}
 
       {/* Confirmation Modal */}
       {confirmModal.isOpen && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 1000,
-          background: 'rgba(0,0,0,0.8)',
-          backdropFilter: 'blur(4px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '1.5rem'
-        }}>
-          <div style={{
-            background: 'var(--bg-secondary)',
-            border: '1px solid var(--border-light)',
-            borderRadius: 18,
-            width: '100%',
-            maxWidth: 440,
-            padding: '2rem',
-            textAlign: 'center',
-            boxShadow: '0 24px 60px rgba(0,0,0,0.6)'
-          }}>
-            <div style={{
-              width: 56,
-              height: 56,
-              borderRadius: '50%',
-              background: confirmModal.newStatus === 'suspended' ? 'rgba(239,68,68,0.12)' : 'rgba(34,197,94,0.12)',
-              color: confirmModal.newStatus === 'suspended' ? '#ef4444' : '#22c55e',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 1.25rem'
-            }}>
-              <WarningIcon sx={{ fontSize: 28 }} />
-            </div>
-            <h3 style={{ margin: '0 0 0.5rem', fontWeight: 800, color: 'var(--text-primary)', fontSize: '1.25rem' }}>
-              Confirm Account {confirmModal.actionText.toUpperCase()}
-            </h3>
-            <p style={{ margin: '0 0 1.5rem', fontSize: '0.88rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-              Are you sure you want to <strong>{confirmModal.actionText}</strong> the account for{' '}
-              <strong style={{ color: 'var(--text-primary)' }}>{confirmModal.user?.name}</strong> ({confirmModal.user?.email})?
-              {confirmModal.newStatus === 'suspended' ? ' The user will immediately be blocked from logging into the platform.' : ' The user will regain access to sign in.'}
-            </p>
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1200,
+            background: 'rgba(15, 23, 42, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1.5rem',
+          }}
+        >
+          <div
+            style={{
+              background: 'var(--erp-surface)',
+              border: '1px solid var(--erp-border)',
+              borderRadius: 8,
+              width: '100%',
+              maxWidth: 440,
+              boxShadow: '0 20px 50px rgba(15, 23, 42, 0.25)',
+              overflow: 'hidden',
+            }}
+          >
+            <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ margin: 0, fontWeight: 700, color: 'var(--erp-text)', fontSize: 15, textTransform: 'capitalize' }}>
+                Confirm Account {confirmModal.actionText}
+              </h3>
               <button
+                type="button"
+                aria-label="Close confirmation dialog"
                 onClick={() => setConfirmModal({ isOpen: false, user: null, actionText: '', newStatus: '' })}
-                style={{
-                  padding: '0.65rem 1.4rem',
-                  borderRadius: 10,
-                  border: '1px solid var(--border-light)',
-                  background: 'transparent',
-                  color: 'var(--text-muted)',
-                  fontSize: '0.85rem',
-                  cursor: 'pointer',
-                  fontWeight: 600
-                }}
+                style={{ background: 'transparent', border: '1px solid var(--erp-border)', borderRadius: 4, width: 30, height: 30, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--erp-text-muted)' }}
               >
-                Cancel
+                <CloseIcon sx={{ fontSize: 16 }} />
+              </button>
+            </div>
+            <div style={{ padding: '20px' }}>
+              <p style={{ margin: 0, fontSize: 13.5, color: 'var(--erp-text-secondary)', lineHeight: 1.55 }}>
+                Are you sure you want to <strong>{confirmModal.actionText}</strong> the account for{' '}
+                <strong style={{ color: 'var(--erp-text)' }}>{confirmModal.user?.name}</strong> ({confirmModal.user?.email})?
+                {confirmModal.newStatus === 'suspended'
+                  ? ' The customer will immediately be prevented from signing in.'
+                  : ' The customer will regain access to sign in.'}
+              </p>
+            </div>
+            <div style={{ padding: '14px 20px', borderTop: '1px solid var(--erp-border)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <button
+                type="button"
+                className="erp-btn-secondary"
+                onClick={() => setConfirmModal({ isOpen: false, user: null, actionText: '', newStatus: '' })}
+                style={{ minHeight: 40, width: '100%' }}
+              >
+                Keep Current State
               </button>
               <button
+                type="button"
                 onClick={handleConfirmAction}
                 style={{
-                  padding: '0.65rem 1.6rem',
-                  borderRadius: 10,
+                  minHeight: 40,
+                  width: '100%',
+                  borderRadius: 6,
                   border: 'none',
-                  background: confirmModal.newStatus === 'suspended' ? '#ef4444' : 'linear-gradient(135deg, #4f772d, #3d5c22)',
-                  color: '#fff',
-                  fontSize: '0.85rem',
-                  fontWeight: 700,
-                  cursor: 'pointer'
+                  background: confirmModal.newStatus === 'suspended' ? '#dc2626' : 'var(--erp-accent)',
+                  color: '#ffffff',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  textTransform: 'capitalize',
                 }}
               >
-                Confirm {confirmModal.actionText.toUpperCase()}
+                Confirm {confirmModal.actionText}
               </button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </Box>
   );
 };
 

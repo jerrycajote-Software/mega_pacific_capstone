@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import CustomerHeader from '../components/CustomerHeader';
 import Footer from '../components/Footer';
@@ -22,6 +22,11 @@ const CustomerLayoutContent = () => {
   usePreventBackToLogin();
   const { user, triggerAccountDeletedNotice } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isFullBleedCustomerRoute =
+    location.pathname === '/' ||
+    location.pathname === '/dashboard' ||
+    location.pathname === '/products';
   const [pickupNotification, setPickupNotification] = useState(null);
   const [refundNotification, setRefundNotification] = useState(null);
   const [liveOrderAlert, setLiveOrderAlert] = useState(null);
@@ -72,19 +77,30 @@ const CustomerLayoutContent = () => {
         component="main"
         sx={{
           flexGrow: 1,
-          px: { xs: 1.5, sm: 2.5, md: 4 },
-          pt: { xs: 2, md: 3 },
-          pb: { xs: 10, md: 4 },
+          px: isFullBleedCustomerRoute ? 0 : { xs: 1.5, sm: 2.5, md: 4 },
+          pt: isFullBleedCustomerRoute ? 0 : { xs: 2, md: 3 },
+          pb: isFullBleedCustomerRoute ? 0 : { xs: 10, md: 4 },
         }}
       >
         <ErrorBoundary>
           {user && (
-            <>
+            <Box
+              sx={
+                isFullBleedCustomerRoute
+                  ? {
+                      maxWidth: 1440,
+                      mx: 'auto',
+                      px: { xs: 2, sm: 4, lg: '80px' },
+                    }
+                  : undefined
+              }
+            >
               <PendingPaymentRecoveryBanner />
               <NotificationPermissionBanner
+                sx={isFullBleedCustomerRoute ? { mt: 2, mb: 2 } : undefined}
                 onStatusFeedback={(message, severity) => setPermissionFeedback({ message, severity })}
               />
-            </>
+            </Box>
           )}
           <Outlet />
         </ErrorBoundary>

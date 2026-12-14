@@ -37,7 +37,7 @@ const StudioHouseRoofSelectorBar = ({
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', minWidth: 0 }}>
-          <Typography variant="subtitle1" fontWeight={800} sx={{ color: '#f8fafc', fontSize: { xs: '0.95rem', md: '1rem' } }}>
+          <Typography variant="subtitle1" fontWeight={800} sx={{ fontFamily: '"Montserrat", sans-serif', color: '#f8fafc', fontSize: { xs: '0.95rem', md: '1rem' } }}>
             3D Customization
           </Typography>
           {activeModel && (
@@ -45,9 +45,10 @@ const StudioHouseRoofSelectorBar = ({
               label={`${activeModel.shortLabel} • ${activeModel.floorArea.split('(')[0].trim()} • ${activeModel.profileName} • ${activeModel.recommendedLength}m Cut • ${currentThickness}`}
               size="small"
               sx={{
-                bgcolor: 'rgba(79, 119, 45, 0.28)',
-                color: '#86efac',
-                border: '1px solid rgba(74, 222, 128, 0.35)',
+                bgcolor: 'rgba(30, 58, 138, 0.4)',
+                color: '#bfdbfe',
+                border: '1px solid rgba(96, 165, 250, 0.45)',
+                borderRadius: '6px',
                 fontWeight: 700,
                 fontSize: { xs: '0.68rem', md: '0.72rem' },
                 maxWidth: '100%',
@@ -68,11 +69,12 @@ const StudioHouseRoofSelectorBar = ({
             color: '#fca5a5',
             borderColor: 'rgba(248, 113, 113, 0.45)',
             bgcolor: 'rgba(127, 29, 29, 0.25)',
-            borderRadius: 1.8,
+            borderRadius: '8px',
             px: 1.75,
             py: 0.45,
+            fontFamily: '"Montserrat", sans-serif',
             fontSize: '0.76rem',
-            fontWeight: 800,
+            fontWeight: 700,
             textTransform: 'none',
             '&:hover': {
               color: '#ffffff',
@@ -150,14 +152,14 @@ const StudioHouseRoofSelectorBar = ({
                       whiteSpace: 'nowrap',
                       fontSize: '0.72rem',
                       fontWeight: 700,
-                      borderRadius: 1.5,
+                      borderRadius: '6px',
                       textTransform: 'none',
                       color: isSelected ? '#ffffff' : '#cbd5e1',
-                      bgcolor: isSelected ? 'rgba(56, 189, 248, 0.26)' : 'rgba(30, 41, 59, 0.8)',
+                      bgcolor: isSelected ? '#1e3a8a' : 'rgba(30, 41, 59, 0.8)',
                       border: '1px solid',
-                      borderColor: isSelected ? '#38bdf8' : 'rgba(255, 255, 255, 0.12)',
+                      borderColor: isSelected ? '#60a5fa' : 'rgba(255, 255, 255, 0.12)',
                       '&:hover': {
-                        bgcolor: isSelected ? 'rgba(56, 189, 248, 0.36)' : 'rgba(51, 65, 85, 0.9)',
+                        bgcolor: isSelected ? '#172554' : 'rgba(51, 65, 85, 0.9)',
                       },
                     }}
                   >
@@ -223,16 +225,16 @@ const StudioHouseRoofSelectorBar = ({
                       flexShrink: 0,
                       whiteSpace: 'nowrap',
                       fontSize: '0.74rem',
-                      fontWeight: 800,
-                      borderRadius: 1.5,
+                      fontWeight: 700,
+                      borderRadius: '6px',
                       textTransform: 'none',
                       color: isSelected ? '#ffffff' : '#e2e8f0',
-                      bgcolor: isSelected ? 'primary.main' : 'rgba(30, 41, 59, 0.85)',
+                      bgcolor: isSelected ? '#1e3a8a' : 'rgba(30, 41, 59, 0.85)',
                       border: '1px solid',
-                      borderColor: isSelected ? '#4ade80' : 'rgba(255, 255, 255, 0.16)',
-                      boxShadow: isSelected ? '0 0 12px rgba(74, 222, 128, 0.25)' : 'none',
+                      borderColor: isSelected ? '#60a5fa' : 'rgba(255, 255, 255, 0.16)',
+                      boxShadow: 'none',
                       '&:hover': {
-                        bgcolor: isSelected ? 'primary.dark' : 'rgba(51, 65, 85, 0.95)',
+                        bgcolor: isSelected ? '#172554' : 'rgba(51, 65, 85, 0.95)',
                       },
                     }}
                   >

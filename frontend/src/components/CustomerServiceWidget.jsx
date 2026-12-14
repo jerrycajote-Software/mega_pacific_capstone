@@ -274,7 +274,9 @@ const CustomerServiceWidget = () => {
         <SupportMessageList
           messages={messages}
           loading={loading}
+          sending={sending}
           currentUser={user}
+          onSelectFaq={handleSendFaqToConversation}
           messagesEndRef={messagesEndRef}
         />
 

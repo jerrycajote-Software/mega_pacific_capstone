@@ -89,12 +89,15 @@ export const ProductPreviewActions = ({
         onClick={handleNavigateToProductPage}
         sx={{
           flex: is3DSupported ? 1.35 : 1,
-          borderRadius: 2,
+          borderRadius: '8px',
           py: 0.9,
-          fontWeight: 800,
+          fontFamily: '"Montserrat", sans-serif',
+          fontWeight: 700,
           fontSize: '0.82rem',
           textTransform: 'none',
-          boxShadow: '0 4px 12px rgba(30, 58, 138, 0.28)',
+          bgcolor: '#1e3a8a',
+          boxShadow: 'none',
+          '&:hover': { bgcolor: '#172554', boxShadow: 'none' },
         }}
       >
         Order &amp; Customize

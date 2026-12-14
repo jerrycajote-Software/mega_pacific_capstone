@@ -231,22 +231,23 @@ const PaypalCheckoutModal = ({
       fullWidth
       PaperProps={{
         sx: {
-          borderRadius: 4,
+          borderRadius: '12px',
           overflow: 'hidden',
-          border: '1.5px solid #cbd5e1',
-          boxShadow: '0 24px 48px rgba(15, 23, 42, 0.22)'
+          border: '1px solid #cbd5e1',
+          boxShadow: '0 20px 44px rgba(15, 23, 42, 0.16)'
         }
       }}
     >
       <Box
         sx={{
-          bgcolor: '#003087',
+          bgcolor: '#0b1528',
           color: '#ffffff',
           px: 2.5,
           py: 2,
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between'
+          justifyContent: 'space-between',
+          borderBottom: '1px solid rgba(255,255,255,0.08)'
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>

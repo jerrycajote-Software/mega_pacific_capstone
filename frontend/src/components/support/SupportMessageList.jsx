@@ -1,48 +1,45 @@
 import React, { useState } from 'react';
 import {
-  Box,
-  Typography,
-  CircularProgress,
-  Paper,
   Avatar,
+  Box,
+  CircularProgress,
   Dialog,
-  IconButton
+  Divider,
+  IconButton,
+  Paper,
+  Typography,
 } from '@mui/material';
-import { CustomCloseIcon as CloseIcon } from '../icons';
-
+import { ChevronRight, Headset, X } from 'lucide-react';
 import { parseMessageContent } from '../../utils/chatImageHelper';
+import { FAQ_QUESTIONS } from '../../utils/supportFaqData';
+import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
 const formatMessageTime = (dateString) => {
   if (!dateString) return '';
   try {
-    const d = new Date(dateString);
-    if (isNaN(d.getTime())) return '';
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const parsedDate = new Date(dateString);
+    if (Number.isNaN(parsedDate.getTime())) return '';
+    return parsedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   } catch {
     return '';
   }
 };
 
+// Message thread displaying centered specialist welcome + instant FAQ card when empty, or live chat messages
 const SupportMessageList = ({
   messages = [],
   loading = false,
+  sending = false,
   currentUser = null,
-  messagesEndRef
+  onSelectFaq,
+  messagesEndRef,
 }) => {
   const [previewImage, setPreviewImage] = useState(null);
-
-  const handleOpenImagePreview = (imageUrl) => {
-    setPreviewImage(imageUrl);
-  };
-
-  const handleCloseImagePreview = () => {
-    setPreviewImage(null);
-  };
 
   if (loading) {
     return (
       <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', p: 4, gap: 1.5 }}>
-        <CircularProgress size={32} sx={{ color: 'primary.main' }} />
+        <CircularProgress size={32} sx={{ color: CUSTOMER_COLORS.navy }} />
         <Typography variant="body2" color="text.secondary">
           Loading conversation history...
         </Typography>
@@ -54,73 +51,165 @@ const SupportMessageList = ({
     <Box
       sx={{
         flexGrow: 1,
-        p: { xs: 1.5, sm: 3 },
+        p: { xs: 1.75, sm: 2.5 },
         overflowY: 'auto',
         overflowX: 'hidden',
         maxWidth: '100%',
         boxSizing: 'border-box',
-        bgcolor: (theme) => theme.palette.mode === 'dark' ? '#0b1120' : '#f8fafc',
+        bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#0b1120' : CUSTOMER_COLORS.pageBg),
         display: 'flex',
         flexDirection: 'column',
-        gap: 2
+        gap: 2,
       }}
     >
-      <Paper
-        elevation={0}
-        sx={{
-          p: { xs: 2, sm: 2.25 },
-          borderRadius: 2.5,
-          bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : '#ffffff',
-          border: '1px solid',
-          borderColor: 'divider',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1.25
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box
+      {messages.length === 0 ? (
+        <>
+          <Paper
+            elevation={0}
             sx={{
-              width: 36,
-              height: 36,
-              borderRadius: '50%',
-              bgcolor: 'rgba(79, 119, 45, 0.12)',
-              color: 'primary.main',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0
+              p: { xs: 2.25, sm: 2.75 },
+              borderRadius: '12px',
+              bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : CUSTOMER_COLORS.surface),
+              border: '1px solid',
+              borderColor: 'divider',
+              textAlign: 'center',
+              boxShadow: 'none',
             }}
           >
-            <i className="fi fi-rr-shield-check" style={{ fontSize: '18px' }}></i>
-          </Box>
-          <Box>
-            <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
-              Welcome to Mega Pacific Support Desk
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              Direct messaging with verified sales and technical specialists.
-            </Typography>
-          </Box>
-        </Box>
+            <Box
+              sx={{
+                width: 48,
+                height: 48,
+                borderRadius: '12px',
+                bgcolor: CUSTOMER_COLORS.navyTint,
+                border: `1px solid ${CUSTOMER_COLORS.navyTintBorder}`,
+                color: CUSTOMER_COLORS.navy,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                mb: 1.5,
+              }}
+            >
+              <Headset size={24} strokeWidth={2} aria-hidden="true" />
+            </Box>
 
-        <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.82rem', lineHeight: 1.5 }}>
-          Need assistance with custom roof corrugation, bended trims, coil gauge choices, or delivery tracking? Send us a message below.
-        </Typography>
-      </Paper>
+            <Typography
+              sx={{
+                fontFamily: CUSTOMER_FONTS.heading,
+                fontWeight: 800,
+                fontSize: { xs: '0.98rem', sm: '1.05rem' },
+                color: 'text.primary',
+                mb: 0.75,
+              }}
+            >
+              How can we help with your roofing project?
+            </Typography>
 
-      {messages.length > 0 && (
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', my: 1 }}>
+            <Typography
+              sx={{
+                fontFamily: CUSTOMER_FONTS.body,
+                fontSize: '0.84rem',
+                color: 'text.secondary',
+                lineHeight: 1.55,
+                maxWidth: 420,
+                mx: 'auto',
+              }}
+            >
+              Chat directly with our sales and technical team about custom cuts, trims, coil gauges, or your existing order.
+            </Typography>
+          </Paper>
+
+          <Paper
+            elevation={0}
+            sx={{
+              borderRadius: '12px',
+              bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : CUSTOMER_COLORS.surface),
+              border: '1px solid',
+              borderColor: 'divider',
+              overflow: 'hidden',
+              boxShadow: 'none',
+            }}
+          >
+            <Box
+              sx={{
+                px: 2,
+                py: 1.35,
+                bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.04)' : CUSTOMER_COLORS.pageBg),
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+              }}
+            >
+              <Typography
+                sx={{
+                  fontFamily: CUSTOMER_FONTS.heading,
+                  fontWeight: 800,
+                  fontSize: '0.78rem',
+                  color: 'text.primary',
+                }}
+              >
+                Instant Answers (FAQs)
+              </Typography>
+            </Box>
+
+            <Box>
+              {FAQ_QUESTIONS.map((faq, idx) => (
+                <React.Fragment key={faq.id}>
+                  <Box
+                    component="button"
+                    type="button"
+                    disabled={sending}
+                    onClick={() => onSelectFaq?.({ question: faq.question, answer: faq.answer })}
+                    sx={{
+                      width: '100%',
+                      px: 2,
+                      py: 1.45,
+                      border: 'none',
+                      bgcolor: 'transparent',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 1.5,
+                      textAlign: 'left',
+                      cursor: sending ? 'not-allowed' : 'pointer',
+                      color: 'text.primary',
+                      transition: 'background-color 0.15s ease, color 0.15s ease',
+                      '&:hover': {
+                        bgcolor: CUSTOMER_COLORS.navyTint,
+                        color: CUSTOMER_COLORS.navy,
+                      },
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontFamily: CUSTOMER_FONTS.body,
+                        fontWeight: 600,
+                        fontSize: '0.84rem',
+                        lineHeight: 1.4,
+                        color: 'inherit',
+                      }}
+                    >
+                      {faq.question}
+                    </Typography>
+                    <ChevronRight size={16} strokeWidth={2.2} style={{ flexShrink: 0, color: CUSTOMER_COLORS.navy }} />
+                  </Box>
+                  {idx < FAQ_QUESTIONS.length - 1 && <Divider sx={{ borderColor: 'divider' }} />}
+                </React.Fragment>
+              ))}
+            </Box>
+          </Paper>
+        </>
+      ) : (
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', my: 0.5 }}>
           <Typography
             variant="caption"
             sx={{
               px: 1.5,
-              py: 0.25,
-              borderRadius: 3,
-              bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : '#e2e8f0',
-              color: 'text.secondary',
-              fontSize: '0.7rem',
-              fontWeight: 700
+              py: 0.4,
+              borderRadius: '999px',
+              bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : CUSTOMER_COLORS.surfaceMuted),
+              color: CUSTOMER_COLORS.inkBody,
+              fontSize: '0.72rem',
+              fontWeight: 700,
             }}
           >
             Conversation Thread
@@ -136,39 +225,37 @@ const SupportMessageList = ({
 
         return (
           <Box
-            key={index}
+            key={msg?.id || index}
             sx={{
               alignSelf: isCustomer ? 'flex-end' : 'flex-start',
               maxWidth: { xs: '88%', sm: '80%' },
               display: 'flex',
               flexDirection: 'column',
               alignItems: isCustomer ? 'flex-end' : 'flex-start',
-              gap: 0.5
+              gap: 0.5,
             }}
           >
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 0.75,
-                px: 0.5
-              }}
-            >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, px: 0.5 }}>
               {!isCustomer && (
                 <Avatar
                   sx={{
-                    width: 20,
-                    height: 20,
-                    fontSize: '10px',
-                    fontWeight: 800,
-                    bgcolor: '#16a34a',
-                    color: '#ffffff'
+                    width: 22,
+                    height: 22,
+                    bgcolor: CUSTOMER_COLORS.surfaceDark,
+                    color: '#ffffff',
                   }}
                 >
-                  S
+                  <Headset size={12} strokeWidth={2.2} aria-hidden="true" />
                 </Avatar>
               )}
-              <Typography variant="caption" sx={{ fontWeight: 700, color: isCustomer ? 'primary.main' : 'text.secondary', fontSize: '0.72rem' }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  fontWeight: 700,
+                  color: isCustomer ? CUSTOMER_COLORS.navy : 'text.secondary',
+                  fontSize: '0.72rem',
+                }}
+              >
                 {senderName}
               </Typography>
               {timeFormatted && (
@@ -182,15 +269,17 @@ const SupportMessageList = ({
               elevation={0}
               sx={{
                 p: { xs: 1.5, sm: 2 },
-                borderRadius: 2.5,
-                bgcolor: isCustomer ? 'primary.main' : (theme) => theme.palette.mode === 'dark' ? '#1e293b' : '#ffffff',
-                color: isCustomer ? '#ffffff' : 'text.primary',
+                borderRadius: '12px',
+                bgcolor: isCustomer
+                  ? CUSTOMER_COLORS.navy
+                  : (theme) => (theme.palette.mode === 'dark' ? '#1e293b' : CUSTOMER_COLORS.surface),
+                color: isCustomer ? '#ffffff' : CUSTOMER_COLORS.inkPrimary,
                 border: '1px solid',
-                borderColor: isCustomer ? 'primary.dark' : 'divider',
-                boxShadow: isCustomer ? '0 2px 8px rgba(79, 119, 45, 0.2)' : '0 2px 6px rgba(0, 0, 0, 0.04)',
+                borderColor: isCustomer ? CUSTOMER_COLORS.navyHover : CUSTOMER_COLORS.border,
+                boxShadow: 'none',
                 wordBreak: 'break-word',
                 lineHeight: 1.6,
-                fontSize: '0.88rem'
+                fontSize: '0.88rem',
               }}
             >
               {text && (
@@ -201,50 +290,46 @@ const SupportMessageList = ({
 
               {image && (
                 <Box
+                  onClick={() => setPreviewImage(image)}
                   sx={{
                     mt: text ? 1.25 : 0,
                     cursor: 'pointer',
-                    borderRadius: 2,
+                    borderRadius: '8px',
                     overflow: 'hidden',
                     border: '1px solid',
                     borderColor: isCustomer ? 'rgba(255,255,255,0.25)' : 'divider',
                     bgcolor: isCustomer ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.03)',
                     maxWidth: 320,
                     position: 'relative',
-                    transition: 'transform 0.15s ease, opacity 0.15s ease',
-                    '&:hover': {
-                      opacity: 0.95,
-                      transform: 'scale(1.01)'
-                    }
+                    transition: 'opacity 0.15s ease',
+                    '&:hover': { opacity: 0.95 },
                   }}
-                  onClick={() => handleOpenImagePreview(image)}
                 >
                   <Box
                     component="img"
                     src={image}
                     alt="Message attachment"
+                    loading="lazy"
                     sx={{
                       display: 'block',
                       width: '100%',
                       maxHeight: { xs: 200, sm: 260 },
-                      objectFit: 'cover'
+                      objectFit: 'cover',
                     }}
-                    loading="lazy"
                   />
                   <Box
                     sx={{
                       position: 'absolute',
                       bottom: 6,
                       right: 6,
-                      bgcolor: 'rgba(0,0,0,0.7)',
+                      bgcolor: 'rgba(0,0,0,0.72)',
                       color: '#ffffff',
-                      borderRadius: 1,
-                      px: 0.75,
+                      borderRadius: '6px',
+                      px: 0.85,
                       py: 0.25,
                       fontSize: '0.65rem',
                       fontWeight: 700,
-                      letterSpacing: '0.02em',
-                      pointerEvents: 'none'
+                      pointerEvents: 'none',
                     }}
                   >
                     View Full Image
@@ -260,23 +345,25 @@ const SupportMessageList = ({
 
       <Dialog
         open={Boolean(previewImage)}
-        onClose={handleCloseImagePreview}
+        onClose={(_event, reason) => {
+          if (reason !== 'backdropClick') setPreviewImage(null);
+        }}
         maxWidth="md"
         fullWidth
         PaperProps={{
           sx: {
-            borderRadius: 3,
+            borderRadius: '12px',
             bgcolor: 'background.paper',
-            overflow: 'hidden'
-          }
+            overflow: 'hidden',
+          },
         }}
       >
         <Box sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid', borderColor: 'divider' }}>
           <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
             Image Attachment Preview
           </Typography>
-          <IconButton size="small" onClick={handleCloseImagePreview} aria-label="Close attachment preview">
-            <CloseIcon sx={{ fontSize: 18 }} />
+          <IconButton size="small" onClick={() => setPreviewImage(null)} aria-label="Close attachment preview">
+            <X size={16} strokeWidth={2} />
           </IconButton>
         </Box>
         <Box sx={{ p: 2, display: 'flex', justifyContent: 'center', alignItems: 'center', bgcolor: '#000000', maxHeight: '75vh', overflow: 'auto' }}>

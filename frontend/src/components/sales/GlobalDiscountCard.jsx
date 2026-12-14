@@ -121,39 +121,35 @@ const GlobalDiscountCard = ({ onGlobalDiscountApplied, refreshKey = 0 }) => {
 
   return (
     <div
+      className="erp-surface"
       style={{
-        background: 'var(--bg-secondary)',
-        border: '1px solid var(--border-light)',
-        borderRadius: 16,
-        padding: '1.35rem 1.5rem',
-        marginBottom: '1.75rem',
+        padding: '18px 20px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '1rem',
-        boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
+        gap: '14px',
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <h2 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: 'var(--erp-text, var(--text-primary))' }}>
               All Products Discount
             </h2>
             <span
+              className="erp-tabular"
               style={{
-                padding: '2px 10px',
-                borderRadius: 9999,
-                fontSize: '0.72rem',
-                fontWeight: 800,
-                background: currentGlobalPct > 0 ? 'rgba(220, 38, 38, 0.12)' : 'rgba(100, 116, 139, 0.15)',
-                color: currentGlobalPct > 0 ? '#ef4444' : 'var(--text-muted)',
-                border: currentGlobalPct > 0 ? '1px solid rgba(220, 38, 38, 0.28)' : '1px solid var(--border-light)'
+                padding: '2px 8px',
+                borderRadius: 4,
+                fontSize: '11.5px',
+                fontWeight: 600,
+                background: currentGlobalPct > 0 ? 'rgba(220, 38, 38, 0.1)' : 'var(--erp-subtle, rgba(100, 116, 139, 0.14))',
+                color: currentGlobalPct > 0 ? '#dc2626' : 'var(--erp-text-muted, var(--text-muted))',
               }}
             >
               {currentGlobalPct > 0 ? `Currently ${formatPercentValue(currentGlobalPct)}% OFF` : 'No Active Discount (0%)'}
             </span>
           </div>
-          <p style={{ margin: '0.3rem 0 0', fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+          <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: 'var(--erp-text-muted, var(--text-muted))', lineHeight: 1.5 }}>
             Set one discount for all products at once and use it as the default for new products. You can still change the discount for each product in the table below.
           </p>
         </div>
@@ -231,16 +227,17 @@ const GlobalDiscountCard = ({ onGlobalDiscountApplied, refreshKey = 0 }) => {
                       key={preset}
                       type="button"
                       onClick={() => handleSelectDiscountPreset(preset)}
+                      className="erp-tabular"
                       style={{
-                        padding: '0.42rem 0.7rem',
-                        borderRadius: 8,
-                        fontSize: '0.74rem',
-                        fontWeight: 700,
+                        height: 34,
+                        padding: '0 10px',
+                        borderRadius: 6,
+                        fontSize: '12px',
+                        fontWeight: 600,
                         cursor: 'pointer',
-                        border: isActivePreset ? '1px solid #22c55e' : '1px solid var(--border-light)',
-                        background: isActivePreset ? 'rgba(34, 197, 94, 0.14)' : 'var(--bg-primary)',
-                        color: isActivePreset ? '#16a34a' : 'var(--text-muted)',
-                        transition: 'all 0.15s ease'
+                        border: isActivePreset ? '1px solid var(--erp-accent, #2563eb)' : '1px solid var(--erp-border, var(--border-light))',
+                        background: isActivePreset ? 'var(--erp-accent-soft, rgba(37, 99, 235, 0.1))' : 'var(--erp-canvas, var(--bg-primary))',
+                        color: isActivePreset ? 'var(--erp-accent-text, #1d4ed8)' : 'var(--erp-text-secondary, var(--text-muted))',
                       }}
                     >
                       {preset}%
@@ -253,20 +250,8 @@ const GlobalDiscountCard = ({ onGlobalDiscountApplied, refreshKey = 0 }) => {
             <button
               type="submit"
               disabled={isApplyDisabled}
-              style={{
-                padding: '0.62rem 1.25rem',
-                borderRadius: 10,
-                border: 'none',
-                background: isApplyDisabled
-                  ? '#64748b'
-                  : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
-                color: '#ffffff',
-                fontSize: '0.82rem',
-                fontWeight: 700,
-                cursor: isApplyDisabled ? 'not-allowed' : 'pointer',
-                boxShadow: isApplyDisabled ? 'none' : '0 4px 12px rgba(37, 99, 235, 0.3)',
-                whiteSpace: 'nowrap'
-              }}
+              className="erp-btn-primary"
+              style={{ height: 38 }}
             >
               {saving ? 'Updating All Products...' : 'Apply Discount to All Products'}
             </button>

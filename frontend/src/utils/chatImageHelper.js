@@ -44,7 +44,7 @@ export const parseMessageContent = (content) => {
       return { text: '', image: trimmed };
     }
 
-    // Regex fallback if JSON had unescaped characters, linebreaks, or trailing characters
+    
     const imageMatch = trimmed.match(/"(?:image|imageUrl|img|attachment|photo)"\s*:\s*"((?:data:image\/[^"]+)|(?:https?:\/\/[^"]+))"/i);
     if (imageMatch) {
       const textMatch = trimmed.match(/"(?:text|content|message)"\s*:\s*"([^"]*)"/i);

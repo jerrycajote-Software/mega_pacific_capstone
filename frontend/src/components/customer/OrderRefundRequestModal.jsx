@@ -155,7 +155,9 @@ const OrderRefundRequestModal = ({ open, order, token, onClose, onSubmitted }) =
       fullWidth
       PaperProps={{
         sx: {
-          borderRadius: 3.5,
+          borderRadius: '12px',
+          border: '1px solid #e2e8f0',
+          boxShadow: '0 20px 44px rgba(15, 23, 42, 0.14)',
           overflow: 'hidden'
         }
       }}
@@ -308,13 +310,17 @@ const OrderRefundRequestModal = ({ open, order, token, onClose, onSubmitted }) =
             fullWidth
             disabled={submitting}
             sx={{
-              borderRadius: 2.5,
+              minHeight: 46,
+              borderRadius: '8px',
               textTransform: 'none',
+              fontFamily: '"Montserrat", sans-serif',
               fontWeight: 700,
               py: 1.25,
-              bgcolor: '#d97706',
+              background: 'none',
+              bgcolor: '#1e3a8a',
               color: '#ffffff',
-              '&:hover': { bgcolor: '#b45309' }
+              boxShadow: 'none',
+              '&:hover': { background: 'none', bgcolor: '#172554', boxShadow: 'none' }
             }}
           >
             {submitting ? (

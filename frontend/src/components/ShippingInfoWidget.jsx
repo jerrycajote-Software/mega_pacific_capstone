@@ -31,48 +31,52 @@ const ShippingInfoWidget = ({
   onInputChange,
   addresses = [],
   selectedAddressId,
-  onSelectAddress
+  onSelectAddress,
+  hideHeader = false,
+  compactSavedSummary = false,
 }) => {
   const showAddressForm = !hasProfile || isEditingAddress;
 
   return (
     <Box>
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          mb: 1.5,
-        }}
-      >
-        <Typography variant="subtitle2" fontWeight={700}>
-          Delivery Address
-        </Typography>
+      {!hideHeader && (
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            mb: 1.5,
+          }}
+        >
+          <Typography variant="subtitle2" fontWeight={700}>
+            Delivery Address
+          </Typography>
 
-        {!showAddressForm ? (
-          <Button
-            type="button"
-            size="small"
-            variant="text"
-            onClick={onEdit}
-            sx={{ textTransform: 'none', fontWeight: 700, p: 0, minWidth: 'auto' }}
-          >
-            Change Address
-          </Button>
-        ) : (
-          hasProfile && (
+          {!showAddressForm ? (
             <Button
               type="button"
               size="small"
               variant="text"
-              onClick={onCancelEdit}
+              onClick={onEdit}
               sx={{ textTransform: 'none', fontWeight: 700, p: 0, minWidth: 'auto' }}
             >
-              Cancel Changes
+              Change Address
             </Button>
-          )
-        )}
-      </Box>
+          ) : (
+            hasProfile && (
+              <Button
+                type="button"
+                size="small"
+                variant="text"
+                onClick={onCancelEdit}
+                sx={{ textTransform: 'none', fontWeight: 700, p: 0, minWidth: 'auto' }}
+              >
+                Cancel Changes
+              </Button>
+            )
+          )}
+        </Box>
+      )}
 
       <Fade in timeout={300}>
         <Box>
@@ -220,11 +224,12 @@ const ShippingInfoWidget = ({
               </Grid>
             </Grid>
           ) : (
-            
             <Box>
               {addresses.length > 1 && (
-                <Box sx={{ mb: 3 }}>
-                  <Typography variant="body2" fontWeight="bold" sx={{ mb: 1, color: 'text.secondary' }}>Select Shipping Address</Typography>
+                <Box sx={{ mb: 1.5 }}>
+                  <Typography variant="caption" fontWeight={700} sx={{ display: 'block', mb: 0.75, color: 'text.secondary' }}>
+                    Select Delivery Address
+                  </Typography>
                   <TextField
                     select
                     fullWidth
@@ -234,76 +239,108 @@ const ShippingInfoWidget = ({
                   >
                     {addresses.map((addr) => (
                       <MenuItem key={addr.id} value={addr.id}>
-                        {addr.address}, {addr.city} {addr.isDefault && "(Default)"}
+                        {addr.address}, {addr.city} {addr.isDefault && '(Default)'}
                       </MenuItem>
                     ))}
                   </TextField>
                 </Box>
               )}
-              <Box
-                sx={{
-                  p: 2,
-                  borderRadius: 2.5,
-                  bgcolor: 'grey.50',
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                    borderColor: 'primary.light',
-                    boxShadow: '0 2px 12px rgba(79,119,45,0.08)',
-                  },
-                }}
-              >
-                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                  <Avatar
+              {compactSavedSummary ? (
+                <Box
+                  sx={{
+                    px: 2,
+                    py: 1.5,
+                    borderRadius: '10px',
+                    bgcolor: '#f8fafc',
+                    border: '1px solid #e2e8f0',
+                  }}
+                >
+                  <Typography
                     sx={{
-                      bgcolor: 'primary.50',
-                      color: 'primary.main',
-                      width: 36,
-                      height: 36,
+                      fontSize: '0.86rem',
+                      color: '#334155',
+                      lineHeight: 1.5,
                     }}
                   >
-                    <CustomLocationOnIcon size={18} color="#1e3a8a" />
-                  </Avatar>
-                  <Box sx={{ flex: 1 }}>
-                    <Typography variant="subtitle1" fontWeight={700} gutterBottom>
+                    <Box component="span" sx={{ fontWeight: 700, color: '#0f172a' }}>
                       {formData.customerName}
-                    </Typography>
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.5,
-                        mb: 0.5,
-                      }}
-                    >
-                      <CustomPhoneIcon size={13} color="#94a3b8" />
-                      <Typography variant="body2" color="text.secondary">
-                        {formData.contactNumber}
-                      </Typography>
                     </Box>
-                    <Typography variant="body1" sx={{ mb: 0.5 }}>
-                      {formData.address}
+                    {' · '}
+                    {formData.contactNumber}
+                    {' · '}
+                    {formData.address}, {formData.city}, {formData.province} {formData.zipCode}
+                  </Typography>
+                  {formData.customerEmail && (
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.35 }}>
+                      Receipt updates to {formData.customerEmail}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {formData.city}, {formData.province} {formData.zipCode}
-                    </Typography>
-                    <Box
+                  )}
+                </Box>
+              ) : (
+                <Box
+                  sx={{
+                    p: 2,
+                    borderRadius: '10px',
+                    bgcolor: '#f8fafc',
+                    border: '1px solid #e2e8f0',
+                    transition: 'border-color 0.2s ease',
+                    '&:hover': {
+                      borderColor: '#1e3a8a',
+                    },
+                  }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+                    <Avatar
                       sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.5,
-                        mt: 1,
+                        bgcolor: '#eff6ff',
+                        color: '#1e3a8a',
+                        border: '1px solid #bfdbfe',
+                        width: 36,
+                        height: 36,
                       }}
                     >
-                      <CustomMailIcon size={13} color="#94a3b8" />
-                      <Typography variant="body2" color="text.secondary">
-                        {formData.customerEmail}
+                      <CustomLocationOnIcon size={18} color="#1e3a8a" />
+                    </Avatar>
+                    <Box sx={{ flex: 1 }}>
+                      <Typography variant="subtitle1" fontWeight={700} gutterBottom>
+                        {formData.customerName}
                       </Typography>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 0.5,
+                          mb: 0.5,
+                        }}
+                      >
+                        <CustomPhoneIcon size={13} color="#94a3b8" />
+                        <Typography variant="body2" color="text.secondary">
+                          {formData.contactNumber}
+                        </Typography>
+                      </Box>
+                      <Typography variant="body1" sx={{ mb: 0.5 }}>
+                        {formData.address}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {formData.city}, {formData.province} {formData.zipCode}
+                      </Typography>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 0.5,
+                          mt: 1,
+                        }}
+                      >
+                        <CustomMailIcon size={13} color="#94a3b8" />
+                        <Typography variant="body2" color="text.secondary">
+                          {formData.customerEmail}
+                        </Typography>
+                      </Box>
                     </Box>
                   </Box>
                 </Box>
-              </Box>
+              )}
             </Box>
           )}
         </Box>

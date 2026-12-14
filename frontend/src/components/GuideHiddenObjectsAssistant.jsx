@@ -19,7 +19,9 @@ const GuideHiddenObjectsAssistant = ({
   inspectEdgeTrigger = 0,
   productName = '',
   inlineLayout = false,
+  studioTheme = null,
 }) => {
+  const isLight = studioTheme?.isLight ?? false;
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Identify all layers currently toggled off
@@ -67,7 +69,10 @@ const GuideHiddenObjectsAssistant = ({
         ...(inlineLayout
           ? {
               position: 'relative',
-              width: { xs: '100%', sm: 340, md: 360 },
+              width:
+                isExpanded || hasAnyHidden || needsTrimsHiddenForEdge
+                  ? { xs: '100%', sm: 340, md: 360 }
+                  : { xs: '100%', sm: 'auto' },
               maxWidth: '100%',
               alignSelf: { xs: 'stretch', md: 'flex-end' },
             }
@@ -90,21 +95,25 @@ const GuideHiddenObjectsAssistant = ({
       <Paper
         elevation={0}
         sx={{
-          borderRadius: 3,
-          p: 1.2,
+          borderRadius: '10px',
+          p: 1.15,
           px: 1.5,
-          bgcolor: (needsTrimsHiddenForEdge || hasAnyHidden)
+          bgcolor: studioTheme
+            ? studioTheme.hudBg
+            : (needsTrimsHiddenForEdge || hasAnyHidden)
             ? 'rgba(15, 23, 42, 0.95)'
             : 'rgba(15, 23, 42, 0.88)',
-          border: '1.5px solid',
+          border: '1px solid',
           borderColor: needsTrimsHiddenForEdge
-            ? 'rgba(56, 189, 248, 0.65)'
+            ? (isLight ? '#2563eb' : 'rgba(56, 189, 248, 0.65)')
             : hasAnyHidden
-            ? 'rgba(251, 191, 36, 0.65)'
-            : 'rgba(56, 189, 248, 0.25)',
-          backdropFilter: 'blur(16px)',
-          color: '#ffffff',
-          boxShadow: needsTrimsHiddenForEdge
+            ? (isLight ? '#d97706' : 'rgba(251, 191, 36, 0.65)')
+            : (studioTheme ? studioTheme.borderStrong : 'rgba(56, 189, 248, 0.25)'),
+          backdropFilter: 'blur(12px)',
+          color: studioTheme ? studioTheme.inkPrimary : '#ffffff',
+          boxShadow: isLight
+            ? '0 8px 24px rgba(15, 23, 42, 0.08)'
+            : needsTrimsHiddenForEdge
             ? '0 16px 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(56, 189, 248, 0.2)'
             : hasAnyHidden
             ? '0 16px 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(251, 191, 36, 0.2)'
@@ -139,16 +148,28 @@ const GuideHiddenObjectsAssistant = ({
                 height: 20,
                 fontSize: '0.65rem',
                 fontWeight: 800,
-                bgcolor: needsTrimsHiddenForEdge || (isInspectEdgeActive && isTrimsFlashingHidden)
-                  ? 'rgba(56, 189, 248, 0.2)'
-                  : hasAnyHidden
-                  ? 'rgba(251, 191, 36, 0.2)'
-                  : 'rgba(56, 189, 248, 0.18)',
-                color: needsTrimsHiddenForEdge || (isInspectEdgeActive && isTrimsFlashingHidden)
-                  ? '#38bdf8'
-                  : hasAnyHidden
-                  ? '#fde047'
-                  : '#38bdf8',
+                bgcolor: isLight
+                  ? (needsTrimsHiddenForEdge || (isInspectEdgeActive && isTrimsFlashingHidden)
+                    ? '#eff6ff'
+                    : hasAnyHidden
+                    ? '#fffbeb'
+                    : '#eff6ff')
+                  : (needsTrimsHiddenForEdge || (isInspectEdgeActive && isTrimsFlashingHidden)
+                    ? 'rgba(56, 189, 248, 0.2)'
+                    : hasAnyHidden
+                    ? 'rgba(251, 191, 36, 0.2)'
+                    : 'rgba(56, 189, 248, 0.18)'),
+                color: isLight
+                  ? (needsTrimsHiddenForEdge || (isInspectEdgeActive && isTrimsFlashingHidden)
+                    ? '#1e3a8a'
+                    : hasAnyHidden
+                    ? '#b45309'
+                    : '#1e3a8a')
+                  : (needsTrimsHiddenForEdge || (isInspectEdgeActive && isTrimsFlashingHidden)
+                    ? '#38bdf8'
+                    : hasAnyHidden
+                    ? '#fde047'
+                    : '#38bdf8'),
                 border: needsTrimsHiddenForEdge || (isInspectEdgeActive && isTrimsFlashingHidden)
                   ? '1px solid rgba(56, 189, 248, 0.4)'
                   : hasAnyHidden
@@ -163,7 +184,7 @@ const GuideHiddenObjectsAssistant = ({
               <Typography
                 variant="caption"
                 sx={{
-                  color: '#38bdf8',
+                  color: isLight ? '#1e3a8a' : '#38bdf8',
                   fontWeight: 800,
                   fontSize: '0.72rem',
                 }}
@@ -174,7 +195,7 @@ const GuideHiddenObjectsAssistant = ({
               <Typography
                 variant="caption"
                 sx={{
-                  color: '#4ade80',
+                  color: isLight ? '#15803d' : '#4ade80',
                   fontWeight: 800,
                   fontSize: '0.72rem',
                 }}
@@ -185,7 +206,7 @@ const GuideHiddenObjectsAssistant = ({
               <Typography
                 variant="caption"
                 sx={{
-                  color: '#fde047',
+                  color: isLight ? '#b45309' : '#fde047',
                   fontWeight: 800,
                   fontSize: '0.72rem',
                 }}
@@ -198,7 +219,7 @@ const GuideHiddenObjectsAssistant = ({
               <Typography
                 variant="caption"
                 sx={{
-                  color: '#94a3b8',
+                  color: isLight ? '#475569' : '#94a3b8',
                   fontWeight: 700,
                   fontSize: '0.7rem',
                 }}
@@ -235,7 +256,7 @@ const GuideHiddenObjectsAssistant = ({
                   sx={{
                     fontWeight: 800,
                     fontSize: '0.85rem',
-                    color: '#38bdf8',
+                    color: isLight ? '#1e3a8a' : '#38bdf8',
                     mb: 0.4,
                   }}
                 >
@@ -244,7 +265,7 @@ const GuideHiddenObjectsAssistant = ({
                 <Typography
                   variant="caption"
                   sx={{
-                    color: '#cbd5e1',
+                    color: isLight ? '#475569' : '#cbd5e1',
                     display: 'block',
                     lineHeight: 1.45,
                     fontSize: '0.74rem',
@@ -279,7 +300,7 @@ const GuideHiddenObjectsAssistant = ({
                   sx={{
                     fontWeight: 800,
                     fontSize: '0.85rem',
-                    color: '#4ade80',
+                    color: isLight ? '#15803d' : '#4ade80',
                     mb: 0.4,
                   }}
                 >
@@ -288,7 +309,7 @@ const GuideHiddenObjectsAssistant = ({
                 <Typography
                   variant="caption"
                   sx={{
-                    color: '#cbd5e1',
+                    color: isLight ? '#475569' : '#cbd5e1',
                     display: 'block',
                     lineHeight: 1.45,
                     fontSize: '0.74rem',
@@ -309,8 +330,8 @@ const GuideHiddenObjectsAssistant = ({
                     fontSize: '0.74rem',
                     textTransform: 'none',
                     borderRadius: 1.8,
-                    color: '#38bdf8',
-                    borderColor: 'rgba(56, 189, 248, 0.4)',
+                    color: isLight ? '#1e3a8a' : '#38bdf8',
+                    borderColor: isLight ? '#bfdbfe' : 'rgba(56, 189, 248, 0.4)',
                     '&:hover': {
                       borderColor: '#38bdf8',
                       bgcolor: 'rgba(56, 189, 248, 0.1)',
@@ -333,7 +354,7 @@ const GuideHiddenObjectsAssistant = ({
                       sx={{
                         fontWeight: 800,
                         fontSize: '0.85rem',
-                        color: '#fef08a',
+                        color: isLight ? '#b45309' : '#fef08a',
                         mb: 0.4,
                       }}
                     >
@@ -342,7 +363,7 @@ const GuideHiddenObjectsAssistant = ({
                     <Typography
                       variant="caption"
                       sx={{
-                        color: '#cbd5e1',
+                        color: isLight ? '#475569' : '#cbd5e1',
                         display: 'block',
                         lineHeight: 1.45,
                         fontSize: '0.74rem',
@@ -380,7 +401,7 @@ const GuideHiddenObjectsAssistant = ({
                       sx={{
                         fontWeight: 800,
                         fontSize: '0.85rem',
-                        color: '#fef08a',
+                        color: isLight ? '#b45309' : '#fef08a',
                         mb: 0.4,
                       }}
                     >
@@ -389,7 +410,7 @@ const GuideHiddenObjectsAssistant = ({
                     <Typography
                       variant="caption"
                       sx={{
-                        color: '#cbd5e1',
+                        color: isLight ? '#475569' : '#cbd5e1',
                         display: 'block',
                         lineHeight: 1.4,
                         fontSize: '0.74rem',
@@ -452,7 +473,7 @@ const GuideHiddenObjectsAssistant = ({
                       sx={{
                         fontWeight: 800,
                         fontSize: '0.85rem',
-                        color: '#fef08a',
+                        color: isLight ? '#b45309' : '#fef08a',
                         mb: 0.4,
                       }}
                     >
@@ -461,7 +482,7 @@ const GuideHiddenObjectsAssistant = ({
                     <Typography
                       variant="caption"
                       sx={{
-                        color: '#cbd5e1',
+                        color: isLight ? '#475569' : '#cbd5e1',
                         display: 'block',
                         lineHeight: 1.4,
                         fontSize: '0.74rem',
@@ -496,7 +517,7 @@ const GuideHiddenObjectsAssistant = ({
                 <Typography
                   variant="caption"
                   sx={{
-                    color: '#94a3b8',
+                    color: isLight ? '#475569' : '#94a3b8',
                     display: 'block',
                     lineHeight: 1.45,
                     fontSize: '0.72rem',
@@ -508,7 +529,7 @@ const GuideHiddenObjectsAssistant = ({
                 <Typography
                   variant="caption"
                   sx={{
-                    color: '#38bdf8',
+                    color: isLight ? '#1e3a8a' : '#38bdf8',
                     display: 'block',
                     fontSize: '0.7rem',
                     fontWeight: 600,

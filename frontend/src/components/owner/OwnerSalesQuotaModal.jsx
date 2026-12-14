@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import CircularProgress from '@mui/material/CircularProgress';
-import { CustomCloseIcon } from '../icons';
+import { CustomCloseIcon as CloseIcon } from '../icons';
 import { getStoredAuthToken } from '../../utils/authApiHelper';
-import { useAdminTheme } from '../../context/ThemeContext';
 
 const PERIOD_OPTIONS = [
   { value: 'monthly', label: 'Monthly Target' },
@@ -11,9 +10,19 @@ const PERIOD_OPTIONS = [
   { value: 'daily', label: 'Daily Target' }
 ];
 
+const inputStyle = {
+  width: '100%',
+  padding: '9px 12px',
+  borderRadius: 6,
+  border: '1px solid var(--erp-border)',
+  background: 'var(--erp-canvas)',
+  color: 'var(--erp-text)',
+  fontSize: 13.5,
+  boxSizing: 'border-box',
+  outline: 'none',
+};
+
 const OwnerSalesQuotaModal = ({ isOpen, onClose, initialQuota, onQuotaUpdated }) => {
-  const { mode } = useAdminTheme();
-  const isLightMode = mode === 'light';
   const wasOpenRef = useRef(false);
   const [periodType, setPeriodType] = useState(initialQuota?.periodType || 'monthly');
   const [targetAmount, setTargetAmount] = useState(String(initialQuota?.targetAmount ?? 500000));
@@ -91,7 +100,7 @@ const OwnerSalesQuotaModal = ({ isOpen, onClose, initialQuota, onQuotaUpdated })
   };
 
   return (
-    /* Modal for setting a new target sales quota; backdrop clicks do not close it accidentally */
+    /* Backdrop-safe modal for setting a new business sales quota */
     <div
       role="dialog"
       aria-modal="true"
@@ -99,34 +108,38 @@ const OwnerSalesQuotaModal = ({ isOpen, onClose, initialQuota, onQuotaUpdated })
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 9999,
+        zIndex: 1300,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: isLightMode ? 'rgba(15, 23, 42, 0.45)' : 'rgba(0, 0, 0, 0.62)',
-        backdropFilter: 'blur(4px)',
-        padding: '1rem'
+        background: 'rgba(15, 23, 42, 0.56)',
+        padding: 16,
       }}
     >
       <div
+        className="erp-surface"
         style={{
           width: '100%',
           maxWidth: 500,
-          background: 'var(--bg-secondary, #ffffff)',
-          border: '1px solid var(--border-light)',
-          borderRadius: 18,
-          padding: '1.5rem',
-          boxShadow: isLightMode
-            ? '0 24px 48px -12px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.05)'
-            : '0 24px 48px rgba(0, 0, 0, 0.45)'
+          borderRadius: 10,
+          overflow: 'hidden',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: '1.1rem' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            gap: 12,
+            padding: '16px 18px',
+            borderBottom: '1px solid var(--erp-border)',
+          }}
+        >
           <div>
-            <h3 id="owner-sales-quota-modal-title" style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <h3 id="owner-sales-quota-modal-title" style={{ margin: 0, fontSize: 15.5, fontWeight: 800, color: 'var(--erp-text)' }}>
               Set Business Sales Quota
             </h3>
-            <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+            <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--erp-text-muted)' }}>
               Your Sales team will immediately see this target in their Business Sales Target view.
             </p>
           </div>
@@ -134,21 +147,41 @@ const OwnerSalesQuotaModal = ({ isOpen, onClose, initialQuota, onQuotaUpdated })
             type="button"
             onClick={handleCloseSalesQuotaModal}
             aria-label="Close Sales Quota Modal"
-            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, display: 'flex', alignItems: 'center' }}
+            style={{
+              background: 'var(--erp-surface-muted)',
+              border: '1px solid var(--erp-border)',
+              borderRadius: 6,
+              padding: 6,
+              color: 'var(--erp-text-muted)',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
-            <CustomCloseIcon size={24} />
+            <CloseIcon sx={{ fontSize: 16 }} />
           </button>
         </div>
 
-        {formError && (
-          <div style={{ marginBottom: '1rem', padding: '0.75rem 0.9rem', borderRadius: 10, background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.35)', color: '#ef4444', fontSize: '0.8rem', fontWeight: 600 }}>
-            {formError}
-          </div>
-        )}
+        <form onSubmit={handleSendSalesQuotaToStaff} style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {formError && (
+            <div
+              style={{
+                padding: '10px 12px',
+                borderRadius: 6,
+                background: 'var(--erp-danger-soft)',
+                border: '1px solid var(--erp-danger)',
+                color: 'var(--erp-danger)',
+                fontSize: 12.5,
+                fontWeight: 600,
+              }}
+            >
+              {formError}
+            </div>
+          )}
 
-        <form onSubmit={handleSendSalesQuotaToStaff} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--erp-text)', marginBottom: 6 }}>
               Quota Period
             </label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
@@ -158,17 +191,9 @@ const OwnerSalesQuotaModal = ({ isOpen, onClose, initialQuota, onQuotaUpdated })
                   <button
                     key={opt.value}
                     type="button"
+                    className={isSelected ? 'erp-btn-primary' : 'erp-btn-secondary'}
                     onClick={() => handleSelectQuotaPeriod(opt.value)}
-                    style={{
-                      padding: '0.55rem 0.5rem',
-                      borderRadius: 10,
-                      fontSize: '0.78rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      border: isSelected ? '1.5px solid #f59e0b' : '1px solid var(--border)',
-                      background: isSelected ? (isLightMode ? '#fef3c7' : 'rgba(245, 158, 11, 0.16)') : 'var(--bg-tertiary)',
-                      color: isSelected ? (isLightMode ? '#b45309' : '#fbbf24') : 'var(--text-primary)'
-                    }}
+                    style={{ padding: '8px 6px', fontSize: 12 }}
                   >
                     {opt.label}
                   </button>
@@ -178,7 +203,7 @@ const OwnerSalesQuotaModal = ({ isOpen, onClose, initialQuota, onQuotaUpdated })
           </div>
 
           <div>
-            <label htmlFor="quota-target-amount" style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
+            <label htmlFor="quota-target-amount" style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--erp-text)', marginBottom: 6 }}>
               Target Sales Amount (PHP)
             </label>
             <input
@@ -190,15 +215,15 @@ const OwnerSalesQuotaModal = ({ isOpen, onClose, initialQuota, onQuotaUpdated })
               value={targetAmount}
               onChange={handleTargetAmountInputChange}
               placeholder="ex. 500000"
-              style={{ width: '100%', padding: '0.65rem 0.85rem', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg-primary)', color: 'var(--text-primary)', fontSize: '0.9rem', boxSizing: 'border-box' }}
+              style={inputStyle}
             />
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>
+            <div style={{ fontSize: 11.5, color: 'var(--erp-text-muted)', marginTop: 4 }}>
               Enter the total sales revenue target in Philippine Pesos (ex. 500000).
             </div>
           </div>
 
           <div>
-            <label htmlFor="quota-target-orders" style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
+            <label htmlFor="quota-target-orders" style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--erp-text)', marginBottom: 6 }}>
               Target Orders Count (Optional)
             </label>
             <input
@@ -209,15 +234,15 @@ const OwnerSalesQuotaModal = ({ isOpen, onClose, initialQuota, onQuotaUpdated })
               value={targetOrders}
               onChange={handleTargetOrdersInputChange}
               placeholder="ex. 25"
-              style={{ width: '100%', padding: '0.65rem 0.85rem', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg-primary)', color: 'var(--text-primary)', fontSize: '0.9rem', boxSizing: 'border-box' }}
+              style={inputStyle}
             />
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>
+            <div style={{ fontSize: 11.5, color: 'var(--erp-text-muted)', marginTop: 4 }}>
               Target number of completed customer orders for this period (ex. 25).
             </div>
           </div>
 
           <div>
-            <label htmlFor="quota-note-to-sales" style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
+            <label htmlFor="quota-note-to-sales" style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--erp-text)', marginBottom: 6 }}>
               Message / Note
             </label>
             <textarea
@@ -226,29 +251,22 @@ const OwnerSalesQuotaModal = ({ isOpen, onClose, initialQuota, onQuotaUpdated })
               value={noteToSales}
               onChange={handleNoteToSalesInputChange}
               placeholder="ex. Focus on approving pending pre-order roofing requests and answering customer inquiries promptly."
-              style={{ width: '100%', padding: '0.65rem 0.85rem', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg-primary)', color: 'var(--text-primary)', fontSize: '0.85rem', resize: 'vertical', boxSizing: 'border-box' }}
+              style={{ ...inputStyle, resize: 'vertical' }}
             />
           </div>
 
           <button
             type="submit"
             disabled={isSaving}
+            className="erp-btn-primary"
             style={{
               marginTop: 4,
               width: '100%',
-              padding: '0.75rem 1rem',
-              borderRadius: 10,
-              border: 'none',
-              background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-              color: '#ffffff',
-              fontSize: '0.88rem',
-              fontWeight: 700,
-              cursor: isSaving ? 'not-allowed' : 'pointer',
+              padding: '10px 14px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: 8,
-              opacity: isSaving ? 0.75 : 1
             }}
           >
             {isSaving && <CircularProgress size={16} sx={{ color: '#ffffff' }} />}

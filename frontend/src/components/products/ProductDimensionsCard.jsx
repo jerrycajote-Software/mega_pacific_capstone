@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Paper, Tooltip, Typography } from '@mui/material';
-import { CustomInfoIcon, CustomStraightenIcon as StraightenIcon } from '../icons';
+import { CustomInfoIcon } from '../icons';
 
 // Displays Effective Width, Nominal Width, and Rib Height with plain-language tooltips
 const ProductDimensionsCard = ({ product, defaultExplanations }) => {
@@ -37,32 +37,30 @@ const ProductDimensionsCard = ({ product, defaultExplanations }) => {
       elevation={0}
       sx={{
         p: 2.25,
-        borderRadius: 3,
-        bgcolor: 'background.paper',
-        border: '1px solid',
-        borderColor: 'divider',
+        borderRadius: '12px',
+        bgcolor: '#ffffff',
+        border: '1px solid #e2e8f0',
+        boxShadow: 'none',
       }}
     >
       <Typography
-        variant="caption"
         sx={{
-          fontWeight: 800,
+          fontFamily: '"Montserrat", sans-serif',
+          fontWeight: 700,
+          fontSize: '12.5px',
           textTransform: 'uppercase',
           letterSpacing: '0.06em',
-          color: 'text.secondary',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 0.75,
+          color: '#475569',
           mb: 1.5,
         }}
       >
-        <StraightenIcon sx={{ fontSize: 15 }} /> Profile Dimensions & Specifications
+        Profile Dimensions &amp; Specifications
       </Typography>
 
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: `repeat(${specs.length}, 1fr)` },
+          gridTemplateColumns: { xs: '1fr', sm: `repeat(${specs.length}, minmax(0, 1fr))` },
           gap: 1.25,
         }}
       >
@@ -73,10 +71,10 @@ const ProductDimensionsCard = ({ product, defaultExplanations }) => {
             placement="top"
             title={
               <Box sx={{ p: 0.5, maxWidth: 260 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#ffffff', mb: 0.5 }}>
+                <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '12.5px', color: '#ffffff', mb: 0.5 }}>
                   {spec.label}
                 </Typography>
-                <Typography variant="caption" sx={{ fontSize: '0.75rem', lineHeight: 1.45, color: 'rgba(255,255,255,0.92)', display: 'block' }}>
+                <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12px', lineHeight: 1.45, color: 'rgba(255,255,255,0.92)', display: 'block' }}>
                   {spec.description}
                 </Typography>
               </Box>
@@ -84,35 +82,48 @@ const ProductDimensionsCard = ({ product, defaultExplanations }) => {
           >
             <Box
               sx={{
-                p: 1.25,
-                borderRadius: 2,
-                bgcolor: 'grey.50',
-                border: '1px solid',
-                borderColor: 'divider',
-                cursor: 'pointer',
-                transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
+                p: 1.35,
+                borderRadius: '8px',
+                bgcolor: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                cursor: 'help',
+                transition: 'border-color 0.15s ease',
                 '&:hover': {
-                  borderColor: 'primary.main',
-                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+                  borderColor: '#1e3a8a',
                 },
               }}
             >
-              <Typography
-                variant="caption"
-                color="text.secondary"
+              <Box
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 0.5,
-                  fontWeight: 600,
-                  lineHeight: 1.2,
                 }}
               >
-                <span>{spec.label}</span>
-                <CustomInfoIcon size={13} color="var(--primary-color, #16a34a)" style={{ opacity: 0.85 }} />
-              </Typography>
-              <Typography variant="body2" fontWeight={800} sx={{ mt: 0.5 }}>
+                <Typography
+                  sx={{
+                    fontFamily: '"Inter", sans-serif',
+                    fontWeight: 600,
+                    fontSize: '12px',
+                    color: '#64748b',
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {spec.label}
+                </Typography>
+                <CustomInfoIcon size={13} color="#1e3a8a" />
+              </Box>
+              <Typography
+                sx={{
+                  mt: 0.6,
+                  fontFamily: '"Montserrat", sans-serif',
+                  fontWeight: 800,
+                  fontSize: '15px',
+                  fontVariantNumeric: 'tabular-nums',
+                  color: '#0f172a',
+                }}
+              >
                 {spec.value}
               </Typography>
             </Box>

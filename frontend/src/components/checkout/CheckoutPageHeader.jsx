@@ -1,12 +1,17 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
-import { CustomHomeIcon } from '../icons';
+import { ChevronRight } from 'lucide-react';
+import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
-// Compact top header with catalog breadcrumb and page title
+// Top checkout header with catalog exit breadcrumb and page title
 const CheckoutPageHeader = ({ onRequestExitCheckout }) => {
   return (
     <Box sx={{ mb: 3 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, flexWrap: 'wrap', fontSize: '0.85rem' }}>
+      <Box
+        component="nav"
+        aria-label="Checkout breadcrumb"
+        sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1, flexWrap: 'wrap' }}
+      >
         <Box
           component="button"
           type="button"
@@ -16,53 +21,40 @@ const CheckoutPageHeader = ({ onRequestExitCheckout }) => {
             border: 'none',
             p: 0,
             cursor: 'pointer',
-            color: '#64748b',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-            fontFamily: 'inherit',
-            fontSize: '0.85rem',
-            '&:hover': { color: 'primary.main' },
+            color: CUSTOMER_COLORS.inkMuted,
+            fontFamily: CUSTOMER_FONTS.body,
+            fontWeight: 500,
+            fontSize: '13.5px',
+            '&:hover': { color: CUSTOMER_COLORS.navy, textDecoration: 'underline' },
           }}
         >
-          <CustomHomeIcon size={14} color="#64748b" />
-          <span>Catalog</span>
+          Products
         </Box>
-        <span style={{ color: '#cbd5e1' }}>/</span>
-        <Typography variant="body2" fontWeight={700} color="primary.main">
-          Secure Checkout
-        </Typography>
-      </Box>
-
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'baseline',
-          flexWrap: 'wrap',
-          gap: 1.5,
-        }}
-      >
+        <ChevronRight size={15} strokeWidth={2} color={CUSTOMER_COLORS.inkDisabled} aria-hidden="true" />
         <Typography
-          variant="h4"
-          fontWeight={900}
           sx={{
-            letterSpacing: '-0.02em',
-            color: 'text.primary',
-            fontSize: { xs: '1.5rem', md: '2rem' },
+            fontFamily: CUSTOMER_FONTS.body,
+            fontWeight: 600,
+            fontSize: '13.5px',
+            color: CUSTOMER_COLORS.inkPrimary,
           }}
         >
           Checkout
         </Typography>
-
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ display: { xs: 'none', md: 'block' }, fontWeight: 600 }}
-        >
-          Secure payment through PayPal
-        </Typography>
       </Box>
+
+      <Typography
+        component="h1"
+        sx={{
+          fontFamily: CUSTOMER_FONTS.heading,
+          fontWeight: 900,
+          letterSpacing: '-0.025em',
+          color: CUSTOMER_COLORS.inkPrimary,
+          fontSize: { xs: '1.5rem', md: '1.85rem' },
+        }}
+      >
+        Order Checkout
+      </Typography>
     </Box>
   );
 };

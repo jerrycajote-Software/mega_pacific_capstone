@@ -1,9 +1,10 @@
 import React from 'react';
-import { Box, Button, Divider, Typography } from '@mui/material';
+import { Box, Button, Divider } from '@mui/material';
 import CheckoutSectionCard from './CheckoutSectionCard';
 import CheckoutItemRow from './CheckoutItemRow';
+import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
-// Section 1: full-width list of order items with quantity and product actions
+// Section 1 inside the unified sheet: compact order item rows and add-product action
 const CheckoutItemsSection = ({
   orderItems,
   computeItemUnitPrice,
@@ -12,56 +13,33 @@ const CheckoutItemsSection = ({
   onUpdateItemQuantity,
   onRemoveItem,
   onOpenAddProductModal,
+  embedded = true,
 }) => {
   return (
     <CheckoutSectionCard
-      stepNumber={1}
-      title={`Your Items (${orderItems.length})`}
-      subtitle="Check your items, quantities, and cut lengths before paying."
+      embedded={embedded}
+      title={`1. Your Items (${orderItems.length})`}
       action={
         <Button
           type="button"
-          variant="outlined"
-          color="primary"
           size="small"
+          variant="text"
           onClick={() => onOpenAddProductModal(null)}
           sx={{
-            borderRadius: 2,
-            fontWeight: 700,
+            p: 0,
+            minWidth: 'auto',
             textTransform: 'none',
-            px: 2,
-            py: 0.75,
+            fontFamily: CUSTOMER_FONTS.heading,
+            fontWeight: 700,
+            fontSize: '0.84rem',
+            color: CUSTOMER_COLORS.navy,
+            '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' },
           }}
         >
           Add Other Products
         </Button>
       }
     >
-      <Box
-        sx={{
-          display: { xs: 'none', md: 'grid' },
-          gridTemplateColumns: '72px 1fr 120px 128px 120px 40px',
-          gap: 2,
-          pb: 1,
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ gridColumn: '1 / 3' }}>
-          Product
-        </Typography>
-        <Typography variant="caption" color="text.secondary" fontWeight={700}>
-          Price
-        </Typography>
-        <Typography variant="caption" color="text.secondary" fontWeight={700} textAlign="center">
-          Quantity
-        </Typography>
-        <Typography variant="caption" color="text.secondary" fontWeight={700} textAlign="right">
-          Total
-        </Typography>
-        <Box />
-      </Box>
-
       <Box>
         {orderItems.map((item, idx) => {
           const itemKey = item.orderItemId || idx;
@@ -81,7 +59,7 @@ const CheckoutItemsSection = ({
                 onRemoveItem={() => onRemoveItem(item.orderItemId)}
                 onAddAnotherLength={() => onOpenAddProductModal(item.product?.id)}
               />
-              {idx < orderItems.length - 1 && <Divider />}
+              {idx < orderItems.length - 1 && <Divider sx={{ borderColor: CUSTOMER_COLORS.border }} />}
             </React.Fragment>
           );
         })}

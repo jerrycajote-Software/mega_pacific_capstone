@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="302" height="164" viewBox="0 0 302 164" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Blueprint Vector" clip-path="url(#clip0_0_329)">
+<path id="Vector" d="M302 0H0V164H302V0Z" fill="#0F172A"/>
+<path id="Vector_2" d="M0 32H302M0 64H302M0 96H302M0 128H302M44 0V164M88 0V164M132 0V164M176 0V164M220 0V164M264 0V164" stroke="#1E293B"/>
+<path id="Vector_3" d="M72 82L151 38L230 82L151 100L72 82Z" fill="#1E3A8A" fill-opacity="0.55" stroke-width="1.6" stroke="#60A5FA"/>
+<path id="Vector_4" d="M92 71L151 98M112 60L171 89M132 49L191 80M151 38L210 71" stroke="#93C5FD" stroke-opacity="0.65"/>
+<path id="Vector_5" d="M84 86L151 100V134L84 120V86Z" fill="#1E293B" stroke-width="1.4" stroke="#64748B"/>
+<path id="Vector_6" d="M151 100L218 86V120L151 134V100Z" fill="#0F172A" stroke-width="1.4" stroke="#64748B"/>
+<path id="Vector_7" d="M124 103H108V125H124V103Z" fill="#334155" stroke="#94A3B8"/>
+<path id="Vector_8" d="M196 99H174V113H196V99Z" fill="#1E3A8A" fill-opacity="0.4" stroke="#93C5FD"/>
+<path id="Vector_9" d="M68 142H234M68 138V146M234 138V146" stroke-width="1.2" stroke="#475569"/>
+</g>
+<defs>
+<clipPath id="clip0_0_329">
+<rect width="302" height="164" fill="white"/>
+</clipPath>
+</defs>
+</svg>

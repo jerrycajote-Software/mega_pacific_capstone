@@ -17,6 +17,14 @@ import {
 } from '@mui/material';
 import AccountDeletionModal from './AccountDeletionModal';
 import {
+  CUSTOMER_COLORS,
+  customerDangerButtonSx,
+  customerDialogPaperSx,
+  customerPrimaryButtonSx,
+  customerSecondaryButtonSx,
+  customerSurfaceCardSx,
+} from '../../config/customerThemeTokens';
+import {
   fetchCustomerDeletionStatus,
   submitCustomerDeletionRequest,
   cancelCustomerDeletionRequest
@@ -36,10 +44,16 @@ const formatDisplayDate = (dateValue) => {
   });
 };
 
-const AccountDeletionSection = ({ token, onShowFeedback }) => {
-  const [loading, setLoading] = useState(true);
+const AccountDeletionSection = ({
+  token,
+  initialStatusData = null,
+  onStatusChange,
+  onShowFeedback,
+  sx = {},
+}) => {
+  const [loading, setLoading] = useState(!initialStatusData);
   const [loadError, setLoadError] = useState('');
-  const [statusData, setStatusData] = useState(null);
+  const [statusData, setStatusData] = useState(initialStatusData);
 
   const [requestModalOpen, setRequestModalOpen] = useState(false);
   const [submittingRequest, setSubmittingRequest] = useState(false);
@@ -56,6 +70,7 @@ const AccountDeletionSection = ({ token, onShowFeedback }) => {
       const response = await fetchCustomerDeletionStatus(token);
       if (response?.success) {
         setStatusData(response.data);
+        onStatusChange?.(response.data);
       } else {
         setLoadError(response?.message || 'Unable to check your account deletion status.');
       }
@@ -64,11 +79,16 @@ const AccountDeletionSection = ({ token, onShowFeedback }) => {
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, onStatusChange]);
 
   useEffect(() => {
+    if (initialStatusData) {
+      setStatusData(initialStatusData);
+      setLoading(false);
+      return;
+    }
     loadAccountDeletionStatus();
-  }, [loadAccountDeletionStatus]);
+  }, [initialStatusData, loadAccountDeletionStatus]);
 
   const handleOpenDeletionRequestModal = () => {
     setSubmitError('');
@@ -143,13 +163,11 @@ const AccountDeletionSection = ({ token, onShowFeedback }) => {
       <Paper
         elevation={0}
         sx={{
+          ...customerSurfaceCardSx,
           mt: 3.5,
           p: { xs: 2.5, sm: 3.5 },
-          borderRadius: 3.5,
-          border: '1px solid',
-          borderColor: activeRequest ? 'warning.main' : 'rgba(239, 68, 68, 0.28)',
-          bgcolor: 'background.paper',
-          boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
+          borderColor: activeRequest ? CUSTOMER_COLORS.warning : CUSTOMER_COLORS.border,
+          ...sx,
         }}
       >
         <Box
@@ -237,9 +255,8 @@ const AccountDeletionSection = ({ token, onShowFeedback }) => {
             <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
               <Button
                 variant="outlined"
-                color="primary"
                 onClick={() => setCancelDialogOpen(true)}
-                sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 2.5 }}
+                sx={{ ...customerSecondaryButtonSx, minHeight: 42, px: 2.5 }}
               >
                 Cancel Deletion Request
               </Button>
@@ -305,16 +322,9 @@ const AccountDeletionSection = ({ token, onShowFeedback }) => {
             <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
               <Button
                 variant="contained"
-                color="error"
                 disabled={!eligibility.eligible}
                 onClick={handleOpenDeletionRequestModal}
-                sx={{
-                  borderRadius: 2.5,
-                  textTransform: 'none',
-                  fontWeight: 700,
-                  px: 3,
-                  py: 1
-                }}
+                sx={{ ...customerDangerButtonSx, minHeight: 44, px: 3 }}
               >
                 Request Account Deletion
               </Button>
@@ -340,7 +350,7 @@ const AccountDeletionSection = ({ token, onShowFeedback }) => {
         }}
         maxWidth="xs"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { ...customerDialogPaperSx } }}
       >
         <DialogTitle sx={{ pr: 6 }}>
           <Typography variant="h6" fontWeight={800}>
@@ -368,13 +378,7 @@ const AccountDeletionSection = ({ token, onShowFeedback }) => {
             fullWidth
             disabled={cancellingRequest}
             onClick={handleConfirmCancelDeletionRequest}
-            sx={{
-              borderRadius: 2.5,
-              textTransform: 'none',
-              fontWeight: 700,
-              bgcolor: '#1e3a8a',
-              '&:hover': { bgcolor: '#172554' }
-            }}
+            sx={{ ...customerPrimaryButtonSx, minHeight: 42 }}
           >
             {cancellingRequest ? (
               <Stack direction="row" spacing={1} alignItems="center">
