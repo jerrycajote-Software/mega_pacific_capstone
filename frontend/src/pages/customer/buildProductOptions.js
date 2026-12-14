@@ -21,7 +21,7 @@ export function buildProductOptions(product) {
     (v.name && v.name.toLowerCase().replace(/\s+/g, '') === baseName.toLowerCase().replace(/\s+/g, ''))
   );
 
-  const baseDiscountPct = product.discountPercent ?? 30;
+  const baseDiscountPct = product.discountPercent ?? 0;
   const computeFallbackOriginal = (sellingPrice, discountPct) => {
     if (!sellingPrice) return 0;
     if (!discountPct || discountPct <= 0 || discountPct >= 100) return sellingPrice;

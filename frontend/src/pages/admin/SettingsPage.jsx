@@ -13,6 +13,9 @@ const SettingsPage = () => {
   const [paypalMode, setPaypalMode] = useState('sandbox');
   const [paypalConfigured, setPaypalConfigured] = useState(false);
   const [togglingPaypal, setTogglingPaypal] = useState(false);
+  const [defenseTestCheckoutEnabled, setDefenseTestCheckoutEnabled] = useState(false);
+  const [defenseTestAmountPhp, setDefenseTestAmountPhp] = useState(20);
+  const [togglingDefenseCheckout, setTogglingDefenseCheckout] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
@@ -51,6 +54,14 @@ const SettingsPage = () => {
       if (gatewayRes.data?.data) {
         setPaypalMode(gatewayRes.data.data.paypalMode || 'sandbox');
         setPaypalConfigured(Boolean(gatewayRes.data.data.paypalConfigured));
+        setDefenseTestCheckoutEnabled(Boolean(gatewayRes.data.data.defenseTestCheckoutEnabled));
+        setDefenseTestAmountPhp(Number(gatewayRes.data.data.defenseTestCheckoutAmountPhp) || 20);
+      }
+      const defenseSetting = settings.find((s) => s.key === 'defense_test_checkout_enabled');
+      if (defenseSetting) {
+        setDefenseTestCheckoutEnabled(
+          defenseSetting.value === 'true' || defenseSetting.value === 'enabled' || defenseSetting.value === '1'
+        );
       }
     } catch (_err) {
       setMessage({ type: 'error', text: 'Failed to load system settings from server.' });
@@ -85,6 +96,36 @@ const SettingsPage = () => {
       setMessage({ type: 'error', text: 'Failed to update PayPal payment gateway switch.' });
     } finally {
       setTogglingPaypal(false);
+    }
+  };
+
+  // Toggle payment test checkout mode so PayPal charges ₱20.00 while receipts keep real prices
+  const handleToggleDefenseTestCheckout = async () => {
+    const nextState = !defenseTestCheckoutEnabled;
+    setTogglingDefenseCheckout(true);
+    setMessage({ type: '', text: '' });
+
+    try {
+      await axios.put(
+        `${API_URL}/api/admin/settings/defense_test_checkout_enabled`,
+        {
+          value: nextState ? 'true' : 'false',
+          description: 'Charges ₱20.00 at PayPal checkout during live Payment testing while preserving real order totals',
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setDefenseTestCheckoutEnabled(nextState);
+      setMessage({
+        type: 'success',
+        text: nextState
+          ? `Payment Test Checkout enabled. PayPal will charge ₱${defenseTestAmountPhp.toFixed(2)} while order receipts keep real prices.`
+          : 'Payment Test Checkout turned off. PayPal will charge full calculated order amounts.',
+      });
+      setTimeout(() => setMessage({ type: '', text: '' }), 5000);
+    } catch (_err) {
+      setMessage({ type: 'error', text: 'Failed to update Payment Test Checkout setting.' });
+    } finally {
+      setTogglingDefenseCheckout(false);
     }
   };
 
@@ -326,6 +367,64 @@ const SettingsPage = () => {
                   </strong>
                 </span>
                 <span>Channel: <strong>PayPal / Card</strong></span>
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 16,
+                  padding: '14px 16px',
+                  borderRadius: 6,
+                  background: defenseTestCheckoutEnabled ? 'var(--erp-warning-soft)' : 'var(--erp-subtle)',
+                  border: defenseTestCheckoutEnabled ? '1px solid rgba(180, 83, 9, 0.35)' : '1px solid var(--erp-border)',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--erp-text)' }}>
+                    Payment Test Mode (₱{defenseTestAmountPhp.toFixed(2)} PayPal Charge)
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--erp-text-muted)', marginTop: 2, lineHeight: 1.45 }}>
+                    {defenseTestCheckoutEnabled
+                      ? `Active: Customers see real product prices and receipts, but PayPal only charges ₱${defenseTestAmountPhp.toFixed(2)} at checkout for live testing.`
+                      : `Off: Customers pay the actual 50% downpayment or 100% order total via PayPal.`}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={defenseTestCheckoutEnabled}
+                  aria-label="Toggle Payment Test Mode"
+                  disabled={togglingDefenseCheckout}
+                  onClick={handleToggleDefenseTestCheckout}
+                  style={{
+                    position: 'relative',
+                    width: 48,
+                    height: 26,
+                    borderRadius: 999,
+                    border: 'none',
+                    background: defenseTestCheckoutEnabled ? 'var(--erp-warning)' : '#64748b',
+                    cursor: togglingDefenseCheckout ? 'not-allowed' : 'pointer',
+                    padding: 3,
+                    transition: 'background 0.2s ease',
+                    flexShrink: 0,
+                    opacity: togglingDefenseCheckout ? 0.65 : 1,
+                  }}
+                >
+                  <span
+                    style={{
+                      display: 'block',
+                      width: 20,
+                      height: 20,
+                      borderRadius: '50%',
+                      background: '#ffffff',
+                      transform: defenseTestCheckoutEnabled ? 'translateX(22px)' : 'translateX(0px)',
+                      transition: 'transform 0.2s ease',
+                    }}
+                  />
+                </button>
               </div>
             </div>
           </div>

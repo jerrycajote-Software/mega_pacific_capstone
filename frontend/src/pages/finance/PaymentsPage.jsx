@@ -54,15 +54,8 @@ const PaymentsPage = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [drawerOrder, setDrawerOrder] = useState(null);
   const [receiptOrder, setReceiptOrder] = useState(null);
-  const [processingId, setProcessingId] = useState(null);
 
-  const {
-    dialogState,
-    showSuccess,
-    showError,
-  } = useCustomDialog();
-
-  // Fetch Finance orders and manage initial loading and error states
+  // Fetch Finance orders for read-only payment and receipt viewing
   const fetchOrders = async ({ showLoader = false } = {}) => {
     if (showLoader) {
       setLoading(true);
@@ -77,14 +70,14 @@ const PaymentsPage = () => {
         setOrders(res.data.data ?? []);
         setFetchError('');
       } else {
-        setFetchError(res.data?.message || 'Unable to load payment verification orders. Please try again.');
+        setFetchError(res.data?.message || 'Unable to load payment records. Please try again.');
       }
     } catch (err) {
       console.error('Failed to fetch finance orders', err);
       const errorMessage =
         err.response?.data?.message ||
         err.response?.data?.error ||
-        'Unable to load payment verification orders. Please check your connection and try again.';
+        'Unable to load payment records. Please check your connection and try again.';
       setFetchError(errorMessage);
     } finally {
       setLoading(false);
@@ -104,47 +97,8 @@ const PaymentsPage = () => {
     fetchOrders({ showLoader: true });
   };
 
-  const handleExecutePaymentVerification = async (targetOrder) => {
-    if (processingId) return;
-    const target = typeof targetOrder === 'object' && targetOrder !== null
-      ? targetOrder
-      : (orders.find((o) => o.rawId === targetOrder) || { rawId: targetOrder, id: formatOrderNumber(targetOrder) });
-    const rawId = target.rawId || target.id;
-
-    setProcessingId(rawId);
-    try {
-      const token = localStorage.getItem('appToken');
-      const API_URL = import.meta.env.VITE_API_URL || '';
-      const res = await axios.patch(`${API_URL}/api/finance/orders/${rawId}/verify`, {}, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.data.success) {
-        await fetchOrders();
-        setDrawerOrder(null);
-        setReceiptOrder(null);
-        showSuccess({
-          title: 'Payment Verified Successfully',
-          message: res.data.message || 'Payment verified and order forwarded to Logistics.',
-          confirmText: 'Acknowledge',
-        });
-      }
-    } catch (err) {
-      console.error('Failed to verify order', err);
-      const errorMessage = err.response?.data?.error || err.response?.data?.message || err.message || 'Failed to verify payment';
-      showError({
-        title: 'Verification Failed',
-        message: errorMessage,
-        confirmText: 'Dismiss',
-      });
-    } finally {
-      setProcessingId(null);
-    }
-  };
-
   const handleInspectOrder = (order) => setDrawerOrder(order);
-  const handleCloseDrawer = () => {
-    if (!processingId) setDrawerOrder(null);
-  };
+  const handleCloseDrawer = () => setDrawerOrder(null);
   const handleOpenReceiptModal = (order) => {
     setDrawerOrder(null);
     setReceiptOrder(order);
@@ -152,7 +106,6 @@ const PaymentsPage = () => {
   const handleCloseReceiptModal = () => setReceiptOrder(null);
 
   const summary = useMemo(() => {
-    let pendingVerification = 0;
     let balanceDueCount = 0;
     let settledCount = 0;
 
@@ -162,14 +115,12 @@ const PaymentsPage = () => {
         o.paymentSummary?.isPending50Payment ||
         (o.paymentStatus || '').toLowerCase().includes('50%')
       );
-      if (o.orderStatus === 'sales_approved') pendingVerification += 1;
       if (isPending50) balanceDueCount += 1;
       if (!isPending50 && (o.paymentStatus || '').toLowerCase() === 'paid') settledCount += 1;
     });
 
     return {
       total: orders.length,
-      pendingVerification,
       balanceDueCount,
       settledCount,
     };
@@ -184,7 +135,6 @@ const PaymentsPage = () => {
     );
     const isPaidFull = (o.paymentStatus || '').toLowerCase() === 'paid';
 
-    if (statusFilter === 'pending_verification' && o.orderStatus !== 'sales_approved') return false;
     if (statusFilter === 'balance_due' && !isPending50) return false;
     if (statusFilter === 'settled' && !(!isPending50 && isPaidFull)) return false;
 
@@ -198,19 +148,18 @@ const PaymentsPage = () => {
 
   const tabs = [
     { key: 'all', label: `All Orders (${summary.total})` },
-    { key: 'pending_verification', label: `Pending Verification (${summary.pendingVerification})` },
     { key: 'balance_due', label: `Balance Due 50% (${summary.balanceDueCount})` },
-    { key: 'settled', label: `Verified & Settled (${summary.settledCount})` },
+    { key: 'settled', label: `Paid in Full (${summary.settledCount})` },
   ];
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
       <div>
         <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--erp-text)' }}>
-          Payment Verification Ledger
+          Order Payments Ledger
         </h1>
         <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
-          Verify payment proofs for Sales-approved orders before forwarding them to Logistics.
+          View customer order payments, remaining 50% balances, and official receipts (approved orders go straight from Sales to Logistics).
         </p>
       </div>
 
@@ -394,27 +343,15 @@ const PaymentsPage = () => {
                         style={{ padding: '12px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {order.orderStatus === 'sales_approved' ? (
-                          <button
-                            type="button"
-                            className="erp-btn-primary"
-                            onClick={() => handleInspectOrder(order)}
-                            disabled={Boolean(processingId)}
-                            style={{ height: 32, padding: '0 12px', fontSize: 12 }}
-                          >
-                            {processingId === order.rawId ? 'Verifying...' : 'Verify Payment'}
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className="erp-btn-secondary"
-                            onClick={() => handleOpenReceiptModal(order)}
-                            style={{ height: 32, padding: '0 10px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                          >
-                            <span>View Receipt</span>
-                            <ChevronRightIcon sx={{ fontSize: 14 }} />
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          className="erp-btn-secondary"
+                          onClick={() => handleOpenReceiptModal(order)}
+                          style={{ height: 32, padding: '0 10px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                        >
+                          <span>View Receipt</span>
+                          <ChevronRightIcon sx={{ fontSize: 14 }} />
+                        </button>
                       </td>
                     </tr>
                   );
@@ -432,26 +369,20 @@ const PaymentsPage = () => {
         </table>
       </div>
 
-      {/* Right-side Slide-Over Payment Inspection Drawer */}
+      {/* Right-side Slide-Over Payment Inspection Drawer (View-Only) */}
       <FinancePaymentDrawer
         order={drawerOrder}
         onClose={handleCloseDrawer}
         onOpenOfficialReceipt={handleOpenReceiptModal}
-        onVerifyPayment={handleExecutePaymentVerification}
-        isProcessing={Boolean(processingId)}
       />
 
-      {/* Official Receipt & Verification Modal */}
+      {/* Official Receipt Modal (View-Only) */}
       <OfficialReceiptModal
         open={Boolean(receiptOrder)}
         onClose={handleCloseReceiptModal}
         order={receiptOrder}
-        onVerifyPayment={handleExecutePaymentVerification}
-        isProcessing={Boolean(processingId)}
+        readOnly
       />
-
-      {/* Custom Metal & Steel Message / Warning Dialog */}
-      <CustomMessageDialog {...dialogState} />
     </Box>
   );
 };

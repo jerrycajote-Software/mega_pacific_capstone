@@ -36,8 +36,6 @@ import {
   CustomFulfillmentDeliveryIcon,
   CustomFulfillmentCompleteIcon,
   CustomFulfillmentCancelledIcon,
-  CustomStorePickupChipIcon,
-  CustomPendingPaymentChipIcon,
   CustomCancelIcon as CancelIcon,
   CustomStarIcon as StarIcon
 } from '../../components/icons';
@@ -142,7 +140,7 @@ const getOrderStatusMeta = (status, fulfillmentType) => {
     };
   }
 
-  if (s === 'processing' || s === 'finance_verified') {
+  if (s === 'sales_approved' || s === 'processing' || s === 'finance_verified') {
     return {
       statusKey: 'processing',
       label: 'Production in Progress',
@@ -446,477 +444,377 @@ const OrderDetails = () => {
         </Typography>
       </Box>
 
-      <Paper
-        elevation={0}
-        sx={{
-          p: { xs: 2.5, sm: 3.5 },
-          borderRadius: '12px',
-          border: '1px solid',
-          borderColor: isReadyForPickup ? '#7c3aed' : '#e2e8f0',
-          bgcolor: '#ffffff',
-          mb: 3,
-          display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          justifyContent: 'space-between',
-          alignItems: { xs: 'flex-start', md: 'center' },
-          gap: 2.5,
-          boxShadow: 'none'
-        }}
-      >
-        <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-            <Typography variant="h4" fontWeight={900} sx={{ letterSpacing: '-0.02em', fontSize: { xs: '1.5rem', sm: '2rem' } }}>
-              Order <span style={{ color: '#64748b' }}>{formattedOrderId}</span>
-            </Typography>
-
-            <Tooltip title="Copy Order Reference" arrow>
-              <IconButton 
-                size="small" 
-                onClick={handleCopyOrderId}
-                sx={{ 
-                  bgcolor: 'action.hover', 
-                  borderRadius: 2, 
-                  p: 0.75,
-                  '&:hover': { bgcolor: 'action.selected' }
-                }}
-              >
-                <i className="fi fi-rr-copy" style={{ fontSize: 13, color: '#64748b' }} />
-              </IconButton>
-            </Tooltip>
-
-            <Chip
-              label={isPickup ? 'Store Pick-up' : 'Truck Delivery'}
-              size="small"
-              icon={isPickup ? <CustomStorePickupChipIcon size={16} /> : <CustomFulfillmentDeliveryIcon size={16} />}
-              sx={{
-                fontWeight: 700,
-                fontSize: '0.75rem',
-                bgcolor: isPickup ? 'rgba(124, 58, 237, 0.08)' : 'rgba(37, 99, 235, 0.08)',
-                color: isPickup ? '#7c3aed' : '#2563eb',
-                border: '1px solid',
-                borderColor: isPickup ? 'rgba(124, 58, 237, 0.25)' : 'rgba(37, 99, 235, 0.25)'
-              }}
-            />
-
-            <Chip
-              label={
-                order.paymentStatus === 'refunded'
-                  ? 'Refunded'
-                  : order.paymentStatus === 'refund_pending'
-                    ? 'Refund Pending'
-                    : order.paymentStatus === 'paid'
-                      ? 'Paid (Full Payment)'
-                      : isPending50Balance
-                        ? 'Pending 50% Payment (Confirm with Logistics)'
-                        : 'Payment Pending'
-              }
-              size="small"
-              icon={order.paymentStatus === 'paid' || order.paymentStatus === 'refunded' ? <CustomFulfillmentCompleteIcon size={15} /> : <CustomPendingPaymentChipIcon size={15} />}
-              sx={{
-                fontWeight: 700,
-                fontSize: '0.75rem',
-                bgcolor: (order.paymentStatus === 'paid' || order.paymentStatus === 'refunded') ? 'rgba(22, 163, 74, 0.08)' : 'rgba(217, 119, 6, 0.08)',
-                color: (order.paymentStatus === 'paid' || order.paymentStatus === 'refunded') ? '#16a34a' : '#d97706',
-                border: '1px solid',
-                borderColor: (order.paymentStatus === 'paid' || order.paymentStatus === 'refunded') ? 'rgba(22, 163, 74, 0.25)' : 'rgba(217, 119, 6, 0.25)'
-              }}
-            />
-          </Box>
-
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 1, flexWrap: 'wrap' }}>
-            <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              <i className="fi fi-rr-calendar" style={{ fontSize: 13 }} />
-              Placed on {new Date(order.createdAt).toLocaleString('en-US', { timeZone: 'Asia/Manila', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })} PHT
-            </Typography>
-
-            {!isPickup && order.estimatedDeliveryDate && (
-              <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                <i className="fi fi-rr-truck-side" style={{ fontSize: 13, color: '#2563eb' }} />
-                Target Delivery: <strong>{new Date(order.estimatedDeliveryDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</strong>
-              </Typography>
-            )}
-          </Box>
-        </Box>
-
-        <Box 
-          sx={{ 
-            p: 2, 
-            borderRadius: 2.5, 
-            bgcolor: statusMeta.badgeBg, 
-            border: '1px solid', 
-            borderColor: statusMeta.badgeBorder,
-            minWidth: { xs: '100%', sm: 260 },
-            display: 'flex',
-            alignItems: 'center',
-            gap: 2
-          }}
-        >
-          <Box 
-            sx={{ 
-              width: 50, 
-              height: 50, 
-              borderRadius: '50%',
-              background: 'linear-gradient(145deg, #ffffff, #f1f5f9)',
-              border: '2px solid #cbd5e1',
-              boxShadow: `0 4px 14px ${statusMeta.badgeColor}25, inset 0 1px 2px rgba(255,255,255,0.8)`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0
-            }}
-          >
-            {statusMeta.IconComponent ? (
-              <statusMeta.IconComponent size={30} />
-            ) : (
-              <i className={statusMeta.icon} style={{ fontSize: 22, color: statusMeta.badgeColor }} />
-            )}
-          </Box>
-          <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Typography variant="caption" sx={{ textTransform: 'uppercase', fontWeight: 800, letterSpacing: 0.5, color: statusMeta.badgeColor, display: 'block' }}>
-              Order Status
-            </Typography>
-            <Typography variant="subtitle2" fontWeight={800} sx={{ color: 'text.primary', lineHeight: 1.25 }}>
-              {statusMeta.label}
-            </Typography>
-          </Box>
-        </Box>
-      </Paper>
-
-      <Paper 
-        elevation={0} 
-        sx={{ 
-          p: { xs: 2.5, sm: 3.5 }, 
-          borderRadius: '12px', 
-          border: '1px solid', 
-          borderColor: isReadyForPickup ? '#7c3aed' : '#e2e8f0', 
-          mb: 3, 
-          bgcolor: '#ffffff',
-          boxShadow: 'none'
-        }}
-      >
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 1 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <i className="fi fi-rr-route" style={{ fontSize: 18, color: '#1e3a8a' }} />
-            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '1.05rem', color: '#0f172a' }}>
-              Order Progress
-            </Typography>
-          </Box>
-
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-            {statusMeta.description}
-          </Typography>
-        </Box>
-
-        {isCancelled ? (
-          <Box sx={{ textAlign: 'center', py: 3, px: 2 }}>
-            <Avatar 
-              sx={{ 
-                bgcolor: order.paymentStatus === 'refunded' ? 'rgba(16, 185, 129, 0.12)' : order.paymentStatus === 'refund_pending' ? 'rgba(245, 158, 11, 0.12)' : 'error.50', 
-                color: order.paymentStatus === 'refunded' ? '#10b981' : order.paymentStatus === 'refund_pending' ? '#f59e0b' : 'error.main', 
-                width: 58, 
-                height: 58, 
-                mx: 'auto', 
-                mb: 1.5 
-              }}
-            >
-              {order.paymentStatus === 'refunded' ? (
-                <CustomFulfillmentCompleteIcon size={30} />
-              ) : order.paymentStatus === 'refund_pending' ? (
-                <CustomFulfillmentPlacedIcon size={30} />
-              ) : (
-                <CustomFulfillmentCancelledIcon size={30} />
-              )}
-            </Avatar>
-            <Typography variant="h6" fontWeight={800} color={order.paymentStatus === 'refunded' ? '#10b981' : order.paymentStatus === 'refund_pending' ? '#f59e0b' : 'error.main'}>
-              {order.paymentStatus === 'refunded'
-                ? (order.status === 'cancelled' ? 'Order Cancelled · Refund Completed' : 'Payment Refund Completed')
-                : order.paymentStatus === 'refund_pending'
-                  ? (order.status === 'cancelled' ? 'Refund Request Approved · Refund in Progress' : 'Order Rejected · Refund in Progress')
-                  : (order.status === 'rejected' ? 'Order Rejected' : 'Order Cancelled')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 520, mx: 'auto', mt: 0.5 }}>
-              {order.paymentStatus === 'refunded'
-                ? 'Your refund has been completed by our Finance team and returned to your original payment method.'
-                : order.paymentStatus === 'refund_pending'
-                  ? (order.status === 'cancelled'
-                    ? 'Sales approved your refund request and cancelled this order. Our Finance team is now returning your payment to your original payment method.'
-                    : 'This order was rejected by sales staff. Our Finance department is processing your refund via your original payment channel.')
-                  : 'This order is cancelled and will not proceed to delivery or pick-up.'}
-            </Typography>
-            {order.notes && (
-              <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'text.secondary', fontStyle: 'italic' }}>
-                Note: {order.notes}
-              </Typography>
-            )}
-          </Box>
-        ) : (
-          <Box sx={{ position: 'relative', pt: 1, pb: 1 }}>
-            <Box 
-              sx={{ 
-                position: 'absolute', 
-                top: { xs: 26, sm: 30 }, 
-                left: { xs: '6%', sm: '8%' }, 
-                right: { xs: '6%', sm: '8%' }, 
-                height: 6, 
-                bgcolor: '#e2e8f0', 
-                borderRadius: 3,
-                border: '1px solid #cbd5e1',
-                zIndex: 0
-              }}
-            >
-              <Box 
-                sx={{ 
-                  height: '100%', 
-                  bgcolor: isReadyForPickup ? '#7c3aed' : '#1e3a8a', 
-                  borderRadius: 3,
-                  transition: 'width 0.8s cubic-bezier(0.4, 0, 0.2, 1)', 
-                  width: `${(Math.max(currentStatusIndex, 0) / (currentSteps.length - 1)) * 100}%` 
-                }} 
-              />
-            </Box>
-
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', position: 'relative', zIndex: 1 }}>
-              {currentSteps.map((step, index) => {
-                const isStepCompleted = index < currentStatusIndex || (isCompleted && index === currentStatusIndex);
-                const isCurrentActive = index === currentStatusIndex && !isCompleted;
-
-                let nodeBg = '#ffffff';
-                let nodeBorder = '2px solid #cbd5e1';
-
-                if (isStepCompleted) {
-                  nodeBg = '#eff6ff';
-                  nodeBorder = '2px solid #1e3a8a';
-                } else if (isCurrentActive) {
-                  nodeBg = isReadyForPickup ? '#f5f3ff' : '#eff6ff';
-                  nodeBorder = `2.5px solid ${isReadyForPickup ? '#7c3aed' : '#1e3a8a'}`;
-                }
-
-                return (
-                  <Box key={step.key} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: { xs: 78, sm: 114 } }}>
-                    <Box
-                      sx={{
-                        width: { xs: 46, sm: 52 },
-                        height: { xs: 46, sm: 52 },
-                        borderRadius: '50%',
-                        bgcolor: nodeBg,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        border: nodeBorder,
-                        transition: 'all 0.3s ease',
-                        position: 'relative'
-                      }}
-                    >
-                      {isStepCompleted ? (
-                        <CustomFulfillmentCompleteIcon size={26} />
-                      ) : step.IconComponent ? (
-                        <step.IconComponent size={26} />
-                      ) : (
-                        <i 
-                          className={step.iconClass} 
-                          style={{ fontSize: 19 }} 
-                        />
-                      )}
-                    </Box>
-
-                    <Typography 
-                      sx={{ 
-                        mt: 1.5, 
-                        fontFamily: '"Inter", sans-serif',
-                        fontSize: { xs: '0.68rem', sm: '0.82rem' }, 
-                        fontWeight: isCurrentActive ? 700 : isStepCompleted ? 700 : 500, 
-                        color: isCurrentActive ? (isReadyForPickup ? '#7c3aed' : '#1e3a8a') : isStepCompleted ? '#0f172a' : '#94a3b8', 
-                        textAlign: 'center', 
-                        lineHeight: 1.25 
-                      }}
-                    >
-                      {step.label}
-                    </Typography>
-
-                    <Typography 
-                      variant="caption" 
-                      sx={{ 
-                        display: { xs: 'none', sm: 'block' },
-                        fontSize: '0.7rem', 
-                        color: isCurrentActive ? (isReadyForPickup ? '#7c3aed' : '#1e3a8a') : isStepCompleted ? '#475569' : '#94a3b8',
-                        fontWeight: isCurrentActive ? 700 : 400,
-                        mt: 0.25
-                      }}
-                    >
-                      {isStepCompleted ? 'Completed' : (isCurrentActive ? (step.activeSubtitle || step.subtitle) : step.subtitle)}
-                    </Typography>
-                  </Box>
-                );
-              })}
-            </Box>
-          </Box>
-        )}
-      </Paper>
-
-      {isReadyForPickup && (
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 2.5, sm: 3.5 },
-            borderRadius: 3.5,
-            border: '2px solid #8b5cf6',
-            bgcolor: 'rgba(139, 92, 246, 0.04)',
-            mb: 3.5,
-            boxShadow: '0 8px 30px rgba(139, 92, 246, 0.12)',
-            position: 'relative',
-            overflow: 'hidden'
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2, flexWrap: 'wrap' }}>
-            <Chip
-              icon={<i className="fi fi-rr-shop" style={{ fontSize: 13, marginLeft: 6 }} />}
-              label="READY FOR PICK-UP"
-              sx={{
-                bgcolor: '#7c3aed',
-                color: '#ffffff',
-                fontWeight: 800,
-                fontSize: '0.72rem',
-                letterSpacing: 0.5
-              }}
-            />
-            <Typography variant="caption" color="text.secondary">
-              Verified & prepared by Mega Pacific team
-            </Typography>
-          </Box>
-
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 280px' }, gap: 3, alignItems: 'center' }}>
-            <Box>
-              <Typography variant="h5" fontWeight={900} sx={{ color: 'text.primary', mb: 1, letterSpacing: '-0.02em' }}>
-                Your Order is Ready to Pick-up
-              </Typography>
-
-
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2.5 }}>
-                <Box sx={{ p: 2, bgcolor: 'background.paper', borderRadius: 2.5, border: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
-                    Plant & Store Address
-                  </Typography>
-                  <Typography variant="body2" fontWeight={800} color="text.primary">
-                    Mega Pacific Plant & Main Store
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    Aguinaldo Highway, Imus / Cavite Main Branch
-                  </Typography>
-                </Box>
-
-                <Box sx={{ p: 2, bgcolor: 'background.paper', borderRadius: 2.5, border: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
-                    Pick-up Operating Schedule
-                  </Typography>
-                  <Typography variant="body2" fontWeight={800} color="text.primary">
-                    Monday – Saturday: 8:00 AM – 5:00 PM
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    Pick-up Hotline: (046) 471-2345 / 0917-123-4567
-                  </Typography>
-                </Box>
-              </Box>
-
-              <Box sx={{ p: 1.75, bgcolor: '#fefce8', borderRadius: 2, border: '1px solid #fef08a', display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-                <i className="fi fi-rr-info" style={{ fontSize: 18, color: '#ca8a04', marginTop: 2 }} />
-                <Box>
-                  <Typography variant="caption" fontWeight={800} color="#854d0e" display="block">
-                    Requirements for Pick-up:
-                  </Typography>
-                  <Typography variant="caption" color="#713f12" sx={{ lineHeight: 1.4 }}>
-                    Order Receipt <strong>{formattedOrderId}</strong> · If sending a third-party hauler, provide an authorization letter.
-                  </Typography>
-                </Box>
-              </Box>
-            </Box>
-
-            <Paper
-              elevation={0}
-              sx={{
-                p: 3,
-                borderRadius: 3.5,
-                bgcolor: 'background.paper',
-                border: '2px dashed',
-                borderColor: 'divider',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                textAlign: 'center'
-              }}
-            >
-              <Avatar sx={{ bgcolor: 'rgba(124, 58, 237, 0.12)', color: '#7c3aed', width: 56, height: 56, mb: 1.5 }}>
-                <i className="fi fi-rr-qr" style={{ fontSize: 26 }} />
-              </Avatar>
-              <Typography variant="caption" color="text.secondary" fontWeight={700} textTransform="uppercase">
-                Official Pick-up Pass
-              </Typography>
-              <Typography variant="h5" fontWeight={900} color="text.primary" sx={{ my: 0.5, letterSpacing: '0.04em' }}>
-                {formattedOrderId}
-              </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ mb: 2 }}>
-                Present this order number upon pick-up
-              </Typography>
-              <Button
-                variant="outlined"
-                size="small"
-                onClick={() => generateReceiptPDF(order)}
-                
-                sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, width: '100%', borderColor: 'rgba(124, 58, 237, 0.4)', color: '#7c3aed' }}
-              >
-                Download Pick-up Pass (PDF)
-              </Button>
-            </Paper>
-          </Box>
-        </Paper>
-      )}
-
+      {/* Single unified architectural order document without stacked floating cards */}
       <Box
         sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', lg: '1fr 360px' },
-          gap: 3,
-          alignItems: 'start',
+          bgcolor: '#ffffff',
+          border: '1px solid #e2e8f0',
+          borderRadius: '10px',
+          overflow: 'hidden',
         }}
       >
-        <Stack spacing={3}>
-          <OrderDetailsProductsCard
-            items={order.items || []}
-            totalItemsCount={totalItemsCount}
-            calculatedItemsSubtotal={calculatedItemsSubtotal}
-            isCompleted={isCompleted}
-            isPickup={isPickup}
-            onOpenViewReview={handleOpenViewReview}
-            onOpenWriteReview={handleOpenWriteReview}
-          />
-
-          <OrderDetailsDestinationAndHelp
-            order={order}
-            isPickup={isPickup}
-          />
-        </Stack>
-
+        {/* Top Document Header */}
         <Box
           sx={{
-            position: { xs: 'static', lg: 'sticky' },
-            top: { lg: 88 },
+            px: { xs: 2.5, sm: 3.5 },
+            py: { xs: 2.5, sm: 3 },
+            borderBottom: '1px solid #e2e8f0',
+            display: 'flex',
+            flexDirection: { xs: 'column', md: 'row' },
+            justifyContent: 'space-between',
+            alignItems: { xs: 'flex-start', md: 'center' },
+            gap: 2,
           }}
         >
-          <OrderDetailsPaymentSummaryCard
-            order={order}
-            totalItemsCount={totalItemsCount}
-            calculatedItemsSubtotal={calculatedItemsSubtotal}
-            calculatedShippingFee={calculatedShippingFee}
-            orderTotal={orderTotal}
-            isPickup={isPickup}
-            isPending50Balance={isPending50Balance}
-            isPartial50Method={isPartial50Method}
-            downpaymentAmount={downpaymentAmount}
-            balanceAmount={balanceAmount}
-            isEligibleForRefundRequest={isEligibleForRefundRequest}
-            refundRequest={refundRequest}
-            onDownloadReceiptPdf={() => generateReceiptPDF(order)}
-            onOpenRefundRequestModal={handleOpenRefundRequestModal}
-          />
+          <Box sx={{ minWidth: 0 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+              <Typography
+                component="h1"
+                sx={{
+                  fontFamily: '"Montserrat", sans-serif',
+                  fontWeight: 800,
+                  letterSpacing: '-0.025em',
+                  fontSize: { xs: '1.4rem', sm: '1.75rem' },
+                  color: '#0f172a',
+                }}
+              >
+                Order {formattedOrderId}
+              </Typography>
+
+              <Tooltip title="Copy Order Reference" arrow>
+                <IconButton
+                  size="small"
+                  onClick={handleCopyOrderId}
+                  aria-label="Copy order reference"
+                  sx={{
+                    color: '#64748b',
+                    borderRadius: '6px',
+                    p: 0.65,
+                    '&:hover': { bgcolor: '#f1f5f9', color: '#0f172a' },
+                  }}
+                >
+                  <i className="fi fi-rr-copy" style={{ fontSize: 13 }} />
+                </IconButton>
+              </Tooltip>
+            </Box>
+
+            <Typography
+              variant="body2"
+              sx={{
+                color: '#64748b',
+                mt: 0.75,
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 0.75,
+                fontSize: '0.84rem',
+              }}
+            >
+              <span>
+                Placed{' '}
+                {new Date(order.createdAt).toLocaleString('en-US', {
+                  timeZone: 'Asia/Manila',
+                  year: 'numeric',
+                  month: 'short',
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: true,
+                })}{' '}
+                PHT
+              </span>
+              <span aria-hidden="true" style={{ color: '#cbd5e1' }}>·</span>
+              <span style={{ color: '#0f172a', fontWeight: 600 }}>
+                {isPickup ? 'Store Pick-up' : 'Truck Delivery'}
+              </span>
+              {!isPickup && order.estimatedDeliveryDate && (
+                <>
+                  <span aria-hidden="true" style={{ color: '#cbd5e1' }}>·</span>
+                  <span>
+                    Target delivery{' '}
+                    <strong style={{ color: '#0f172a' }}>
+                      {new Date(order.estimatedDeliveryDate).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}
+                    </strong>
+                  </span>
+                </>
+              )}
+            </Typography>
+          </Box>
+
+          <Box sx={{ textAlign: { xs: 'left', md: 'right' }, flexShrink: 0 }}>
+            <Box
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 1,
+                px: 1.5,
+                py: 0.65,
+                borderRadius: '999px',
+                bgcolor: statusMeta.badgeBg,
+                border: '1px solid',
+                borderColor: statusMeta.badgeBorder,
+              }}
+            >
+              <Box
+                component="span"
+                sx={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  bgcolor: statusMeta.badgeColor,
+                }}
+              />
+              <Typography
+                sx={{
+                  fontFamily: '"Montserrat", sans-serif',
+                  fontWeight: 700,
+                  fontSize: '0.8rem',
+                  color: statusMeta.badgeColor,
+                }}
+              >
+                {statusMeta.label}
+              </Typography>
+            </Box>
+            <Typography variant="caption" sx={{ display: 'block', color: '#64748b', mt: 0.6 }}>
+              {order.paymentStatus === 'refunded'
+                ? 'Refunded'
+                : order.paymentStatus === 'refund_pending'
+                  ? 'Refund pending'
+                  : order.paymentStatus === 'paid'
+                    ? 'Paid in full'
+                    : isPending50Balance
+                      ? '50% downpayment paid · 50% balance due'
+                      : 'Payment pending'}
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Clean Linear Progress Bar without giant circular icon badges */}
+        <Box
+          sx={{
+            px: { xs: 2.5, sm: 3.5 },
+            py: { xs: 2.25, sm: 2.75 },
+            borderBottom: '1px solid #e2e8f0',
+          }}
+        >
+          {isCancelled ? (
+            <Box sx={{ py: 0.5 }}>
+              <Typography
+                sx={{
+                  fontFamily: '"Montserrat", sans-serif',
+                  fontWeight: 700,
+                  fontSize: '1rem',
+                  color: order.paymentStatus === 'refunded' ? '#15803d' : order.paymentStatus === 'refund_pending' ? '#b45309' : '#b91c1c',
+                }}
+              >
+                {order.paymentStatus === 'refunded'
+                  ? (order.status === 'cancelled' ? 'Order Cancelled · Refund Completed' : 'Payment Refund Completed')
+                  : order.paymentStatus === 'refund_pending'
+                    ? (order.status === 'cancelled' ? 'Refund Request Approved · Refund in Progress' : 'Order Rejected · Refund in Progress')
+                    : (order.status === 'rejected' ? 'Order Rejected' : 'Order Cancelled')}
+              </Typography>
+              <Typography variant="body2" color="#475569" sx={{ mt: 0.5, maxWidth: 680 }}>
+                {order.paymentStatus === 'refunded'
+                  ? 'Your refund has been completed by our Finance team and returned to your original payment method.'
+                  : order.paymentStatus === 'refund_pending'
+                    ? (order.status === 'cancelled'
+                      ? 'Sales approved your refund request and cancelled this order. Our Finance team is now returning your payment to your original payment method.'
+                      : 'This order was rejected by sales staff. Our Finance department is processing your refund via your original payment channel.')
+                    : 'This order is cancelled and will not proceed to delivery or pick-up.'}
+              </Typography>
+              {order.notes && (
+                <Typography variant="caption" sx={{ display: 'block', mt: 0.85, color: '#64748b' }}>
+                  Note: {order.notes}
+                </Typography>
+              )}
+            </Box>
+          ) : (
+            <Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 1, mb: 1.75 }}>
+                <Typography variant="body2" sx={{ color: '#475569', fontWeight: 500 }}>
+                  {statusMeta.description}
+                </Typography>
+                <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600 }}>
+                  Step {Math.min(Math.max(currentStatusIndex, 0) + 1, currentSteps.length)} of {currentSteps.length}
+                </Typography>
+              </Box>
+
+              <Box
+                sx={{
+                  width: '100%',
+                  height: 6,
+                  bgcolor: '#e2e8f0',
+                  borderRadius: '999px',
+                  overflow: 'hidden',
+                  mb: 2,
+                }}
+              >
+                <Box
+                  sx={{
+                    width: '100%',
+                    height: '100%',
+                    bgcolor: isReadyForPickup ? '#7c3aed' : isCompleted ? '#16a34a' : '#1e3a8a',
+                    borderRadius: '999px',
+                    transformOrigin: 'left center',
+                    transition: 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)',
+                    transform: `scaleX(${isCompleted ? 1 : (Math.max(currentStatusIndex, 0) / (currentSteps.length - 1))})`,
+                  }}
+                />
+              </Box>
+
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(4, 1fr)',
+                  gap: 1.5,
+                }}
+              >
+                {currentSteps.map((step, index) => {
+                  const isStepCompleted = index < currentStatusIndex || (isCompleted && index === currentStatusIndex);
+                  const isCurrentActive = index === currentStatusIndex && !isCompleted;
+                  const activeColor = isReadyForPickup ? '#7c3aed' : '#1e3a8a';
+
+                  return (
+                    <Box key={step.key}>
+                      <Typography
+                        sx={{
+                          fontFamily: '"Inter", sans-serif',
+                          fontSize: { xs: '0.72rem', sm: '0.82rem' },
+                          fontWeight: isCurrentActive || isStepCompleted ? 700 : 500,
+                          color: isCurrentActive ? activeColor : isStepCompleted ? '#0f172a' : '#94a3b8',
+                          lineHeight: 1.3,
+                        }}
+                      >
+                        {step.label}
+                      </Typography>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          display: { xs: 'none', sm: 'block' },
+                          fontSize: '0.72rem',
+                          color: isCurrentActive ? activeColor : isStepCompleted ? '#64748b' : '#94a3b8',
+                          mt: 0.2,
+                        }}
+                      >
+                        {isStepCompleted ? 'Completed' : (isCurrentActive ? (step.activeSubtitle || step.subtitle) : step.subtitle)}
+                      </Typography>
+                    </Box>
+                  );
+                })}
+              </Box>
+            </Box>
+          )}
+        </Box>
+
+        {/* Clean inline Store Pick-up Pass strip when ready for pick-up */}
+        {isReadyForPickup && (
+          <Box
+            sx={{
+              px: { xs: 2.5, sm: 3.5 },
+              py: 2.5,
+              bgcolor: '#faf5ff',
+              borderBottom: '1px solid #e9d5ff',
+              display: 'flex',
+              flexDirection: { xs: 'column', md: 'row' },
+              justifyContent: 'space-between',
+              alignItems: { xs: 'flex-start', md: 'center' },
+              gap: 2,
+            }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '0.98rem', color: '#581c87' }}>
+                Your order is ready for store pick-up
+              </Typography>
+              <Typography variant="body2" color="#475569" sx={{ mt: 0.4 }}>
+                Claim at Mega Pacific Imus Plant (Monday – Saturday, 8:00 AM – 5:00 PM). Present order reference{' '}
+                <strong style={{ color: '#0f172a' }}>{formattedOrderId}</strong> at the pick-up counter.
+              </Typography>
+            </Box>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => generateReceiptPDF(order)}
+              sx={{
+                borderRadius: '8px',
+                textTransform: 'none',
+                fontWeight: 700,
+                borderColor: '#c084fc',
+                color: '#6b21a8',
+                bgcolor: '#ffffff',
+                flexShrink: 0,
+                '&:hover': { bgcolor: '#f3e8ff', borderColor: '#7c3aed' },
+              }}
+            >
+              Download Pick-up Pass (PDF)
+            </Button>
+          </Box>
+        )}
+
+        {/* Two-column body: open editorial left flow + subtle right billing rail */}
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', lg: '1fr 370px' },
+            alignItems: 'stretch',
+          }}
+        >
+          <Box
+            sx={{
+              p: { xs: 2.5, sm: 3.5 },
+              borderRight: { xs: 'none', lg: '1px solid #e2e8f0' },
+              borderBottom: { xs: '1px solid #e2e8f0', lg: 'none' },
+            }}
+          >
+            <OrderDetailsProductsCard
+              items={order.items || []}
+              totalItemsCount={totalItemsCount}
+              calculatedItemsSubtotal={calculatedItemsSubtotal}
+              isCompleted={isCompleted}
+              isPickup={isPickup}
+              onOpenViewReview={handleOpenViewReview}
+              onOpenWriteReview={handleOpenWriteReview}
+            />
+
+            <OrderDetailsDestinationAndHelp
+              order={order}
+              isPickup={isPickup}
+            />
+          </Box>
+
+          <Box
+            sx={{
+              p: { xs: 2.5, sm: 3.5 },
+              bgcolor: '#f8fafc',
+            }}
+          >
+            <Box
+              sx={{
+                position: { xs: 'static', lg: 'sticky' },
+                top: { lg: 88 },
+              }}
+            >
+              <OrderDetailsPaymentSummaryCard
+                order={order}
+                totalItemsCount={totalItemsCount}
+                calculatedItemsSubtotal={calculatedItemsSubtotal}
+                calculatedShippingFee={calculatedShippingFee}
+                orderTotal={orderTotal}
+                isPickup={isPickup}
+                isPending50Balance={isPending50Balance}
+                isPartial50Method={isPartial50Method}
+                downpaymentAmount={downpaymentAmount}
+                balanceAmount={balanceAmount}
+                isEligibleForRefundRequest={isEligibleForRefundRequest}
+                refundRequest={refundRequest}
+                onDownloadReceiptPdf={() => generateReceiptPDF(order)}
+                onOpenRefundRequestModal={handleOpenRefundRequestModal}
+              />
+            </Box>
+          </Box>
         </Box>
       </Box>
 

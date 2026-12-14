@@ -1,5 +1,4 @@
 import React from 'react';
-import { CircularProgress } from '@mui/material';
 import { CustomCloseIcon as CloseIcon } from '../icons';
 import { getOrderProofCopy } from '../../utils/orderProofLabels';
 
@@ -10,8 +9,6 @@ const FinancePaymentDrawer = ({
   order,
   onClose,
   onOpenOfficialReceipt,
-  onVerifyPayment,
-  isProcessing,
 }) => {
   if (!order) return null;
 
@@ -23,7 +20,6 @@ const FinancePaymentDrawer = ({
   const isPaidFull = (order.paymentStatus || '').toLowerCase() === 'paid';
   const collectedAmt = order.collectedAmount ?? (isPending50 ? Math.round((order.totalAmount || 0) * 0.5 * 100) / 100 : (isPaidFull ? order.totalAmount : 0));
   const pendingAmt = order.pendingBalanceAmount ?? Math.max(0, (order.totalAmount || 0) - collectedAmt);
-  const needsVerification = order.orderStatus === 'sales_approved';
   const proofCopy = getOrderProofCopy(order);
   const deliveryMethodLabel = String(order.fulfillmentType || '').toLowerCase().includes('pick')
     ? 'Store Pick-Up'
@@ -60,6 +56,7 @@ const FinancePaymentDrawer = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 12,
+            flexShrink: 0,
           }}
         >
           <div>
@@ -73,7 +70,6 @@ const FinancePaymentDrawer = ({
           <button
             type="button"
             onClick={onClose}
-            disabled={isProcessing}
             aria-label="Close payment inspection drawer"
             style={{
               width: 32,
@@ -85,14 +81,14 @@ const FinancePaymentDrawer = ({
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: isProcessing ? 'not-allowed' : 'pointer',
+              cursor: 'pointer',
             }}
           >
             <CloseIcon sx={{ fontSize: 17 }} />
           </button>
         </div>
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div
             style={{
               display: 'grid',
@@ -102,6 +98,7 @@ const FinancePaymentDrawer = ({
               borderRadius: 6,
               border: '1px solid var(--erp-border)',
               backgroundColor: 'var(--erp-subtle)',
+              flexShrink: 0,
             }}
           >
             <div>
@@ -147,6 +144,7 @@ const FinancePaymentDrawer = ({
               display: 'flex',
               flexDirection: 'column',
               gap: 10,
+              flexShrink: 0,
             }}
           >
             <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)' }}>
@@ -182,6 +180,7 @@ const FinancePaymentDrawer = ({
                 borderRadius: 6,
                 border: '1px solid var(--erp-border)',
                 overflow: 'hidden',
+                flexShrink: 0,
               }}
             >
               <div style={{ padding: '10px 14px', backgroundColor: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)' }}>
@@ -219,41 +218,17 @@ const FinancePaymentDrawer = ({
           style={{
             padding: '14px 20px',
             borderTop: '1px solid var(--erp-border)',
-            display: 'grid',
-            gridTemplateColumns: needsVerification ? '1fr 1fr' : '1fr',
-            gap: 10,
-            alignItems: 'stretch',
+            flexShrink: 0,
           }}
         >
           <button
             type="button"
-            className="erp-btn-secondary"
+            className="erp-btn-primary"
             onClick={() => onOpenOfficialReceipt(order)}
-            disabled={isProcessing}
             style={{ minHeight: 40, width: '100%' }}
           >
-            Open Official Receipt
+            View Official Receipt
           </button>
-
-          {needsVerification && (
-            <button
-              type="button"
-              className="erp-btn-primary"
-              onClick={() => onVerifyPayment(order)}
-              disabled={isProcessing}
-              style={{
-                minHeight: 40,
-                width: '100%',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-              }}
-            >
-              {isProcessing && <CircularProgress size={14} color="inherit" />}
-              <span>{isProcessing ? 'Verifying...' : 'Verify Payment'}</span>
-            </button>
-          )}
         </div>
       </div>
     </div>

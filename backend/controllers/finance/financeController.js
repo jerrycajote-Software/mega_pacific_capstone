@@ -39,15 +39,7 @@ const getDashboardData = async (req, res) => {
     );
     const pending50OrdersCount = activeOrders.filter(isPartial50Order).length;
     const paidOrdersCount = activeOrders.filter(isFullyPaidOrder).length;
-
-    const pendingBankTransferCount = await prisma.order.count({
-      where: {
-        paymentStatus: 'pending',
-        paymentMode: 'Bank Transfer',
-        status: { notIn: ['cancelled', 'rejected'] }
-      },
-    });
-    const pendingOrders = pendingBankTransferCount + pending50OrdersCount;
+    const pendingOrders = pending50OrdersCount;
 
     const expenses = await prisma.expense.findMany({
       where: { status: 'Approved' },

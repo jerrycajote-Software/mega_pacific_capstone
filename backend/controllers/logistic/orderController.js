@@ -17,7 +17,7 @@ const getLogisticOrders = async (req, res) => {
     const orders = await prisma.order.findMany({
       where: {
         status: {
-          in: ["finance_verified", "processing", "shipped", "out_for_delivery", "ready_for_pickup", "completed", "delivered"]
+          in: ["sales_approved", "finance_verified", "processing", "shipped", "out_for_delivery", "ready_for_pickup", "completed", "delivered"]
         }
       },
       orderBy: { createdAt: "desc" },
@@ -125,8 +125,8 @@ const updateLogisticStatus = async (req, res) => {
       return res.status(404).json({ success: false, error: "Order not found" });
     }
 
-    if (existingOrder.status === "pending" || existingOrder.status === "sales_approved") {
-      return res.status(400).json({ success: false, error: "Order is not yet ready for logistics" });
+    if (existingOrder.status === "pending") {
+      return res.status(400).json({ success: false, error: "Order is waiting for Sales approval before Logistics processing." });
     }
     
     const validDeliveryStatuses = ["shipped", "out_for_delivery", "completed", "delivered"];

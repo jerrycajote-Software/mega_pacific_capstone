@@ -256,7 +256,47 @@ const notifyPaymentRefunded = async ({ io, order, refund, refundBreakdown = null
   }
 };
 
-// Notify Finance when Sales approves an order that needs payment verification
+// Notify Logistics directly and update Finance view-only ledger when Sales approves an order
+const notifyOrderApprovedForLogistics = ({ io, order }) => {
+  if (!io || !order) return;
+  const orderNumber = formatOrderNumber(order.id);
+  const customerName = resolveOrderCustomerName(order);
+  const isPickup = String(order.fulfillmentType || "").toLowerCase() === "pickup";
+  const formattedTotal = Number(order.total || 0).toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  emitPortalSocketNotification(io, "logistic", "logistic_notification", {
+    type: "order_approved_from_sales",
+    severity: "info",
+    title: isPickup
+      ? `New Pick-up Order Ready: ${orderNumber}`
+      : `New Delivery Order Approved: ${orderNumber}`,
+    body: isPickup
+      ? `Sales approved order for ${customerName}. Prepare the materials for store pick-up.`
+      : `Sales approved order for ${customerName}. Prepare and schedule truck delivery.`,
+    actionLabel: "View Deliveries",
+    orderId: order.id,
+    orderNumber,
+    url: "/logistic/deliveries",
+    tag: `logistic-order-approved-${order.id}`
+  });
+
+  emitPortalSocketNotification(io, "finance", "finance_notification", {
+    type: "order_approved_recorded",
+    severity: "info",
+    title: `Order Approved by Sales: ${orderNumber}`,
+    body: `Order for ${customerName} (₱${formattedTotal}) was approved by Sales and sent straight to Logistics.`,
+    actionLabel: "View Payments",
+    orderId: order.id,
+    orderNumber,
+    url: "/finance/payments",
+    tag: `finance-approved-record-${order.id}`
+  });
+};
+
+// Notify Finance when Sales approves an order that needs payment verification (kept for backward compatibility)
 const notifyFinancePaymentVerificationNeeded = ({ io, order }) => {
   if (!io || !order) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -715,6 +755,7 @@ module.exports = {
   notifyOrderRejected,
   notifyPaymentRefunded,
   notifySalesNewOrder,
+  notifyOrderApprovedForLogistics,
   notifyFinancePaymentVerificationNeeded,
   notifyPaymentVerifiedWorkflow,
   notifyFinanceRefundRequired,

@@ -8,6 +8,7 @@ import {
 import { generateReceiptPDF } from '../../utils/documentGenerator';
 import CustomMessageDialog from '../../components/CustomMessageDialog';
 import OrderStatusFilterSelect from '../../components/OrderStatusFilterSelect';
+import OfficialReceiptModal from '../../components/OfficialReceiptModal';
 import SalesOrderDrawer, {
   SalesOrderStatusBadge,
   SalesRefundRequestBadge
@@ -49,6 +50,7 @@ const OrderManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [receiptOrder, setReceiptOrder] = useState(null);
   const [processingId, setProcessingId] = useState(null);
 
   const {
@@ -122,7 +124,7 @@ const OrderManagement = () => {
       type: 'warning',
       title: 'Confirm Order Approval',
       message: `Are you sure you want to approve Order ${orderId}?`,
-      description: 'This will record sales approval and forward the order directly to Finance for payment verification.',
+      description: 'This will record sales approval and send the order straight to Logistics for preparation and delivery or pick-up.',
       confirmText: 'Confirm Order Approval',
       cancelText: 'Cancel',
       onConfirm: async () => {
@@ -138,7 +140,7 @@ const OrderManagement = () => {
             if (selectedOrder && selectedOrder.rawId === rawId) setSelectedOrder(null);
             showSuccess({
               title: 'Order Approved Successfully',
-              message: res.data.message || 'Order approved and forwarded to Finance.',
+              message: res.data.message || 'Order approved and sent straight to Logistics.',
               confirmText: 'Acknowledge'
             });
           }
@@ -566,11 +568,22 @@ const OrderManagement = () => {
         order={selectedOrder}
         processingId={processingId}
         onClose={() => setSelectedOrder(null)}
+        onViewOfficialReceipt={(orderToView) => {
+          setSelectedOrder(null);
+          setReceiptOrder(orderToView);
+        }}
         onDownloadReceiptPdf={generateReceiptPDF}
         onApproveOrder={handleApproveOrder}
         onRejectOrder={handleRejectOrder}
         onApproveRefundRequest={handleApproveRefundRequest}
         onRejectRefundRequest={handleRejectRefundRequest}
+      />
+
+      <OfficialReceiptModal
+        open={Boolean(receiptOrder)}
+        onClose={() => setReceiptOrder(null)}
+        order={receiptOrder}
+        readOnly
       />
 
       <CustomMessageDialog {...dialogState} />

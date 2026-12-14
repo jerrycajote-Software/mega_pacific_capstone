@@ -95,7 +95,10 @@ const LogisticLayout = () => {
     const coilSummary = coilsRes.status === 'fulfilled' ? (coilsRes.value.data?.data || {}) : {};
 
     const readyToPrepare = orders.filter(
-      (o) => o.orderStatus === 'finance_verified' || o.orderStatus === 'processing'
+      (o) =>
+        o.orderStatus === 'sales_approved' ||
+        o.orderStatus === 'finance_verified' ||
+        o.orderStatus === 'processing'
     ).length;
     const inTransit = orders.filter(
       (o) => o.orderStatus === 'shipped' || o.orderStatus === 'out_for_delivery'
@@ -118,7 +121,7 @@ const LogisticLayout = () => {
     return () => window.removeEventListener('focus', handleFocus);
   }, [loadPendingSummary]);
 
-  // Remind Logistics staff about Finance-approved orders waiting for preparation and low coil inventory
+  // Remind Logistics staff about Sales-approved orders waiting for preparation and low coil inventory
   const fetchLogisticReminders = useCallback(async () => {
     const { readyToPrepare, inTransit, pickupReady, lowCoilCount } = await loadPendingSummary();
 

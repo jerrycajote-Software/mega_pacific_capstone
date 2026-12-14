@@ -1,20 +1,8 @@
 import React, { useRef } from 'react';
-import {
-  Avatar,
-  Box,
-  Button,
-  IconButton,
-  Paper,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import {
-  CUSTOMER_COLORS,
-  CUSTOMER_FONTS,
-  customerSurfaceCardSx,
-} from '../../config/customerThemeTokens';
+import { Avatar, Box, Button, Typography } from '@mui/material';
+import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
-// Top identity header card displaying customer details, avatar upload trigger, and saved location summary
+// Top identity header band rendered inside the unified profile sheet without a floating card wrapper
 const ProfileIdentityBanner = ({
   user,
   avatarUrl,
@@ -28,78 +16,52 @@ const ProfileIdentityBanner = ({
 
   const locationSummary = defaultAddress
     ? `Default: ${defaultAddress.city}, ${defaultAddress.province}`
-    : 'Default location not set';
+    : 'No default delivery address set';
 
   return (
-    <Paper
-      elevation={0}
+    <Box
       sx={{
-        ...customerSurfaceCardSx,
-        p: { xs: 2.5, sm: 3, md: 3.5 },
-        mb: 3,
+        px: { xs: 2.5, sm: 3.5 },
+        py: { xs: 2.5, sm: 3 },
+        borderBottom: `1px solid ${CUSTOMER_COLORS.border}`,
+        display: 'flex',
+        flexDirection: { xs: 'column', sm: 'row' },
+        alignItems: { xs: 'flex-start', sm: 'center' },
+        justifyContent: 'space-between',
+        gap: 2.5,
       }}
     >
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column', sm: 'row' },
-          alignItems: { xs: 'center', sm: 'center' },
-          textAlign: { xs: 'center', sm: 'left' },
-          gap: { xs: 2, sm: 2.5 },
-          minWidth: 0,
-        }}
-      >
-        <Box sx={{ position: 'relative', width: 80, height: 80, flexShrink: 0 }}>
-          <Avatar
-            src={avatarUrl}
-            alt={user?.name || 'Customer'}
-            onClick={() => fileInputRef.current?.click()}
-            sx={{
-              width: 80,
-              height: 80,
-              bgcolor: CUSTOMER_COLORS.navyTint,
-              border: `2px solid ${CUSTOMER_COLORS.navy}`,
-              cursor: 'pointer',
-              transition: 'opacity 0.2s ease',
-              '&:hover': { opacity: 0.9 },
-            }}
-          />
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.25, minWidth: 0 }}>
+        <input
+          ref={fileInputRef}
+          type="file"
+          hidden
+          accept="image/png, image/jpeg, image/jpg, image/webp"
+          onChange={onSelectPhotoFile}
+        />
 
-          <Tooltip title={hasCustomPhoto ? 'Change Profile Photo' : 'Upload Profile Photo'}>
-            <IconButton
-              component="label"
-              size="small"
-              aria-label={hasCustomPhoto ? 'Change profile photo' : 'Upload profile photo'}
-              sx={{
-                position: 'absolute',
-                bottom: -2,
-                right: -2,
-                width: 30,
-                height: 30,
-                bgcolor: CUSTOMER_COLORS.navy,
-                color: '#ffffff',
-                border: '2px solid #ffffff',
-                '&:hover': { bgcolor: CUSTOMER_COLORS.navyHover },
-              }}
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                hidden
-                accept="image/png, image/jpeg, image/jpg, image/webp"
-                onChange={onSelectPhotoFile}
-              />
-              <i className="fi fi-rr-camera" style={{ fontSize: '13px' }} />
-            </IconButton>
-          </Tooltip>
-        </Box>
+        <Avatar
+          src={avatarUrl}
+          alt={user?.name || 'Customer'}
+          onClick={() => fileInputRef.current?.click()}
+          sx={{
+            width: 68,
+            height: 68,
+            flexShrink: 0,
+            bgcolor: CUSTOMER_COLORS.navyTint,
+            border: `1px solid ${CUSTOMER_COLORS.borderStrong}`,
+            cursor: 'pointer',
+            transition: 'opacity 0.15s ease',
+            '&:hover': { opacity: 0.88 },
+          }}
+        />
 
         <Box sx={{ minWidth: 0 }}>
           <Typography
             sx={{
               fontFamily: CUSTOMER_FONTS.heading,
               fontWeight: 800,
-              fontSize: { xs: '1.15rem', sm: '1.3rem' },
+              fontSize: { xs: '1.15rem', sm: '1.28rem' },
               letterSpacing: '-0.01em',
               color: CUSTOMER_COLORS.inkPrimary,
               lineHeight: 1.25,
@@ -111,77 +73,76 @@ const ProfileIdentityBanner = ({
           <Typography
             sx={{
               fontFamily: CUSTOMER_FONTS.body,
-              fontSize: '0.875rem',
+              fontSize: '0.86rem',
               color: CUSTOMER_COLORS.inkBody,
-              mt: 0.35,
+              mt: 0.25,
               wordBreak: 'break-word',
             }}
           >
             {user?.email || ''}
           </Typography>
 
-          <Box
+          <Typography
             sx={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: { xs: 'center', sm: 'flex-start' },
-              gap: 1.25,
-              mt: 1.25,
+              fontFamily: CUSTOMER_FONTS.body,
+              fontSize: '0.8rem',
+              color: CUSTOMER_COLORS.inkMuted,
+              mt: 0.5,
+              fontWeight: 500,
             }}
           >
-            <Box
-              component="span"
-              sx={{
-                px: 1.25,
-                py: 0.4,
-                borderRadius: '6px',
-                bgcolor: CUSTOMER_COLORS.surfaceMuted,
-                color: CUSTOMER_COLORS.inkPrimary,
-                fontFamily: CUSTOMER_FONTS.body,
-                fontSize: '0.78rem',
-                fontWeight: 600,
-              }}
-            >
-              {addressCount} {addressCount === 1 ? 'Saved Location' : 'Saved Locations'}
-            </Box>
-
-            <Typography
-              component="span"
-              sx={{
-                fontFamily: CUSTOMER_FONTS.body,
-                fontSize: '0.8rem',
-                color: CUSTOMER_COLORS.inkMuted,
-                fontWeight: 500,
-              }}
-            >
-              {locationSummary}
-            </Typography>
-
-            {hasCustomPhoto && (
-              <Button
-                size="small"
-                onClick={onOpenRemovePhotoDialog}
-                sx={{
-                  textTransform: 'none',
-                  fontFamily: CUSTOMER_FONTS.heading,
-                  fontWeight: 700,
-                  fontSize: '0.78rem',
-                  color: CUSTOMER_COLORS.dangerText,
-                  minWidth: 'auto',
-                  px: 1,
-                  py: 0.25,
-                  borderRadius: '6px',
-                  '&:hover': { bgcolor: CUSTOMER_COLORS.dangerBg },
-                }}
-              >
-                Reset Default Photo
-              </Button>
-            )}
-          </Box>
+            {addressCount} {addressCount === 1 ? 'Saved Location' : 'Saved Locations'} · {locationSummary}
+          </Typography>
         </Box>
       </Box>
-    </Paper>
+
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0, flexWrap: 'wrap' }}>
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={() => fileInputRef.current?.click()}
+          sx={{
+            textTransform: 'none',
+            fontFamily: CUSTOMER_FONTS.heading,
+            fontWeight: 700,
+            fontSize: '0.8rem',
+            color: CUSTOMER_COLORS.inkPrimary,
+            borderColor: CUSTOMER_COLORS.borderStrong,
+            borderRadius: '8px',
+            px: 2,
+            minHeight: 36,
+            '&:hover': {
+              borderColor: CUSTOMER_COLORS.navy,
+              color: CUSTOMER_COLORS.navy,
+              bgcolor: '#f8fafc',
+            },
+          }}
+        >
+          {hasCustomPhoto ? 'Change Profile Photo' : 'Upload Profile Photo'}
+        </Button>
+
+        {hasCustomPhoto && (
+          <Button
+            size="small"
+            variant="text"
+            onClick={onOpenRemovePhotoDialog}
+            sx={{
+              textTransform: 'none',
+              fontFamily: CUSTOMER_FONTS.heading,
+              fontWeight: 700,
+              fontSize: '0.8rem',
+              color: CUSTOMER_COLORS.dangerText,
+              borderRadius: '8px',
+              px: 1.25,
+              minHeight: 36,
+              '&:hover': { bgcolor: CUSTOMER_COLORS.dangerBg },
+            }}
+          >
+            Reset Default Photo
+          </Button>
+        )}
+      </Box>
+    </Box>
   );
 };
 

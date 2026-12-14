@@ -24,6 +24,7 @@ import {
   Alert,
   Box,
   CircularProgress,
+  Paper,
   Snackbar,
   Tab,
   Tabs,
@@ -390,7 +391,6 @@ const ProfilePage = () => {
   return (
     <Box
       sx={{
-        animation: 'fadeIn 0.25s ease-in-out',
         pb: 10,
         maxWidth: 1120,
         mx: 'auto',
@@ -402,10 +402,10 @@ const ProfilePage = () => {
           variant="h4"
           sx={{
             fontFamily: CUSTOMER_FONTS.heading,
-            fontWeight: 900,
+            fontWeight: 800,
             color: CUSTOMER_COLORS.inkPrimary,
             letterSpacing: '-0.02em',
-            fontSize: { xs: '1.5rem', sm: '1.9rem' },
+            fontSize: { xs: '1.5rem', sm: '1.85rem' },
           }}
         >
           My Profile
@@ -418,116 +418,126 @@ const ProfilePage = () => {
             mt: 0.35,
           }}
         >
-          Manage your account information and jobsite delivery addresses.
+          Manage your account details, jobsite delivery locations, and account status.
         </Typography>
       </Box>
 
-      <ProfileIdentityBanner
-        user={user}
-        avatarUrl={avatarUrl || DEFAULT_PROFILE_PHOTO}
-        hasCustomPhoto={hasCustomPhoto}
-        addressCount={addresses.length}
-        defaultAddress={defaultAddress}
-        onSelectPhotoFile={handleSelectPhotoFile}
-        onOpenRemovePhotoDialog={() => setRemovePhotoOpen(true)}
-      />
+      {/* Single unified settings sheet separating identity, navigation tabs, and active workspace by hairlines */}
+      <Paper
+        elevation={0}
+        sx={{
+          bgcolor: '#ffffff',
+          border: `1px solid ${CUSTOMER_COLORS.border}`,
+          borderRadius: '10px',
+          overflow: 'hidden',
+          boxShadow: 'none',
+        }}
+      >
+        <ProfileIdentityBanner
+          user={user}
+          avatarUrl={avatarUrl || DEFAULT_PROFILE_PHOTO}
+          hasCustomPhoto={hasCustomPhoto}
+          addressCount={addresses.length}
+          defaultAddress={defaultAddress}
+          onSelectPhotoFile={handleSelectPhotoFile}
+          onOpenRemovePhotoDialog={() => setRemovePhotoOpen(true)}
+        />
 
-      <Box sx={{ borderBottom: `1px solid ${CUSTOMER_COLORS.border}`, mb: 3 }}>
-        <Tabs
-          value={activeTab}
-          onChange={handleSelectProfileTab}
-          aria-label="Customer profile sections"
-          sx={{
-            minHeight: 44,
-            '& .MuiTabs-indicator': {
-              backgroundColor: CUSTOMER_COLORS.navy,
-              height: 2,
-            },
-          }}
-        >
-          <Tab
-            value="addresses"
-            label={
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <span>Delivery Addresses</span>
-                <Box
-                  component="span"
-                  sx={{
-                    px: 0.9,
-                    py: 0.15,
-                    borderRadius: '999px',
-                    bgcolor: activeTab === 'addresses' ? CUSTOMER_COLORS.navyTint : CUSTOMER_COLORS.surfaceMuted,
-                    color: activeTab === 'addresses' ? CUSTOMER_COLORS.navy : CUSTOMER_COLORS.inkBody,
-                    fontSize: '0.72rem',
-                    fontWeight: 800,
-                    lineHeight: 1.4,
-                  }}
-                >
-                  {addresses.length}
-                </Box>
-              </Box>
-            }
+        <Box sx={{ borderBottom: `1px solid ${CUSTOMER_COLORS.border}`, px: { xs: 2, sm: 3.5 }, bgcolor: '#fcfcfd' }}>
+          <Tabs
+            value={activeTab}
+            onChange={handleSelectProfileTab}
+            aria-label="Customer profile sections"
             sx={{
-              textTransform: 'none',
-              fontFamily: CUSTOMER_FONTS.heading,
-              fontWeight: 700,
-              fontSize: '0.88rem',
-              minHeight: 44,
-              color: CUSTOMER_COLORS.inkMuted,
-              '&.Mui-selected': { color: CUSTOMER_COLORS.navy },
+              minHeight: 46,
+              '& .MuiTabs-indicator': {
+                backgroundColor: CUSTOMER_COLORS.navy,
+                height: 2,
+              },
             }}
-          />
-
-          <Tab
-            value="account"
-            label={
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <span>Account Deletion</span>
-                {deletionStatusData && (
+          >
+            <Tab
+              value="addresses"
+              label={
+                <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+                  <span>Delivery Addresses</span>
                   <Box
                     component="span"
-                    aria-hidden="true"
                     sx={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      bgcolor: deletionIndicatorColor,
-                      display: 'inline-block',
+                      fontSize: '0.78rem',
+                      fontWeight: 600,
+                      color: activeTab === 'addresses' ? CUSTOMER_COLORS.navy : '#94a3b8',
+                      fontVariantNumeric: 'tabular-nums',
                     }}
-                  />
-                )}
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontFamily: CUSTOMER_FONTS.heading,
-              fontWeight: 700,
-              fontSize: '0.88rem',
-              minHeight: 44,
-              color: CUSTOMER_COLORS.inkMuted,
-              '&.Mui-selected': { color: CUSTOMER_COLORS.navy },
-            }}
-          />
-        </Tabs>
-      </Box>
+                  >
+                    ({addresses.length})
+                  </Box>
+                </Box>
+              }
+              sx={{
+                textTransform: 'none',
+                fontFamily: CUSTOMER_FONTS.heading,
+                fontWeight: 700,
+                fontSize: '0.85rem',
+                minHeight: 46,
+                px: 0,
+                mr: 3.5,
+                color: CUSTOMER_COLORS.inkMuted,
+                '&.Mui-selected': { color: CUSTOMER_COLORS.navy },
+              }}
+            />
 
-      {activeTab === 'addresses' ? (
-        <SavedAddressesPanel
-          addresses={addresses}
-          onOpenAddAddressModal={handleOpenAddAddressModal}
-          onOpenEditAddressModal={handleOpenEditAddressModal}
-          onSetDefaultAddress={handleSetDefaultAddress}
-          onRequestDeleteAddress={(id) => setDeleteConfirmId(id)}
-        />
-      ) : (
-        <AccountDeletionSection
-          token={token}
-          initialStatusData={deletionStatusData}
-          onStatusChange={setDeletionStatusData}
-          onShowFeedback={(message, severity = 'success') => setToast({ open: true, message, severity })}
-          sx={{ mt: 0 }}
-        />
-      )}
+            <Tab
+              value="account"
+              label={
+                <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.85 }}>
+                  <span>Account Deletion</span>
+                  {deletionStatusData && (
+                    <Box
+                      component="span"
+                      aria-hidden="true"
+                      sx={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        bgcolor: deletionIndicatorColor,
+                        display: 'inline-block',
+                      }}
+                    />
+                  )}
+                </Box>
+              }
+              sx={{
+                textTransform: 'none',
+                fontFamily: CUSTOMER_FONTS.heading,
+                fontWeight: 700,
+                fontSize: '0.85rem',
+                minHeight: 46,
+                px: 0,
+                color: CUSTOMER_COLORS.inkMuted,
+                '&.Mui-selected': { color: CUSTOMER_COLORS.navy },
+              }}
+            />
+          </Tabs>
+        </Box>
+
+        {activeTab === 'addresses' ? (
+          <SavedAddressesPanel
+            addresses={addresses}
+            onOpenAddAddressModal={handleOpenAddAddressModal}
+            onOpenEditAddressModal={handleOpenEditAddressModal}
+            onSetDefaultAddress={handleSetDefaultAddress}
+            onRequestDeleteAddress={(id) => setDeleteConfirmId(id)}
+          />
+        ) : (
+          <AccountDeletionSection
+            token={token}
+            initialStatusData={deletionStatusData}
+            onStatusChange={setDeletionStatusData}
+            onShowFeedback={(message, severity = 'success') => setToast({ open: true, message, severity })}
+          />
+        )}
+      </Paper>
 
       <AddressFormModal
         open={isAddressModalOpen}

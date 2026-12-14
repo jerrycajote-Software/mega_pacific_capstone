@@ -1,7 +1,11 @@
 import React from 'react';
 import { CustomCloseIcon as CloseIcon } from '../icons';
+import { computeVatInclusiveBreakdown } from '../../utils/vatCalculator';
 
 const PICKUP_ADDRESS = 'Mega Pacific Metal and Steel — 379 Aguinaldo Highway, Anabu 1-C, Imus City, Cavite';
+
+const formatPeso = (amount) =>
+  `₱${Number(amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 // Compact status tag shared by the Sales Orders table and Slide-Over Drawer
 export const SalesOrderStatusBadge = ({ status }) => {
@@ -67,6 +71,7 @@ const SalesOrderDrawer = ({
   order,
   processingId,
   onClose,
+  onViewOfficialReceipt,
   onDownloadReceiptPdf,
   onApproveOrder,
   onRejectOrder,
@@ -80,6 +85,27 @@ const SalesOrderDrawer = ({
   const secondaryLocation = [cleanedCityProvince, order.zipCode].filter(Boolean).join(' ');
   const isBusy = Boolean(processingId);
   const isProcessingThisOrder = processingId === order.rawId;
+
+  const items = order.items || [];
+  const itemsSubtotal = items.reduce((sum, item) => {
+    const len = item.customLength ? parseFloat(item.customLength) : 1;
+    const unitPrice = parseFloat(item.price ?? item.unitPrice ?? 0);
+    const qty = Number(item.quantity) || 1;
+    return sum + (unitPrice * len * qty);
+  }, 0);
+  const totalAmount = Number(order.totalAmount ?? order.total) || itemsSubtotal;
+  const deliveryFee = isPickup ? 0 : Math.max(0, Math.round((totalAmount - itemsSubtotal) * 100) / 100);
+  const { vatableSales, vatAmount } = computeVatInclusiveBreakdown(totalAmount);
+  const isPending50Balance = Boolean(
+    order.isPending50Payment ||
+    order.paymentSummary?.isPending50Payment ||
+    (order.paymentStatus || '').toLowerCase().includes('50%')
+  );
+  const isPaidFull = (order.paymentStatus || '').toLowerCase() === 'paid';
+  const amountPaid = isPending50Balance
+    ? Math.round(totalAmount * 0.5 * 100) / 100
+    : (isPaidFull ? totalAmount : 0);
+  const balanceRemaining = isPending50Balance ? Math.max(0, totalAmount - amountPaid) : 0;
 
   return (
     <div
@@ -152,12 +178,13 @@ const SalesOrderDrawer = ({
         </div>
 
         {/* Scrollable Body */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: '18px', fontSize: '12.5px' }}>
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: '18px', fontSize: '12.5px' }}>
           {order.refundRequest && (
             <div
               style={{
                 padding: '12px 14px',
                 borderRadius: 6,
+                flexShrink: 0,
                 border: order.refundRequest.status === 'pending'
                   ? '1px solid rgba(234, 88, 12, 0.35)'
                   : order.refundRequest.status === 'approved'
@@ -221,7 +248,7 @@ const SalesOrderDrawer = ({
           )}
 
           {/* Customer & Handover Ledger */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0 }}>
             <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--erp-text)' }}>
               Customer &amp; Handover
             </div>
@@ -266,24 +293,28 @@ const SalesOrderDrawer = ({
           </div>
 
           {/* Products & Cutting Specifications */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0 }}>
             <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--erp-text)' }}>
               Cutting Specifications ({(order.items || []).length} {(order.items || []).length === 1 ? 'item' : 'items'})
             </div>
             <div style={{ border: '1px solid var(--erp-border)', borderRadius: 6, overflow: 'hidden' }}>
-              {(order.items || []).map((item, idx) => {
+              {items.map((item, idx) => {
                 const spec = [
                   item.customLength ? `${item.customLength}m length` : null,
                   item.thickness || item.variantName,
                   item.color,
                 ].filter(Boolean).join(' · ');
+                const len = item.customLength ? parseFloat(item.customLength) : 1;
+                const unitPrice = parseFloat(item.price ?? item.unitPrice ?? 0);
+                const qty = Number(item.quantity) || 1;
+                const lineTotal = unitPrice * len * qty;
 
                 return (
                   <div
                     key={item.id || item.productName || idx}
                     style={{
                       padding: '10px 12px',
-                      borderBottom: idx < order.items.length - 1 ? '1px solid var(--erp-border)' : 'none',
+                      borderBottom: idx < items.length - 1 ? '1px solid var(--erp-border)' : 'none',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
@@ -297,9 +328,12 @@ const SalesOrderDrawer = ({
                           {spec}
                         </div>
                       )}
+                      <div style={{ fontSize: '11.5px', color: 'var(--erp-text-muted)', marginTop: 2 }}>
+                        {formatPeso(unitPrice)} × {qty} {item.customLength ? (qty === 1 ? 'sheet' : 'sheets') : (qty === 1 ? 'unit' : 'units')}
+                      </div>
                     </div>
-                    <span className="erp-tabular" style={{ fontWeight: 600, color: 'var(--erp-text)', whiteSpace: 'nowrap' }}>
-                      × {item.quantity} {item.customLength ? (item.quantity === 1 ? 'sheet' : 'sheets') : (item.quantity === 1 ? 'unit' : 'units')}
+                    <span className="erp-tabular" style={{ fontWeight: 700, color: 'var(--erp-text)', whiteSpace: 'nowrap' }}>
+                      {formatPeso(lineTotal)}
                     </span>
                   </div>
                 );
@@ -307,18 +341,59 @@ const SalesOrderDrawer = ({
             </div>
           </div>
 
-          {/* Financial Total */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {/* Complete VAT-Inclusive Order Receipt Summary */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0 }}>
             <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--erp-text)' }}>
-              Order Summary
+              Order Receipt &amp; Payment Breakdown
             </div>
             <div style={{ border: '1px solid var(--erp-border)', borderRadius: 6, overflow: 'hidden' }}>
-              <div style={{ padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontWeight: 600, color: 'var(--erp-text)' }}>Total Amount</span>
-                <span className="erp-tabular" style={{ fontSize: '15px', fontWeight: 700, color: 'var(--erp-text)' }}>
-                  ₱{Number(order.totalAmount || 0).toLocaleString()}
+              <div style={{ padding: '9px 12px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <span style={{ color: 'var(--erp-text-muted)' }}>Payment Method</span>
+                <span style={{ fontWeight: 500, color: 'var(--erp-text)', textAlign: 'right' }}>{order.paymentMode || 'Standard Payment'}</span>
+              </div>
+              <div style={{ padding: '9px 12px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ color: 'var(--erp-text-muted)' }}>Items Subtotal</span>
+                <span className="erp-tabular" style={{ fontWeight: 600, color: 'var(--erp-text)' }}>{formatPeso(itemsSubtotal)}</span>
+              </div>
+              <div style={{ padding: '9px 12px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ color: 'var(--erp-text-muted)' }}>{isPickup ? 'Store Pick-up Fee' : 'Truck Delivery Fee'}</span>
+                <span className="erp-tabular" style={{ fontWeight: 600, color: isPickup ? '#15803d' : 'var(--erp-text)' }}>
+                  {isPickup ? 'FREE (₱0.00)' : formatPeso(deliveryFee)}
                 </span>
               </div>
+              <div style={{ padding: '9px 12px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ color: 'var(--erp-text-muted)' }}>VATable Sales</span>
+                <span className="erp-tabular" style={{ fontWeight: 600, color: 'var(--erp-text)' }}>{formatPeso(vatableSales)}</span>
+              </div>
+              <div style={{ padding: '9px 12px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ color: 'var(--erp-text-muted)' }}>VAT (12% Included)</span>
+                <span className="erp-tabular" style={{ fontWeight: 600, color: 'var(--erp-text)' }}>{formatPeso(vatAmount)}</span>
+              </div>
+              <div style={{ padding: '10px 12px', backgroundColor: 'var(--erp-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontWeight: 700, color: 'var(--erp-text)' }}>Total (VAT-Inclusive)</span>
+                <span className="erp-tabular" style={{ fontSize: '15px', fontWeight: 700, color: 'var(--erp-text)' }}>
+                  {formatPeso(totalAmount)}
+                </span>
+              </div>
+              {isPending50Balance ? (
+                <>
+                  <div style={{ padding: '9px 12px', borderTop: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#15803d' }}>
+                    <span style={{ fontWeight: 600 }}>50% Downpayment (Paid)</span>
+                    <span className="erp-tabular" style={{ fontWeight: 700 }}>{formatPeso(amountPaid)}</span>
+                  </div>
+                  <div style={{ padding: '9px 12px', borderTop: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#b45309' }}>
+                    <span style={{ fontWeight: 600 }}>{isPickup ? 'Balance on Pick-up (50%)' : 'Balance on Delivery (50%)'}</span>
+                    <span className="erp-tabular" style={{ fontWeight: 700 }}>{formatPeso(balanceRemaining)}</span>
+                  </div>
+                </>
+              ) : (
+                <div style={{ padding: '9px 12px', borderTop: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: 'var(--erp-text-muted)' }}>Payment Status</span>
+                  <span style={{ fontWeight: 700, color: isPaidFull ? '#15803d' : '#b45309' }}>
+                    {isPaidFull ? 'Paid in Full (100%)' : (order.paymentStatus || 'Pending')}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -381,18 +456,28 @@ const SalesOrderDrawer = ({
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={() => onDownloadReceiptPdf(order)}
-            className={
-              order.refundRequest?.status !== 'pending' && order.orderStatus !== 'pending'
-                ? 'erp-btn-primary'
-                : 'erp-btn-secondary'
-            }
-            style={{ width: '100%', minHeight: 38 }}
-          >
-            Download Official Receipt (PDF)
-          </button>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', alignItems: 'stretch' }}>
+            <button
+              type="button"
+              onClick={() => onViewOfficialReceipt && onViewOfficialReceipt(order)}
+              className="erp-btn-secondary"
+              style={{ width: '100%', minHeight: 38 }}
+            >
+              View Official Receipt
+            </button>
+            <button
+              type="button"
+              onClick={() => onDownloadReceiptPdf(order)}
+              className={
+                order.refundRequest?.status !== 'pending' && order.orderStatus !== 'pending'
+                  ? 'erp-btn-primary'
+                  : 'erp-btn-secondary'
+              }
+              style={{ width: '100%', minHeight: 38 }}
+            >
+              Download Receipt (PDF)
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -3,25 +3,23 @@ import {
   Alert,
   Box,
   Button,
-  Chip,
   CircularProgress,
   Divider,
-  Paper,
   Stack,
   Typography,
 } from '@mui/material';
 import DeliveryFeeBreakdown from './DeliveryFeeBreakdown';
 import { formatPeso } from './formatPeso';
 import { isCustomLengthProfile } from '../../pages/customer/buildProductOptions';
+import { computeVatInclusiveBreakdown } from '../../utils/vatCalculator';
 import {
   CUSTOMER_COLORS,
   CUSTOMER_FONTS,
   customerPrimaryButtonSx,
   customerSecondaryButtonSx,
-  customerSurfaceCardSx,
 } from '../../config/customerThemeTokens';
 
-// Sticky right-hand crisp white summary card (Option C) with mini item recap
+// Right-hand Tailwind/Stripe-style sticky order summary rail inside the split checkout canvas
 const CheckoutSummaryPanel = ({
   orderItems = [],
   computeItemUnitPrice,
@@ -38,6 +36,8 @@ const CheckoutSummaryPanel = ({
   grandTotal,
   downpaymentAmount,
   balanceAmount,
+  defenseTestCheckoutEnabled = false,
+  defenseTestCheckoutAmountPhp = 20,
   isSubmitting,
   isRefreshingPrices,
   priceUpdateNotice,
@@ -60,20 +60,21 @@ const CheckoutSummaryPanel = ({
 
   const distanceKm = shippingCalculation?.destination?.distanceKm;
   const deliveryLabel = !isPickup && distanceKm ? `Delivery fee (${distanceKm} km)` : 'Delivery fee';
+  const { vatableSales, vatAmount } = computeVatInclusiveBreakdown(grandTotal);
 
   const primaryButtonLabel = isSubmitting
     ? 'Processing Order...'
-    : isCodPlan
-      ? `Pay ${formatPeso(downpaymentAmount)} Downpayment`
-      : `Pay ${formatPeso(grandTotal)} in Full`;
+    : defenseTestCheckoutEnabled
+      ? `Pay ${formatPeso(defenseTestCheckoutAmountPhp)} via PayPal (Payment Test)`
+      : isCodPlan
+        ? `Pay ${formatPeso(downpaymentAmount)} Downpayment`
+        : `Pay ${formatPeso(grandTotal)} in Full`;
 
   return (
-    <Paper
-      elevation={0}
+    <Box
       sx={{
-        ...customerSurfaceCardSx,
-        p: { xs: 2.5, sm: 3 },
-        maxHeight: { xs: 'none', md: 'calc(100vh - 104px)' },
+        p: { xs: 2.5, sm: 3, md: 3.5 },
+        maxHeight: { xs: 'none', md: 'calc(100vh - 88px)' },
         overflowY: { xs: 'visible', md: 'auto' },
         scrollbarWidth: 'thin',
       }}
@@ -83,82 +84,84 @@ const CheckoutSummaryPanel = ({
         sx={{
           fontFamily: CUSTOMER_FONTS.heading,
           fontWeight: 800,
-          fontSize: '1.12rem',
+          fontSize: '1.08rem',
           color: CUSTOMER_COLORS.inkPrimary,
           letterSpacing: '-0.015em',
-          mb: 1.75,
+          mb: 2,
         }}
       >
         Order Summary
       </Typography>
 
+      {/* Hairline-divided line-item recap directly on the rail surface */}
       {orderItems.length > 0 && (
         <Box
+          component="ul"
           sx={{
-            bgcolor: CUSTOMER_COLORS.surfaceSubtle,
-            border: `1px solid ${CUSTOMER_COLORS.border}`,
-            borderRadius: '8px',
-            px: 1.5,
-            py: 1.15,
+            listStyle: 'none',
+            m: 0,
+            p: 0,
             mb: 2,
-            maxHeight: 150,
+            borderTop: `1px solid ${CUSTOMER_COLORS.border}`,
+            maxHeight: 168,
             overflowY: 'auto',
             scrollbarWidth: 'thin',
           }}
         >
-          <Stack spacing={0.85}>
-            {orderItems.map((item, idx) => {
-              const quantity = item?.quantity || 1;
-              const unitPrice = typeof computeItemUnitPrice === 'function' ? computeItemUnitPrice(item) : 0;
-              const showLength = Boolean(
-                item?.customLength && isCustomLengthProfile(item?.product?.type || item?.type)
-              );
+          {orderItems.map((item, idx) => {
+            const quantity = item?.quantity || 1;
+            const unitPrice = typeof computeItemUnitPrice === 'function' ? computeItemUnitPrice(item) : 0;
+            const showLength = Boolean(
+              item?.customLength && isCustomLengthProfile(item?.product?.type || item?.type)
+            );
 
-              return (
-                <Box
-                  key={item?.orderItemId || idx}
+            return (
+              <Box
+                component="li"
+                key={item?.orderItemId || idx}
+                sx={{
+                  py: 1.25,
+                  borderBottom: `1px solid ${CUSTOMER_COLORS.border}`,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'baseline',
+                  gap: 1.5,
+                }}
+              >
+                <Typography
                   sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'baseline',
-                    gap: 1.5,
+                    fontFamily: CUSTOMER_FONTS.body,
+                    fontSize: '0.82rem',
+                    color: CUSTOMER_COLORS.inkPrimary,
+                    minWidth: 0,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
                   }}
                 >
-                  <Typography
-                    sx={{
-                      fontFamily: CUSTOMER_FONTS.body,
-                      fontSize: '0.82rem',
-                      color: CUSTOMER_COLORS.inkPrimary,
-                      minWidth: 0,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    <Box component="span" sx={{ fontWeight: 700 }}>
-                      {item?.product?.name || 'Roofing Item'}
-                    </Box>
-                    <Box component="span" sx={{ color: CUSTOMER_COLORS.inkMuted }}>
-                      {` × ${quantity}${showLength ? ` (${item.customLength}m Cut)` : ''}`}
-                    </Box>
-                  </Typography>
+                  <Box component="span" sx={{ fontWeight: 700 }}>
+                    {item?.product?.name || 'Roofing Item'}
+                  </Box>
+                  <Box component="span" sx={{ color: CUSTOMER_COLORS.inkMuted }}>
+                    {` × ${quantity}${showLength ? ` (${item.customLength}m Cut)` : ''}`}
+                  </Box>
+                </Typography>
 
-                  <Typography
-                    sx={{
-                      fontFamily: CUSTOMER_FONTS.heading,
-                      fontWeight: 700,
-                      fontSize: '0.82rem',
-                      color: CUSTOMER_COLORS.inkPrimary,
-                      fontVariantNumeric: 'tabular-nums',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {formatPeso(unitPrice * quantity)}
-                  </Typography>
-                </Box>
-              );
-            })}
-          </Stack>
+                <Typography
+                  sx={{
+                    fontFamily: CUSTOMER_FONTS.heading,
+                    fontWeight: 700,
+                    fontSize: '0.82rem',
+                    color: CUSTOMER_COLORS.inkPrimary,
+                    fontVariantNumeric: 'tabular-nums',
+                    flexShrink: 0,
+                  }}
+                >
+                  {formatPeso(unitPrice * quantity)}
+                </Typography>
+              </Box>
+            );
+          })}
         </Box>
       )}
 
@@ -213,18 +216,13 @@ const CheckoutSummaryPanel = ({
               {isCalculatingShipping && <CircularProgress size={12} />}
             </Box>
             {isPickup ? (
-              <Chip
-                label="FREE"
-                size="small"
-                sx={{
-                  height: 21,
-                  fontWeight: 700,
-                  fontSize: '0.68rem',
-                  bgcolor: CUSTOMER_COLORS.successBg,
-                  color: CUSTOMER_COLORS.success,
-                  border: `1px solid ${CUSTOMER_COLORS.successBorder}`,
-                }}
-              />
+              <Typography
+                variant="body2"
+                fontWeight={800}
+                sx={{ color: CUSTOMER_COLORS.success }}
+              >
+                Free
+              </Typography>
             ) : (
               <Typography
                 variant="body2"
@@ -254,28 +252,52 @@ const CheckoutSummaryPanel = ({
             </Box>
           )}
         </Box>
+
+        <Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography variant="body2" color="text.secondary">
+              VATable Sales
+            </Typography>
+            <Typography
+              variant="body2"
+              fontWeight={600}
+              sx={{ color: CUSTOMER_COLORS.inkPrimary, fontVariantNumeric: 'tabular-nums' }}
+            >
+              {formatPeso(vatableSales)}
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1 }}>
+            <Typography variant="body2" color="text.secondary">
+              VAT (12% Included)
+            </Typography>
+            <Typography
+              variant="body2"
+              fontWeight={600}
+              sx={{ color: CUSTOMER_COLORS.inkPrimary, fontVariantNumeric: 'tabular-nums' }}
+            >
+              {formatPeso(vatAmount)}
+            </Typography>
+          </Box>
+        </Box>
       </Stack>
 
       <Divider sx={{ my: 2, borderColor: CUSTOMER_COLORS.border }} />
 
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: isCodPlan ? 1.75 : 2.25 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: isCodPlan ? 1.75 : 2.5 }}>
         <Box>
           <Typography
             sx={{
               fontFamily: CUSTOMER_FONTS.heading,
               fontWeight: 800,
-              fontSize: '1.05rem',
+              fontSize: '1rem',
               color: CUSTOMER_COLORS.inkPrimary,
               lineHeight: 1.2,
+              whiteSpace: 'nowrap',
             }}
           >
-            Total
+            Total (VAT-Inclusive)
           </Typography>
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{ display: 'block', mt: 0.3 }}
-          >
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.3 }}>
             {destinationCaption}
           </Typography>
         </Box>
@@ -284,7 +306,7 @@ const CheckoutSummaryPanel = ({
           sx={{
             fontFamily: CUSTOMER_FONTS.heading,
             fontWeight: 900,
-            fontSize: '1.5rem',
+            fontSize: '1.45rem',
             color: CUSTOMER_COLORS.inkPrimary,
             fontVariantNumeric: 'tabular-nums',
             letterSpacing: '-0.02em',
@@ -298,30 +320,37 @@ const CheckoutSummaryPanel = ({
       {isCodPlan && (
         <Box
           sx={{
-            bgcolor: CUSTOMER_COLORS.navyTint,
-            border: `1px solid ${CUSTOMER_COLORS.navyTintBorder}`,
-            p: 1.35,
-            borderRadius: '8px',
+            pt: 1.5,
+            pb: 1.5,
             mb: 2.25,
+            borderTop: `1px solid ${CUSTOMER_COLORS.border}`,
+            borderBottom: `1px solid ${CUSTOMER_COLORS.border}`,
           }}
         >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.45 }}>
-            <Typography sx={{ fontFamily: CUSTOMER_FONTS.body, fontSize: '12px', fontWeight: 700, color: CUSTOMER_COLORS.navy }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+            <Typography sx={{ fontFamily: CUSTOMER_FONTS.body, fontSize: '0.8rem', fontWeight: 700, color: CUSTOMER_COLORS.navy }}>
               Pay now (50%)
             </Typography>
-            <Typography sx={{ fontFamily: CUSTOMER_FONTS.heading, fontSize: '12.5px', fontWeight: 800, color: CUSTOMER_COLORS.navy, fontVariantNumeric: 'tabular-nums' }}>
+            <Typography sx={{ fontFamily: CUSTOMER_FONTS.heading, fontSize: '0.82rem', fontWeight: 800, color: CUSTOMER_COLORS.navy, fontVariantNumeric: 'tabular-nums' }}>
               {formatPeso(downpaymentAmount)}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Typography sx={{ fontFamily: CUSTOMER_FONTS.body, fontSize: '12px', fontWeight: 700, color: '#9a3412' }}>
-              {isPickup ? 'Pay on pick-up' : 'Pay on delivery'}
+            <Typography sx={{ fontFamily: CUSTOMER_FONTS.body, fontSize: '0.8rem', fontWeight: 700, color: '#9a3412' }}>
+              {isPickup ? 'Pay on pick-up (50%)' : 'Pay on delivery (50%)'}
             </Typography>
-            <Typography sx={{ fontFamily: CUSTOMER_FONTS.heading, fontSize: '12.5px', fontWeight: 800, color: '#9a3412', fontVariantNumeric: 'tabular-nums' }}>
+            <Typography sx={{ fontFamily: CUSTOMER_FONTS.heading, fontSize: '0.82rem', fontWeight: 800, color: '#9a3412', fontVariantNumeric: 'tabular-nums' }}>
               {formatPeso(balanceAmount)}
             </Typography>
           </Box>
         </Box>
+      )}
+
+      {defenseTestCheckoutEnabled && (
+        <Alert severity="info" sx={{ mb: 2, borderRadius: '8px', fontSize: '0.78rem' }}>
+          <strong>Payment Test Mode:</strong> Your official receipt keeps the real total ({formatPeso(grandTotal)}), while PayPal only charges{' '}
+          <strong>{formatPeso(defenseTestCheckoutAmountPhp)}</strong> now.
+        </Alert>
       )}
 
       {priceUpdateNotice && (
@@ -332,7 +361,7 @@ const CheckoutSummaryPanel = ({
         >
           {priceUpdateNotice.direction === 'decreased' ? (
             <>
-              <strong>Discount updated — your price dropped!</strong> Your item subtotal updated from{' '}
+              <strong>Discount updated - your price dropped!</strong> Your item subtotal updated from{' '}
               <strong>{formatPeso(priceUpdateNotice.previousTotal)}</strong> to{' '}
               <strong>{formatPeso(priceUpdateNotice.updatedTotal)}</strong>.
             </>
@@ -380,6 +409,8 @@ const CheckoutSummaryPanel = ({
           minHeight: 46,
           fontSize: '0.94rem',
           mb: 1.25,
+          boxShadow: 'none',
+          '&:hover': { bgcolor: CUSTOMER_COLORS.navyHover, boxShadow: 'none' },
         }}
       >
         {primaryButtonLabel}
@@ -394,11 +425,12 @@ const CheckoutSummaryPanel = ({
           ...customerSecondaryButtonSx,
           minHeight: 42,
           fontSize: '0.84rem',
+          bgcolor: '#ffffff',
         }}
       >
         Download Quotation (PDF)
       </Button>
-    </Paper>
+    </Box>
   );
 };
 

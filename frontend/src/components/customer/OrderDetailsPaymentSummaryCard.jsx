@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Box, Button, Chip, Divider, Paper, Stack, Typography } from '@mui/material';
+import { Box, Button, Divider, Stack, Typography } from '@mui/material';
 import { formatPeso } from '../checkout/formatPeso';
 import { getOrderProofCopy } from '../../utils/orderProofLabels';
+import { computeVatInclusiveBreakdown } from '../../utils/vatCalculator';
 import ProofImagePreviewModal from '../ProofImagePreviewModal';
 
 const formatManilaTimestamp = (dateValue) =>
@@ -34,7 +35,7 @@ const parsePaymentMethodDetails = (rawPaymentMode, isPickup, isPartial50Method) 
   return { planLabel: strippedMode || 'Standard Checkout', captureId };
 };
 
-// Structured right-hand payment summary receipt card for Order Details
+// Flat invoice-style payment summary rail matching Tailwind UI and Stripe billing ledgers
 const OrderDetailsPaymentSummaryCard = ({
   order,
   totalItemsCount = 0,
@@ -53,20 +54,21 @@ const OrderDetailsPaymentSummaryCard = ({
 }) => {
   const paymentStatusLabel =
     order?.paymentStatus === 'refunded'
-      ? 'REFUNDED'
+      ? 'Refunded'
       : order?.paymentStatus === 'refund_pending'
-        ? 'REFUND PENDING'
+        ? 'Refund Pending'
         : order?.paymentStatus === 'paid'
-          ? 'PAID IN FULL'
+          ? 'Paid in Full'
           : isPending50Balance
-            ? '50% BALANCE DUE'
-            : 'PENDING';
+            ? '50% Balance Due'
+            : 'Pending';
 
   const [proofPreviewOpen, setProofPreviewOpen] = useState(false);
 
   const isPaidOrRefunded = order?.paymentStatus === 'paid' || order?.paymentStatus === 'refunded';
   const { planLabel, captureId } = parsePaymentMethodDetails(order?.paymentMode, isPickup, isPartial50Method);
   const proofCopy = order?.paymentProofUrl ? getOrderProofCopy(order) : null;
+  const { vatableSales, vatAmount } = computeVatInclusiveBreakdown(orderTotal);
 
   const handleOpenProofImagePreview = () => {
     setProofPreviewOpen(true);
@@ -77,77 +79,120 @@ const OrderDetailsPaymentSummaryCard = ({
   };
 
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: 2.5, sm: 3 },
-        borderRadius: '12px',
-        border: '1px solid #e2e8f0',
-        bgcolor: '#ffffff',
-        boxShadow: 'none',
-      }}
-    >
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, pb: 2, mb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
-        <Typography variant="h6" fontWeight={800} color="text.primary" sx={{ fontSize: '1.1rem' }}>
+    <Box>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'baseline',
+          gap: 1,
+          pb: 1.5,
+          mb: 2,
+          borderBottom: '1px solid #e2e8f0',
+        }}
+      >
+        <Typography
+          component="h2"
+          sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '1rem', color: '#0f172a' }}
+        >
           Payment Summary
         </Typography>
-        <Chip
-          label={paymentStatusLabel}
-          size="small"
+        <Typography
+          variant="caption"
           sx={{
-            fontWeight: 800,
-            fontSize: '0.7rem',
-            height: 22,
-            bgcolor: isPaidOrRefunded ? 'rgba(22, 163, 74, 0.1)' : 'rgba(217, 119, 6, 0.1)',
-            color: isPaidOrRefunded ? '#16a34a' : '#d97706',
-            border: '1px solid',
-            borderColor: isPaidOrRefunded ? 'rgba(22, 163, 74, 0.3)' : 'rgba(217, 119, 6, 0.3)',
+            fontWeight: 700,
+            color: isPaidOrRefunded ? '#15803d' : '#b45309',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 0.75,
           }}
-        />
+        >
+          <Box
+            component="span"
+            sx={{
+              width: 7,
+              height: 7,
+              borderRadius: '50%',
+              bgcolor: isPaidOrRefunded ? '#16a34a' : '#d97706',
+            }}
+          />
+          {paymentStatusLabel}
+        </Typography>
       </Box>
 
       <Stack spacing={1.25} sx={{ mb: 2 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Typography variant="body2" color="text.secondary">Items ({totalItemsCount})</Typography>
-          <Typography variant="body2" fontWeight={700} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+          <Typography variant="body2" color="#64748b">Items ({totalItemsCount})</Typography>
+          <Typography variant="body2" fontWeight={600} color="#0f172a" sx={{ fontVariantNumeric: 'tabular-nums' }}>
             {formatPeso(calculatedItemsSubtotal)}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Typography variant="body2" color="text.secondary">{isPickup ? 'Store pick-up' : 'Delivery fee'}</Typography>
-          <Typography variant="body2" color={isPickup ? 'success.main' : 'text.primary'} fontWeight={700} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+          <Typography variant="body2" color="#64748b">{isPickup ? 'Store pick-up' : 'Delivery fee'}</Typography>
+          <Typography variant="body2" color={isPickup ? '#15803d' : '#0f172a'} fontWeight={600} sx={{ fontVariantNumeric: 'tabular-nums' }}>
             {isPickup ? 'FREE' : formatPeso(calculatedShippingFee)}
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Typography variant="body2" color="#64748b">VATable Sales</Typography>
+          <Typography variant="body2" fontWeight={500} color="#0f172a" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+            {formatPeso(vatableSales)}
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Typography variant="body2" color="#64748b">VAT (12% Included)</Typography>
+          <Typography variant="body2" fontWeight={500} color="#0f172a" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+            {formatPeso(vatAmount)}
           </Typography>
         </Box>
       </Stack>
 
-      <Divider sx={{ mb: 2 }} />
+      <Divider sx={{ mb: 2, borderColor: '#e2e8f0' }} />
 
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 2 }}>
-        <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '15px', color: '#0f172a' }}>Total Amount</Typography>
-        <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 900, fontSize: '1.5rem', color: '#0f172a', fontVariantNumeric: 'tabular-nums' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 1.5, mb: 2 }}>
+        <Typography
+          sx={{
+            fontFamily: '"Montserrat", sans-serif',
+            fontWeight: 700,
+            fontSize: '0.88rem',
+            color: '#0f172a',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          Total (VAT-Inclusive)
+        </Typography>
+        <Typography
+          sx={{
+            fontFamily: '"Montserrat", sans-serif',
+            fontWeight: 800,
+            fontSize: '1.35rem',
+            color: '#0f172a',
+            fontVariantNumeric: 'tabular-nums',
+            whiteSpace: 'nowrap',
+          }}
+        >
           {formatPeso(orderTotal)}
         </Typography>
       </Box>
 
-      {/* Unified 50/50 split box instead of multiple competing boxes */}
+      {/* 50/50 split breakdown separated by crisp hairline borders */}
       {isPending50Balance && (
-        <Box sx={{ mb: 2, p: 1.5, borderRadius: '8px', bgcolor: '#eff6ff', border: '1px solid #bfdbfe' }}>
+        <Box sx={{ mb: 2, pt: 1.5, pb: 1.5, borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
-            <Typography variant="caption" fontWeight={700} color="#1e3a8a">Paid via PayPal (50%)</Typography>
-            <Typography variant="caption" fontWeight={800} color="#1e3a8a" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+            <Typography variant="caption" fontWeight={600} color="#1e3a8a">Paid via PayPal (50%)</Typography>
+            <Typography variant="caption" fontWeight={700} color="#1e3a8a" sx={{ fontVariantNumeric: 'tabular-nums' }}>
               {formatPeso(downpaymentAmount)}
             </Typography>
           </Box>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pt: 0.75, borderTop: '1px dashed #93c5fd' }}>
-            <Typography variant="caption" fontWeight={700} color="#b45309">
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography variant="caption" fontWeight={600} color="#b45309">
               {isPickup ? 'Balance due at pick-up (50%)' : 'Balance due on delivery (50%)'}
             </Typography>
-            <Typography variant="caption" fontWeight={800} color="#b45309" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+            <Typography variant="caption" fontWeight={700} color="#b45309" sx={{ fontVariantNumeric: 'tabular-nums' }}>
               {formatPeso(balanceAmount)}
             </Typography>
           </Box>
-          <Typography variant="caption" color="#475569" sx={{ display: 'block', mt: 1, fontSize: '0.72rem', lineHeight: 1.4 }}>
+          <Typography variant="caption" color="#64748b" sx={{ display: 'block', mt: 0.85, fontSize: '0.72rem', lineHeight: 1.4 }}>
             {isPickup
               ? 'Pay the remaining 50% at our store counter upon pick-up.'
               : 'Pay the remaining 50% upon delivery so our team can mark your order Paid in Full.'}
@@ -156,12 +201,12 @@ const OrderDetailsPaymentSummaryCard = ({
       )}
 
       {!isPending50Balance && isPartial50Method && order?.paymentStatus === 'paid' && (
-        <Box sx={{ bgcolor: 'rgba(22, 163, 74, 0.08)', p: 1.5, borderRadius: 2, mb: 2, border: '1px solid rgba(22, 163, 74, 0.25)' }}>
-          <Typography variant="caption" fontWeight={800} color="success.main" display="block">
+        <Box sx={{ py: 1.25, mb: 2, borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
+          <Typography variant="caption" fontWeight={700} color="#15803d" display="block">
             Full 100% Payment Confirmed
           </Typography>
           {order?.balanceConfirmedAt && (
-            <Typography variant="caption" color="text.secondary" display="block" sx={{ fontSize: '0.72rem', mt: 0.25 }}>
+            <Typography variant="caption" color="#64748b" display="block" sx={{ fontSize: '0.72rem', mt: 0.25 }}>
               Confirmed on {formatManilaTimestamp(order.balanceConfirmedAt)} PHT
               {order.balanceConfirmedByName ? ` by ${order.balanceConfirmedByName}` : ''}
             </Typography>
@@ -169,28 +214,26 @@ const OrderDetailsPaymentSummaryCard = ({
         </Box>
       )}
 
-      {/* Clean key-value payment method and PayPal reference rows */}
-      <Box sx={{ p: 1.5, mb: 2, borderRadius: 2, bgcolor: 'grey.50', border: '1px solid', borderColor: 'divider' }}>
-        <Stack spacing={0.75}>
+      {/* Flat key-value payment metadata without nested gray box */}
+      <Stack spacing={0.85} sx={{ py: 1.5, mb: 2, borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+          <Typography variant="caption" color="#64748b" fontWeight={600}>Payment Plan</Typography>
+          <Typography variant="caption" fontWeight={700} color="#0f172a" textAlign="right">{planLabel}</Typography>
+        </Box>
+        {captureId && (
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
-            <Typography variant="caption" color="text.secondary" fontWeight={600}>Payment Plan</Typography>
-            <Typography variant="caption" fontWeight={800} color="text.primary" textAlign="right">{planLabel}</Typography>
+            <Typography variant="caption" color="#64748b" fontWeight={600}>PayPal Ref</Typography>
+            <Typography
+              variant="caption"
+              fontWeight={600}
+              color="#0f172a"
+              sx={{ fontFamily: 'monospace' }}
+            >
+              {captureId}
+            </Typography>
           </Box>
-          {captureId && (
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
-              <Typography variant="caption" color="text.secondary" fontWeight={600}>PayPal Ref</Typography>
-              <Typography
-                variant="caption"
-                fontWeight={700}
-                color="text.primary"
-                sx={{ fontFamily: 'monospace', bgcolor: 'background.paper', px: 0.75, py: 0.15, borderRadius: 1, border: '1px solid', borderColor: 'divider' }}
-              >
-                {captureId}
-              </Typography>
-            </Box>
-          )}
-        </Stack>
-      </Box>
+        )}
+      </Stack>
 
       {proofCopy && (
         <Box
@@ -204,32 +247,31 @@ const OrderDetailsPaymentSummaryCard = ({
             }
           }}
           sx={{
-            p: 1.5,
+            p: 1.25,
             mb: 2,
-            borderRadius: 2,
-            bgcolor: 'rgba(22, 163, 74, 0.05)',
-            border: '1px solid rgba(22, 163, 74, 0.25)',
+            borderRadius: '8px',
+            bgcolor: '#ffffff',
+            border: '1px solid #e2e8f0',
             display: 'flex',
             alignItems: 'center',
             gap: 1.5,
             cursor: 'pointer',
-            transition: 'background-color 0.18s ease, border-color 0.18s ease',
+            transition: 'border-color 0.18s ease',
             '&:hover': {
-              bgcolor: 'rgba(22, 163, 74, 0.1)',
-              borderColor: 'rgba(22, 163, 74, 0.45)',
+              borderColor: '#1e3a8a',
             },
           }}
         >
           <img
             src={order.paymentProofUrl}
             alt={proofCopy.customerHeading}
-            style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8, border: '1px solid rgba(22,163,74,0.35)', flexShrink: 0 }}
+            style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 6, border: '1px solid #e2e8f0', flexShrink: 0 }}
           />
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="caption" fontWeight={800} color="success.main" display="block">{proofCopy.customerHeading}</Typography>
-            <Typography variant="caption" color="text.secondary" display="block" sx={{ fontSize: '0.72rem' }}>{proofCopy.customerHint}</Typography>
+            <Typography variant="caption" fontWeight={700} color="#15803d" display="block">{proofCopy.customerHeading}</Typography>
+            <Typography variant="caption" color="#64748b" display="block" sx={{ fontSize: '0.72rem' }}>{proofCopy.customerHint}</Typography>
             {order.balanceConfirmedAt && (
-              <Typography variant="caption" color="text.secondary" display="block" sx={{ fontSize: '0.7rem', mt: 0.25 }}>
+              <Typography variant="caption" color="#64748b" display="block" sx={{ fontSize: '0.7rem', mt: 0.2 }}>
                 Recorded on {formatManilaTimestamp(order.balanceConfirmedAt)} PHT
               </Typography>
             )}
@@ -258,12 +300,12 @@ const OrderDetailsPaymentSummaryCard = ({
         fullWidth
         onClick={onDownloadReceiptPdf}
         sx={{
-          minHeight: 46,
+          minHeight: 44,
           borderRadius: '8px',
           textTransform: 'none',
           fontFamily: '"Montserrat", sans-serif',
           fontWeight: 700,
-          py: 1.25,
+          py: 1.15,
           background: 'none',
           bgcolor: '#1e3a8a',
           color: '#ffffff',
@@ -282,52 +324,30 @@ const OrderDetailsPaymentSummaryCard = ({
             fullWidth
             onClick={onOpenRefundRequestModal}
             sx={{
-              borderRadius: 2.5,
+              borderRadius: '8px',
               textTransform: 'none',
               fontWeight: 700,
-              py: 1.1,
-              borderColor: 'rgba(217, 119, 6, 0.55)',
+              py: 1.05,
+              borderColor: '#cbd5e1',
               color: '#b45309',
-              bgcolor: 'rgba(217, 119, 6, 0.04)',
-              '&:hover': { borderColor: '#d97706', bgcolor: 'rgba(217, 119, 6, 0.12)' },
+              bgcolor: '#ffffff',
+              '&:hover': { borderColor: '#d97706', bgcolor: '#fffbeb' },
             }}
           >
             Request Refund
           </Button>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.75, lineHeight: 1.4, textAlign: 'center' }}>
-            Available while your order is still pending review and before Sales approves it.
-          </Typography>
-          {/* Same-day refund approval policy reminder */}
-          <Typography
-            variant="caption"
-            sx={{
-              display: 'block',
-              mt: 0.75,
-              px: 1.25,
-              py: 0.75,
-              borderRadius: 1.5,
-              bgcolor: (theme) =>
-                theme.palette.mode === 'dark' ? 'rgba(245, 158, 11, 0.12)' : '#fffbeb',
-              border: '1px solid',
-              borderColor: (theme) =>
-                theme.palette.mode === 'dark' ? 'rgba(245, 158, 11, 0.3)' : '#fde68a',
-              color: (theme) => (theme.palette.mode === 'dark' ? '#fcd34d' : '#92400e'),
-              fontWeight: 600,
-              lineHeight: 1.4,
-              textAlign: 'center',
-            }}
-          >
-            Note: Refund requests can only be approved within the same day the order was placed.
+          <Typography variant="caption" color="#64748b" sx={{ display: 'block', mt: 0.75, lineHeight: 1.45, textAlign: 'center' }}>
+            Available while pending Sales approval. Refund requests can only be approved on the same day placed.
           </Typography>
         </Box>
       )}
 
       {refundRequest?.status === 'pending' && (
-        <Box sx={{ mt: 1.75, p: 1.5, borderRadius: 2, bgcolor: 'rgba(217, 119, 6, 0.08)', border: '1px solid rgba(217, 119, 6, 0.35)' }}>
-          <Typography variant="caption" fontWeight={800} color="#b45309" display="block">Refund Request Pending Review</Typography>
-          <Typography variant="body2" color="text.primary" sx={{ mt: 0.5, fontSize: '0.82rem' }}>Reason: {refundRequest.reason}</Typography>
+        <Box sx={{ mt: 1.75, pt: 1.5, borderTop: '1px solid #e2e8f0' }}>
+          <Typography variant="caption" fontWeight={700} color="#b45309" display="block">Refund Request Pending Review</Typography>
+          <Typography variant="body2" color="#0f172a" sx={{ mt: 0.4, fontSize: '0.82rem' }}>Reason: {refundRequest.reason}</Typography>
           {Number(refundRequest.requestedAmount || 0) > 0 && (
-            <Typography variant="caption" color="text.primary" fontWeight={700} display="block" sx={{ mt: 0.5 }}>
+            <Typography variant="caption" color="#0f172a" fontWeight={600} display="block" sx={{ mt: 0.4 }}>
               Estimated Net Refund: {formatPeso(refundRequest.requestedAmount)}
               {Number(refundRequest.gatewayFeeDeducted || 0) > 0
                 ? ` (less ${formatPeso(refundRequest.gatewayFeeDeducted)} non-refundable PayPal fee)`
@@ -335,7 +355,7 @@ const OrderDetailsPaymentSummaryCard = ({
             </Typography>
           )}
           {refundRequest.createdAt && (
-            <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+            <Typography variant="caption" color="#64748b" display="block" sx={{ mt: 0.35 }}>
               Submitted on {formatManilaTimestamp(refundRequest.createdAt)} PHT
             </Typography>
           )}
@@ -343,17 +363,17 @@ const OrderDetailsPaymentSummaryCard = ({
       )}
 
       {refundRequest?.status === 'rejected' && (
-        <Box sx={{ mt: 1.75, p: 1.5, borderRadius: 2, bgcolor: 'rgba(220, 38, 38, 0.06)', border: '1px solid rgba(220, 38, 38, 0.28)' }}>
-          <Typography variant="caption" fontWeight={800} color="#b91c1c" display="block">Refund Request Not Approved</Typography>
+        <Box sx={{ mt: 1.75, pt: 1.5, borderTop: '1px solid #e2e8f0' }}>
+          <Typography variant="caption" fontWeight={700} color="#b91c1c" display="block">Refund Request Not Approved</Typography>
           {refundRequest.salesNotes && (
-            <Typography variant="body2" color="text.primary" sx={{ mt: 0.5, fontSize: '0.82rem' }}>Sales Note: {refundRequest.salesNotes}</Typography>
+            <Typography variant="body2" color="#0f172a" sx={{ mt: 0.4, fontSize: '0.82rem' }}>Sales Note: {refundRequest.salesNotes}</Typography>
           )}
-          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5, lineHeight: 1.4 }}>
+          <Typography variant="caption" color="#64748b" display="block" sx={{ mt: 0.35, lineHeight: 1.4 }}>
             Your order is already being processed and remains active.
           </Typography>
         </Box>
       )}
-    </Paper>
+    </Box>
   );
 };
 

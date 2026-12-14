@@ -1005,7 +1005,8 @@ const createBulkOrder = async (req, res) => {
         orderTotalPhp: finalTotal,
         paymentPlan,
         paymentMode,
-        providerLabel: verifiedPayment.provider
+        providerLabel: verifiedPayment.provider,
+        expectedPayNowOverridePhp: verifiedPayment.isDefenseTestCharge ? verifiedPayment.expectedPayNowPhp : null
       });
 
       const order = await tx.order.create({

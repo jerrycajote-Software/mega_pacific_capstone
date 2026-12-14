@@ -248,11 +248,8 @@ const ShippingInfoWidget = ({
               {compactSavedSummary ? (
                 <Box
                   sx={{
-                    px: 2,
-                    py: 1.5,
-                    borderRadius: '10px',
-                    bgcolor: '#f8fafc',
-                    border: '1px solid #e2e8f0',
+                    pl: 1.75,
+                    borderLeft: '2px solid #cbd5e1',
                   }}
                 >
                   <Typography
@@ -271,7 +268,7 @@ const ShippingInfoWidget = ({
                     {formData.address}, {formData.city}, {formData.province} {formData.zipCode}
                   </Typography>
                   {formData.customerEmail && (
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.35 }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
                       Receipt updates to {formData.customerEmail}
                     </Typography>
                   )}

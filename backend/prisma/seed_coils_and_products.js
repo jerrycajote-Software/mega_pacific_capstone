@@ -31,10 +31,9 @@ const SEED_PROFILES = [
     unit: "per meter",
     description: "Premium architectural roofing profile engineered for superior water run-off and durability. Features 28mm rib height with an effective coverage of 1.013m.",
     variants: [
-      
-      { name: "0.40mm", thickness: "0.40mm", originalPrice: 368.00, price: 368.00 * 0.70, status: "available" },
-      { name: "0.50mm", thickness: "0.50mm", originalPrice: 469.00, price: 469.00 * 0.70, status: "available" },
-      { name: "0.60mm", thickness: "0.60mm", originalPrice: 557.00, price: 557.00 * 0.70, status: "available" }
+      { name: "0.40mm", thickness: "0.40mm", originalPrice: 368.00, price: 368.00, status: "available" },
+      { name: "0.50mm", thickness: "0.50mm", originalPrice: 469.00, price: 469.00, status: "available" },
+      { name: "0.60mm", thickness: "0.60mm", originalPrice: 557.00, price: 557.00, status: "available" }
     ]
   },
   {
@@ -48,10 +47,9 @@ const SEED_PROFILES = [
     unit: "per meter",
     description: "Classic sinusoidal corrugated design with 18mm depth, engineered for structural versatility and timeless aesthetics. Effective width 0.912m.",
     variants: [
-      
-      { name: "0.40mm", thickness: "0.40mm", originalPrice: 368.00, price: 368.00 * 0.70, status: "available" },
-      { name: "0.50mm", thickness: "0.50mm", originalPrice: 469.00, price: 469.00 * 0.70, status: "available" },
-      { name: "0.60mm", thickness: "0.60mm", originalPrice: 557.00, price: 557.00 * 0.70, status: "available" }
+      { name: "0.40mm", thickness: "0.40mm", originalPrice: 368.00, price: 368.00, status: "available" },
+      { name: "0.50mm", thickness: "0.50mm", originalPrice: 469.00, price: 469.00, status: "available" },
+      { name: "0.60mm", thickness: "0.60mm", originalPrice: 557.00, price: 557.00, status: "available" }
     ]
   },
   {
@@ -65,10 +63,9 @@ const SEED_PROFILES = [
     unit: "per meter",
     description: "High-crest industrial rib roofing with an aggressive 51mm rib height designed for high rainfall volume and heavy industrial spans. Effective width 0.900m.",
     variants: [
-      
-      { name: "0.40mm", thickness: "0.40mm", originalPrice: 368.00, price: 368.00 * 0.70, status: "available" },
-      { name: "0.50mm", thickness: "0.50mm", originalPrice: 469.00, price: 469.00 * 0.70, status: "available" },
-      { name: "0.60mm", thickness: "0.60mm", originalPrice: 557.00, price: 557.00 * 0.70, status: "available" }
+      { name: "0.40mm", thickness: "0.40mm", originalPrice: 368.00, price: 368.00, status: "available" },
+      { name: "0.50mm", thickness: "0.50mm", originalPrice: 469.00, price: 469.00, status: "available" },
+      { name: "0.60mm", thickness: "0.60mm", originalPrice: 557.00, price: 557.00, status: "available" }
     ]
   },
   {
@@ -82,10 +79,9 @@ const SEED_PROFILES = [
     unit: "per meter",
     description: "Dual-flute rib architecture offering reinforced longitudinal rigidity and seamless anti-siphon side laps. Effective width 0.945m.",
     variants: [
-      
-      { name: "0.40mm", thickness: "0.40mm", originalPrice: 368.00, price: 368.00 * 0.70, status: "available" },
-      { name: "0.50mm", thickness: "0.50mm", originalPrice: 469.00, price: 469.00 * 0.70, status: "available" },
-      { name: "0.60mm", thickness: "0.60mm", originalPrice: 557.00, price: 557.00 * 0.70, status: "available" }
+      { name: "0.40mm", thickness: "0.40mm", originalPrice: 368.00, price: 368.00, status: "available" },
+      { name: "0.50mm", thickness: "0.50mm", originalPrice: 469.00, price: 469.00, status: "available" },
+      { name: "0.60mm", thickness: "0.60mm", originalPrice: 557.00, price: 557.00, status: "available" }
     ]
   },
   {
@@ -99,10 +95,9 @@ const SEED_PROFILES = [
     unit: "per meter",
     description: "Heavy-duty standing-seam style S-rib profile with a bold 62mm rib height for steep slopes and modern architectural accents. Effective width 0.490m.",
     variants: [
-      
-      { name: "0.40mm", thickness: "0.40mm", originalPrice: 203.00, price: 203.00 * 0.70, status: "available" },
-      { name: "0.50mm", thickness: "0.50mm", originalPrice: 256.00, price: 256.00 * 0.70, status: "available" },
-      { name: "0.60mm", thickness: "0.60mm", originalPrice: 307.00, price: 307.00 * 0.70, status: "available" }
+      { name: "0.40mm", thickness: "0.40mm", originalPrice: 203.00, price: 203.00, status: "available" },
+      { name: "0.50mm", thickness: "0.50mm", originalPrice: 256.00, price: 256.00, status: "available" },
+      { name: "0.60mm", thickness: "0.60mm", originalPrice: 307.00, price: 307.00, status: "available" }
     ]
   },
   {
@@ -112,14 +107,29 @@ const SEED_PROFILES = [
     nominalWidth: 1.080,
     ribHeight: 28,
     thickness: "0.35mm",
-    originalPrice: 340.00,
+    originalPrice: 440.00,
     unit: "per meter",
     description: "Crimped arch-curved metal roofing profile often used in gymnasiums, covered courts, domes, and curved canopies for its sleek aesthetics and clear-span strength. Features 1013mm effective coverage, 1080mm nominal width, and 28mm rib height.",
     variants: [
-      
-      { name: "0.40mm", thickness: "0.40mm", originalPrice: 368.00, price: 368.00 * 0.70, status: "available" },
-      { name: "0.50mm", thickness: "0.50mm", originalPrice: 469.00, price: 469.00 * 0.70, status: "available" },
-      { name: "0.60mm", thickness: "0.60mm", originalPrice: 557.00, price: 557.00 * 0.70, status: "available" }
+      { name: "0.40mm", thickness: "0.40mm", originalPrice: 500.00, price: 500.00, status: "available" },
+      { name: "0.50mm", thickness: "0.50mm", originalPrice: 620.00, price: 620.00, status: "available" },
+      { name: "0.60mm", thickness: "0.60mm", originalPrice: 745.00, price: 745.00, status: "available" }
+    ]
+  },
+  {
+    name: "Mega Six Ribs",
+    type: "Rib Type",
+    effectiveWidth: 1.045,
+    nominalWidth: 1.100,
+    ribHeight: 23,
+    thickness: "0.35mm",
+    originalPrice: 360.00,
+    unit: "per meter",
+    description: "Wide-coverage 6-ribbed roofing sheet featuring 23mm ribs across 1045mm effective width (1100mm nominal) for residential and commercial roofs.",
+    variants: [
+      { name: "0.40mm", thickness: "0.40mm", originalPrice: 440.00, price: 440.00, status: "available" },
+      { name: "0.50mm", thickness: "0.50mm", originalPrice: 540.00, price: 540.00, status: "available" },
+      { name: "0.60mm", thickness: "0.60mm", originalPrice: 670.00, price: 670.00, status: "available" }
     ]
   },
   {
@@ -133,10 +143,9 @@ const SEED_PROFILES = [
     unit: "per meter",
     description: "Mediterranean-inspired step tile profile with elegant curves and high wind resistance, providing residential luxury roofing aesthetics. Effective width 1.005m.",
     variants: [
-      
-      { name: "0.40mm", thickness: "0.40mm", originalPrice: 400.00, price: 400.00 * 0.70, status: "available" },
-      { name: "0.50mm", thickness: "0.50mm", originalPrice: 520.00, price: 520.00 * 0.70, status: "available" },
-      { name: "0.60mm", thickness: "0.60mm", originalPrice: 645.00, price: 645.00 * 0.70, status: "available" }
+      { name: "0.40mm", thickness: "0.40mm", originalPrice: 400.00, price: 400.00, status: "available" },
+      { name: "0.50mm", thickness: "0.50mm", originalPrice: 520.00, price: 520.00, status: "available" },
+      { name: "0.60mm", thickness: "0.60mm", originalPrice: 645.00, price: 645.00, status: "available" }
     ]
   },
   {
@@ -150,9 +159,8 @@ const SEED_PROFILES = [
     unit: "per piece",
     description: "Standard 8-foot (2.44m) pre-painted ridge roll designed to cap and protect roof apex ridges against rainwater intrusion.",
     variants: [
-      
-      { name: "0.50mm  (2.44m)", thickness: "0.50mm", originalPrice: 350.00, price: 350.00 * 0.70, status: "available" },
-      { name: "0.60mm  (2.44m)", thickness: "0.60mm", originalPrice: 420.00, price: 420.00 * 0.70, status: "available" }
+      { name: "0.50mm  (2.44m)", thickness: "0.50mm", originalPrice: 350.00, price: 350.00, status: "available" },
+      { name: "0.60mm  (2.44m)", thickness: "0.60mm", originalPrice: 420.00, price: 420.00, status: "available" }
     ]
   },
   {
@@ -166,9 +174,8 @@ const SEED_PROFILES = [
     unit: "per piece",
     description: "Precision-bent 8-foot (2.44m) wall flashing and end capping designed for watertight transitions at parapets and roof wall junctions.",
     variants: [
-      
-      { name: "0.50mm  (2.44m)", thickness: "0.50mm", originalPrice: 330.00, price: 330.00 * 0.70, status: "available" },
-      { name: "0.60mm  (2.44m)", thickness: "0.60mm", originalPrice: 395.00, price: 395.00 * 0.70, status: "available" }
+      { name: "0.50mm  (2.44m)", thickness: "0.50mm", originalPrice: 330.00, price: 330.00, status: "available" },
+      { name: "0.60mm  (2.44m)", thickness: "0.60mm", originalPrice: 395.00, price: 395.00, status: "available" }
     ]
   },
   {
@@ -182,8 +189,7 @@ const SEED_PROFILES = [
     unit: "per piece",
     description: "Durable box gutter 8-foot (2.44m) section engineered for high-volume storm water discharge and rainwater harvesting.",
     variants: [
-      
-      { name: "0.50mm (2.44m)", thickness: "0.50mm", originalPrice: 395.00, price: 395.00 * 0.70, status: "available" }
+      { name: "0.50mm (2.44m)", thickness: "0.50mm", originalPrice: 395.00, price: 395.00, status: "available" }
     ]
   },
   {
@@ -197,8 +203,8 @@ const SEED_PROFILES = [
     unit: "per box",
     description: "Heavy-duty #12 x 55mm self-drilling hex washer head roofing screws with EPDM weather-seal vulcanized washers.",
     variants: [
-      { name: "2\" #12x55mm Texscrews (Box)", thickness: null, originalPrice: 350.00, price: 350.00 * 0.70, status: "available" },
-      { name: "2.5\" #12x65mm Texscrews (Box)", thickness: null, originalPrice: 420.00, price: 420.00 * 0.70, status: "available" }
+      { name: "2\" #12x55mm Texscrews (Box)", thickness: null, originalPrice: 350.00, price: 350.00, status: "available" },
+      { name: "2.5\" #12x65mm Texscrews (Box)", thickness: null, originalPrice: 420.00, price: 420.00, status: "available" }
     ]
   }
 ];
@@ -233,7 +239,7 @@ async function seed() {
 
   console.log("Seeding / updating Pre-Order Products from Price List...");
   for (const p of SEED_PROFILES) {
-    const sellingPrice = p.originalPrice * 0.70;
+    const sellingPrice = p.originalPrice;
     const existing = await prisma.product.findUnique({
       where: { name: p.name }
     });
@@ -250,6 +256,7 @@ async function seed() {
           colors: COIL_COLORS,
           maxMeters: 21.0,
           originalPrice: p.originalPrice,
+          discountPercent: 0,
           price: sellingPrice
         }
       });
@@ -271,7 +278,7 @@ async function seed() {
               thickness: vTarget.thickness,
               originalPrice: vTarget.originalPrice,
               price: vTarget.price,
-              discountPercent: 30,
+              discountPercent: 0,
               status: "available"
             }
           });
@@ -283,7 +290,7 @@ async function seed() {
               thickness: vTarget.thickness,
               originalPrice: vTarget.originalPrice,
               price: vTarget.price,
-              discountPercent: 30,
+              discountPercent: 0,
               status: "available"
             }
           });
@@ -298,7 +305,7 @@ async function seed() {
           description: p.description,
           price: sellingPrice,
           originalPrice: p.originalPrice,
-          discountPercent: 30,
+          discountPercent: 0,
           unit: p.unit,
           isPreOrder: true,
           effectiveWidth: p.effectiveWidth,
@@ -308,7 +315,7 @@ async function seed() {
           colors: COIL_COLORS,
           maxMeters: 21.0,
           variants: {
-            create: p.variants
+            create: p.variants.map((v) => ({ ...v, discountPercent: 0 }))
           }
         }
       });

@@ -33,7 +33,7 @@ const NAV_GROUPS = [
     label: 'Treasury',
     items: [
       { name: 'Overview', path: '/finance/dashboard', icon: <CustomDashboardIcon size={18} /> },
-      { name: 'Payments', path: '/finance/payments', icon: <CustomPaymentIcon size={18} />, badgeKey: 'pendingPayments' },
+      { name: 'Payments', path: '/finance/payments', icon: <CustomPaymentIcon size={18} /> },
       { name: 'Refunds', path: '/finance/refunds', icon: <CustomRefundsIcon size={18} />, badgeKey: 'pendingRefunds' },
     ],
   },
@@ -88,26 +88,22 @@ const FinanceLayout = () => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
-  // Fetch pending verification and refund counts for rail badges and session reminders
+  // Fetch pending refund counts for rail badges and session reminders
   const loadPendingSummary = useCallback(async () => {
     const token = localStorage.getItem('appToken');
-    if (!token) return { pendingPayments: 0, pendingRefunds: 0 };
+    if (!token) return { pendingRefunds: 0 };
     const API_URL = import.meta.env.VITE_API_URL || '';
     const headers = { Authorization: `Bearer ${token}` };
 
-    const [ordersRes, refundsRes] = await Promise.allSettled([
-      axios.get(`${API_URL}/api/finance/orders`, { headers }),
-      axios.get(`${API_URL}/api/finance/refunds?status=pending`, { headers }),
-    ]);
+    const refundsRes = await axios
+      .get(`${API_URL}/api/finance/refunds?status=pending`, { headers })
+      .catch(() => ({ data: { data: [] } }));
 
-    const orders = ordersRes.status === 'fulfilled' ? (ordersRes.value.data?.data || []) : [];
-    const refunds = refundsRes.status === 'fulfilled' ? (refundsRes.value.data?.data || []) : [];
-
-    const pendingPayments = orders.filter((o) => o.orderStatus === 'sales_approved').length;
+    const refunds = refundsRes?.data?.data || [];
     const pendingRefunds = refunds.filter((r) => (r.status || '').toLowerCase() === 'pending').length;
 
-    setBadgeCounts({ pendingPayments, pendingRefunds });
-    return { pendingPayments, pendingRefunds };
+    setBadgeCounts({ pendingPayments: 0, pendingRefunds });
+    return { pendingRefunds };
   }, []);
 
   useEffect(() => {
@@ -117,27 +113,18 @@ const FinanceLayout = () => {
     return () => window.removeEventListener('focus', handleFocus);
   }, [loadPendingSummary]);
 
-  // Remind Finance staff about Sales-approved orders waiting for Payment Verification and pending refunds
+  // Remind Finance staff about pending customer refund requests
   const fetchFinanceReminders = useCallback(async () => {
-    const { pendingPayments, pendingRefunds } = await loadPendingSummary();
+    const { pendingRefunds } = await loadPendingSummary();
 
-    const parts = [];
-    if (pendingPayments > 0) {
-      parts.push(`${pendingPayments} order(s) waiting for Payment Verification`);
-    }
-    if (pendingRefunds > 0) {
-      parts.push(`${pendingRefunds} refund request(s) waiting for processing`);
-    }
+    if (pendingRefunds <= 0) return null;
 
-    if (parts.length === 0) return null;
-
-    const targetUrl = pendingPayments > 0 ? '/finance/payments' : '/finance/refunds';
     return {
-      title: 'Finance Action Reminder',
-      body: `Needs your review: ${parts.join(' and ')}.`,
+      title: 'Finance Refund Reminder',
+      body: `Needs your review: ${pendingRefunds} refund request(s) waiting for processing.`,
       severity: 'warning',
-      url: targetUrl,
-      actionLabel: pendingPayments > 0 ? 'Verify Payments' : 'View Refunds',
+      url: '/finance/refunds',
+      actionLabel: 'View Refunds',
       tag: 'finance-session-reminder',
     };
   }, [loadPendingSummary]);
@@ -382,7 +369,7 @@ const FinanceLayout = () => {
               className="erp-btn-primary"
               onClick={() => navigate('/finance/payments')}
             >
-              {badgeCounts.pendingPayments > 0 ? `Verify Payments (${badgeCounts.pendingPayments})` : 'Verify Payments'}
+              View Payments
             </button>
           </div>
         </header>
@@ -392,11 +379,11 @@ const FinanceLayout = () => {
             bannerKey="megapacific_finance_banner_dismissed"
             sx={{ mb: 2.5 }}
             title="Turn On Live Payment & Refund Alerts"
-            description="Allow browser alerts in Chrome, Edge, or Safari to get notified when orders require Payment Verification, refunds are requested, or Logistics collects final cash payments."
+            description="Allow browser alerts in Chrome, Edge, or Safari to get notified when new approved orders are recorded, refunds are requested, or Logistics collects final cash payments."
             deniedDescription="To receive live Finance pop-ups in Chrome, Edge, or Safari, allow notifications for this website in your browser address bar settings."
             sampleNotification={{
               title: 'Mega Pacific Finance Alerts Active',
-              body: 'You will now receive instant alerts for orders needing Payment Verification, refund requests, and completed cash collections.',
+              body: 'You will now receive instant alerts for recorded order payments, refund requests, and completed cash collections.',
               url: '/finance/payments',
               tag: 'megapacific-finance-test',
             }}

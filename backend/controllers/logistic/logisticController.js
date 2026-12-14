@@ -15,10 +15,10 @@ const getDashboardData = async (req, res) => {
   try {
     const startOfTodayManila = getManilaStartOfToday();
 
-    // Count Finance-verified and processing delivery orders waiting to be loaded onto a truck
+    // Count Sales-approved, Finance-verified, and processing delivery orders waiting to be loaded onto a truck
     const readyToShip = await prisma.order.count({
       where: {
-        status: { in: ['finance_verified', 'processing'] },
+        status: { in: ['sales_approved', 'finance_verified', 'processing'] },
         fulfillmentType: 'Delivery'
       },
     });
@@ -43,7 +43,7 @@ const getDashboardData = async (req, res) => {
 
     const pendingPickups = await prisma.order.count({
       where: {
-        status: { in: ['processing', 'finance_verified', 'ready_for_pickup'] },
+        status: { in: ['sales_approved', 'processing', 'finance_verified', 'ready_for_pickup'] },
         fulfillmentType: 'Pickup'
       },
     });
@@ -55,7 +55,7 @@ const getDashboardData = async (req, res) => {
     const recentOrders = await prisma.order.findMany({
       take: 8,
       where: {
-        status: { in: ['finance_verified', 'processing', 'shipped', 'out_for_delivery', 'ready_for_pickup', 'completed', 'delivered'] }
+        status: { in: ['sales_approved', 'finance_verified', 'processing', 'shipped', 'out_for_delivery', 'ready_for_pickup', 'completed', 'delivered'] }
       },
       orderBy: { createdAt: 'desc' },
       select: {

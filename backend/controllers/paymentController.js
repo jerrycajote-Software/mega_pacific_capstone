@@ -11,6 +11,7 @@ const {
   capturePaypalOrder,
   getPaypalOrderDetails
 } = require("../services/paypalService");
+const { getDefenseTestCheckoutConfig } = require("../services/defenseCheckoutService");
 
 const getPaymentGatewayConfig = async (req, res) => {
   try {
@@ -21,6 +22,7 @@ const getPaymentGatewayConfig = async (req, res) => {
     const paypalEnv = getPaypalEnvironmentInfo();
     const paypalSettingEnabled = await isPaypalCheckoutEnabled();
     const paypalEnabled = Boolean(paypalSettingEnabled && paypalEnv.isConfigured);
+    const defenseCheckoutConfig = await getDefenseTestCheckoutConfig();
 
     return res.status(200).json({
       success: true,
@@ -34,7 +36,9 @@ const getPaymentGatewayConfig = async (req, res) => {
         paypalSettingEnabled,
         paypalConfigured: paypalEnv.isConfigured,
         paypalMode: paypalEnv.mode,
-        paypalClientId: paypalEnv.clientId
+        paypalClientId: paypalEnv.clientId,
+        defenseTestCheckoutEnabled: defenseCheckoutConfig.enabled,
+        defenseTestCheckoutAmountPhp: defenseCheckoutConfig.amountPhp
       }
     });
   } catch (error) {
@@ -58,9 +62,15 @@ const initiatePaypalOrder = async (req, res) => {
     }
 
     const { amountPhp, description, customerName, paymentPlan, customId } = req.body || {};
+    const defenseCheckoutConfig = await getDefenseTestCheckoutConfig();
+    const effectiveChargePhp = defenseCheckoutConfig.enabled ? defenseCheckoutConfig.amountPhp : amountPhp;
+    const effectiveDescription = defenseCheckoutConfig.enabled
+      ? `${description || "Mega Pacific Roofing Order"} [Payment Test Charge]`
+      : description;
+
     const orderSession = await createPaypalOrder({
-      amountPhp,
-      description,
+      amountPhp: effectiveChargePhp,
+      description: effectiveDescription,
       customerName,
       paymentPlan,
       customId
@@ -69,7 +79,10 @@ const initiatePaypalOrder = async (req, res) => {
     return res.status(201).json({
       success: true,
       message: "PayPal checkout order created successfully.",
-      data: orderSession
+      data: {
+        ...orderSession,
+        isDefenseTestCharge: defenseCheckoutConfig.enabled
+      }
     });
   } catch (error) {
     console.error("PayPal order initiation error:", error);

@@ -10,7 +10,7 @@ const {
 } = require("../../services/coilInventoryService");
 const {
   notifyOrderRejected,
-  notifyFinancePaymentVerificationNeeded,
+  notifyOrderApprovedForLogistics,
   notifyFinanceRefundRequired
 } = require("../../services/notificationManagerService");
 const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
@@ -63,14 +63,21 @@ const getSalesOrders = async (req, res) => {
         rawId: o.id,
         customerName: o.customerName || o.shippingName || "Unknown",
         customerEmail: o.customerEmail || (o.user && o.user.email) || "Unknown",
+        shippingName: o.shippingName || o.customerName || "Unknown",
+        shippingContactNumber: o.shippingContactNumber || "N/A",
+        shippingAddress: o.shippingAddress || "N/A",
         productsSummary,
         totalQuantity: o.items.reduce((acc, item) => acc + item.quantity, 0),
         totalAmount: o.total,
+        total: o.total,
         collectedAmount: paymentSummary.collectedAmount,
         pendingBalanceAmount: paymentSummary.pendingBalanceAmount,
         isPending50Payment: paymentSummary.isPending50Payment,
         paymentSummary,
         refundBreakdown,
+        paymentProofUrl: o.paymentProofUrl || null,
+        balanceConfirmedAt: o.balanceConfirmedAt || null,
+        balanceConfirmedByName: o.balanceConfirmedByName || null,
         orderStatus: o.status,
         paymentStatus: o.paymentStatus,
         paymentMode: o.paymentMode || 'Cash on Delivery',
@@ -125,7 +132,7 @@ const approveOrder = async (req, res) => {
       return res.status(200).json({
         success: true,
         data: existingOrder,
-        message: "Order is already approved by sales and forwarded to Finance."
+        message: "Order is already approved by sales and sent to Logistics."
       });
     }
 
@@ -161,7 +168,7 @@ const approveOrder = async (req, res) => {
         return res.status(200).json({
           success: true,
           data: latestOrder,
-          message: "Order is already approved by sales and forwarded to Finance."
+          message: "Order is already approved by sales and sent to Logistics."
         });
       }
       return res.status(409).json({
@@ -175,10 +182,10 @@ const approveOrder = async (req, res) => {
     const io = req.app.get("io");
     if (io) {
       io.emit("order_status_updated", { orderId: updatedOrder.id, status: updatedOrder.status });
-      notifyFinancePaymentVerificationNeeded({ io, order: updatedOrder });
+      notifyOrderApprovedForLogistics({ io, order: updatedOrder });
     }
 
-    res.status(200).json({ success: true, data: updatedOrder, message: "Order approved and forwarded to Finance." });
+    res.status(200).json({ success: true, data: updatedOrder, message: "Order approved and sent straight to Logistics." });
   } catch (error) {
     console.error("Failed to approve order:", error);
     res.status(500).json({ success: false, error: "Failed to approve order due to an internal server error." });

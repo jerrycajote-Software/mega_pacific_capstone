@@ -24,7 +24,7 @@ export const formatCleanUnitLabel = (rawUnit, productUnit) => {
 export const deriveProductCardPricing = (product) => {
   const options = buildProductOptions(product);
   const defaultOpt = getDefaultOption(options);
-  const discountPct = defaultOpt?.discountPercent ?? product?.discountPercent ?? 30;
+  const discountPct = defaultOpt?.discountPercent ?? product?.discountPercent ?? 0;
   const displayPrice = defaultOpt ? defaultOpt.price : product?.price;
   const displayOrigPrice =
     discountPct > 0

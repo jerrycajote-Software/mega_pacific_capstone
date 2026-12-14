@@ -4,6 +4,7 @@ const { getPaypalOrderDetails } = require("./paypalService");
 const { fetchPaymentIntentStatus } = require("./paymongoService");
 const { roundCurrency } = require("./paymentCalculationService");
 const { findGatewayPaymentClaim } = require("./orderIdempotencyService");
+const { getDefenseTestCheckoutConfig } = require("./defenseCheckoutService");
 
 // Allow a 2-centavo tolerance to avoid false mismatches from half-centavo 50% splits
 const PAYMENT_AMOUNT_TOLERANCE_PHP = 0.02;
@@ -88,13 +89,20 @@ const assertCapturedAmountMatchesOrder = ({
   orderTotalPhp,
   paymentPlan,
   paymentMode,
-  providerLabel
+  providerLabel,
+  expectedPayNowOverridePhp = null
 }) => {
-  const expectedPayNowPhp = calculateRequiredPaymentNowPhp({
-    orderTotalPhp,
-    paymentPlan,
-    paymentMode
-  });
+  const hasOverride =
+    expectedPayNowOverridePhp !== null &&
+    expectedPayNowOverridePhp !== undefined &&
+    Number(expectedPayNowOverridePhp) > 0;
+  const expectedPayNowPhp = hasOverride
+    ? roundCurrency(expectedPayNowOverridePhp)
+    : calculateRequiredPaymentNowPhp({
+        orderTotalPhp,
+        paymentPlan,
+        paymentMode
+      });
   const numericCaptured = Number(verifiedAmountPhp);
 
   if (!numericCaptured || Number.isNaN(numericCaptured) || numericCaptured <= 0) {
@@ -239,12 +247,16 @@ const verifyOrderGatewayPayment = async ({
     });
   }
 
+  const defenseCheckoutConfig = await getDefenseTestCheckoutConfig();
+  const expectedPayNowOverridePhp = defenseCheckoutConfig.enabled ? defenseCheckoutConfig.amountPhp : null;
+
   const expectedPayNowPhp = assertCapturedAmountMatchesOrder({
     verifiedAmountPhp: paypalDetails.amountPhp,
     orderTotalPhp,
     paymentPlan,
     paymentMode,
-    providerLabel: "PayPal"
+    providerLabel: "PayPal",
+    expectedPayNowOverridePhp
   });
 
   const gatewayIntentIds = buildOrderGatewayIds({
@@ -269,6 +281,7 @@ const verifyOrderGatewayPayment = async ({
     verifiedNetAmountPhp:
       typeof paypalDetails.netAmountPhp === "number" ? roundCurrency(paypalDetails.netAmountPhp) : null,
     expectedPayNowPhp,
+    isDefenseTestCharge: defenseCheckoutConfig.enabled,
     currencyCode,
     livemode: Boolean(paypalDetails.livemode),
     gatewayIntentIds
