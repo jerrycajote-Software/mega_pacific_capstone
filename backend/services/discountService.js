@@ -1,7 +1,7 @@
 const prisma = require("../config/db");
 
 const GLOBAL_DISCOUNT_SETTING_KEY = "global_product_discount_percent";
-const DEFAULT_DISCOUNT_PERCENT = 30;
+const DEFAULT_DISCOUNT_PERCENT = 0;
 const MIN_DISCOUNT_PERCENT = 0;
 const MAX_DISCOUNT_PERCENT = 95;
 

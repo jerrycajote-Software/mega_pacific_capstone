@@ -19,7 +19,7 @@ import {
 
 const LOGISTICS_STATUS_FILTERS = [
   { value: 'all', label: 'All Statuses', dotColor: null, matches: () => true },
-  { value: 'finance_verified', label: 'Finance Verified', dotColor: '#b45309', matches: (s) => s === 'finance_verified' },
+  { value: 'sales_approved', label: 'Ready to Prepare', dotColor: '#b45309', matches: (s) => s === 'sales_approved' || s === 'finance_verified' },
   { value: 'processing', label: 'In Production', dotColor: '#b45309', matches: (s) => s === 'processing' },
   { value: 'shipped', label: 'Loaded on Truck', dotColor: '#0369a1', matches: (s) => s === 'shipped' },
   { value: 'out_for_delivery', label: 'Out for Delivery', dotColor: '#0369a1', matches: (s) => s === 'out_for_delivery' },
@@ -40,7 +40,7 @@ const StatusBadge = ({ status }) => {
   let bg = 'var(--erp-accent-soft)';
   let icon = <AccessTimeIcon sx={{ fontSize: 13 }} />;
 
-  if (s === 'finance_verified' || s === 'processing') {
+  if (s === 'sales_approved' || s === 'finance_verified' || s === 'processing') {
     color = 'var(--erp-warning)';
     bg = 'var(--erp-warning-soft)';
   } else if (s === 'ready_for_pickup') {
@@ -252,7 +252,9 @@ const DeliveriesPage = () => {
   const deliveryOrdersCount = orders.filter((o) => (o.fulfillmentType || 'Delivery') === 'Delivery').length;
   const pickupOrdersCount = orders.filter((o) => o.fulfillmentType === 'Pickup').length;
   const awaitingSignalCount = orders.filter(
-    (o) => o.fulfillmentType === 'Pickup' && (o.orderStatus === 'processing' || o.orderStatus === 'finance_verified')
+    (o) =>
+      o.fulfillmentType === 'Pickup' &&
+      (o.orderStatus === 'sales_approved' || o.orderStatus === 'processing' || o.orderStatus === 'finance_verified')
   ).length;
   const pending50Count = orders.filter(checkIsOrderPending50).length;
 
@@ -271,7 +273,7 @@ const DeliveriesPage = () => {
       if (fulfillmentFilter === 'awaiting_signal') {
         return (
           o.fulfillmentType === 'Pickup' &&
-          (o.orderStatus === 'processing' || o.orderStatus === 'finance_verified')
+          (o.orderStatus === 'sales_approved' || o.orderStatus === 'processing' || o.orderStatus === 'finance_verified')
         );
       }
       return true;
@@ -481,7 +483,11 @@ const DeliveriesPage = () => {
                     const isCompletedOrder = order.orderStatus === 'completed' || order.orderStatus === 'delivered';
                     const proofCopy = getOrderProofCopy(order);
                     const pendingBal = order.pendingBalanceAmount ?? Math.round((order.totalAmount || 0) * 0.5 * 100) / 100;
-                    const canSignalPickup = isPickup && (order.orderStatus === 'finance_verified' || order.orderStatus === 'processing');
+                    const canSignalPickup =
+                      isPickup &&
+                      (order.orderStatus === 'sales_approved' ||
+                        order.orderStatus === 'finance_verified' ||
+                        order.orderStatus === 'processing');
                     const isReadyPickup = isPickup && order.orderStatus === 'ready_for_pickup';
                     const canCompleteDelivery = !isPickup && order.orderStatus === 'out_for_delivery';
 
@@ -611,9 +617,17 @@ const DeliveriesPage = () => {
                 const isPickup = order.fulfillmentType === 'Pickup';
                 const isPending50 = checkIsOrderPending50(order);
                 const pendingBal = order.pendingBalanceAmount ?? Math.round((order.totalAmount || 0) * 0.5 * 100) / 100;
-                const canSignalPickup = isPickup && (order.orderStatus === 'finance_verified' || order.orderStatus === 'processing');
+                const canSignalPickup =
+                  isPickup &&
+                  (order.orderStatus === 'sales_approved' ||
+                    order.orderStatus === 'finance_verified' ||
+                    order.orderStatus === 'processing');
                 const isReadyPickup = isPickup && order.orderStatus === 'ready_for_pickup';
-                const canShip = !isPickup && (order.orderStatus === 'finance_verified' || order.orderStatus === 'processing');
+                const canShip =
+                  !isPickup &&
+                  (order.orderStatus === 'sales_approved' ||
+                    order.orderStatus === 'finance_verified' ||
+                    order.orderStatus === 'processing');
                 const canOutForDelivery = !isPickup && order.orderStatus === 'shipped';
                 const canCompleteDelivery = !isPickup && order.orderStatus === 'out_for_delivery';
 

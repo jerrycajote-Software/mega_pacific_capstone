@@ -192,9 +192,13 @@ io.on("connection", (socket) => {
 });
 
 const { initDeliveryScheduler } = require("./services/deliveryScheduler");
+const { syncOfficialRealPricesOnce } = require("./services/officialCatalogPriceSyncService");
 initDeliveryScheduler();
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`Server is running on port ${PORT}`);
   console.log(`Network: http://0.0.0.0:${PORT}`);
+  syncOfficialRealPricesOnce().catch((err) => {
+    console.warn("Official catalog price sync warning:", err.message);
+  });
 });

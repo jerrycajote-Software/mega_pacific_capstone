@@ -55,6 +55,7 @@ const LogisticOrderDrawer = ({
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: 12,
+            flexShrink: 0,
           }}
         >
           <div>
@@ -86,7 +87,7 @@ const LogisticOrderDrawer = ({
           </button>
         </div>
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
           {modalIsPending50 ? (
             <div
               style={{
@@ -95,6 +96,7 @@ const LogisticOrderDrawer = ({
                 borderRadius: 6,
                 padding: '12px 14px',
                 fontSize: 13,
+                flexShrink: 0,
               }}
             >
               <div className="erp-tabular" style={{ fontWeight: 700, color: 'var(--erp-warning)' }}>
@@ -115,6 +117,7 @@ const LogisticOrderDrawer = ({
                 fontSize: 13,
                 color: 'var(--erp-success)',
                 fontWeight: 600,
+                flexShrink: 0,
               }}
             >
               Payment Status: Paid in Full (₱{(order.totalAmount || 0).toLocaleString()})
@@ -132,6 +135,7 @@ const LogisticOrderDrawer = ({
                 alignItems: 'center',
                 gap: 12,
                 flexWrap: 'wrap',
+                flexShrink: 0,
               }}
             >
               <button
@@ -181,6 +185,7 @@ const LogisticOrderDrawer = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 12,
+                flexShrink: 0,
               }}
             >
               <StorefrontIcon sx={{ fontSize: 22, color: order.orderStatus === 'ready_for_pickup' ? 'var(--erp-success)' : 'var(--erp-accent-text)' }} />
@@ -208,6 +213,7 @@ const LogisticOrderDrawer = ({
               borderRadius: 6,
               border: '1px solid var(--erp-border)',
               backgroundColor: 'var(--erp-subtle)',
+              flexShrink: 0,
             }}
           >
             <div>
@@ -233,7 +239,7 @@ const LogisticOrderDrawer = ({
             </div>
           </div>
 
-          <div style={{ padding: 14, borderRadius: 6, border: '1px solid var(--erp-border)', backgroundColor: 'var(--erp-surface)' }}>
+          <div style={{ padding: 14, borderRadius: 6, border: '1px solid var(--erp-border)', backgroundColor: 'var(--erp-surface)', flexShrink: 0 }}>
             <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)', fontWeight: 600, marginBottom: 6 }}>
               {isPickup ? 'Pick-Up Location' : 'Shipping Destination'}
             </div>
@@ -250,7 +256,7 @@ const LogisticOrderDrawer = ({
           </div>
 
           {order.items && order.items.length > 0 && (
-            <div style={{ borderRadius: 6, border: '1px solid var(--erp-border)', overflow: 'hidden' }}>
+            <div style={{ borderRadius: 6, border: '1px solid var(--erp-border)', overflow: 'hidden', flexShrink: 0 }}>
               <div style={{ padding: '10px 14px', backgroundColor: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)', fontWeight: 600 }}>
                 Sheet Specifications to Prepare &amp; Release ({order.items.length})
               </div>
@@ -287,14 +293,14 @@ const LogisticOrderDrawer = ({
           )}
 
           {/* Action Controls */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flexShrink: 0 }}>
             <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)', fontWeight: 600 }}>
               Logistics Status Actions
             </div>
 
             {!isPickup ? (
               <>
-                {(order.orderStatus === 'finance_verified' || order.orderStatus === 'processing') && (
+                {(order.orderStatus === 'sales_approved' || order.orderStatus === 'finance_verified' || order.orderStatus === 'processing') && (
                   <button
                     type="button"
                     disabled={updating}
@@ -354,7 +360,7 @@ const LogisticOrderDrawer = ({
               </>
             ) : (
               <>
-                {(order.orderStatus === 'finance_verified' || order.orderStatus === 'processing') && (
+                {(order.orderStatus === 'sales_approved' || order.orderStatus === 'finance_verified' || order.orderStatus === 'processing') && (
                   <button
                     type="button"
                     disabled={updating}

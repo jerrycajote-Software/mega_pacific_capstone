@@ -18,7 +18,6 @@ import {
 import { isCustomLengthProfile } from './buildProductOptions';
 import {
   Box,
-  Grid,
   Typography,
   Button,
   Paper,
@@ -30,7 +29,7 @@ import {
   DialogContent,
   DialogActions,
 } from '@mui/material';
-import { CUSTOMER_COLORS, customerSurfaceCardSx } from '../../config/customerThemeTokens';
+import { CUSTOMER_COLORS } from '../../config/customerThemeTokens';
 import { fetchDeliveryFee, computeClientDeliveryFee } from '../../utils/deliveryFeeCalculator';
 import { validateRealisticEmail } from '../../utils/emailValidator';
 import {
@@ -96,7 +95,7 @@ const Checkout = () => {
   };
 
   const getItemDiscountPercent = (item) => {
-    const rawPct = item.variant?.discountPercent ?? item.product?.discountPercent ?? item.discountPercent ?? 30;
+    const rawPct = item.variant?.discountPercent ?? item.product?.discountPercent ?? item.discountPercent ?? 0;
     const numericPct = Number(rawPct);
     return Number.isNaN(numericPct) ? 0 : Math.max(0, Math.min(95, numericPct));
   };
@@ -182,7 +181,9 @@ const Checkout = () => {
     settingEnabled: true,
     configured: false,
     mode: 'sandbox',
-    clientId: ''
+    clientId: '',
+    defenseTestCheckoutEnabled: false,
+    defenseTestCheckoutAmountPhp: 20
   });
   const [paypalModalOpen, setPaypalModalOpen] = useState(false);
   
@@ -233,6 +234,9 @@ const Checkout = () => {
   const downpaymentAmount = Math.round(grandTotal * 0.5 * 100) / 100;
   const balanceUponDeliveryAmount = Math.round(Math.max(0, grandTotal - downpaymentAmount) * 100) / 100;
   const payableNowAmount = formData.paymentPlan === 'COD_50' ? downpaymentAmount : grandTotal;
+  const gatewayPayableNowAmount = paypalConfig.defenseTestCheckoutEnabled
+    ? (Number(paypalConfig.defenseTestCheckoutAmountPhp) || 20)
+    : payableNowAmount;
   const originalItemsTotal = orderItems.reduce((acc, item) => acc + computeItemOriginalPrice(item) * item.quantity, 0);
   const totalSavings = Math.max(0, originalItemsTotal - orderTotal);
 
@@ -293,7 +297,9 @@ const Checkout = () => {
             settingEnabled: cfg.paypalSettingEnabled !== false,
             configured: Boolean(cfg.paypalConfigured),
             mode: cfg.paypalMode || 'sandbox',
-            clientId: cfg.paypalClientId || ''
+            clientId: cfg.paypalClientId || '',
+            defenseTestCheckoutEnabled: Boolean(cfg.defenseTestCheckoutEnabled),
+            defenseTestCheckoutAmountPhp: Number(cfg.defenseTestCheckoutAmountPhp) || 20
           });
         }
         if (res.data.data) {
@@ -469,13 +475,22 @@ const Checkout = () => {
   };
 
   const handleExportProjectQuotationPdf = () => {
+    const fullSiteAddress = formData.fulfillmentType === 'Pickup'
+      ? 'Store / Plant Pick-up (379 Aguinaldo Hwy, Anabu 1-C, Imus City, Cavite)'
+      : `${formData.address || ''}, ${formData.city || ''}, ${formData.province || ''} ${formData.zipCode || ''}`
+          .replace(/\s+/g, ' ')
+          .replace(/^,\s*|,\s*$/g, '')
+          .trim() || 'CALABARZON / Metro Manila Area';
+
     generateQuotationPDF({
       customerName: formData.customerName || user?.customerProfile?.name || user?.name || 'Valued Client',
       customerEmail: formData.customerEmail || user?.email || '',
       customerPhone: formData.contactNumber || '',
-      deliveryLocation: formData.fulfillmentType === 'Pickup'
-        ? 'Store / Plant Pick-up'
-        : `${formData.address || ''}, ${formData.city || ''}, ${formData.province || ''}`.replace(/^, |, $/g, '').trim() || 'CALABARZON / Metro Manila Area',
+      deliveryLocation: fullSiteAddress,
+      fulfillmentType: formData.fulfillmentType,
+      paymentPlan: formData.paymentPlan,
+      itemsSubtotal: orderTotal,
+      shippingFee,
       items: orderItems.map(itm => ({
         name: itm.product?.name || itm.name || 'Roofing Item',
         thickness: itm.thickness || itm.variant?.thickness || '0.35mm',
@@ -483,7 +498,7 @@ const Checkout = () => {
         customLength: itm.customLength || null,
         quantity: itm.quantity || 1,
         unitPrice: computeItemUnitPrice(itm),
-        total: computeItemUnitPrice(itm) * (itm.quantity || 1)
+        total: computeItemUnitPrice(itm) * (itm.customLength ? Number(itm.customLength) : 1) * (itm.quantity || 1)
       })),
       total: grandTotal
     });
@@ -781,7 +796,7 @@ const Checkout = () => {
       userId: user?.id || user?.userId,
       clientRequestId: clientRequestIdRef.current,
       paypalOrderId: session.paypalOrderId,
-      amountPhp: payableNowAmount,
+      amountPhp: gatewayPayableNowAmount,
       paymentPlan: formData.paymentPlan,
       isBulk,
       orderPayload: payload
@@ -947,105 +962,120 @@ const Checkout = () => {
     <Box sx={{ pb: 10 }}>
       <CheckoutPageHeader onRequestExitCheckout={() => setShowExitConfirm(true)} />
 
-      <Grid container spacing={{ xs: 2.5, md: 3 }} alignItems="flex-start">
-        <Grid size={{ xs: 12, md: 7, lg: 8 }}>
+      {/* Seamless Stripe/Tailwind split-screen checkout sheet: white form left, slate billing rail right */}
+      <Paper
+        elevation={0}
+        sx={{
+          bgcolor: '#ffffff',
+          border: `1px solid ${CUSTOMER_COLORS.border}`,
+          borderRadius: '10px',
+          boxShadow: 'none',
+          overflow: 'clip',
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) 390px', lg: 'minmax(0, 1fr) 420px' },
+          alignItems: 'stretch',
+        }}
+      >
+        <Box sx={{ bgcolor: '#ffffff', minWidth: 0 }}>
           <form id="checkout-form" onSubmit={handleConfirmCheckoutOrder}>
-            <Paper
-              elevation={0}
-              sx={{
-                ...customerSurfaceCardSx,
-                overflow: 'hidden',
+            <CheckoutItemsSection
+              embedded
+              orderItems={orderItems}
+              computeItemUnitPrice={computeItemUnitPrice}
+              computeItemOriginalPrice={computeItemOriginalPrice}
+              getItemDiscountPercent={getItemDiscountPercent}
+              onUpdateItemQuantity={handleUpdateItemQuantity}
+              onRemoveItem={handleRemoveItem}
+              onOpenAddProductModal={handleOpenAddModal}
+            />
+
+            <Divider sx={{ borderColor: CUSTOMER_COLORS.border }} />
+
+            <CheckoutFulfillmentSection
+              embedded
+              formData={formData}
+              onSelectFulfillmentType={handleSelectFulfillmentType}
+              onInputChange={handleInputChange}
+              shippingWidgetProps={{
+                formData,
+                errors,
+                hasProfile,
+                isEditingAddress,
+                onEdit: () => setIsEditingAddress(true),
+                onCancelEdit: handleCancelAddressEdit,
+                onInputChange: handleInputChange,
+                addresses,
+                selectedAddressId,
+                onSelectAddress: handleSelectAddress
               }}
-            >
-              <CheckoutItemsSection
-                embedded
-                orderItems={orderItems}
-                computeItemUnitPrice={computeItemUnitPrice}
-                computeItemOriginalPrice={computeItemOriginalPrice}
-                getItemDiscountPercent={getItemDiscountPercent}
-                onUpdateItemQuantity={handleUpdateItemQuantity}
-                onRemoveItem={handleRemoveItem}
-                onOpenAddProductModal={handleOpenAddModal}
-              />
+            />
 
-              <Divider sx={{ borderColor: CUSTOMER_COLORS.border }} />
+            <Divider sx={{ borderColor: CUSTOMER_COLORS.border }} />
 
-              <CheckoutFulfillmentSection
-                embedded
-                formData={formData}
-                onSelectFulfillmentType={handleSelectFulfillmentType}
-                onInputChange={handleInputChange}
-                shippingWidgetProps={{
-                  formData,
-                  errors,
-                  hasProfile,
-                  isEditingAddress,
-                  onEdit: () => setIsEditingAddress(true),
-                  onCancelEdit: handleCancelAddressEdit,
-                  onInputChange: handleInputChange,
-                  addresses,
-                  selectedAddressId,
-                  onSelectAddress: handleSelectAddress
-                }}
-              />
-
-              <Divider sx={{ borderColor: CUSTOMER_COLORS.border }} />
-
-              <CheckoutPaymentPlanSection
-                embedded
-                paymentPlan={formData.paymentPlan}
-                fulfillmentType={formData.fulfillmentType}
-                grandTotal={grandTotal}
-                downpaymentAmount={downpaymentAmount}
-                balanceAmount={balanceUponDeliveryAmount}
-                paypalMode={paypalConfig.mode}
-                paypalConfigured={paypalConfig.configured}
-                onInputChange={handleInputChange}
-              />
-            </Paper>
+            <CheckoutPaymentPlanSection
+              embedded
+              paymentPlan={formData.paymentPlan}
+              fulfillmentType={formData.fulfillmentType}
+              grandTotal={grandTotal}
+              downpaymentAmount={downpaymentAmount}
+              balanceAmount={balanceUponDeliveryAmount}
+              paypalMode={paypalConfig.mode}
+              paypalConfigured={paypalConfig.configured}
+              defenseTestCheckoutEnabled={paypalConfig.defenseTestCheckoutEnabled}
+              defenseTestCheckoutAmountPhp={paypalConfig.defenseTestCheckoutAmountPhp}
+              onInputChange={handleInputChange}
+            />
           </form>
-        </Grid>
+        </Box>
 
-        <Grid
-          size={{ xs: 12, md: 5, lg: 4 }}
+        <Box
           sx={{
-            position: { xs: 'static', md: 'sticky' },
-            top: { md: 88 },
-            alignSelf: 'flex-start',
-            zIndex: 10,
+            bgcolor: '#f8fafc',
+            borderTop: { xs: `1px solid ${CUSTOMER_COLORS.border}`, md: 'none' },
+            borderLeft: { xs: 'none', md: `1px solid ${CUSTOMER_COLORS.border}` },
+            minWidth: 0,
           }}
         >
-          <CheckoutSummaryPanel
-            orderItems={orderItems}
-            computeItemUnitPrice={computeItemUnitPrice}
-            itemCount={orderItems.length}
-            originalItemsTotal={originalItemsTotal}
-            orderTotal={orderTotal}
-            totalSavings={totalSavings}
-            shippingFee={shippingFee}
-            isCalculatingShipping={isCalculatingShipping}
-            shippingCalculation={shippingCalculation}
-            fulfillmentType={formData.fulfillmentType}
-            city={formData.city}
-            paymentPlan={formData.paymentPlan}
-            grandTotal={grandTotal}
-            downpaymentAmount={downpaymentAmount}
-            balanceAmount={balanceUponDeliveryAmount}
-            isSubmitting={isSubmitting}
-            isRefreshingPrices={isRefreshingPrices}
-            priceUpdateNotice={priceUpdateNotice}
-            modalClosedDueToPriceChange={modalClosedDueToPriceChange}
-            onDismissPriceUpdateNotice={() => {
-              dismissPriceUpdateNotice();
-              setModalClosedDueToPriceChange(false);
+          <Box
+            sx={{
+              position: { xs: 'static', md: 'sticky' },
+              top: { md: 76 },
             }}
-            isOffline={isOffline}
-            recoveringPendingPayment={recoveringPendingPayment}
-            submitError={errors.submit}
-            onExportProjectQuotationPdf={handleExportProjectQuotationPdf}
-          />
-        </Grid>
-      </Grid>
+          >
+            <CheckoutSummaryPanel
+              orderItems={orderItems}
+              computeItemUnitPrice={computeItemUnitPrice}
+              itemCount={orderItems.length}
+              originalItemsTotal={originalItemsTotal}
+              orderTotal={orderTotal}
+              totalSavings={totalSavings}
+              shippingFee={shippingFee}
+              isCalculatingShipping={isCalculatingShipping}
+              shippingCalculation={shippingCalculation}
+              fulfillmentType={formData.fulfillmentType}
+              city={formData.city}
+              paymentPlan={formData.paymentPlan}
+              grandTotal={grandTotal}
+              downpaymentAmount={downpaymentAmount}
+              balanceAmount={balanceUponDeliveryAmount}
+              defenseTestCheckoutEnabled={paypalConfig.defenseTestCheckoutEnabled}
+              defenseTestCheckoutAmountPhp={paypalConfig.defenseTestCheckoutAmountPhp}
+              isSubmitting={isSubmitting}
+              isRefreshingPrices={isRefreshingPrices}
+              priceUpdateNotice={priceUpdateNotice}
+              modalClosedDueToPriceChange={modalClosedDueToPriceChange}
+              onDismissPriceUpdateNotice={() => {
+                dismissPriceUpdateNotice();
+                setModalClosedDueToPriceChange(false);
+              }}
+              isOffline={isOffline}
+              recoveringPendingPayment={recoveringPendingPayment}
+              submitError={errors.submit}
+              onExportProjectQuotationPdf={handleExportProjectQuotationPdf}
+            />
+          </Box>
+        </Box>
+      </Paper>
 
       <AddProductToOrderModal
         open={addProductModalOpen}
@@ -1061,7 +1091,9 @@ const Checkout = () => {
         token={token}
         paypalClientId={paypalConfig.clientId}
         paypalMode={paypalConfig.mode}
-        amountPhp={payableNowAmount}
+        amountPhp={gatewayPayableNowAmount}
+        isDefenseTestCharge={paypalConfig.defenseTestCheckoutEnabled}
+        realOrderPayablePhp={payableNowAmount}
         paymentPlan={formData.paymentPlan}
         customerName={formData.customerName}
         onOrderSessionCreated={handlePaypalSessionCreated}

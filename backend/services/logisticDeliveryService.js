@@ -6,6 +6,7 @@ const { buildOrderPaymentSummary } = require('./paymentCalculationService');
 const { formatOrderNumber } = require('../utils/orderNumberFormatter');
 
 const LOGISTIC_DELIVERY_STATUSES = [
+  'sales_approved',
   'finance_verified',
   'processing',
   'shipped',
@@ -16,6 +17,7 @@ const LOGISTIC_DELIVERY_STATUSES = [
 ];
 
 const DELIVERY_STATUS_LABELS = {
+  sales_approved: 'Ready to Prepare',
   finance_verified: 'Ready to Prepare',
   processing: 'Preparing',
   shipped: 'In Transit',

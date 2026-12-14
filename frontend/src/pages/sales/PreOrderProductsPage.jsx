@@ -71,7 +71,7 @@ const EMPTY_FORM = {
   name: '',
   type: 'Rib Type',
   originalPrice: '',
-  discountPercent: 30,
+  discountPercent: 0,
   unit: 'per meter',
   thickness: '0.35mm',
   effectiveWidth: '',
@@ -104,7 +104,7 @@ const PreOrderProductsPage = () => {
   const [isRestoring, setIsRestoring] = useState(false);
   const [restoreError, setRestoreError] = useState('');
   const [togglingId, setTogglingId] = useState(null);
-  const [globalDiscountPercent, setGlobalDiscountPercent] = useState(30);
+  const [globalDiscountPercent, setGlobalDiscountPercent] = useState(0);
   const [discountRefreshKey, setDiscountRefreshKey] = useState(0);
   const [discountModalProduct, setDiscountModalProduct] = useState(null);
   const [savingProductDiscount, setSavingProductDiscount] = useState(false);

@@ -105,9 +105,6 @@ const buildFinancePaymentsSummary = (records = []) => {
 
     if (record.isFullyPaid) fullyPaidCount += 1;
     if (record.isPending50Payment) pending50Count += 1;
-    if (String(record.orderStatus || '').trim().toLowerCase() === 'sales_approved') {
-      pendingVerificationCount += 1;
-    }
     if (record.paymentStatusKey === 'refunded') {
       refundedCount += 1;
     }

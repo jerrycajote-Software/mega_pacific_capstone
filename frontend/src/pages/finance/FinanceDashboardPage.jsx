@@ -209,19 +209,17 @@ const FinanceDashboardPage = () => {
         : 'All verified payments collected',
     },
     {
-      label: 'Pending 50% & Bank Checks',
+      label: 'Pending 50% Balances',
       value: `${pendingPaymentsCount}`,
       badge: hasPendingActions
-        ? (pendingBalanceAmount > 0 ? `${formatPesoAmount(pendingBalanceAmount)} Due` : 'Needs Verification')
-        : 'All Caught Up',
+        ? `${formatPesoAmount(pendingBalanceAmount)} Due`
+        : 'All Settled',
       badgeBg: hasPendingActions ? 'var(--erp-warning-soft)' : 'var(--erp-success-soft)',
       badgeColor: hasPendingActions ? 'var(--erp-warning)' : 'var(--erp-success)',
       valueColor: hasPendingActions ? 'var(--erp-warning)' : 'var(--erp-text)',
       subtext: hasPendingActions
-        ? ((data.kpi.pending50OrdersCount || 0) > 0
-            ? `${data.kpi.pending50OrdersCount} waiting on Logistics`
-            : 'Awaiting Finance review')
-        : 'No pending verifications',
+        ? `${data.kpi.pending50OrdersCount || pendingPaymentsCount} waiting on Logistics`
+        : 'No pending 50% balances',
     },
     {
       label: 'Operating Expenses',

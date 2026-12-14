@@ -59,6 +59,8 @@ const PaypalCheckoutModal = ({
   paypalClientId = '',
   paypalMode = 'sandbox',
   amountPhp = 0,
+  isDefenseTestCharge = false,
+  realOrderPayablePhp = 0,
   paymentPlan = 'COD_50',
   customerName = '',
   onOrderSessionCreated,
@@ -305,7 +307,7 @@ const PaypalCheckoutModal = ({
               textAlign: 'center'
             }}
           >
-            <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.75, flexWrap: 'wrap', mb: 1 }}>
               <Chip
                 label={isLiveMode ? 'LIVE GATEWAY' : 'TEST SANDBOX'}
                 size="small"
@@ -316,13 +318,34 @@ const PaypalCheckoutModal = ({
                   fontSize: '10.5px'
                 }}
               />
+              {isDefenseTestCharge && (
+                <Chip
+                  label="PAYMENT TEST CHARGE"
+                  size="small"
+                  sx={{
+                    bgcolor: '#dbeafe',
+                    color: '#1e3a8a',
+                    fontWeight: 800,
+                    fontSize: '10.5px'
+                  }}
+                />
+              )}
             </Box>
             <Typography variant="caption" fontWeight={700} color="#64748b" sx={{ textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              {paymentPlan === 'COD_50' ? '50% Downpayment Due Now' : '100% Full Order Payment Due Now'}
+              {isDefenseTestCharge
+                ? 'Payment Test Amount Due Now'
+                : paymentPlan === 'COD_50'
+                  ? '50% Downpayment Due Now'
+                  : '100% Full Order Payment Due Now'}
             </Typography>
             <Typography variant="h4" fontWeight={900} color="#0f172a" sx={{ mt: 0.5, fontVariantNumeric: 'tabular-nums' }}>
               ₱{formattedAmount}
             </Typography>
+            {isDefenseTestCharge && Number(realOrderPayablePhp) > 0 && (
+              <Typography variant="caption" color="#1e3a8a" sx={{ display: 'block', mt: 0.4, fontWeight: 600 }}>
+                Order receipt total remains ₱{Number(realOrderPayablePhp).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </Typography>
+            )}
             <Typography variant="caption" color="#475569" sx={{ display: 'block', mt: 0.5 }}>
               Merchant: <strong>Mega Pacific Metal and Steel Corp</strong>
             </Typography>

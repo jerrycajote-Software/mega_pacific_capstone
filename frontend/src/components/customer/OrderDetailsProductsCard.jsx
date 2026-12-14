@@ -1,9 +1,9 @@
 import React from 'react';
-import { Box, Button, Chip, Divider, Paper, Typography } from '@mui/material';
+import { Box, Button, Divider, Typography } from '@mui/material';
 import { getColorHex } from '../../constants/roofingSpecs';
 import { formatPeso } from '../checkout/formatPeso';
 
-// Clean invoice-style table of ordered products without nested gray boxes
+// Clean editorial table of ordered items rendered directly on the document canvas
 const OrderDetailsProductsCard = ({
   items = [],
   totalItemsCount = 0,
@@ -14,55 +14,53 @@ const OrderDetailsProductsCard = ({
   onOpenWriteReview,
 }) => {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: 2.5, sm: 3 },
-        borderRadius: '12px',
-        border: '1px solid #e2e8f0',
-        bgcolor: '#ffffff',
-        boxShadow: 'none',
-      }}
-    >
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 2, mb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
-        <Typography variant="h6" fontWeight={800} color="text.primary" sx={{ fontSize: '1.1rem' }}>
-          Ordered Products
-        </Typography>
-        <Chip
-          label={`${totalItemsCount} ${totalItemsCount === 1 ? 'Item' : 'Items'}`}
-          size="small"
-          sx={{ fontWeight: 700, bgcolor: 'action.hover', color: 'text.secondary' }}
-        />
+    <Box>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'baseline',
+          flexWrap: 'wrap',
+          gap: 1,
+          pb: 1.5,
+          borderBottom: '1px solid #e2e8f0',
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.25 }}>
+          <Typography
+            component="h2"
+            sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '1rem', color: '#0f172a' }}
+          >
+            Ordered Products
+          </Typography>
+          <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600 }}>
+            {totalItemsCount} {totalItemsCount === 1 ? 'item' : 'items'}
+          </Typography>
+        </Box>
+        {isCompleted && (
+          <Typography variant="caption" sx={{ color: '#64748b' }}>
+            {isPickup ? 'Picked up' : 'Delivered'} · Share a review on any item below
+          </Typography>
+        )}
       </Box>
 
-      {isCompleted && (
-        <Box sx={{ my: 2, p: 1.75, borderRadius: '10px', bgcolor: '#eff6ff', border: '1px solid #bfdbfe', display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box
-            component="img"
-            src="/receive_order.png"
-            alt={isPickup ? 'Order Received & Picked Up' : 'Order Successfully Delivered'}
-            sx={{ width: 40, height: 40, objectFit: 'contain', flexShrink: 0 }}
-          />
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '14px', color: '#1e3a8a', lineHeight: 1.3 }}>
-              {isPickup ? 'Order Received & Picked Up' : 'Order Successfully Delivered'}
-            </Typography>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12.5px', color: '#475569', display: 'block', mt: 0.25 }}>
-              Share your experience below to help other homeowners and contractors.
-            </Typography>
-          </Box>
-        </Box>
-      )}
-
       {/* Column headers on desktop */}
-      <Box sx={{ display: { xs: 'none', sm: 'grid' }, gridTemplateColumns: '64px 1fr 170px 120px', gap: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
-        <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ gridColumn: '1 / 3' }}>
-          Product & Specifications
+      <Box
+        sx={{
+          display: { xs: 'none', sm: 'grid' },
+          gridTemplateColumns: '56px 1fr 165px 115px',
+          gap: 2,
+          py: 1.25,
+          borderBottom: '1px solid #e2e8f0',
+        }}
+      >
+        <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600, gridColumn: '1 / 3' }}>
+          Product &amp; Specifications
         </Typography>
-        <Typography variant="caption" color="text.secondary" fontWeight={700} textAlign="right">
-          Qty & Rate
+        <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600, textAlign: 'right' }}>
+          Qty &amp; Rate
         </Typography>
-        <Typography variant="caption" color="text.secondary" fontWeight={700} textAlign="right">
+        <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600, textAlign: 'right' }}>
           Amount
         </Typography>
       </Box>
@@ -87,7 +85,7 @@ const OrderDetailsProductsCard = ({
                   py: 2,
                   display: { xs: 'flex', sm: 'grid' },
                   flexDirection: { xs: 'column', sm: 'row' },
-                  gridTemplateColumns: { sm: '64px 1fr 170px 120px' },
+                  gridTemplateColumns: { sm: '56px 1fr 165px 115px' },
                   gap: { xs: 1.5, sm: 2 },
                   alignItems: { xs: 'stretch', sm: 'center' },
                 }}
@@ -95,52 +93,53 @@ const OrderDetailsProductsCard = ({
                 <Box sx={{ display: 'flex', gap: 1.75, alignItems: 'center', gridColumn: { sm: '1 / 3' }, minWidth: 0 }}>
                   <Box
                     sx={{
-                      width: 64,
-                      height: 64,
-                      bgcolor: 'grey.50',
-                      borderRadius: 2,
+                      width: 56,
+                      height: 56,
+                      bgcolor: '#f8fafc',
+                      borderRadius: '8px',
                       overflow: 'hidden',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      border: '1px solid',
-                      borderColor: 'divider',
+                      border: '1px solid #e2e8f0',
                       flexShrink: 0,
                     }}
                   >
                     {itemImg ? (
-                      <Box component="img" src={itemImg} alt={item?.product?.name || 'Roofing Item'} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <Box
+                        component="img"
+                        src={itemImg}
+                        alt={item?.product?.name || 'Roofing Item'}
+                        sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
                     ) : (
-                      <i className="fi fi-rr-box" style={{ fontSize: 22, color: '#94a3b8' }} />
+                      <i className="fi fi-rr-box" style={{ fontSize: 20, color: '#94a3b8' }} />
                     )}
                   </Box>
 
                   <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography variant="subtitle2" fontWeight={800} color="text.primary" sx={{ lineHeight: 1.3 }}>
+                    <Typography variant="subtitle2" fontWeight={700} color="#0f172a" sx={{ lineHeight: 1.3 }}>
                       {item?.product?.name || 'Metal Roofing Profile'}
                     </Typography>
 
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1, rowGap: 0.5, mt: 0.5 }}>
-                      <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                        {item?.product?.type || 'Pre-Engineered Steel'}
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1, rowGap: 0.4, mt: 0.4 }}>
+                      <Typography variant="caption" color="#475569">
+                        {item?.product?.type || 'Steel Roofing'}
                       </Typography>
 
                       {item?.customLength && (
                         <>
-                          <Typography variant="caption" color="text.disabled">•</Typography>
-                          <Chip
-                            label={`${item.customLength}m Cut`}
-                            size="small"
-                            variant="outlined"
-                            sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700, color: 'primary.main', borderColor: 'primary.main' }}
-                          />
+                          <Typography variant="caption" color="#cbd5e1">·</Typography>
+                          <Typography variant="caption" sx={{ fontWeight: 600, color: '#1e3a8a' }}>
+                            {item.customLength}m cut
+                          </Typography>
                         </>
                       )}
 
                       {thicknessLabel && (
                         <>
-                          <Typography variant="caption" color="text.disabled">•</Typography>
-                          <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                          <Typography variant="caption" color="#cbd5e1">·</Typography>
+                          <Typography variant="caption" color="#475569">
                             {thicknessLabel}
                           </Typography>
                         </>
@@ -148,12 +147,21 @@ const OrderDetailsProductsCard = ({
 
                       {item?.color && (
                         <>
-                          <Typography variant="caption" color="text.disabled">•</Typography>
+                          <Typography variant="caption" color="#cbd5e1">·</Typography>
                           <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
                             {colorHex && (
-                              <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: colorHex, border: '1px solid rgba(15, 23, 42, 0.2)', flexShrink: 0 }} />
+                              <Box
+                                sx={{
+                                  width: 8,
+                                  height: 8,
+                                  borderRadius: '50%',
+                                  bgcolor: colorHex,
+                                  border: '1px solid rgba(15, 23, 42, 0.2)',
+                                  flexShrink: 0,
+                                }}
+                              />
                             )}
-                            <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                            <Typography variant="caption" color="#475569">
                               {item.color}
                             </Typography>
                           </Box>
@@ -162,27 +170,21 @@ const OrderDetailsProductsCard = ({
                     </Box>
 
                     {isCompleted && (
-                      <Box sx={{ mt: 1 }}>
+                      <Box sx={{ mt: 0.75 }}>
                         <Button
                           type="button"
-                          variant="outlined"
+                          variant="text"
                           size="small"
                           onClick={() => (item?.isReviewed ? onOpenViewReview(item) : onOpenWriteReview(item))}
                           sx={{
-                            borderRadius: '6px',
+                            p: 0,
+                            minWidth: 'auto',
                             textTransform: 'none',
-                            py: 0.35,
-                            px: 1.5,
                             fontFamily: '"Inter", sans-serif',
-                            fontWeight: 700,
-                            fontSize: '0.75rem',
-                            borderColor: item?.isReviewed ? '#bfdbfe' : '#cbd5e1',
-                            color: item?.isReviewed ? '#1e3a8a' : '#0f172a',
-                            bgcolor: item?.isReviewed ? '#eff6ff' : '#ffffff',
-                            '&:hover': {
-                              bgcolor: item?.isReviewed ? '#dbeafe' : '#f8fafc',
-                              borderColor: '#1e3a8a',
-                            },
+                            fontWeight: 600,
+                            fontSize: '0.78rem',
+                            color: '#1e3a8a',
+                            '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' },
                           }}
                         >
                           {item?.isReviewed ? 'View Review' : 'Write Review'}
@@ -193,38 +195,57 @@ const OrderDetailsProductsCard = ({
                 </Box>
 
                 {/* Desktop quantity/rate and line amount columns */}
-                <Typography variant="caption" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                <Typography
+                  variant="caption"
+                  color="#64748b"
+                  sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}
+                >
                   {rateSummary}
                 </Typography>
 
-                <Typography variant="subtitle1" fontWeight={800} color="text.primary" sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                <Typography
+                  variant="subtitle2"
+                  fontWeight={700}
+                  color="#0f172a"
+                  sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}
+                >
                   {formatPeso(itemLineTotal)}
                 </Typography>
 
                 {/* Mobile quantity/rate + total row */}
                 <Box sx={{ display: { xs: 'flex', sm: 'none' }, justifyContent: 'space-between', alignItems: 'baseline', pt: 0.5 }}>
-                  <Typography variant="caption" color="text.secondary">{rateSummary}</Typography>
-                  <Typography variant="subtitle2" fontWeight={800} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                  <Typography variant="caption" color="#64748b" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                    {rateSummary}
+                  </Typography>
+                  <Typography variant="subtitle2" fontWeight={700} color="#0f172a" sx={{ fontVariantNumeric: 'tabular-nums' }}>
                     {formatPeso(itemLineTotal)}
                   </Typography>
                 </Box>
               </Box>
 
-              {idx < items.length - 1 && <Divider />}
+              {idx < items.length - 1 && <Divider sx={{ borderColor: '#f1f5f9' }} />}
             </React.Fragment>
           );
         })}
       </Box>
 
-      <Box sx={{ mt: 1, pt: 2, borderTop: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography variant="body2" fontWeight={700} color="text.secondary">
+      <Box sx={{ mt: 1, pt: 2, borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Typography variant="body2" color="#64748b" fontWeight={600}>
           Items Subtotal
         </Typography>
-        <Typography variant="h6" fontWeight={900} color="text.primary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+        <Typography
+          sx={{
+            fontFamily: '"Montserrat", sans-serif',
+            fontWeight: 700,
+            fontSize: '1rem',
+            color: '#0f172a',
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
           {formatPeso(calculatedItemsSubtotal)}
         </Typography>
       </Box>
-    </Paper>
+    </Box>
   );
 };
 
