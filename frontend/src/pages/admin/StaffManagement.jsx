@@ -1,11 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
 import { Box, CircularProgress } from '@mui/material';
 import {
-  CustomCheckCircleIcon as CheckCircleIcon,
-  CustomCancelIcon as CancelIcon,
   CustomSearchIcon as SearchIcon,
   CustomMailIcon as MailIcon,
   CustomPhoneIcon as PhoneIcon,
@@ -13,24 +9,17 @@ import {
 } from '../../components/icons';
 
 const StaffManagement = () => {
-  const { logout } = useAuth();
-  const navigate = useNavigate();
   const [staffList, setStaffList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
   const [showModal, setShowModal] = useState(false);
-  const [modalMode, setModalMode] = useState('edit');
   const [selectedStaff, setSelectedStaff] = useState(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
 
   const [form, setForm] = useState({ name: '', contactNumber: '' });
-  const [resetPassword, setResetPassword] = useState('');
-  const [adminPassword, setAdminPassword] = useState('');
-  const [logoutWarning, setLogoutWarning] = useState(false);
   const [confirmModal, setConfirmModal] = useState({ isOpen: false, emp: null, actionText: '', newStatus: '' });
-  const [successModal, setSuccessModal] = useState({ isOpen: false, message: '' });
 
   const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -62,18 +51,8 @@ const StaffManagement = () => {
   }, []);
 
   const handleOpenEditProfileModal = (emp) => {
-    setModalMode('edit');
     setSelectedStaff(emp);
     setForm({ name: emp.name || '', contactNumber: emp.contactNumber || '' });
-    setFormError('');
-    setShowModal(true);
-  };
-
-  const handleOpenResetPasswordModal = (emp) => {
-    setModalMode('reset');
-    setSelectedStaff(emp);
-    setResetPassword('');
-    setAdminPassword('');
     setFormError('');
     setShowModal(true);
   };
@@ -104,31 +83,6 @@ const StaffManagement = () => {
       setShowModal(false);
     } catch (err) {
       setFormError(err.response?.data?.error || 'Failed to update staff account.');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleResetStaffPassword = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    setFormError('');
-    try {
-      const token = localStorage.getItem('appToken');
-      await axios.patch(
-        `${API_URL}/api/admin/sales/${selectedStaff.id}/reset-password`,
-        { newPassword: resetPassword, adminPassword },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      setShowModal(false);
-      setSuccessModal({ isOpen: true, message: 'Password changed successfully.' });
-    } catch (err) {
-      if (err.response?.data?.forceLogout) {
-        setShowModal(false);
-        setLogoutWarning(true);
-      } else {
-        setFormError(err.response?.data?.error || 'Failed to reset password.');
-      }
     } finally {
       setSaving(false);
     }
@@ -343,15 +297,6 @@ const StaffManagement = () => {
                         >
                           Edit Profile
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenResetPasswordModal(emp)}
-                          className="erp-btn-secondary"
-                          style={{ height: 30, padding: '0 10px', fontSize: 12 }}
-                          title={isOwnerAccount ? 'Reset password for the owner account' : 'Reset password for this staff account'}
-                        >
-                          Reset Password
-                        </button>
                       </div>
                     </td>
                   </tr>
@@ -362,19 +307,17 @@ const StaffManagement = () => {
         </table>
       </div>
 
-      {/* Edit / Reset Password Modal */}
+      {/* Edit Profile Modal */}
       {showModal && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 1200, background: 'rgba(15, 23, 42, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
           <div style={{ background: 'var(--erp-surface)', border: '1px solid var(--erp-border)', borderRadius: 8, width: '100%', maxWidth: 460, boxShadow: '0 20px 50px rgba(15, 23, 42, 0.25)', overflow: 'hidden' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid var(--erp-border)' }}>
               <div>
                 <h3 style={{ margin: 0, fontWeight: 700, color: 'var(--erp-text)', fontSize: 15 }}>
-                  {modalMode === 'edit'
-                    ? (selectedStaff?.role === 'owner' ? 'Edit Owner Profile' : 'Edit Staff Profile')
-                    : (selectedStaff?.role === 'owner' ? 'Reset Owner Password' : 'Reset Staff Password')}
+                  {selectedStaff?.role === 'owner' ? 'Edit Owner Profile' : 'Edit Staff Profile'}
                 </h3>
                 <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--erp-text-muted)' }}>
-                  {modalMode === 'edit' ? 'Update staff name and Philippine contact number.' : `Reset password for ${selectedStaff?.name}.`}
+                  Update staff name and Philippine contact number.
                 </p>
               </div>
               <button
@@ -387,7 +330,7 @@ const StaffManagement = () => {
               </button>
             </div>
 
-            <form onSubmit={modalMode === 'edit' ? handleSaveStaffProfile : handleResetStaffPassword}>
+            <form onSubmit={handleSaveStaffProfile}>
               <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {formError && (
                   <div style={{ background: 'var(--erp-danger-soft)', border: '1px solid rgba(185, 28, 28, 0.25)', borderRadius: 6, padding: '10px 14px', color: 'var(--erp-danger)', fontSize: 12.5 }}>
@@ -395,85 +338,49 @@ const StaffManagement = () => {
                   </div>
                 )}
 
-                {modalMode === 'edit' && (
-                  <>
-                    <div>
-                      <label style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: 6 }}>
-                        Full Name
-                      </label>
-                      <input
-                        value={form.name}
-                        onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                        placeholder="Cedric Torres"
-                        style={{ width: '100%', background: 'var(--erp-subtle)', border: '1px solid var(--erp-border)', borderRadius: 6, padding: '9px 12px', color: 'var(--erp-text)', fontSize: 13.5, outline: 'none', boxSizing: 'border-box' }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: 6 }}>
-                        Contact Number (Optional)
-                      </label>
-                      <input
-                        value={form.contactNumber}
-                        type="tel"
-                        inputMode="numeric"
-                        maxLength={11}
-                        onChange={(e) => {
-                          let digits = e.target.value.replace(/[^0-9]/g, '');
-                          if (digits.startsWith('63')) digits = '0' + digits.slice(2);
-                          else if (digits.length > 0 && !digits.startsWith('0') && digits.startsWith('9')) digits = '0' + digits;
-                          if (digits.length > 0 && !digits.startsWith('0')) return;
-                          if (digits.length > 1 && !digits.startsWith('09')) return;
-                          setForm((p) => ({ ...p, contactNumber: digits.slice(0, 11) }));
-                        }}
-                        placeholder="09123456789"
-                        style={{ width: '100%', background: 'var(--erp-subtle)', border: '1px solid var(--erp-border)', borderRadius: 6, padding: '9px 12px', color: 'var(--erp-text)', fontSize: 13.5, outline: 'none', boxSizing: 'border-box' }}
-                      />
-                      <div style={{ fontSize: 11.5, color: 'var(--erp-text-muted)', marginTop: 4 }}>
-                        {form.contactNumber && !form.contactNumber.startsWith('09') ? (
-                          <span style={{ color: 'var(--erp-warning)' }}>Must start with 09</span>
-                        ) : form.contactNumber && form.contactNumber.length < 11 ? (
-                          <span>11 digits required ({11 - form.contactNumber.length} more)</span>
-                        ) : form.contactNumber && form.contactNumber.length === 11 ? (
-                          <span style={{ color: 'var(--erp-success)' }}>Valid Philippine mobile number</span>
-                        ) : (
-                          <span>Format: 09XXXXXXXXX (11 digits)</span>
-                        )}
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {modalMode === 'reset' && (
-                  <>
-                    <div>
-                      <label style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: 6 }}>
-                        New Password *
-                      </label>
-                      <input
-                        required
-                        type="password"
-                        value={resetPassword}
-                        onChange={(e) => setResetPassword(e.target.value)}
-                        placeholder="Min. 6 characters"
-                        minLength={6}
-                        style={{ width: '100%', background: 'var(--erp-subtle)', border: '1px solid var(--erp-border)', borderRadius: 6, padding: '9px 12px', color: 'var(--erp-text)', fontSize: 13.5, outline: 'none', boxSizing: 'border-box' }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: 6 }}>
-                        Your Admin Password *
-                      </label>
-                      <input
-                        required
-                        type="password"
-                        value={adminPassword}
-                        onChange={(e) => setAdminPassword(e.target.value)}
-                        placeholder="Confirm with your password"
-                        style={{ width: '100%', background: 'var(--erp-subtle)', border: '1px solid var(--erp-border)', borderRadius: 6, padding: '9px 12px', color: 'var(--erp-text)', fontSize: 13.5, outline: 'none', boxSizing: 'border-box' }}
-                      />
-                    </div>
-                  </>
-                )}
+                <div>
+                  <label style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: 6 }}>
+                    Full Name
+                  </label>
+                  <input
+                    value={form.name}
+                    onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                    placeholder="Cedric Torres"
+                    style={{ width: '100%', background: 'var(--erp-subtle)', border: '1px solid var(--erp-border)', borderRadius: 6, padding: '9px 12px', color: 'var(--erp-text)', fontSize: 13.5, outline: 'none', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: 6 }}>
+                    Contact Number (Optional)
+                  </label>
+                  <input
+                    value={form.contactNumber}
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={11}
+                    onChange={(e) => {
+                      let digits = e.target.value.replace(/[^0-9]/g, '');
+                      if (digits.startsWith('63')) digits = '0' + digits.slice(2);
+                      else if (digits.length > 0 && !digits.startsWith('0') && digits.startsWith('9')) digits = '0' + digits;
+                      if (digits.length > 0 && !digits.startsWith('0')) return;
+                      if (digits.length > 1 && !digits.startsWith('09')) return;
+                      setForm((p) => ({ ...p, contactNumber: digits.slice(0, 11) }));
+                    }}
+                    placeholder="09123456789"
+                    style={{ width: '100%', background: 'var(--erp-subtle)', border: '1px solid var(--erp-border)', borderRadius: 6, padding: '9px 12px', color: 'var(--erp-text)', fontSize: 13.5, outline: 'none', boxSizing: 'border-box' }}
+                  />
+                  <div style={{ fontSize: 11.5, color: 'var(--erp-text-muted)', marginTop: 4 }}>
+                    {form.contactNumber && !form.contactNumber.startsWith('09') ? (
+                      <span style={{ color: 'var(--erp-warning)' }}>Must start with 09</span>
+                    ) : form.contactNumber && form.contactNumber.length < 11 ? (
+                      <span>11 digits required ({11 - form.contactNumber.length} more)</span>
+                    ) : form.contactNumber && form.contactNumber.length === 11 ? (
+                      <span style={{ color: 'var(--erp-success)' }}>Valid Philippine mobile number</span>
+                    ) : (
+                      <span>Format: 09XXXXXXXXX (11 digits)</span>
+                    )}
+                  </div>
+                </div>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '14px 20px', borderTop: '1px solid var(--erp-border)' }}>
@@ -484,37 +391,10 @@ const StaffManagement = () => {
                   style={{ minHeight: 38, padding: '0 18px', display: 'inline-flex', alignItems: 'center', gap: 8 }}
                 >
                   {saving && <CircularProgress size={14} thickness={5} sx={{ color: '#fff' }} />}
-                  <span>{modalMode === 'edit' ? 'Save Profile Changes' : 'Confirm Password Reset'}</span>
+                  <span>Save Profile Changes</span>
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
-
-      {logoutWarning && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 1300, background: 'rgba(15, 23, 42, 0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
-          <div style={{ background: 'var(--erp-surface)', border: '1px solid var(--erp-border)', borderRadius: 8, width: '100%', maxWidth: 400, padding: 24, textAlign: 'center', boxShadow: '0 20px 50px rgba(15, 23, 42, 0.3)' }}>
-            <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--erp-danger-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', color: 'var(--erp-danger)' }}>
-              <CancelIcon sx={{ fontSize: 26 }} />
-            </div>
-            <h3 style={{ margin: '0 0 8px', fontWeight: 700, color: 'var(--erp-text)', fontSize: 16 }}>
-              Security Warning
-            </h3>
-            <p style={{ margin: '0 0 20px', fontSize: 13.5, color: 'var(--erp-text-muted)', lineHeight: 1.5 }}>
-              Incorrect admin password. For security reasons, you have been signed out.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setLogoutWarning(false);
-                logout();
-                navigate('/staff/login', { replace: true });
-              }}
-              style={{ background: '#dc2626', color: '#fff', border: 'none', height: 40, borderRadius: 6, fontSize: 13.5, fontWeight: 600, cursor: 'pointer', width: '100%' }}
-            >
-              Sign In Again
-            </button>
           </div>
         </div>
       )}
@@ -564,29 +444,6 @@ const StaffManagement = () => {
         </div>
       )}
 
-      {successModal.isOpen && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 1300, background: 'rgba(15, 23, 42, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
-          <div style={{ background: 'var(--erp-surface)', border: '1px solid var(--erp-border)', borderRadius: 8, width: '100%', maxWidth: 400, padding: 24, textAlign: 'center', boxShadow: '0 20px 50px rgba(15, 23, 42, 0.25)' }}>
-            <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--erp-success-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px', color: 'var(--erp-success)' }}>
-              <CheckCircleIcon sx={{ fontSize: 26 }} />
-            </div>
-            <h3 style={{ margin: '0 0 6px', fontWeight: 700, color: 'var(--erp-text)', fontSize: 16 }}>
-              Password Updated
-            </h3>
-            <p style={{ margin: '0 0 20px', fontSize: 13.5, color: 'var(--erp-text-muted)', lineHeight: 1.5 }}>
-              {successModal.message}
-            </p>
-            <button
-              type="button"
-              onClick={() => setSuccessModal({ isOpen: false, message: '' })}
-              className="erp-btn-primary"
-              style={{ height: 40, width: '100%' }}
-            >
-              Done
-            </button>
-          </div>
-        </div>
-      )}
     </Box>
   );
 };

@@ -212,7 +212,7 @@ const FinanceLayout = () => {
                 MEGA PACIFIC
               </div>
               <div style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--erp-accent-text)', textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: 1 }}>
-                Finance ERP
+                Finance
               </div>
             </div>
           </Link>

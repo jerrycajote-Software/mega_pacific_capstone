@@ -4,8 +4,10 @@ import { Box, CircularProgress } from '@mui/material';
 import { getStoredAuthToken } from '../../utils/authApiHelper';
 import LogisticsPaymentProofModal from '../../components/LogisticsPaymentProofModal';
 import ProofImagePreviewModal from '../../components/ProofImagePreviewModal';
+import OfficialReceiptModal from '../../components/OfficialReceiptModal';
 import LogisticOrderDrawer from '../../components/logistic/LogisticOrderDrawer';
 import OrderStatusFilterSelect from '../../components/OrderStatusFilterSelect';
+import { generateReceiptPDF } from '../../utils/documentGenerator';
 import { getOrderProofCopy } from '../../utils/orderProofLabels';
 import {
   CustomSearchIcon as SearchIcon,
@@ -87,6 +89,7 @@ const DeliveriesPage = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [fulfillmentFilter, setFulfillmentFilter] = useState('all');
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [receiptOrder, setReceiptOrder] = useState(null);
   const [updating, setUpdating] = useState(false);
   const [actionFeedback, setActionFeedback] = useState(null);
   const [proofPreviewState, setProofPreviewState] = useState({
@@ -738,6 +741,15 @@ const DeliveriesPage = () => {
         onUpdateStatus={handleUpdateStatus}
         onInitiateCompletion={handleInitiateOrderCompletion}
         onOpenMissingProofUpload={handleOpenMissingProofUpload}
+        onViewOfficialReceipt={(order) => setReceiptOrder(order)}
+        onDownloadReceiptPdf={(order) => generateReceiptPDF(order)}
+      />
+
+      <OfficialReceiptModal
+        open={Boolean(receiptOrder)}
+        order={receiptOrder}
+        onClose={() => setReceiptOrder(null)}
+        readOnly={true}
       />
 
       <LogisticsPaymentProofModal
