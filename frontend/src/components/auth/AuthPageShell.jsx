@@ -142,32 +142,9 @@ const AuthPageShell = ({
       <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12px', color: '#64748b' }}>
         © {new Date().getFullYear()} Mega Pacific Metal and Steel Corporation · Imus City, Cavite
       </Typography>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        {[
-          { label: 'Terms & Conditions', to: '/terms' },
-          { label: 'Privacy Policy', to: '/privacy' },
-        ].map((item, index) => (
-          <React.Fragment key={item.to}>
-            {index > 0 && (
-              <Typography component="span" sx={{ color: '#94a3b8', fontSize: '12px' }}>·</Typography>
-            )}
-            <Box
-              component={RouterLink}
-              to={item.to}
-              sx={{
-                fontFamily: '"Inter", sans-serif',
-                fontWeight: 500,
-                fontSize: '12px',
-                color: '#64748b',
-                textDecoration: 'none',
-                '&:hover': { color: '#1e3a8a', textDecoration: 'underline' },
-              }}
-            >
-              {item.label}
-            </Box>
-          </React.Fragment>
-        ))}
-      </Box>
+      <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 500, fontSize: '12px', color: '#64748b' }}>
+        Terms &amp; Conditions · Privacy Policy
+      </Typography>
     </Box>
   </Box>
 );

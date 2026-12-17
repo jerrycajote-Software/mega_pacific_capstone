@@ -131,12 +131,13 @@ const RegisterAddressStep = ({ form, loading, onBackToAccount, onCreateAccount }
 
       <AuthTextField
         id="register-street-address"
-        label="Street Name, Building, House No."
+        label="Complete Address (Landmark)"
         required
         value={values.address}
         onChange={(event) => setFieldValue('address', event.target.value)}
         error={fieldErrors.address}
-        placeholder="ex. Unit 4B, 123 Aguinaldo St., Phase 2"
+        placeholder="ex. Blk 4 Lot 12, 123 Aguinaldo St., near Brgy. Hall or Blue Gate"
+        helperText="Include house or unit no., street or subdivision, and a nearby landmark."
         slotProps={{ htmlInput: { autoComplete: 'street-address' } }}
       />
 
@@ -174,7 +175,7 @@ const RegisterAddressStep = ({ form, loading, onBackToAccount, onCreateAccount }
           Back to Account Details
         </Button>
         <Button type="submit" disabled={loading} sx={authPrimaryButtonSx}>
-          {loading ? <CircularProgress size={22} color="inherit" /> : 'Create Customer Account'}
+          {loading ? <CircularProgress size={22} color="inherit" /> : 'Create Account'}
         </Button>
       </Box>
 

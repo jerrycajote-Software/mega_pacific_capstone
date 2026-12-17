@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { validateRealisticEmail } from '../../utils/emailValidator';
 import AuthPageShell from '../../components/auth/AuthPageShell';
 import AuthTextField from '../../components/auth/AuthTextField';
+import OtpCodeInput from '../../components/auth/OtpCodeInput';
 import { authNoticeBoxSx, authPrimaryButtonSx } from '../../components/auth/authStyles';
 
 // Customer sign-in page matching the approved centered light Figma design
@@ -20,7 +21,7 @@ const CustomerLoginPage = () => {
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState(() => location.state?.message || '');
   const [requiresOtp, setRequiresOtp] = useState(false);
-  const [otp, setOtp] = useState('');
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
 
   useEffect(() => {
     if (token && user?.role === 'customer') {
@@ -60,17 +61,19 @@ const CustomerLoginPage = () => {
       setError('Please type your password.');
       return;
     }
-    if (requiresOtp && otp.replace(/\D/g, '').length !== 6) {
+    const otpDigits = otp.join('');
+    if (requiresOtp && otpDigits.length !== 6) {
       setError('Please enter the full 6-digit login code from your email.');
       return;
     }
 
     setLoading(true);
-    const cleanOtp = requiresOtp && otp ? `LOG-${otp.replace(/\D/g, '')}` : null;
+    const cleanOtp = requiresOtp && otpDigits ? `LOG-${otpDigits}` : null;
     const result = await login(email, password, cleanOtp, ['customer']);
 
     if (result.requiresOtp) {
       setRequiresOtp(true);
+      setOtp(['', '', '', '', '', '']);
       setSuccessMessage(result.message || 'We sent a 6-digit login code to your email.');
     } else if (result.success) {
       if (result.user?.role !== 'customer') {
@@ -111,7 +114,7 @@ const CustomerLoginPage = () => {
             Sign in to your account
           </Typography>
           <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '14px', lineHeight: '21px', color: '#475569' }}>
-            Access your saved 3D roof configurations, order progress, and official payment receipts.
+            Access your account, browse available products, and check order status.
           </Typography>
         </Box>
 
@@ -154,22 +157,16 @@ const CustomerLoginPage = () => {
           </Box>
 
           {requiresOtp && (
-            <AuthTextField
-              id="customer-login-otp"
+            <OtpCodeInput
+              idPrefix="customer-login-otp"
               label="6-Digit Login Code"
               value={otp}
-              onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
-              placeholder="123456"
-              helperText="Enter the 6-digit login code we sent to your email."
-              slotProps={{
-                htmlInput: {
-                  inputMode: 'numeric',
-                  pattern: '[0-9]{6}',
-                  maxLength: 6,
-                  autoComplete: 'one-time-code',
-                  style: { letterSpacing: '0.15em', textAlign: 'center', fontWeight: 700 },
-                },
+              onChange={(nextOtp) => {
+                setOtp(nextOtp);
+                if (error) setError('');
               }}
+              stripPrefix="LOG"
+              helperText="Enter the 6-digit login code we sent to your email."
             />
           )}
 
@@ -179,14 +176,12 @@ const CustomerLoginPage = () => {
             ) : requiresOtp ? (
               'Verify Code and Sign In'
             ) : (
-              'Sign In to Customer Portal'
+              'Sign In'
             )}
           </Button>
         </Box>
 
-        <Box sx={authNoticeBoxSx}>
-          Protected by email verification. When signing in from a new browser session, a 6-digit login code may be sent to your email.
-        </Box>
+        
       </Box>
     </AuthPageShell>
   );

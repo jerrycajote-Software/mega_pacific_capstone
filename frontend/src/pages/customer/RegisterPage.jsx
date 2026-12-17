@@ -10,8 +10,8 @@ import RegisterAddressStep from '../../components/auth/RegisterAddressStep';
 import RegistrationResultDialogs from '../../components/auth/RegistrationResultDialogs';
 
 const STEP_SUBTITLES = {
-  1: 'Set up your personal details and password first, then add your CALABARZON delivery address.',
-  2: 'Add your default CALABARZON address for accurate delivery fees and official receipts.',
+  1: 'Set up your personal details and password first, then add your delivery address.',
+  2: 'Add your address for accurate delivery fees.',
 };
 
 // Customer registration page with 2 steps, matching the approved centered light Figma design

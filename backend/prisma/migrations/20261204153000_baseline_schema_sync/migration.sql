@@ -155,7 +155,7 @@ CREATE TABLE IF NOT EXISTS "FinanceProfile" (
     CONSTRAINT "FinanceProfile_pkey" PRIMARY KEY ("id")
 );
 
--- Create customer address and session tables
+
 CREATE TABLE IF NOT EXISTS "Address" (
     "id" SERIAL NOT NULL,
     "userId" INTEGER NOT NULL,
@@ -185,7 +185,7 @@ CREATE TABLE IF NOT EXISTS "UserSession" (
     CONSTRAINT "UserSession_pkey" PRIMARY KEY ("id")
 );
 
--- Create customer inquiry, review reply, and legacy inventory log tables
+
 CREATE TABLE IF NOT EXISTS "Inquiry" (
     "id" SERIAL NOT NULL,
     "customerId" INTEGER NOT NULL,
