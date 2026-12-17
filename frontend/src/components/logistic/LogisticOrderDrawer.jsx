@@ -4,6 +4,10 @@ import {
   CustomStorefrontIcon as StorefrontIcon
 } from '../icons';
 import { getOrderProofCopy } from '../../utils/orderProofLabels';
+import LogisticOrderReceiptSection from './LogisticOrderReceiptSection';
+
+const formatPeso = (amount) =>
+  `₱${Number(amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const LogisticOrderDrawer = ({
   order,
@@ -14,6 +18,8 @@ const LogisticOrderDrawer = ({
   onUpdateStatus,
   onInitiateCompletion,
   onOpenMissingProofUpload,
+  onViewOfficialReceipt,
+  onDownloadReceiptPdf,
 }) => {
   if (!order) return null;
 
@@ -266,6 +272,11 @@ const LogisticOrderDrawer = ({
                   i.thickness || i.variantName,
                   i.color,
                 ].filter(Boolean).join(' · ');
+                const lenMultiplier = i.customLength ? parseFloat(i.customLength) : 1;
+                const unitPrice = parseFloat(i.price ?? i.unitPrice ?? 0);
+                const qty = Number(i.quantity) || 1;
+                const lineTotal = unitPrice * lenMultiplier * qty;
+
                 return (
                   <div
                     key={idx}
@@ -282,15 +293,30 @@ const LogisticOrderDrawer = ({
                     <div>
                       <div style={{ fontWeight: 600, color: 'var(--erp-text)' }}>{i.productName}</div>
                       {spec && <div style={{ color: 'var(--erp-accent-text)', fontSize: 11.5, marginTop: 2 }}>{spec}</div>}
+                      {unitPrice > 0 && (
+                        <div style={{ fontSize: 11.5, color: 'var(--erp-text-muted)', marginTop: 2 }}>
+                          {formatPeso(unitPrice)}{i.customLength ? '/m' : ''} × {qty} {i.customLength ? (qty === 1 ? 'sheet' : 'sheets') : (qty === 1 ? 'pc' : 'pcs')}
+                        </div>
+                      )}
                     </div>
-                    <span className="erp-tabular" style={{ fontWeight: 700, color: 'var(--erp-success)', whiteSpace: 'nowrap' }}>
-                      × {i.quantity} {i.customLength ? (i.quantity === 1 ? 'sheet' : 'sheets') : (i.quantity === 1 ? 'pc' : 'pcs')}
-                    </span>
+                    <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                      <div className="erp-tabular" style={{ fontWeight: 700, color: 'var(--erp-success)', whiteSpace: 'nowrap' }}>
+                        × {i.quantity} {i.customLength ? (i.quantity === 1 ? 'sheet' : 'sheets') : (i.quantity === 1 ? 'pc' : 'pcs')}
+                      </div>
+                      {lineTotal > 0 && (
+                        <div className="erp-tabular" style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--erp-text-secondary)', marginTop: 2 }}>
+                          {formatPeso(lineTotal)}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 );
               })}
             </div>
           )}
+
+          {/* Customer Order Receipt & VAT Breakdown */}
+          <LogisticOrderReceiptSection order={order} />
 
           {/* Action Controls */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flexShrink: 0 }}>
@@ -412,6 +438,39 @@ const LogisticOrderDrawer = ({
             )}
           </div>
         </div>
+
+        {/* Receipt Inspection & PDF Actions */}
+        {(onViewOfficialReceipt || onDownloadReceiptPdf) && (
+          <div
+            style={{
+              padding: '14px 20px',
+              borderTop: '1px solid var(--erp-border)',
+              backgroundColor: 'var(--erp-subtle)',
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: 10,
+              alignItems: 'stretch',
+              flexShrink: 0,
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => onViewOfficialReceipt && onViewOfficialReceipt(order)}
+              className="erp-btn-secondary"
+              style={{ width: '100%', minHeight: 38 }}
+            >
+              View Official Receipt
+            </button>
+            <button
+              type="button"
+              onClick={() => onDownloadReceiptPdf && onDownloadReceiptPdf(order)}
+              className="erp-btn-primary"
+              style={{ width: '100%', minHeight: 38 }}
+            >
+              Download Receipt (PDF)
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

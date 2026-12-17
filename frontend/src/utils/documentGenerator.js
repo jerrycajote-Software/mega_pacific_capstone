@@ -8,6 +8,15 @@ const formatPHP = (amount) => {
   return `PHP ${num.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 };
 
+// Replace unsupported Unicode characters (such as the Peso sign) so jsPDF built-in fonts never distort spacing
+const sanitizePdfText = (value) =>
+  String(value ?? '')
+    .replace(/₱/g, 'PHP ')
+    .replace(/[—–]/g, '-')
+    .replace(/[^\x20-\x7E\u00A0-\u00FF]/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
 const formatDate = (dateStr) => {
   if (!dateStr) return 'N/A';
   const parsed = new Date(dateStr);
@@ -667,8 +676,109 @@ export const generateQuotationPDF = (quoteData) => {
   doc.save(`MegaPacific_Quotation_${quoteRef}.pdf`);
 };
 
+// Shared bottom two-column certification + totals ledger grid for finance PDF records
+const drawCertifiedBottomLedger = (
+  doc,
+  {
+    startY,
+    leftTitle,
+    leftParagraph,
+    leftFooterNote,
+    signatureLeftLabel,
+    signatureRightLabel,
+    ledgerRows,
+  }
+) => {
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 14;
+  const fullW = pageWidth - margin * 2;
+  const rightW = 86;
+  const leftW = fullW - rightW;
+  const rightX = margin + leftW;
+  const rowH = 6.6;
+
+  const safeParagraph = sanitizePdfText(leftParagraph);
+  const safeFooterNote = sanitizePdfText(leftFooterNote);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.2);
+  const wrappedParagraph = safeParagraph ? doc.splitTextToSize(safeParagraph, leftW - 7) : [];
+  const lineStep = 3.8;
+  const minLeftHeight = 14 + wrappedParagraph.length * lineStep + (safeFooterNote ? 6.5 : 0) + 12;
+  const ledgerH = Math.max(ledgerRows.length * rowH, minLeftHeight);
+
+  let bottomY = startY;
+  if (bottomY + ledgerH + 18 > pageHeight - 16) {
+    doc.addPage();
+    bottomY = 18;
+  }
+
+  doc.setDrawColor(100, 116, 139);
+  doc.setLineWidth(0.3);
+  doc.rect(margin, bottomY, fullW, ledgerH);
+  doc.line(rightX, bottomY, rightX, bottomY + ledgerH);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(15, 23, 42);
+  doc.text(sanitizePdfText(leftTitle), margin + 3, bottomY + 5);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.2);
+  doc.setTextColor(71, 85, 105);
+  wrappedParagraph.forEach((line, idx) => {
+    doc.text(line, margin + 3, bottomY + 10 + idx * lineStep);
+  });
+
+  if (safeFooterNote) {
+    const noteY = bottomY + 10 + wrappedParagraph.length * lineStep + 2.2;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(51, 65, 85);
+    doc.text(safeFooterNote, margin + 3, noteY);
+  }
+
+  const signY = bottomY + ledgerH - 4.5;
+  doc.setDrawColor(100, 116, 139);
+  doc.line(margin + 3, signY - 3, margin + leftW - 34, signY - 3);
+  doc.line(margin + leftW - 30, signY - 3, margin + leftW - 4, signY - 3);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.6);
+  doc.setTextColor(71, 85, 105);
+  doc.text(signatureLeftLabel, margin + 3, signY);
+  doc.text(signatureRightLabel, margin + leftW - 30, signY);
+
+  const actualRowH = ledgerH / Math.max(ledgerRows.length, 1);
+  ledgerRows.forEach((row, idx) => {
+    const ry = bottomY + idx * actualRowH;
+    if (row.isTotal) {
+      doc.setFillColor(241, 245, 249);
+      doc.rect(rightX, ry, rightW, actualRowH, 'F');
+    }
+    if (idx > 0) {
+      doc.setDrawColor(180, 192, 204);
+      doc.setLineWidth(row.isTotal ? 0.4 : 0.2);
+      doc.line(rightX, ry, rightX + rightW, ry);
+    }
+
+    const textY = ry + actualRowH / 2 + 1.2;
+    doc.setFont('helvetica', row.isTotal || row.bold ? 'bold' : 'normal');
+    doc.setFontSize(row.isTotal ? 8 : 7.5);
+    doc.setTextColor(row.isTotal ? 15 : 51, row.isTotal ? 23 : 65, row.isTotal ? 42 : 85);
+    doc.text(row.label, rightX + 3, textY);
+
+    if (row.accentColor) {
+      doc.setTextColor(...row.accentColor);
+    } else {
+      doc.setTextColor(15, 23, 42);
+    }
+    doc.text(row.value, rightX + rightW - 3, textY, { align: 'right' });
+  });
+};
+
 /**
- * Generate and download an Official Expense Payment Voucher (PDF)
+ * Generate and download an Official Expense / Payment Record (PDF)
  * @param {Object} expense - Reference, category, description, amount, date, status
  */
 export const generateExpenseVoucherPDF = (expense) => {
@@ -680,184 +790,265 @@ export const generateExpenseVoucherPDF = (expense) => {
     format: 'a4'
   });
 
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-  const voucherRef = expense.reference || `EXP-${Date.now().toString().slice(-6)}`;
+  const margin = 14;
+  const recordRef = String(expense.reference || `EXP-${Date.now().toString().slice(-6)}`).trim();
+  const safeFileRef = recordRef.replace(/[^a-zA-Z0-9_-]/g, '');
   const expenseAmount = Number(expense.amount) || 0;
-
-  // Header Banner
-  doc.setFillColor(79, 119, 45); // Mega Pacific Forest Green
-  doc.rect(0, 0, pageWidth, 28, 'F');
-
-  doc.setFillColor(163, 177, 138); // Sage Accent
-  doc.rect(0, 28, pageWidth, 2, 'F');
-
-  // Company Information
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(14);
-  doc.text('MEGA PACIFIC METAL AND STEEL ROOFING', 14, 12);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.5);
-  doc.text('Steel Roofing Manufacturing & Distribution | Imus Plant, Cavite', 14, 18);
-  doc.text('Finance & Treasury Operations • Official Payment Record', 14, 23);
-
-  // Voucher Information Box with wrapped category lines so long text never overlaps Column 2
-  const infoY = 36;
-  const col2X = (pageWidth / 2) + 10;
-  const col1MaxWidth = col2X - 18 - 8;
   const categoryText = String(expense.category || 'General Operations');
+  const statusLabel = String(expense.status || 'Approved').toUpperCase();
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.5);
-  const wrappedCategoryLines = doc.splitTextToSize(categoryText, col1MaxWidth);
-  const categoryLineHeight = 4.2;
-  const extraCategoryLines = Math.max(0, wrappedCategoryLines.length - 1);
-  const infoBoxHeight = 27 + (extraCategoryLines * categoryLineHeight);
-
-  doc.setFillColor(248, 250, 252);
-  doc.roundedRect(14, infoY, pageWidth - 28, infoBoxHeight, 2, 2, 'F');
-  doc.setDrawColor(226, 232, 240);
-  doc.roundedRect(14, infoY, pageWidth - 28, infoBoxHeight, 2, 2, 'S');
-
-  // Column 1: Reference & Category
-  doc.setFontSize(7.5);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(71, 85, 105);
-  doc.text('REFERENCE NUMBER:', 18, infoY + 7);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(79, 119, 45);
-  doc.text(voucherRef, 18, infoY + 13);
-
-  doc.setFontSize(7.5);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(71, 85, 105);
-  doc.text('COST CATEGORY:', 18, infoY + 19);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(15, 23, 42);
-  wrappedCategoryLines.forEach((line, idx) => {
-    doc.text(line, 18, infoY + 24 + (idx * categoryLineHeight));
+  let currentY = drawHardwareLetterhead(doc, {
+    title: 'PAYMENT RECORD',
+    subtitle: 'OFFICIAL EXPENSE SLIP',
+    docNumberLabel: 'Ref No.:',
+    docNumberValue: recordRef,
+    dateLabel: 'Date:',
+    dateValue: formatShortDate(expense.date),
   });
 
-  // Column 2: Date & Status
-  doc.setFontSize(7.5);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(71, 85, 105);
-  doc.text('PAYMENT DATE:', col2X, infoY + 7);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(15, 23, 42);
-  doc.text(formatDate(expense.date), col2X, infoY + 13);
-
-  doc.setFontSize(7.5);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(71, 85, 105);
-  doc.text('APPROVAL STATUS:', col2X, infoY + 19);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.5);
-  doc.setTextColor(22, 163, 74);
-  doc.text(String(expense.status || 'Approved').toUpperCase(), col2X, infoY + 24);
-
-  // Itemized Expense Table
-  const tableData = [
+  currentY = drawMetadataGrid(
+    doc,
+    currentY,
+    'EXPENSE DETAILS',
     [
-      '1',
-      voucherRef,
-      categoryText || 'Operational',
-      expense.description || 'Approved company expense',
-      formatPHP(expenseAmount)
+      { label: 'Reference', value: recordRef, bold: true },
+      { label: 'Category', value: categoryText, bold: true },
+      { label: 'Logged On', value: formatDate(expense.date) },
+    ],
+    'AUTHORIZATION & AUDIT',
+    [
+      { label: 'Division', value: 'Finance & Treasury' },
+      { label: 'Currency', value: 'Philippine Peso (PHP)' },
+      { label: 'Status', value: statusLabel, bold: true },
     ]
-  ];
+  );
 
   autoTable(doc, {
-    startY: infoY + infoBoxHeight + 6,
-    head: [['#', 'Reference', 'Category', 'Description / Details', 'Amount (PHP)']],
-    body: tableData,
+    startY: currentY,
+    head: [['#', 'REFERENCE', 'CATEGORY', 'DESCRIPTION / DETAILS', 'AMOUNT (PHP)']],
+    body: [
+      [
+        '1',
+        recordRef,
+        sanitizePdfText(categoryText),
+        sanitizePdfText(expense.description || 'Approved company expense'),
+        formatPHP(expenseAmount),
+      ],
+    ],
     theme: 'grid',
+    styles: {
+      lineColor: [100, 116, 139],
+      lineWidth: 0.25,
+      cellPadding: 2.8,
+      font: 'helvetica',
+      textColor: [15, 23, 42],
+    },
     headStyles: {
-      fillColor: [79, 119, 45],
-      textColor: [255, 255, 255],
+      fillColor: [241, 245, 249],
+      textColor: [15, 23, 42],
       fontStyle: 'bold',
-      fontSize: 8,
-      halign: 'left'
+      fontSize: 7.5,
     },
     bodyStyles: {
       fontSize: 8,
-      textColor: [30, 41, 59]
     },
     columnStyles: {
-      0: { cellWidth: 10, halign: 'center' },
-      1: { cellWidth: 34, fontStyle: 'bold' },
-      2: { cellWidth: 32 },
+      0: { cellWidth: 10, halign: 'center', fontStyle: 'bold' },
+      1: { cellWidth: 32, fontStyle: 'bold' },
+      2: { cellWidth: 30 },
       3: { cellWidth: 'auto' },
-      4: { cellWidth: 34, halign: 'right', fontStyle: 'bold' }
+      4: { cellWidth: 34, halign: 'right', fontStyle: 'bold' },
     },
-    margin: { left: 14, right: 14 },
-    alternateRowStyles: {
-      fillColor: [248, 250, 252]
-    }
+    margin: { left: margin, right: margin },
   });
 
-  const finalTableY = doc.lastAutoTable.finalY + 8;
+  drawCertifiedBottomLedger(doc, {
+    startY: doc.lastAutoTable.finalY + 5,
+    leftTitle: 'FINANCE CERTIFICATION & SIGN-OFF',
+    leftParagraph:
+      'Certified funds released and recorded in the Mega Pacific Finance Ledger for audit and operational reconciliation.',
+    leftFooterNote: 'Source: Operating Account · Imus Plant Finance',
+    signatureLeftLabel: 'Verified By (Finance Officer)',
+    signatureRightLabel: 'Date Approved',
+    ledgerRows: [
+      { label: 'Category', value: categoryText },
+      { label: 'Approval Status', value: statusLabel, bold: true, accentColor: [21, 128, 61] },
+      { label: 'TOTAL AMOUNT PAID', value: formatPHP(expenseAmount), isTotal: true },
+    ],
+  });
 
-  // Total Summary Box
-  const summaryBoxW = 80;
-  const summaryBoxX = pageWidth - 14 - summaryBoxW;
-  const boxHeight = 28;
+  drawHardwareFooter(
+    doc,
+    'Official Expense & Payment Record · Finance & Treasury Operations.',
+    recordRef
+  );
 
-  doc.setFillColor(248, 250, 252);
-  doc.roundedRect(summaryBoxX, finalTableY, summaryBoxW, boxHeight, 2, 2, 'F');
-  doc.setDrawColor(203, 213, 225);
-  doc.roundedRect(summaryBoxX, finalTableY, summaryBoxW, boxHeight, 2, 2, 'S');
-
-  doc.setFontSize(7.5);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(71, 85, 105);
-  doc.text('Authorized Payment Total:', summaryBoxX + 4, finalTableY + 9);
-  doc.setFontSize(12);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(22, 163, 74);
-  doc.text(formatPHP(expenseAmount), summaryBoxX + summaryBoxW - 4, finalTableY + 9, { align: 'right' });
-
-  doc.setFontSize(7);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(100, 116, 139);
-  doc.text('Certified funds released from Operating Account', summaryBoxX + 4, finalTableY + 18);
-  doc.text('Verified through Mega Pacific Finance Ledger', summaryBoxX + 4, finalTableY + 23);
-
-  // Security & Legal Footer
-  const footerY = pageHeight - 14;
-  doc.setDrawColor(226, 232, 240);
-  doc.line(14, footerY - 4, pageWidth - 14, footerY - 4);
-
-  doc.setFontSize(6.8);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(148, 163, 184);
-  doc.text('Official computer-generated Payment Record • Mega Pacific Finance.', 14, footerY);
-  doc.text(`Doc Ref: ${voucherRef}`, pageWidth - 14, footerY, { align: 'right' });
-  doc.text('Mega Pacific Metal and Steel Roofing System.', 14, footerY + 3.8);
-  doc.text(`Generated: ${new Date().toLocaleString('en-PH')}`, pageWidth - 14, footerY + 3.8, { align: 'right' });
-
-  doc.save(`MegaPacific_Payment_Record_${voucherRef}.pdf`);
+  doc.save(`MegaPacific_Payment_Record_${safeFileRef || recordRef}.pdf`);
 };
 
-// Generate and download an Official Customer Refund Payment Record (PDF)
+/**
+ * Generate and download an Official Customer Refund Record (PDF)
+ * @param {Object} refund - Formatted refund record from Finance Refunds Queue
+ */
 export const generateRefundVoucherPDF = (refund) => {
   if (!refund) return;
-  const hasPaypalFee = Number(refund.gatewayFeeDeducted || 0) > 0;
-  const feeSegment = hasPaypalFee
-    ? ` Gross Paid: ${formatPHP(refund.grossPaidAmount)}. Non-Refundable PayPal Fee Deducted: -${formatPHP(refund.gatewayFeeDeducted)}. Net Returned: ${formatPHP(refund.amount)}.`
-    : '';
-  generateExpenseVoucherPDF({
-    reference: refund.id,
-    category: `Refund — ${refund.paymentMethod || 'Original Channel'}`,
-    description: `Customer Refund for Order ${refund.orderId}. Customer: ${refund.customerName} (${refund.customerEmail || 'N/A'}).${feeSegment} Transaction Reference: ${refund.transactionReference || 'N/A'}. Reason: ${refund.reason || 'Order cancellation'}. Notes: ${refund.notes || 'Processed by Finance Department'}`,
-    amount: refund.amount,
-    date: refund.refundedAt || refund.createdAt,
-    status: 'Approved'
+
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4',
   });
+
+  const margin = 14;
+  const refundRef = String(refund.id || `REF-${Date.now().toString().slice(-6)}`).trim();
+  const safeFileRef = refundRef.replace(/[^a-zA-Z0-9_-]/g, '');
+  const refundDate = refund.refundedAt || refund.createdAt;
+  const netRefund = Number(refund.amount) || 0;
+  const grossPaid = Number(refund.grossPaidAmount) || 0;
+  const gatewayFee = Number(refund.gatewayFeeDeducted) || 0;
+  const hasGatewayFee = gatewayFee > 0;
+  const isCompleted = String(refund.status || '').toLowerCase() === 'completed';
+  const statusLabel = isCompleted ? 'REFUND COMPLETED' : String(refund.status || 'PENDING').toUpperCase();
+
+  let currentY = drawHardwareLetterhead(doc, {
+    title: 'REFUND RECORD',
+    subtitle: 'OFFICIAL REFUND SLIP',
+    docNumberLabel: 'Refund No.:',
+    docNumberValue: refundRef,
+    dateLabel: 'Date:',
+    dateValue: formatShortDate(refundDate),
+  });
+
+  const safeChannel = sanitizePdfText(refund.paymentMethod || 'Original Payment Channel');
+  const safeReason = sanitizePdfText(refund.reason || 'Order cancellation');
+  const safeItemsSummary = sanitizePdfText(refund.itemsSummary || '');
+  const safeNotes = sanitizePdfText(
+    refund.notes || 'Refund released through original customer payment channel and recorded in Finance ledger.'
+  );
+
+  currentY = drawMetadataGrid(
+    doc,
+    currentY,
+    'CUSTOMER & ORDER DETAILS',
+    [
+      { label: 'Customer', value: sanitizePdfText(refund.customerName || 'Customer'), bold: true },
+      { label: 'Email', value: sanitizePdfText(refund.customerEmail || 'N/A') },
+      { label: 'Contact', value: sanitizePdfText(refund.contactNumber || 'N/A') },
+      { label: 'Order Ref.', value: sanitizePdfText(refund.orderId || 'N/A'), bold: true },
+    ],
+    'RETURN & AUDIT DETAILS',
+    [
+      { label: 'Sent On', value: formatDate(refundDate) },
+      { label: 'Channel', value: safeChannel },
+      { label: 'Txn Ref.', value: sanitizePdfText(refund.transactionReference || 'N/A'), bold: true },
+      { label: 'Status', value: statusLabel, bold: true },
+    ]
+  );
+
+  const tableRows = [];
+  if (hasGatewayFee) {
+    tableRows.push([
+      '1',
+      'Customer Paid (Gross)',
+      `Original payment received for ${refund.orderId || 'order'}`,
+      formatPHP(grossPaid),
+    ]);
+    tableRows.push([
+      '2',
+      'PayPal Fee Deducted',
+      'Non-refundable payment gateway processing fee retained by PayPal',
+      `- ${formatPHP(gatewayFee)}`,
+    ]);
+    tableRows.push([
+      '3',
+      'Net Refund Released',
+      `${safeItemsSummary ? `${safeItemsSummary} · ` : ''}Reason: ${safeReason}`,
+      formatPHP(netRefund),
+    ]);
+  } else {
+    tableRows.push([
+      '1',
+      'Customer Refund Released',
+      `${safeItemsSummary ? `${safeItemsSummary} · ` : ''}Reason: ${safeReason}`,
+      formatPHP(netRefund),
+    ]);
+  }
+
+  autoTable(doc, {
+    startY: currentY,
+    head: [['#', 'REFUND ITEM', 'DETAILS & REASON', 'AMOUNT (PHP)']],
+    body: tableRows,
+    theme: 'grid',
+    styles: {
+      lineColor: [100, 116, 139],
+      lineWidth: 0.25,
+      cellPadding: 2.8,
+      font: 'helvetica',
+      textColor: [15, 23, 42],
+    },
+    headStyles: {
+      fillColor: [241, 245, 249],
+      textColor: [15, 23, 42],
+      fontStyle: 'bold',
+      fontSize: 7.5,
+    },
+    bodyStyles: {
+      fontSize: 7.9,
+    },
+    columnStyles: {
+      0: { cellWidth: 10, halign: 'center', fontStyle: 'bold' },
+      1: { cellWidth: 42, fontStyle: 'bold' },
+      2: { cellWidth: 'auto' },
+      3: { cellWidth: 34, halign: 'right', fontStyle: 'bold' },
+    },
+    didParseCell: (hookData) => {
+      if (hasGatewayFee && hookData.section === 'body' && hookData.row.index === 1 && hookData.column.index === 3) {
+        hookData.cell.styles.textColor = [185, 28, 28];
+      }
+    },
+    margin: { left: margin, right: margin },
+  });
+
+  const ledgerRows = [];
+  if (hasGatewayFee) {
+    ledgerRows.push({ label: 'Customer Paid (Gross)', value: formatPHP(grossPaid) });
+    ledgerRows.push({
+      label: 'PayPal Fee Deducted',
+      value: `- ${formatPHP(gatewayFee)}`,
+      accentColor: [185, 28, 28],
+    });
+  }
+  ledgerRows.push({ label: 'Order Reference', value: refund.orderId || 'N/A', bold: true });
+  ledgerRows.push({
+    label: 'NET REFUND SENT',
+    value: formatPHP(netRefund),
+    isTotal: true,
+    accentColor: [21, 128, 61],
+  });
+  ledgerRows.push({
+    label: 'Refund Status',
+    value: statusLabel,
+    bold: true,
+    accentColor: isCompleted ? [21, 128, 61] : [180, 83, 9],
+  });
+
+  drawCertifiedBottomLedger(doc, {
+    startY: doc.lastAutoTable.finalY + 5,
+    leftTitle: 'FINANCE NOTES & CERTIFICATION',
+    leftParagraph: safeNotes,
+    leftFooterNote: `Processed by: ${sanitizePdfText(refund.processedBy || 'Finance Department')}`,
+    signatureLeftLabel: 'Authorized By (Finance)',
+    signatureRightLabel: 'Date Verified',
+    ledgerRows,
+  });
+
+  drawHardwareFooter(
+    doc,
+    'Official Customer Refund Record · Mega Pacific Finance Department.',
+    refundRef
+  );
+
+  doc.save(`MegaPacific_Refund_Record_${safeFileRef || refundRef}.pdf`);
 };
 
 

@@ -35,10 +35,25 @@ const StaffAdminChatPage = () => {
   const [sendingReply, setSendingReply] = useState(false);
   const [replyError, setReplyError] = useState('');
   const socketRef = useRef(null);
+  const selectedThreadIdRef = useRef(selectedThreadId);
+  const userRef = useRef(user);
+  const tokenRef = useRef(token);
 
-  const loadThreadList = useCallback(async () => {
+  useEffect(() => {
+    selectedThreadIdRef.current = selectedThreadId;
+  }, [selectedThreadId]);
+
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
+  useEffect(() => {
+    tokenRef.current = token;
+  }, [token]);
+
+  const loadThreadList = useCallback(async ({ silent = false } = {}) => {
     if (!token) return;
-    setLoadingList(true);
+    if (!silent) setLoadingList(true);
     try {
       const res = await fetchStaffSupportThreads(
         { status: statusFilter, category: categoryFilter, search: searchTerm },
@@ -56,9 +71,14 @@ const StaffAdminChatPage = () => {
     } catch (err) {
       console.error('Failed to load staff support threads:', err);
     } finally {
-      setLoadingList(false);
+      if (!silent) setLoadingList(false);
     }
   }, [token, statusFilter, categoryFilter, searchTerm, queryThreadId]);
+
+  const loadThreadListRef = useRef(loadThreadList);
+  useEffect(() => {
+    loadThreadListRef.current = loadThreadList;
+  }, [loadThreadList]);
 
   const loadActiveThread = useCallback(async (threadId) => {
     if (!token || !threadId) {
@@ -99,43 +119,61 @@ const StaffAdminChatPage = () => {
     loadActiveThread(selectedThreadId);
   }, [selectedThreadId, loadActiveThread]);
 
-  // Connect Socket.IO to receive live Admin replies and status updates
+  // Connect Socket.IO once per signed-in user and re-join active rooms on reconnect
   useEffect(() => {
-    if (!user?.id) return undefined;
-    const socket = createAppSocket(user);
+    const userId = user?.id;
+    if (!userId) return undefined;
+
+    const socket = createAppSocket(userRef.current);
     socketRef.current = socket;
 
-    socket.emit('join_room', `user_${user.id}`);
+    const joinActiveRooms = () => {
+      socket.emit('join_room', `user_${userId}`);
+      if (selectedThreadIdRef.current) {
+        socket.emit('join_room', `staff_support_thread_${selectedThreadIdRef.current}`);
+      }
+    };
 
-    socket.on('staff_support_message', (payload) => {
+    const applyIncomingSupportUpdate = (payload) => {
       const incomingMsg = payload?.message;
       const updatedThread = payload?.thread;
-      if (!incomingMsg) return;
+      const targetThreadId = Number(payload?.threadId || updatedThread?.id || 0);
 
-      setActiveThread((prev) => {
-        if (!prev || prev.id !== payload.threadId) return prev;
-        const alreadyExists = (prev.messages ?? []).some((m) => m.id === incomingMsg.id);
-        return {
-          ...prev,
-          ...(updatedThread || {}),
-          messages: alreadyExists ? prev.messages : [...(prev.messages ?? []), incomingMsg]
-        };
-      });
+      if (incomingMsg && targetThreadId) {
+        setActiveThread((prev) => {
+          if (!prev || prev.id !== targetThreadId) return prev;
+          const alreadyExists = (prev.messages ?? []).some((m) => m.id === incomingMsg.id);
+          return {
+            ...prev,
+            ...(updatedThread || {}),
+            messages: alreadyExists ? prev.messages : [...(prev.messages ?? []), incomingMsg]
+          };
+        });
+
+        if (selectedThreadIdRef.current === targetThreadId && Number(incomingMsg.senderId) !== Number(userId) && tokenRef.current) {
+          markStaffSupportThreadAsRead(targetThreadId, tokenRef.current).catch(() => {});
+        }
+      }
 
       if (updatedThread) {
+        const isViewingUpdatedThread = selectedThreadIdRef.current === updatedThread.id;
         setThreads((prev) => {
-          const exists = prev.some((t) => t.id === updatedThread.id);
+          const normalizedThread = isViewingUpdatedThread ? { ...updatedThread, staffUnreadCount: 0 } : updatedThread;
+          const exists = prev.some((t) => t.id === normalizedThread.id);
           const next = exists
-            ? prev.map((t) => (t.id === updatedThread.id ? { ...t, ...updatedThread } : t))
-            : [updatedThread, ...prev];
+            ? prev.map((t) => (t.id === normalizedThread.id ? { ...t, ...normalizedThread } : t))
+            : [normalizedThread, ...prev];
           return [...next].sort((a, b) => new Date(b.lastMessageAt) - new Date(a.lastMessageAt));
         });
+      } else {
+        loadThreadListRef.current({ silent: true });
       }
-    });
+    };
 
-    socket.on('staff_support_reply', () => {
-      loadThreadList();
-    });
+    joinActiveRooms();
+    socket.on('connect', joinActiveRooms);
+    socket.on('staff_support_message', applyIncomingSupportUpdate);
+    socket.on('staff_support_reply', applyIncomingSupportUpdate);
 
     socket.on('staff_support_status_updated', (payload) => {
       const updatedThread = payload?.thread;
@@ -148,7 +186,7 @@ const StaffAdminChatPage = () => {
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [user, loadThreadList]);
+  }, [user?.id]);
 
   useEffect(() => {
     if (socketRef.current && selectedThreadId) {

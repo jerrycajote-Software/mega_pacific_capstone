@@ -227,7 +227,7 @@ const LogisticLayout = () => {
                 MEGA PACIFIC
               </div>
               <div style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--erp-accent-text)', textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: 1 }}>
-                Logistics ERP
+                Logistics
               </div>
             </div>
           </Link>
