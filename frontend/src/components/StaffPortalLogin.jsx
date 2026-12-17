@@ -237,7 +237,7 @@ const StaffPortalLogin = () => {
             ) : requiresOtp ? (
               'Verify Code & Sign In'
             ) : (
-              'Sign In to Business Portal'
+              'Sign In'
             )}
           </Button>
 

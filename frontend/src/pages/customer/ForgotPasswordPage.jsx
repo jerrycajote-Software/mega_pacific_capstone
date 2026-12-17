@@ -123,9 +123,7 @@ const ForgotPasswordPage = () => {
           </Button>
         </Box>
 
-        <Box sx={authNoticeBoxSx}>
-          Check your spam or promotions folder if the code does not arrive within a minute. For security, reset codes expire shortly after they are sent.
-        </Box>
+      
       </Box>
     </AuthPageShell>
   );

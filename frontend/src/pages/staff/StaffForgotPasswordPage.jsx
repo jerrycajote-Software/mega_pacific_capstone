@@ -144,9 +144,6 @@ const StaffForgotPasswordPage = () => {
           </Button>
         </Box>
 
-        <Box sx={authNoticeBoxSx}>
-          Check your spam or promotions folder if the code does not arrive within a minute. If your account is suspended or you lost inbox access, contact your System Administrator.
-        </Box>
       </Box>
     </StaffAuthShell>
   );
