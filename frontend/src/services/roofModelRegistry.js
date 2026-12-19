@@ -278,6 +278,7 @@ const createResidentialTwoHousePresets = ({
   ribHeightMm,
   sheetWidthMeters,
   profileSummary,
+  lshapeTotalSheets = 47,
 }) => [
   {
     id: `${idPrefix}_compact_porch_house`,
@@ -316,14 +317,14 @@ const createResidentialTwoHousePresets = ({
     modelPath: `/models/house/${filePrefix}_LShape_Balcony_House.glb`,
     blendFileName: `${filePrefix}_LShape_Balcony_House.blend`,
     floorArea: '128 sqm total (L-shaped 2-storey)',
-    roofDimensions: 'Intersecting gable valley + wrap-around porch (47 sheets)',
+    roofDimensions: `Intersecting gable valley + wrap-around porch (${lshapeTotalSheets} sheets)`,
     effectiveWidthMm,
     nominalWidthMm,
     ribHeightMm,
     minRafterLength: 4.6,
     maxRafterLength: 7.0,
     recommendedLength: 5.5,
-    totalSheets: 47,
+    totalSheets: lshapeTotalSheets,
     sheetsPerSlope: 8,
     sheetWidthMeters,
     cameraTargetY: 3.6,
@@ -335,7 +336,7 @@ const createResidentialTwoHousePresets = ({
     roofTopTarget: [0.2, 6.2, 0.4],
     roofTopCameraPos: [0.2, 16.5, 2.5],
     maxCameraDistance: 36,
-    description: `Spacious 2-storey L-shaped residence featuring an upper covered balcony, intersecting valley gable roofs, and wrap-around porch fitted with ${profileSummary} across 47 panels.`,
+    description: `Spacious 2-storey L-shaped residence featuring an upper covered balcony, intersecting valley gable roofs, and wrap-around porch fitted with ${profileSummary} across ${lshapeTotalSheets} panels.`,
   },
 ];
 
@@ -359,6 +360,7 @@ export const AVAILABLE_AGUA_CORR_1220_MODELS = createResidentialTwoHousePresets(
   ribHeightMm: 18,
   sheetWidthMeters: 0.988,
   profileSummary: 'Agua Corr 1220 classic sinusoidal corrugated sheets (18mm depth, 76mm pitch, 988mm effective width)',
+  lshapeTotalSheets: 49,
 });
 
 export const getAll3DModelPresets = () => [
@@ -461,7 +463,7 @@ export const STUDIO_ROOF_PROFILES = [
       single_storey_8x8: 20,
       large_two_storey_10x6: 20,
       compact_porch_house: 25,
-      lshape_balcony_house: 47,
+      lshape_balcony_house: 49,
     },
   },
   {
@@ -480,7 +482,7 @@ export const STUDIO_ROOF_PROFILES = [
       single_storey_8x8: 20,
       large_two_storey_10x6: 20,
       compact_porch_house: 25,
-      lshape_balcony_house: 47,
+      lshape_balcony_house: 49,
     },
   },
   {
@@ -499,7 +501,7 @@ export const STUDIO_ROOF_PROFILES = [
       single_storey_8x8: 20,
       large_two_storey_10x6: 20,
       compact_porch_house: 25,
-      lshape_balcony_house: 47,
+      lshape_balcony_house: 49,
     },
   },
   {
@@ -537,7 +539,7 @@ export const STUDIO_ROOF_PROFILES = [
       single_storey_8x8: 22,
       large_two_storey_10x6: 22,
       compact_porch_house: 26,
-      lshape_balcony_house: 47,
+      lshape_balcony_house: 51,
     },
   },
   {

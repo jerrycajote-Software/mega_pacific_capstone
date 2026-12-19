@@ -10,6 +10,7 @@ const {
   getCoilSummary,
   deductCoil,
   restockCoil,
+  bulkRestockCoils,
   getCoilLogs,
   addCoil
 } = require('../controllers/logistic/coilController');
@@ -23,6 +24,7 @@ router.get('/coils', verifyStaff, getCoils);
 router.post('/coils', verifyLogistic, addCoil);
 router.get('/coils/summary', verifyStaff, getCoilSummary);
 router.post('/coils/deduct', verifyLogistic, deductCoil);
+router.post('/coils/restock/bulk', verifyLogistic, bulkRestockCoils);
 router.post('/coils/restock', verifyLogistic, restockCoil);
 router.get('/coils/logs', verifyStaff, getCoilLogs);
 

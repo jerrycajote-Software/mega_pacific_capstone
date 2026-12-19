@@ -26,6 +26,7 @@ import {
   ROOFING_COLORS,
   getColorHex
 } from '../../constants/roofingSpecs';
+import BulkRestockCoilsModal from '../../components/logistic/BulkRestockCoilsModal';
 
 const METERS_PER_ROLL = 4100;
 
@@ -51,6 +52,9 @@ const CoilInventoryPage = () => {
   const [restockModalOpen, setRestockModalOpen] = useState(false);
   const [rollsToRestock, setRollsToRestock] = useState('1');
   const [restockReason, setRestockReason] = useState('');
+  const [bulkRestockModalOpen, setBulkRestockModalOpen] = useState(false);
+  const [selectedRestockCoilIds, setSelectedRestockCoilIds] = useState([]);
+  const [bulkSuccessBanner, setBulkSuccessBanner] = useState('');
 
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [addThickness, setAddThickness] = useState('');
@@ -260,6 +264,35 @@ const CoilInventoryPage = () => {
     setSelectedColorsToAdd([]);
   };
 
+  const handleToggleCoilForBulkRestock = (coilId) => {
+    setSelectedRestockCoilIds((prev) =>
+      prev.includes(coilId) ? prev.filter((id) => id !== coilId) : [...prev, coilId]
+    );
+  };
+
+  const handleToggleAllVisibleForBulkRestock = () => {
+    const visibleIds = filteredCoils.map((c) => c.id);
+    if (visibleIds.length === 0) return;
+    const allVisibleSelected = visibleIds.every((id) => selectedRestockCoilIds.includes(id));
+    if (allVisibleSelected) {
+      setSelectedRestockCoilIds((prev) => prev.filter((id) => !visibleIds.includes(id)));
+    } else {
+      setSelectedRestockCoilIds((prev) => Array.from(new Set([...prev, ...visibleIds])));
+    }
+  };
+
+  const handleOpenBulkRestockModal = () => {
+    setBulkRestockModalOpen(true);
+  };
+
+  const handleBulkRestockSuccess = (message) => {
+    setBulkRestockModalOpen(false);
+    setSelectedRestockCoilIds([]);
+    setBulkSuccessBanner(message || 'Selected coils restocked successfully.');
+    fetchCoilData();
+    setTimeout(() => setBulkSuccessBanner(''), 5000);
+  };
+
   const handleConfirmAddCoil = async (e) => {
     e.preventDefault();
     if (!normalizedAddThickness) {
@@ -392,13 +425,24 @@ const CoilInventoryPage = () => {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="erp-btn-primary"
-          onClick={() => openAddModal()}
-        >
-          Add Coil / Thickness
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="erp-btn-secondary"
+            onClick={handleOpenBulkRestockModal}
+          >
+            {selectedRestockCoilIds.length > 0
+              ? `Bulk Restock Coils (${selectedRestockCoilIds.length})`
+              : 'Bulk Restock Coils'}
+          </button>
+          <button
+            type="button"
+            className="erp-btn-primary"
+            onClick={() => openAddModal()}
+          >
+            Add Coil / Thickness
+          </button>
+        </div>
       </Box>
 
       {/* Joined 4-column inventory summary strip */}
@@ -508,6 +552,50 @@ const CoilInventoryPage = () => {
 
       {activeTab === 'inventory' && (
         <>
+          {bulkSuccessBanner && (
+            <div style={{ padding: '10px 14px', borderRadius: 6, background: 'var(--erp-success-soft)', color: 'var(--erp-success)', fontSize: 13, fontWeight: 600 }}>
+              {bulkSuccessBanner}
+            </div>
+          )}
+
+          {selectedRestockCoilIds.length > 0 && (
+            <div
+              className="erp-surface"
+              style={{
+                padding: '10px 16px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 10,
+                background: 'var(--erp-accent-soft)',
+                borderColor: 'var(--erp-accent-border)',
+              }}
+            >
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--erp-accent-text)' }}>
+                {selectedRestockCoilIds.length} coil finish(es) selected for bulk restock
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <button
+                  type="button"
+                  className="erp-btn-secondary"
+                  onClick={() => setSelectedRestockCoilIds([])}
+                  style={{ height: 32, padding: '0 12px', fontSize: 12 }}
+                >
+                  Clear Selection
+                </button>
+                <button
+                  type="button"
+                  className="erp-btn-primary"
+                  onClick={handleOpenBulkRestockModal}
+                  style={{ height: 32, padding: '0 14px', fontSize: 12 }}
+                >
+                  Restock Selected Coils ({selectedRestockCoilIds.length})
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Filter controls row */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
             <div style={{ position: 'relative', width: 260, maxWidth: '100%' }}>
@@ -680,13 +768,14 @@ const CoilInventoryPage = () => {
                         const hex = getColorHex(coil.color);
                         const badge = getStatusBadgeStyle(coil.status);
                         const count = coil.coilCount ?? 0;
+                        const isSelectedForBulk = selectedRestockCoilIds.includes(coil.id);
 
                         return (
                           <div
                             key={coil.id}
                             style={{
-                              background: 'var(--erp-subtle)',
-                              border: `1px solid ${count === 0 ? 'rgba(220, 38, 38, 0.35)' : (count === 1 ? 'rgba(180, 83, 9, 0.3)' : 'var(--erp-border)')}`,
+                              background: isSelectedForBulk ? 'var(--erp-accent-soft)' : 'var(--erp-subtle)',
+                              border: `1px solid ${isSelectedForBulk ? 'var(--erp-accent)' : (count === 0 ? 'rgba(220, 38, 38, 0.35)' : (count === 1 ? 'rgba(180, 83, 9, 0.3)' : 'var(--erp-border)'))}`,
                               borderRadius: 6,
                               padding: 14,
                               display: 'flex',
@@ -698,6 +787,13 @@ const CoilInventoryPage = () => {
                             <div>
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                                  <input
+                                    type="checkbox"
+                                    checked={isSelectedForBulk}
+                                    onChange={() => handleToggleCoilForBulkRestock(coil.id)}
+                                    aria-label={`Select ${coil.color} ${coil.thickness} for bulk restock`}
+                                    style={{ width: 15, height: 15, cursor: 'pointer', accentColor: 'var(--erp-accent)' }}
+                                  />
                                   <div style={{ width: 18, height: 18, borderRadius: '50%', background: hex, border: '1px solid rgba(15, 23, 42, 0.25)', flexShrink: 0 }} />
                                   <div>
                                     <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--erp-text)' }}>{coil.color}</div>
@@ -777,7 +873,16 @@ const CoilInventoryPage = () => {
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
                 <thead>
                   <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
-                    <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Color Finish (14 Standard)</th>
+                    <th style={{ padding: '10px 12px 10px 16px', width: 34 }}>
+                      <input
+                        type="checkbox"
+                        checked={filteredCoils.length > 0 && filteredCoils.every((c) => selectedRestockCoilIds.includes(c.id))}
+                        onChange={handleToggleAllVisibleForBulkRestock}
+                        aria-label="Select all visible coils for bulk restock"
+                        style={{ width: 15, height: 15, cursor: 'pointer', accentColor: 'var(--erp-accent)' }}
+                      />
+                    </th>
+                    <th style={{ padding: '10px 16px 10px 4px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Color Finish (14 Standard)</th>
                     <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Thickness</th>
                     <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Coil Count &amp; Meters</th>
                     <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Status</th>
@@ -789,10 +894,20 @@ const CoilInventoryPage = () => {
                     const hex = getColorHex(coil.color);
                     const badge = getStatusBadgeStyle(coil.status);
                     const count = coil.coilCount ?? 0;
+                    const isSelectedForBulk = selectedRestockCoilIds.includes(coil.id);
 
                     return (
-                      <tr key={coil.id} style={{ borderBottom: '1px solid var(--erp-border)' }}>
-                        <td style={{ padding: '12px 16px' }}>
+                      <tr key={coil.id} style={{ borderBottom: '1px solid var(--erp-border)', background: isSelectedForBulk ? 'var(--erp-accent-soft)' : 'transparent' }}>
+                        <td style={{ padding: '12px 12px 12px 16px' }}>
+                          <input
+                            type="checkbox"
+                            checked={isSelectedForBulk}
+                            onChange={() => handleToggleCoilForBulkRestock(coil.id)}
+                            aria-label={`Select ${coil.color} ${coil.thickness} for bulk restock`}
+                            style={{ width: 15, height: 15, cursor: 'pointer', accentColor: 'var(--erp-accent)' }}
+                          />
+                        </td>
+                        <td style={{ padding: '12px 16px 12px 4px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                             <div style={{ width: 18, height: 18, borderRadius: '50%', background: hex, border: '1px solid rgba(15, 23, 42, 0.25)', flexShrink: 0 }} />
                             <div>
@@ -1225,6 +1340,15 @@ const CoilInventoryPage = () => {
           </form>
         </Dialog>
       )}
+
+      {/* Bulk Restock Coils Dialog */}
+      <BulkRestockCoilsModal
+        open={bulkRestockModalOpen}
+        coils={coils}
+        initialSelectedIds={selectedRestockCoilIds}
+        onClose={() => setBulkRestockModalOpen(false)}
+        onSuccess={handleBulkRestockSuccess}
+      />
 
       {/* Add Coil / Thickness Dialog */}
       {addModalOpen && (

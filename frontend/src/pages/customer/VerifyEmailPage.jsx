@@ -5,7 +5,6 @@ import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material'
 import AuthPageShell from '../../components/auth/AuthPageShell';
 import OtpCodeInput from '../../components/auth/OtpCodeInput';
 import {
-  authNoticeBoxSx,
   authPrimaryButtonSx,
   authSecondaryButtonSx,
 } from '../../components/auth/authStyles';
@@ -170,7 +169,6 @@ const VerifyEmailPage = () => {
               if (error) setError('');
             }}
             stripPrefix="REG"
-            helperText="You can paste the full code from your email (ex. 123456 or REG-123456)."
           />
 
           <Button type="submit" fullWidth disabled={loading || !otpComplete} sx={authPrimaryButtonSx}>
@@ -194,9 +192,6 @@ const VerifyEmailPage = () => {
           </Button>
         </Box>
 
-        <Box sx={authNoticeBoxSx}>
-          Once verified, you can sign in to save 3D roof configurations, check coil stock, and track your orders.
-        </Box>
       </Box>
     </AuthPageShell>
   );

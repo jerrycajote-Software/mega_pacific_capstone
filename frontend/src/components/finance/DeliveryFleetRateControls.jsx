@@ -116,7 +116,7 @@ const DeliveryFleetRateControls = ({
               startAdornment: <InputAdornment position="start">₱</InputAdornment>,
               endAdornment: <InputAdornment position="end">/ Liter</InputAdornment>,
             }}
-            helperText="Fuel unit rate (Guideline: ₱105.00)"
+            helperText="Fuel unit rate"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
@@ -146,7 +146,7 @@ const DeliveryFleetRateControls = ({
                 </InputAdornment>
               ),
             }}
-            helperText="Origin for CALABARZON route quotes"
+            helperText="Origin for CALABARZON route quotations"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>

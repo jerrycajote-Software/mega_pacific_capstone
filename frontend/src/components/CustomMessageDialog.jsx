@@ -3,7 +3,8 @@ import {
   CustomDialogWarningIcon,
   CustomDialogSuccessIcon,
   CustomDialogDangerIcon,
-  CustomDialogInfoIcon
+  CustomDialogInfoIcon,
+  CustomOrderApprovalIcon
 } from './icons';
 
 const dialogStyles = `
@@ -85,6 +86,15 @@ const CustomMessageDialogContent = ({
           btnGlow: 'rgba(59, 130, 246, 0.35)',
           badgeRing: 'rgba(59, 130, 246, 0.15)',
           badgeBorder: 'rgba(59, 130, 246, 0.3)'
+        };
+      case 'order_approval':
+        return {
+          Icon: CustomOrderApprovalIcon,
+          accentColor: '#059669',
+          btnGradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+          btnGlow: 'rgba(16, 185, 129, 0.3)',
+          badgeRing: 'rgba(16, 185, 129, 0.12)',
+          badgeBorder: 'rgba(16, 185, 129, 0.28)'
         };
       case 'warning':
       default:
