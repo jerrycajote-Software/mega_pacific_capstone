@@ -21,6 +21,8 @@ import axios from 'axios';
 import { CustomChevronRightIcon } from '../../components/icons';
 import { usePreventBackToLogin } from '../../hooks/usePreventBackToLogin';
 import { getStoredAuthToken } from '../../utils/authApiHelper';
+import { getColorHex } from '../../constants/roofingSpecs';
+import { createAppSocket } from '../../utils/socketClient';
 
 const CustomLogisticTooltip = ({ active, payload, label }) => {
   if (!active || !payload || !payload.length) return null;
@@ -93,9 +95,25 @@ const LogisticDashboardPage = () => {
 
       if (coilsRes.status === 'fulfilled' && coilsRes.value.data?.success) {
         const allCoils = coilsRes.value.data.data || [];
+        // Keep only Out of Stock and Low Stock finishes, ordered from lowest stock to highest
         const alerts = allCoils
-          .filter((c) => Number(c.rollsAvailable || 0) <= Number(c.minAlertRolls || 1))
-          .sort((a, b) => Number(a.rollsAvailable || 0) - Number(b.rollsAvailable || 0))
+          .filter((coil) => {
+            if (coil?.status) {
+              return coil.status === 'Out of Stock' || coil.status === 'Low Stock';
+            }
+            const rolls = Number(coil?.coilCount ?? 0);
+            const minAlert = Number(coil?.minAlertCount ?? 1);
+            return rolls <= minAlert;
+          })
+          .sort((a, b) => {
+            const metersA = Number(a.availableMeters ?? a.linearMeters ?? (Number(a.coilCount ?? 0) * 4100));
+            const metersB = Number(b.availableMeters ?? b.linearMeters ?? (Number(b.coilCount ?? 0) * 4100));
+            if (metersA !== metersB) return metersA - metersB;
+            const rollsA = Number(a.coilCount ?? 0);
+            const rollsB = Number(b.coilCount ?? 0);
+            if (rollsA !== rollsB) return rollsA - rollsB;
+            return `${a.thickness || ''}-${a.color || ''}`.localeCompare(`${b.thickness || ''}-${b.color || ''}`);
+          })
           .slice(0, 6);
         setCoilAlerts(alerts);
       }
@@ -118,8 +136,16 @@ const LogisticDashboardPage = () => {
     };
     window.addEventListener('focus', handleFocus);
 
+    const socket = createAppSocket();
+    socket.emit('join_room', 'logistic');
+    socket.on('coil_inventory_updated', fetchDashboardData);
+    socket.on('order_status_updated', fetchDashboardData);
+
     return () => {
       window.removeEventListener('focus', handleFocus);
+      socket.off('coil_inventory_updated', fetchDashboardData);
+      socket.off('order_status_updated', fetchDashboardData);
+      socket.close();
     };
   }, []);
 
@@ -400,11 +426,14 @@ const LogisticDashboardPage = () => {
             ) : (
               <div>
                 {coilAlerts.map((coil, idx) => {
-                  const rolls = Number(coil.rollsAvailable || 0);
-                  const isOut = rolls <= 0;
+                  const rolls = Number(coil.coilCount ?? 0);
+                  const meters = Number(coil.availableMeters ?? coil.linearMeters ?? 0);
+                  const isOut = coil.status === 'Out of Stock' || rolls <= 0 || meters <= 0;
+                  const finishLabel = coil.color || coil.colorName || 'Standard Finish';
+                  const swatchHex = coil.colorHex || getColorHex(finishLabel);
                   return (
                     <div
-                      key={coil.id || `${coil.thickness}-${coil.colorName}`}
+                      key={coil.id || `${coil.thickness}-${finishLabel}`}
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',
@@ -420,13 +449,13 @@ const LogisticDashboardPage = () => {
                             width: 12,
                             height: 12,
                             borderRadius: '50%',
-                            background: coil.colorHex || '#64748b',
+                            background: swatchHex,
                             border: '1px solid rgba(15, 23, 42, 0.2)',
                             flexShrink: 0,
                           }}
                         />
                         <span style={{ fontWeight: 500, color: 'var(--erp-text)' }}>
-                          {coil.colorName} · <span className="erp-mono" style={{ color: 'var(--erp-text-muted)' }}>{coil.thickness}</span>
+                          {finishLabel} · <span className="erp-mono" style={{ color: 'var(--erp-text-muted)' }}>{coil.thickness || '0.35mm'}</span>
                         </span>
                       </div>
                       <span

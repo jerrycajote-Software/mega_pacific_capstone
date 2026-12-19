@@ -128,10 +128,6 @@ const ResetPasswordPage = () => {
     });
   };
 
-  const handleUseAnotherEmail = () => {
-    navigate('/forgot-password');
-  };
-
   return (
     <AuthPageShell
       promptText="Remembered your password?"
@@ -249,38 +245,21 @@ const ResetPasswordPage = () => {
             {loading ? <CircularProgress size={22} color="inherit" /> : 'Save New Password'}
           </Button>
 
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-              gap: '10px',
-              alignItems: 'stretch',
-            }}
+          <Button
+            type="button"
+            fullWidth
+            disabled={cooldown > 0 || resending}
+            onClick={handleResendResetCode}
+            sx={authSecondaryButtonSx}
           >
-            <Button
-              type="button"
-              fullWidth
-              disabled={cooldown > 0 || resending}
-              onClick={handleResendResetCode}
-              sx={authSecondaryButtonSx}
-            >
-              {resending ? (
-                <CircularProgress size={18} color="inherit" />
-              ) : cooldown > 0 ? (
-                `Resend in ${cooldown}s`
-              ) : (
-                'Resend Reset Code'
-              )}
-            </Button>
-            <Button
-              type="button"
-              fullWidth
-              onClick={handleUseAnotherEmail}
-              sx={authSecondaryButtonSx}
-            >
-              Change Email Address
-            </Button>
-          </Box>
+            {resending ? (
+              <CircularProgress size={18} color="inherit" />
+            ) : cooldown > 0 ? (
+              `Resend in ${cooldown}s`
+            ) : (
+              'Resend Reset Code'
+            )}
+          </Button>
         </Box>
 
         <Box sx={authNoticeBoxSx}>

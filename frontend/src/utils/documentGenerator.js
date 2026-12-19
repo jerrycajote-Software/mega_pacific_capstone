@@ -404,7 +404,7 @@ export const generateReceiptPDF = (order) => {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7.5);
   doc.setTextColor(15, 23, 42);
-  doc.text(isPickup ? 'PICK-UP RELEASE & CONFORME' : 'DELIVERY INSTRUCTIONS & CONFORME', margin + 3, bottomY + 5);
+  doc.text(isPickup ? 'PICK-UP RELEASE & AGREEMENT' : 'DELIVERY INSTRUCTIONS & AGREEMENT', margin + 3, bottomY + 5);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.2);
@@ -421,7 +421,7 @@ export const generateReceiptPDF = (order) => {
   doc.line(margin + leftW - 30, signY - 3, margin + leftW - 4, signY - 3);
   doc.setFontSize(6.6);
   doc.setTextColor(71, 85, 105);
-  doc.text('Received / Conforme By (Signature)', margin + 3, signY);
+  doc.text('Received / Confirm By (Signature)', margin + 3, signY);
   doc.text('Date Received', margin + leftW - 30, signY);
 
   // Right ledger breakdown rows
@@ -512,7 +512,8 @@ export const generateQuotationPDF = (quoteData) => {
   const computedItemsSubtotal = items.reduce((acc, item) => {
     const qty = Number(item.quantity) || 1;
     const unitPrice = Number(item.unitPrice ?? item.price ?? 0);
-    const len = item.customLength ? Number(item.customLength) : 1;
+    const isPerMeter = item.isPerMeter !== undefined ? Boolean(item.isPerMeter) : Boolean(item.customLength);
+    const len = isPerMeter && item.customLength ? Number(item.customLength) : 1;
     const lineTotal = item.total !== undefined ? Number(item.total) : unitPrice * len * qty;
     return acc + (Number.isFinite(lineTotal) ? lineTotal : 0);
   }, 0);
@@ -537,14 +538,15 @@ export const generateQuotationPDF = (quoteData) => {
     const gauge = item.thickness || item.variant?.thickness || item.product?.thickness || '0.35mm';
     const color = item.color || item.variant?.color || item.product?.color || 'Standard';
     const isLengthProfile = Boolean(item.customLength);
+    const isPerMeter = item.isPerMeter !== undefined ? Boolean(item.isPerMeter) : isLengthProfile;
     const lengthStr = isLengthProfile ? `${Number(item.customLength).toFixed(2)}m cut` : 'Standard';
     const qty = Number(item.quantity) || 1;
     const unitLabel = isLengthProfile ? (qty === 1 ? 'sheet' : 'sheets') : (qty === 1 ? 'pc' : 'pcs');
     const unitPrice = Number(item.unitPrice ?? item.price ?? 0);
     const itemTotal = item.total !== undefined
       ? Number(item.total)
-      : unitPrice * (isLengthProfile ? Number(item.customLength) : 1) * qty;
-    const rateStr = `${formatPHP(unitPrice)}${isLengthProfile ? '/m' : ''}`;
+      : unitPrice * (isPerMeter && isLengthProfile ? Number(item.customLength) : 1) * qty;
+    const rateStr = `${formatPHP(unitPrice)}${isPerMeter && isLengthProfile ? '/m' : ''}`;
 
     return [
       String(qty),

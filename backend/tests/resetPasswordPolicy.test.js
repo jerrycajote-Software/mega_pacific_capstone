@@ -13,6 +13,7 @@ const runResetPasswordPolicyVerification = async () => {
   const validOtp = "998877";
 
   let testUser = null;
+  let staffUser = null;
 
   try {
     
@@ -154,6 +155,123 @@ const runResetPasswordPolicyVerification = async () => {
     assert.ok(login2FAResponse.token, "Login must issue a valid JWT token");
     console.log("PASS: Login verified with new password and 2FA OTP.");
 
+    // Verify staff forgot-password reset blocks reusing the previous password and closes active sessions on success
+    const staffTestEmail = "reset_policy_test_staff@megapacific.test";
+    const staffOldPassword = "StaffInitialPass123!";
+    const staffNewPassword = "StaffUpdatedPass456#";
+    const staffResetOtp = "654321";
+    const staffOldHash = await bcrypt.hash(staffOldPassword, 10);
+    const staffOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+
+    staffUser = await prisma.user.upsert({
+      where: { email: staffTestEmail },
+      update: {
+        password: staffOldHash,
+        role: "sales",
+        status: "active",
+        isEmailVerified: true,
+        resetOtpCode: staffResetOtp,
+        resetOtpExpiresAt: staffOtpExpiry,
+      },
+      create: {
+        email: staffTestEmail,
+        password: staffOldHash,
+        role: "sales",
+        status: "active",
+        isEmailVerified: true,
+        resetOtpCode: staffResetOtp,
+        resetOtpExpiresAt: staffOtpExpiry,
+        salesProfile: {
+          create: {
+            name: "Reset Password Policy Staff User",
+            contactNumber: "09170002222",
+          },
+        },
+      },
+    });
+
+    await prisma.userSession.create({
+      data: {
+        userId: staffUser.id,
+        sessionToken: `test_staff_session_${Date.now()}`,
+        isActive: true,
+      },
+    });
+
+    let staffSameStatus = null;
+    let staffSameResponse = null;
+    await resetPassword(
+      {
+        body: {
+          email: staffTestEmail,
+          otp: staffResetOtp,
+          newPassword: staffOldPassword,
+          portalScope: "staff",
+        },
+      },
+      {
+        status: (code) => {
+          staffSameStatus = code;
+          return { json: (data) => { staffSameResponse = data; } };
+        },
+      }
+    );
+
+    assert.strictEqual(staffSameStatus, 400, "Staff reset with identical password must return HTTP 400");
+    assert.strictEqual(
+      staffSameResponse.error,
+      "New password cannot be the same as your previous password. Please choose a different password.",
+      "Staff error message must clearly inform user that previous password cannot be reused"
+    );
+
+    const staffAfterReject = await prisma.user.findUnique({ where: { id: staffUser.id } });
+    assert.strictEqual(
+      await bcrypt.compare(staffOldPassword, staffAfterReject.password),
+      true,
+      "Staff previous password must remain intact after rejected reset"
+    );
+    assert.strictEqual(staffAfterReject.resetOtpCode, staffResetOtp, "Staff reset OTP must remain valid after rejection");
+    console.log("PASS: Staff reset rejection verified when new password matches previous password.");
+
+    let staffDiffStatus = null;
+    let staffDiffResponse = null;
+    await resetPassword(
+      {
+        body: {
+          email: staffTestEmail,
+          otp: staffResetOtp,
+          newPassword: staffNewPassword,
+          portalScope: "staff",
+        },
+      },
+      {
+        status: (code) => {
+          staffDiffStatus = code;
+          return { json: (data) => { staffDiffResponse = data; } };
+        },
+      }
+    );
+
+    assert.strictEqual(staffDiffStatus, 200, "Staff reset with different password must return HTTP 200");
+    assert.ok(
+      staffDiffResponse.message.includes("Password updated and previous device sessions signed out"),
+      "Staff success message must confirm password update and session sign-out"
+    );
+
+    const staffAfterSuccess = await prisma.user.findUnique({ where: { id: staffUser.id } });
+    assert.strictEqual(staffAfterSuccess.resetOtpCode, null, "Staff reset OTP must be cleared after success");
+    assert.strictEqual(
+      await bcrypt.compare(staffNewPassword, staffAfterSuccess.password),
+      true,
+      "Staff new password must match stored hash"
+    );
+
+    const activeStaffSessions = await prisma.userSession.count({
+      where: { userId: staffUser.id, isActive: true },
+    });
+    assert.strictEqual(activeStaffSessions, 0, "Staff active sessions must be signed out after password reset");
+    console.log("PASS: Staff password updated and active sessions closed on valid reset.");
+
     console.log("\nALL RESET PASSWORD POLICY CHECKS PASSED SUCCESSFULLY!");
   } catch (error) {
     console.error("TEST FAILED:", error);
@@ -163,6 +281,13 @@ const runResetPasswordPolicyVerification = async () => {
       await prisma.userSession.deleteMany({ where: { userId: testUser.id } }).catch(() => {});
       await prisma.customerProfile.deleteMany({ where: { userId: testUser.id } }).catch(() => {});
       await prisma.user.delete({ where: { id: testUser.id } }).catch(() => {});
+    }
+    if (staffUser?.id) {
+      await prisma.userSession.deleteMany({ where: { userId: staffUser.id } }).catch(() => {});
+      await prisma.salesProfile.deleteMany({ where: { userId: staffUser.id } }).catch(() => {});
+      await prisma.user.delete({ where: { id: staffUser.id } }).catch(() => {});
+    }
+    if (testUser?.id || staffUser?.id) {
       console.log("Test cleanup completed.");
     }
     await prisma.$disconnect();

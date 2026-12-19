@@ -59,6 +59,7 @@ export { default as CustomPendingPaymentChipIcon } from './CustomPendingPaymentC
 export { default as CustomEmptyOrdersSearchIcon } from './CustomEmptyOrdersSearchIcon';
 export { default as CustomEmptyReviewsIcon } from './CustomEmptyReviewsIcon';
 export { default as CustomOrderSuccessIcon } from './CustomOrderSuccessIcon';
+export { default as CustomOrderApprovalIcon } from './CustomOrderApprovalIcon';
 export { default as CustomRegistrationSuccessIcon } from './CustomRegistrationSuccessIcon';
 
 export {

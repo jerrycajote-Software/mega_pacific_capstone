@@ -78,7 +78,7 @@ const LogisticsPaymentProofModal = ({
   let uploadLabel = 'Attach Photo Proof of Payment & Handover (Required)';
   let uploadHelperText = isPickup
     ? 'Take a photo of the customer picking up the order along with the signed receipt or remaining 50% payment.'
-    : 'Take a photo of the signed delivery receipt, delivered items, or remaining 50% cash handover.';
+    : 'Take a photo of the signed delivery receipt, delivered items.';
   let missingFileErrorText = 'Please attach a photo showing proof of full payment and handover before confirming.';
   let submitButtonLabel = 'Confirm Full Payment & Complete Order';
   let submittingButtonLabel = 'Uploading Proof & Confirming...';

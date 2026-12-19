@@ -261,6 +261,55 @@ const restoreCoilsForOrderInTx = async (tx, { orderId, staffUserId = null, reaso
   return restoredUpdates;
 };
 
+// Atomically restock a single coil inventory record inside an existing Prisma transaction
+const restockCoilRecordInTx = async (tx, { coilId, coilsAdded, staffId = null, reason = "Coil shipment delivery replenishment" }) => {
+  const lockedCoil = await lockCoilInventoryRowById(tx, coilId);
+  if (!lockedCoil) {
+    const notFoundErr = new Error(`Coil inventory record #${coilId} not found.`);
+    notFoundErr.statusCode = 404;
+    throw notFoundErr;
+  }
+
+  const previousMeters = resolveCoilAvailableMeters(lockedCoil);
+  const previousCount = computeRollCountFromMeters(previousMeters);
+  const metersToAdd = roundMeters(coilsAdded * METERS_PER_COIL_ROLL);
+  const remainingMeters = roundMeters(previousMeters + metersToAdd);
+  const remainingCount = computeRollCountFromMeters(remainingMeters);
+  const rollsAdded = Math.max(0, remainingCount - previousCount);
+
+  const updatedCoil = await tx.coilInventory.update({
+    where: { id: coilId },
+    data: {
+      coilCount: remainingCount,
+      availableMeters: remainingMeters
+    }
+  });
+
+  const log = await tx.coilInventoryLog.create({
+    data: {
+      coilId,
+      userId: staffId ? parseInt(staffId, 10) : null,
+      previousCount,
+      coilsDeducted: -rollsAdded,
+      remainingCount,
+      previousMeters,
+      metersDeducted: -metersToAdd,
+      remainingMeters,
+      actionType: "restock",
+      reason: reason || "Coil shipment delivery replenishment"
+    }
+  });
+
+  return {
+    updatedCoil,
+    log,
+    coil: lockedCoil,
+    remainingCount,
+    metersToAdd,
+    coilsAdded
+  };
+};
+
 // Emit real-time Socket.IO coil inventory updates and low-stock alerts after transaction commits
 const emitCoilInventoryUpdates = (io, updates = []) => {
   if (!io || !Array.isArray(updates) || updates.length === 0) return;
@@ -297,5 +346,6 @@ module.exports = {
   computeOrderItemCoilMeters,
   deductCoilsForOrderInTx,
   restoreCoilsForOrderInTx,
+  restockCoilRecordInTx,
   emitCoilInventoryUpdates
 };

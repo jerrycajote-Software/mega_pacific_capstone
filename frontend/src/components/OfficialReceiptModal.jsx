@@ -417,7 +417,7 @@ const OfficialReceiptModal = ({
               <div style={{ padding: '10px 12px', borderRight: '1px solid #94a3b8', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '16px' }}>
                 <div>
                   <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0f172a', marginBottom: '4px' }}>
-                    {isPickup ? 'PICK-UP RELEASE & CONFORME' : 'DELIVERY INSTRUCTIONS & CONFORME'}
+                    {isPickup ? 'PICK-UP RELEASE & AGREEMENT' : 'DELIVERY INSTRUCTIONS & AGREEMENT'}
                   </div>
                   <div style={{ fontSize: '0.74rem', color: '#475569', lineHeight: 1.5 }}>
                     {isPickup
@@ -426,7 +426,7 @@ const OfficialReceiptModal = ({
                   </div>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', paddingTop: '8px', fontSize: '0.7rem', color: '#475569' }}>
-                  <div style={{ flex: 1, borderTop: '1px solid #64748b', paddingTop: '3px' }}>Received / Conforme By</div>
+                  <div style={{ flex: 1, borderTop: '1px solid #64748b', paddingTop: '3px' }}>Received / Confirm By</div>
                   <div style={{ width: '95px', borderTop: '1px solid #64748b', paddingTop: '3px' }}>Date</div>
                 </div>
               </div>

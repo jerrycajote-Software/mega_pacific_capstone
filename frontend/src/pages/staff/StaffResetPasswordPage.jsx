@@ -141,10 +141,6 @@ const StaffResetPasswordPage = () => {
     });
   };
 
-  const handleUseAnotherStaffEmail = () => {
-    navigate('/staff/forgot-password');
-  };
-
   return (
     <StaffAuthShell>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
@@ -219,6 +215,7 @@ const StaffResetPasswordPage = () => {
             isTextVisible={showPassword}
             onToggleVisibility={() => setShowPassword((prev) => !prev)}
             placeholder="Create a strong password"
+            helperText="Your new password must be different from your previous password."
             slotProps={{ htmlInput: { autoComplete: 'new-password' } }}
             sx={{ '& input::-ms-reveal, & input::-ms-clear': { display: 'none' } }}
           />
@@ -256,42 +253,25 @@ const StaffResetPasswordPage = () => {
             {loading ? <CircularProgress size={22} color="inherit" /> : 'Save New Password'}
           </Button>
 
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-              gap: '10px',
-              alignItems: 'stretch',
-            }}
+          <Button
+            type="button"
+            fullWidth
+            disabled={cooldown > 0 || resending}
+            onClick={handleResendStaffResetCode}
+            sx={authSecondaryButtonSx}
           >
-            <Button
-              type="button"
-              fullWidth
-              disabled={cooldown > 0 || resending}
-              onClick={handleResendStaffResetCode}
-              sx={authSecondaryButtonSx}
-            >
-              {resending ? (
-                <CircularProgress size={18} color="inherit" />
-              ) : cooldown > 0 ? (
-                `Resend in ${cooldown}s`
-              ) : (
-                'Resend Reset Code'
-              )}
-            </Button>
-            <Button
-              type="button"
-              fullWidth
-              onClick={handleUseAnotherStaffEmail}
-              sx={authSecondaryButtonSx}
-            >
-              Change Email Address
-            </Button>
-          </Box>
+            {resending ? (
+              <CircularProgress size={18} color="inherit" />
+            ) : cooldown > 0 ? (
+              `Resend in ${cooldown}s`
+            ) : (
+              'Resend Reset Code'
+            )}
+          </Button>
         </Box>
 
         <Box sx={authNoticeBoxSx}>
-          Saving a new password automatically signs out active sessions on all other devices for your protection.
+          Your new password cannot be the same as your previous password. Saving a new password also signs out active sessions on all other devices for your protection.
         </Box>
       </Box>
 

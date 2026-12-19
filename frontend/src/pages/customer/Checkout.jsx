@@ -86,12 +86,24 @@ const Checkout = () => {
   const isLeavingRef = useRef(false);
 
   
-  const computeItemUnitPrice = (item) => {
+  // Determine whether an item is priced per linear meter based on profile type and unit settings
+  const isItemPerMeter = (item) => {
     const isCustomEligible = isCustomLengthProfile(item.product?.type || item.type);
-    const isPerMeter = isCustomEligible && (item.product?.unit === 'per meter' || item.product?.unit === 'meter' || item.product?.isPreOrder);
-    const len = isPerMeter && item.customLength ? Number(item.customLength) : 1;
-    const unitP = item.variant?.price ?? item.product?.price ?? (item.price || 0);
-    return unitP * len;
+    return Boolean(
+      isCustomEligible &&
+      (item.product?.unit === 'per meter' || item.product?.unit === 'meter' || item.product?.isPreOrder)
+    );
+  };
+
+  // Return the base unit rate (per meter for cut-to-length profiles, or per piece for fixed items)
+  const getItemBaseUnitPrice = (item) => {
+    return Number(item.variant?.price ?? item.product?.price ?? (item.price || 0)) || 0;
+  };
+
+  // Return the single-sheet or single-piece price used for line subtotals and checkout totals
+  const computeItemUnitPrice = (item) => {
+    const len = isItemPerMeter(item) && item.customLength ? Number(item.customLength) : 1;
+    return getItemBaseUnitPrice(item) * len;
   };
 
   const getItemDiscountPercent = (item) => {
@@ -491,15 +503,25 @@ const Checkout = () => {
       paymentPlan: formData.paymentPlan,
       itemsSubtotal: orderTotal,
       shippingFee,
-      items: orderItems.map(itm => ({
-        name: itm.product?.name || itm.name || 'Roofing Item',
-        thickness: itm.thickness || itm.variant?.thickness || '0.35mm',
-        color: itm.color || 'Standard',
-        customLength: itm.customLength || null,
-        quantity: itm.quantity || 1,
-        unitPrice: computeItemUnitPrice(itm),
-        total: computeItemUnitPrice(itm) * (itm.customLength ? Number(itm.customLength) : 1) * (itm.quantity || 1)
-      })),
+      items: orderItems.map((itm) => {
+        const qty = parseInt(itm.quantity, 10) || 1;
+        const perMeter = isItemPerMeter(itm);
+        const baseRate = getItemBaseUnitPrice(itm);
+        const sheetPrice = computeItemUnitPrice(itm);
+        const lineTotal = Math.round(sheetPrice * qty * 100) / 100;
+
+        return {
+          name: itm.product?.name || itm.name || 'Roofing Item',
+          thickness: itm.thickness || itm.variant?.thickness || '0.35mm',
+          color: itm.color || 'Standard',
+          customLength: itm.customLength || null,
+          isPerMeter: perMeter,
+          quantity: qty,
+          // Pass the per-meter rate for cut-to-length profiles so the PDF rate column and line amount match
+          unitPrice: perMeter ? baseRate : sheetPrice,
+          total: lineTotal
+        };
+      }),
       total: grandTotal
     });
   };

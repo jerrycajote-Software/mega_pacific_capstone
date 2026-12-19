@@ -9,7 +9,8 @@ const {
   roundMeters,
   resolveCoilAvailableMeters,
   computeRollCountFromMeters,
-  getCoilStockStatus
+  getCoilStockStatus,
+  restockCoilRecordInTx
 } = require("../../services/coilInventoryService");
 const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
 
@@ -234,44 +235,13 @@ const restockCoil = async (req, res) => {
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      // Lock the coil row inside the transaction so concurrent restocks and orders do not overwrite each other
-      const lockedCoil = await lockCoilInventoryRowById(tx, id);
-      if (!lockedCoil) {
-        const notFoundErr = new Error("Coil inventory record not found");
-        notFoundErr.statusCode = 404;
-        throw notFoundErr;
-      }
-
-      const previousMeters = resolveCoilAvailableMeters(lockedCoil);
-      const previousCount = computeRollCountFromMeters(previousMeters);
-      const metersToAdd = roundMeters(countToAdd * METERS_PER_COIL_ROLL);
-      const remainingMeters = roundMeters(previousMeters + metersToAdd);
-      const remainingCount = computeRollCountFromMeters(remainingMeters);
-
-      const updatedCoil = await tx.coilInventory.update({
-        where: { id },
-        data: {
-          coilCount: remainingCount,
-          availableMeters: remainingMeters
-        }
+      // Lock and update the coil row atomically so concurrent restocks and orders do not overwrite each other
+      return restockCoilRecordInTx(tx, {
+        coilId: id,
+        coilsAdded: countToAdd,
+        staffId,
+        reason: reason || "Coil roll delivery restock"
       });
-
-      const log = await tx.coilInventoryLog.create({
-        data: {
-          coilId: id,
-          userId: staffId ? parseInt(staffId, 10) : null,
-          previousCount,
-          coilsDeducted: -(remainingCount - previousCount),
-          remainingCount,
-          previousMeters,
-          metersDeducted: -metersToAdd,
-          remainingMeters,
-          actionType: "restock",
-          reason: reason || "Coil roll delivery restock"
-        }
-      });
-
-      return { updatedCoil, log, coil: lockedCoil, remainingCount };
     });
 
     const newStatus = getCoilStockStatus(result.updatedCoil);
@@ -300,6 +270,108 @@ const restockCoil = async (req, res) => {
     }
     console.error("Failed to restock coil:", error);
     res.status(500).json({ success: false, error: error.message || "Failed to process restock" });
+  }
+};
+
+const bulkRestockCoils = async (req, res) => {
+  const { items, coilIds, coilsAdded, reason } = req.body;
+  const staffId = req.user?.userId || req.user?.id || null;
+
+  try {
+    let normalizedInput = [];
+    if (Array.isArray(items) && items.length > 0) {
+      normalizedInput = items;
+    } else if (Array.isArray(coilIds) && coilIds.length > 0) {
+      normalizedInput = coilIds.map((id) => ({ coilId: id, coilsAdded }));
+    } else {
+      return res.status(400).json({
+        success: false,
+        error: "Please select at least one coil finish to restock."
+      });
+    }
+
+    if (normalizedInput.length > 100) {
+      return res.status(400).json({
+        success: false,
+        error: "You can restock up to 100 coil finishes in a single batch."
+      });
+    }
+
+    // Merge duplicate coil selections and validate positive integer roll counts before opening a transaction
+    const mergedById = new Map();
+    for (const entry of normalizedInput) {
+      const parsedId = parseInt(entry?.coilId, 10);
+      const parsedCount = parseInt(entry?.coilsAdded, 10);
+      if (isNaN(parsedId) || parsedId <= 0) {
+        return res.status(400).json({
+          success: false,
+          error: "Every selected coil must have a valid coil ID."
+        });
+      }
+      if (isNaN(parsedCount) || parsedCount <= 0) {
+        return res.status(400).json({
+          success: false,
+          error: "Every selected coil must have at least 1 roll to add."
+        });
+      }
+      mergedById.set(parsedId, (mergedById.get(parsedId) || 0) + parsedCount);
+    }
+
+    // Sort by coilId ascending so concurrent transactions always lock coil rows in deterministic order
+    const orderedItems = Array.from(mergedById.entries())
+      .sort(([idA], [idB]) => idA - idB)
+      .map(([coilId, count]) => ({ coilId, coilsAdded: count }));
+
+    const cleanReason = typeof reason === "string" && reason.trim()
+      ? reason.trim()
+      : "Bulk coil shipment delivery replenishment";
+
+    const batchResult = await prisma.$transaction(async (tx) => {
+      const updatedCoils = [];
+      const logs = [];
+      let totalRollsAdded = 0;
+      let totalMetersAdded = 0;
+
+      for (const item of orderedItems) {
+        const resEntry = await restockCoilRecordInTx(tx, {
+          coilId: item.coilId,
+          coilsAdded: item.coilsAdded,
+          staffId,
+          reason: cleanReason
+        });
+        updatedCoils.push({
+          ...resEntry.updatedCoil,
+          status: getCoilStockStatus(resEntry.updatedCoil)
+        });
+        logs.push(resEntry.log);
+        totalRollsAdded += item.coilsAdded;
+        totalMetersAdded = roundMeters(totalMetersAdded + resEntry.metersToAdd);
+      }
+
+      return { updatedCoils, logs, totalRollsAdded, totalMetersAdded };
+    });
+
+    const io = req.app?.get ? req.app.get("io") : null;
+    if (io) {
+      io.emit("coil_inventory_updated", {
+        type: "batch_restocked",
+        totalCoilsUpdated: batchResult.updatedCoils.length,
+        totalRollsAdded: batchResult.totalRollsAdded,
+        totalMetersAdded: batchResult.totalMetersAdded
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `Successfully restocked ${batchResult.totalRollsAdded} coil roll(s) across ${batchResult.updatedCoils.length} finish(es).`,
+      data: batchResult
+    });
+  } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ success: false, error: error.message });
+    }
+    console.error("Failed to process bulk coil restock:", error);
+    res.status(500).json({ success: false, error: error.message || "Failed to process bulk coil restock." });
   }
 };
 
@@ -476,6 +548,7 @@ module.exports = {
   getCoilSummary,
   deductCoil,
   restockCoil,
+  bulkRestockCoils,
   getCoilLogs,
   addCoil,
   OFFICIAL_COIL_COLORS

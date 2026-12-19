@@ -121,7 +121,7 @@ const OrderManagement = () => {
     const rawId = target.rawId || target.id;
 
     showConfirm({
-      type: 'warning',
+      type: 'order_approval',
       title: 'Confirm Order Approval',
       message: `Are you sure you want to approve Order ${orderId}?`,
       description: 'This will record sales approval and send the order straight to Logistics for preparation and delivery or pick-up.',
