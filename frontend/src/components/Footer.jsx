@@ -133,7 +133,7 @@ const Footer = () => {
             >
               Quick Links
             </Typography>
-            <Stack spacing="10px" alignItems="flex-start">
+            <Stack spacing="10px" sx={{ alignItems: 'flex-start' }}>
               {QUICK_LINKS.map((item) => (
                 <Link
                   key={item.to}

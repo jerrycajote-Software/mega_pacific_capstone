@@ -53,7 +53,7 @@ const verifyToken = async (req, res, next) => {
       }
     }
 
-    if (["admin", "sales", "customer", "finance", "logistic"].includes(decoded.role)) {
+    if (["admin", "sales", "customer"].includes(decoded.role)) {
       const statuses = getStatuses();
       if (decoded.role === "admin" && statuses.admin_portal_status === "offline") {
         return res.status(503).json({ error: "maintenance", message: "Admin portal is under maintenance." });

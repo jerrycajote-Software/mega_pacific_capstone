@@ -2,7 +2,8 @@ const {
   getPaymongoEnvironmentInfo,
   isPaymongoGcashQrEnabled,
   createGcashQrPaymentSession,
-  fetchPaymentIntentStatus
+  fetchPaymentIntentStatus,
+  verifyPaymongoWebhookSignature
 } = require("../services/paymongoService");
 const {
   getPaypalEnvironmentInfo,
@@ -101,8 +102,8 @@ const capturePaypalOrderPayment = async (req, res) => {
 
     if (captureData.isPaid) {
       const io = req.app.get("io");
-      if (io) {
-        io.emit("paypal_payment_confirmed", {
+      if (io && req.user?.userId) {
+        io.to(`user_${req.user.userId}`).emit("paypal_payment_confirmed", {
           paypalOrderId: captureData.paypalOrderId,
           captureId: captureData.captureId,
           status: captureData.status
@@ -175,6 +176,7 @@ const initiatePaymongoGcashQr = async (req, res) => {
       customerEmail,
       contactNumber,
       paymentPlan,
+      userId: req.user?.userId,
       returnUrl
     });
 
@@ -199,8 +201,8 @@ const checkPaymongoPaymentStatus = async (req, res) => {
 
     if (statusData.isPaid) {
       const io = req.app.get("io");
-      if (io) {
-        io.emit("paymongo_payment_confirmed", {
+      if (io && req.user?.userId) {
+        io.to(`user_${req.user.userId}`).emit("paymongo_payment_confirmed", {
           paymentIntentId: statusData.paymentIntentId,
           status: statusData.status,
           paymentRecordId: statusData.paymentRecordId
@@ -226,6 +228,23 @@ const checkPaymongoPaymentStatus = async (req, res) => {
 
 const receivePaymongoWebhook = async (req, res) => {
   try {
+    const webhookSecret = (process.env.PAYMONGO_WEBHOOK_SECRET || "").trim();
+    if (!webhookSecret) {
+      return res.status(503).json({
+        success: false,
+        message: "PayMongo webhook signing secret is not configured on the server."
+      });
+    }
+
+    const signatureHeader = req.headers["paymongo-signature"];
+    const rawBody = typeof req.rawBody === "string" ? req.rawBody : JSON.stringify(req.body || {});
+    if (!verifyPaymongoWebhookSignature(rawBody, signatureHeader, webhookSecret)) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or missing PayMongo webhook signature."
+      });
+    }
+
     const event = req.body?.data;
     const eventType = event?.attributes?.type;
     const resource = event?.attributes?.data;
@@ -235,10 +254,11 @@ const receivePaymongoWebhook = async (req, res) => {
         resource?.attributes?.payment_intent_id ||
         resource?.id ||
         null;
+      const targetUserId = resource?.attributes?.metadata?.userId || null;
 
       const io = req.app.get("io");
-      if (io && paymentIntentId) {
-        io.emit("paymongo_payment_confirmed", {
+      if (io && paymentIntentId && targetUserId) {
+        io.to(`user_${targetUserId}`).emit("paymongo_payment_confirmed", {
           paymentIntentId,
           eventType,
           status: eventType === "payment.paid" ? "succeeded" : "expired"

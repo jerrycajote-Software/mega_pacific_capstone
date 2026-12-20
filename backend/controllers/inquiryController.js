@@ -26,6 +26,19 @@ const getAutomatedAnswer = (text) => {
   return null;
 };
 
+const parseInquiryId = (rawId) => {
+  const normalized = String(rawId ?? "").trim();
+  if (!/^\d+$/.test(normalized)) return null;
+  const parsed = Number(normalized);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+};
+
+// Allow only Sales staff or the customer who owns the inquiry
+const canAccessInquiry = (user, inquiry) => {
+  if (!user || !inquiry) return false;
+  return user.role === "sales" || Number(inquiry.customerId) === Number(user.userId);
+};
+
 exports.createInquiry = async (req, res) => {
   try {
     const customerId = req.user.userId;
@@ -103,7 +116,26 @@ exports.createInquiry = async (req, res) => {
 exports.addMessage = async (req, res) => {
   try {
     const senderId = req.user.userId;
-    const { id } = req.params; 
+    const inquiryId = parseInquiryId(req.params.id);
+    if (!inquiryId) {
+      return res.status(400).json({ success: false, error: "Invalid inquiry ID.", message: "Invalid inquiry ID." });
+    }
+
+    const existingInquiry = await prisma.inquiry.findUnique({
+      where: { id: inquiryId },
+      select: { id: true, customerId: true }
+    });
+    if (!existingInquiry) {
+      return res.status(404).json({ success: false, error: "Inquiry not found.", message: "Inquiry not found." });
+    }
+    if (!canAccessInquiry(req.user, existingInquiry)) {
+      return res.status(403).json({
+        success: false,
+        error: "You do not have permission to send messages in this inquiry.",
+        message: "You do not have permission to send messages in this inquiry."
+      });
+    }
+
     const { content, image, automatedAnswer } = req.body;
 
     let contentToStore = content || '';
@@ -117,7 +149,7 @@ exports.addMessage = async (req, res) => {
 
     const message = await prisma.message.create({
       data: {
-        inquiryId: parseInt(id),
+        inquiryId,
         senderId,
         content: contentToStore,
       },
@@ -136,8 +168,8 @@ exports.addMessage = async (req, res) => {
 
     const io = req.app.get("io");
     if (io) {
-      io.to(`inquiry_${id}`).emit("new_message", message);
-      io.to("sales").to("saless").emit("inquiry_updated", { inquiryId: id, message });
+      io.to(`inquiry_${inquiryId}`).emit("new_message", message);
+      io.to("sales").to("saless").emit("inquiry_updated", { inquiryId: String(inquiryId), message });
     }
 
     const matchedAnswer = automatedAnswer || getAutomatedAnswer(content);
@@ -149,7 +181,7 @@ exports.addMessage = async (req, res) => {
       if (staffUser) {
         const botMessage = await prisma.message.create({
           data: {
-            inquiryId: parseInt(id),
+            inquiryId,
             senderId: staffUser.id,
             content: matchedAnswer,
           },
@@ -167,8 +199,8 @@ exports.addMessage = async (req, res) => {
         });
 
         if (io) {
-          io.to(`inquiry_${id}`).emit("new_message", botMessage);
-          io.to("sales").to("saless").emit("inquiry_updated", { inquiryId: id, message: botMessage });
+          io.to(`inquiry_${inquiryId}`).emit("new_message", botMessage);
+          io.to("sales").to("saless").emit("inquiry_updated", { inquiryId: String(inquiryId), message: botMessage });
         }
 
         return res.status(201).json([message, botMessage]);
@@ -247,9 +279,13 @@ exports.getAllInquiries = async (req, res) => {
 
 exports.getInquiry = async (req, res) => {
   try {
-    const { id } = req.params;
+    const inquiryId = parseInquiryId(req.params.id);
+    if (!inquiryId) {
+      return res.status(400).json({ success: false, error: "Invalid inquiry ID.", message: "Invalid inquiry ID." });
+    }
+
     const inquiry = await prisma.inquiry.findUnique({
-      where: { id: parseInt(id) },
+      where: { id: inquiryId },
       include: {
         customer: {
           select: {
@@ -284,6 +320,13 @@ exports.getInquiry = async (req, res) => {
     });
     
     if (!inquiry) return res.status(404).json({ error: "Inquiry not found" });
+    if (!canAccessInquiry(req.user, inquiry)) {
+      return res.status(403).json({
+        success: false,
+        error: "You do not have permission to view this inquiry.",
+        message: "You do not have permission to view this inquiry."
+      });
+    }
     
     res.json(inquiry);
   } catch (error) {
@@ -294,23 +337,29 @@ exports.getInquiry = async (req, res) => {
 
 exports.updateInquiryStatus = async (req, res) => {
   try {
-    const { id } = req.params;
+    const inquiryId = parseInquiryId(req.params.id);
+    if (!inquiryId) {
+      return res.status(400).json({ success: false, error: "Invalid inquiry ID.", message: "Invalid inquiry ID." });
+    }
     const { status } = req.body;
 
     const updated = await prisma.inquiry.update({
-      where: { id: parseInt(id) },
+      where: { id: inquiryId },
       data: { status },
       include: { customer: { select: { id: true, email: true } } }
     });
 
     const io = req.app.get("io");
     if (io) {
-      io.to(`inquiry_${id}`).emit("status_updated", updated);
+      io.to(`inquiry_${inquiryId}`).emit("status_updated", updated);
       io.to("sales").to("saless").emit("inquiry_status_updated", updated);
     }
 
     res.json(updated);
   } catch (error) {
+    if (error?.code === "P2025") {
+      return res.status(404).json({ success: false, error: "Inquiry not found.", message: "Inquiry not found." });
+    }
     console.error("Error updating inquiry status:", error);
     res.status(500).json({ error: "Failed to update inquiry status" });
   }

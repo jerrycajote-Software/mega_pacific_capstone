@@ -218,7 +218,7 @@ const OrderDetailsPaymentSummaryCard = ({
       <Stack spacing={0.85} sx={{ py: 1.5, mb: 2, borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
           <Typography variant="caption" color="#64748b" fontWeight={600}>Payment Plan</Typography>
-          <Typography variant="caption" fontWeight={700} color="#0f172a" textAlign="right">{planLabel}</Typography>
+          <Typography variant="caption" sx={{ fontWeight: 700, color: '#0f172a', textAlign: 'right' }}>{planLabel}</Typography>
         </Box>
         {captureId && (
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
