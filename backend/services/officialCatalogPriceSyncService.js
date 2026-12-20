@@ -1,4 +1,3 @@
-// One-time non-destructive sync applying exact 0%-discount official prices for the 8 core roofing profiles
 
 const prisma = require("../config/db");
 const { GLOBAL_DISCOUNT_SETTING_KEY } = require("./discountService");
@@ -161,13 +160,13 @@ const OFFICIAL_ROOFING_PRICE_CATALOG = [
   }
 ];
 
-// Extract canonical thickness label (ex. "0.35mm") from thickness or variant name
+
 const normalizeThicknessToken = (value) => {
   const match = String(value || "").match(/0\.\d+/);
   return match ? `${match[0]}mm` : String(value || "").trim().toLowerCase();
 };
 
-// Apply exact official 0%-discount pricing once without touching existing orders, images, or coils
+
 const syncOfficialRealPricesOnce = async () => {
   const existingFlag = await prisma.systemSetting.findUnique({
     where: { key: OFFICIAL_PRICES_SYNC_FLAG_KEY }
@@ -216,7 +215,7 @@ const syncOfficialRealPricesOnce = async () => {
 
         const existingVariants = matchedProduct.variants || [];
 
-        // Update any existing 0.35mm variant row if present so it matches the base price
+        
         const existing035 = existingVariants.find(
           (v) => normalizeThicknessToken(v.thickness || v.name) === "0.35mm"
         );
@@ -233,7 +232,7 @@ const syncOfficialRealPricesOnce = async () => {
           });
         }
 
-        // Ensure 0.40mm, 0.50mm, and 0.60mm thickness variants reflect exact official prices
+        
         for (const thickness of ["0.40mm", "0.50mm", "0.60mm"]) {
           const targetPrice = profile.prices[thickness];
           const existingVar = existingVariants.find(

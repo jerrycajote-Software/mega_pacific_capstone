@@ -33,14 +33,14 @@ const SOURCE_LABELS = {
   user_reported: 'User Reported'
 };
 
-// Extract the first project file path from the stored stack trace for quick Admin debugging
+
 const extractPrimarySourceFile = (stack) => {
   if (!stack) return null;
   const match = String(stack).match(/((?:frontend\/src|backend)\/[^()\s]+:\d+(?::\d+)?(?:\s*\([^)]+\))?)/i);
   return match ? match[1] : null;
 };
 
-// Detailed Admin modal for inspecting full error trace diagnostics and updating resolution status
+
 const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
   const [status, setStatus] = useState('open');
   const [adminNotes, setAdminNotes] = useState('');
@@ -138,7 +138,7 @@ const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
 
   const suspectedSourceFile = extractPrimarySourceFile(report.stackTrace);
 
-  // Compute automated plain-English diagnosis and step-by-step fix guidance for Admin staff
+  
   const automatedDiagnosis = analyzeApplicationError({
     source: report.source,
     errorMessage: report.errorMessage,
@@ -156,14 +156,16 @@ const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
       disableEscapeKeyDown
       maxWidth="md"
       fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: '8px',
-          overflow: 'hidden',
-          bgcolor: 'var(--erp-surface, #ffffff)',
-          color: 'var(--erp-text, #0f172a)',
-          border: '1px solid var(--erp-border, #e2e8f0)',
-          backgroundImage: 'none',
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: '8px',
+            overflow: 'hidden',
+            bgcolor: 'var(--erp-surface, #ffffff)',
+            color: 'var(--erp-text, #0f172a)',
+            border: '1px solid var(--erp-border, #e2e8f0)',
+            backgroundImage: 'none',
+          }
         }
       }}
     >
@@ -217,7 +219,7 @@ const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
       </DialogTitle>
 
       <DialogContent sx={{ px: 3, py: 2.5, display: 'flex', flexDirection: 'column', gap: 2.25 }}>
-        {/* Reporter and Route Metadata */}
+        
         <Box
           sx={{
             display: 'grid',
@@ -278,7 +280,7 @@ const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
           )}
         </Box>
 
-        {/* Automated Diagnosis & Possible Solutions (Admin-only) */}
+        
         {automatedDiagnosis && (
           <Box
             sx={{
@@ -326,7 +328,7 @@ const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
           </Box>
         )}
 
-        {/* End User Description */}
+        
         <Box>
           <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.75 }}>
             User Description
@@ -345,7 +347,7 @@ const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
           </Box>
         </Box>
 
-        {/* Technical Error Trace */}
+        
         <Box>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75, gap: 1 }}>
             <Typography variant="subtitle2" fontWeight={800}>
@@ -399,7 +401,7 @@ const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
 
         <Divider />
 
-        {/* Admin Resolution Controls */}
+        
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '220px 1fr' }, gap: 2 }}>
           <TextField
             select

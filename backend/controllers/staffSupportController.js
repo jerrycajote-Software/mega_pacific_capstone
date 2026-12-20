@@ -14,7 +14,7 @@ const {
   notifyStaffSupportStatusChanged
 } = require("../services/notificationManagerService");
 
-// Return unread conversation counts for sidebar navigation badges
+
 const getStaffSupportUnreadBadge = async (req, res) => {
   try {
     const summary = await getStaffSupportUnreadSummary({
@@ -35,7 +35,7 @@ const getStaffSupportUnreadBadge = async (req, res) => {
   }
 };
 
-// List conversations for the signed-in staff user or all departments for Admin
+
 const listStaffSupportThreadsHandler = async (req, res) => {
   try {
     const { status, category, department, search } = req.query || {};
@@ -62,7 +62,7 @@ const listStaffSupportThreadsHandler = async (req, res) => {
   }
 };
 
-// Create a new Staff-to-Admin conversation thread and alert connected Admins in real time
+
 const createStaffSupportThreadHandler = async (req, res) => {
   try {
     const { category, priority, subject, message, image } = req.body || {};
@@ -93,7 +93,7 @@ const createStaffSupportThreadHandler = async (req, res) => {
   }
 };
 
-// Return full message history for a single conversation thread
+
 const getStaffSupportThreadHandler = async (req, res) => {
   try {
     const thread = await getStaffSupportThreadById({
@@ -115,7 +115,7 @@ const getStaffSupportThreadHandler = async (req, res) => {
   }
 };
 
-// Append a reply message and broadcast real-time updates to the conversation room and recipient
+
 const sendStaffSupportMessageHandler = async (req, res) => {
   try {
     const { content, image } = req.body || {};
@@ -159,7 +159,7 @@ const sendStaffSupportMessageHandler = async (req, res) => {
   }
 };
 
-// Mark all messages in a conversation as read for the current portal side
+
 const markStaffSupportThreadReadHandler = async (req, res) => {
   try {
     const updatedThread = await markStaffSupportThreadRead({

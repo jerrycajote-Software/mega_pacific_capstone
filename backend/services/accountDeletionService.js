@@ -4,7 +4,7 @@ const { formatOrderNumber, formatRefundNumber } = require("../utils/orderNumberF
 
 const TERMINAL_ORDER_STATUSES = ["completed", "delivered", "cancelled", "rejected"];
 
-// Convert internal order statuses into plain, easy-to-understand labels
+
 const ORDER_STATUS_LABELS = {
   pending: "Waiting for Sales Approval",
   sales_approved: "Waiting for Payment Verification",
@@ -15,15 +15,13 @@ const ORDER_STATUS_LABELS = {
   ready_for_pickup: "Ready for Store Pick-up"
 };
 
-// Shared order and refund number formatters imported from utils/orderNumberFormatter.js
 
-// Strip the internal archival prefix from soft-deleted emails for clean display
 const stripDeletedEmailPrefix = (email) => {
   if (!email) return "";
   return String(email).replace(/^deleted_\d+_\d+_/, "");
 };
 
-// Build a structured error object with an HTTP status code and optional details
+
 const createServiceError = (statusCode, message, details = null) => {
   const err = new Error(message);
   err.statusCode = statusCode;
@@ -31,7 +29,7 @@ const createServiceError = (statusCode, message, details = null) => {
   return err;
 };
 
-// Resolve the customer display name from profile or email fallback
+
 const resolveCustomerDisplayName = (user, fallbackEmail = "") => {
   return (
     user?.customerProfile?.name ||
@@ -41,7 +39,7 @@ const resolveCustomerDisplayName = (user, fallbackEmail = "") => {
   );
 };
 
-// Check whether a customer has any ongoing orders or incomplete refunds blocking account deletion
+
 const checkCustomerDeletionEligibility = async (userId, dbClient = prisma) => {
   const parsedUserId = parseInt(userId, 10);
 
@@ -118,7 +116,7 @@ const checkCustomerDeletionEligibility = async (userId, dbClient = prisma) => {
     };
   });
 
-  // Merge incomplete Refund records and any orders marked refund_pending without duplicating the same order
+  
   const refundByOrderId = new Map();
 
   incompleteRefunds.forEach((refund) => {
@@ -183,7 +181,7 @@ const checkCustomerDeletionEligibility = async (userId, dbClient = prisma) => {
   };
 };
 
-// Format an AccountDeletionRequest record cleanly for both Customer and Admin responses
+
 const formatDeletionRequest = (record, eligibility = null) => {
   if (!record) return null;
 
@@ -215,7 +213,7 @@ const formatDeletionRequest = (record, eligibility = null) => {
   };
 };
 
-// Return live eligibility and the customer's active or latest deletion request
+
 const getCustomerDeletionStatus = async (userId) => {
   const parsedUserId = parseInt(userId, 10);
 
@@ -251,7 +249,7 @@ const getCustomerDeletionStatus = async (userId) => {
   };
 };
 
-// Validate password and eligibility before creating a new customer account deletion request
+
 const createCustomerDeletionRequest = async ({ userId, password, reason }) => {
   const parsedUserId = parseInt(userId, 10);
 
@@ -272,7 +270,7 @@ const createCustomerDeletionRequest = async ({ userId, password, reason }) => {
     throw createServiceError(403, "Only customer accounts can submit an account deletion request.");
   }
 
-  // Return 400 so an incorrect confirmation password shows an inline error instead of triggering a global 401 logout
+  
   const passwordMatches = await bcrypt.compare(String(password), user.password);
   if (!passwordMatches) {
     throw createServiceError(400, "The password you entered is incorrect. Please check your password and try again.");
@@ -320,7 +318,7 @@ const createCustomerDeletionRequest = async ({ userId, password, reason }) => {
   };
 };
 
-// Allow a customer to cancel their own pending account deletion request
+
 const cancelCustomerDeletionRequest = async ({ userId }) => {
   const parsedUserId = parseInt(userId, 10);
 
@@ -347,7 +345,7 @@ const cancelCustomerDeletionRequest = async ({ userId }) => {
   return formatDeletionRequest(updated);
 };
 
-// Return filtered account deletion requests with live eligibility and KPI summary counts for Admin
+
 const listAdminDeletionRequests = async ({ status = "all", search = "" } = {}) => {
   const normalizedStatus = String(status || "all").trim().toLowerCase();
   const where = {};
@@ -412,7 +410,7 @@ const listAdminDeletionRequests = async ({ status = "all", search = "" } = {}) =
     return name.includes(searchLower) || email.includes(searchLower) || reason.includes(searchLower);
   });
 
-  // Compute live eligibility for every pending request so Admin can see blockers immediately
+  
   const formattedRequests = await Promise.all(
     filteredRecords.map(async (item) => {
       const eligibility = item.status === "pending"
@@ -428,7 +426,7 @@ const listAdminDeletionRequests = async ({ status = "all", search = "" } = {}) =
   };
 };
 
-// Return full details and live eligibility breakdown for a single account deletion request
+
 const getAdminDeletionRequestById = async (requestId) => {
   const parsedId = parseInt(requestId, 10);
   if (Number.isNaN(parsedId)) {
@@ -468,7 +466,7 @@ const getAdminDeletionRequestById = async (requestId) => {
   return formatDeletionRequest(record, eligibility);
 };
 
-// Approve a pending request atomically after re-checking that no ongoing orders or unreturned refunds exist
+
 const approveCustomerDeletionRequest = async ({ requestId, adminUserId, adminNotes = "" }) => {
   const parsedId = parseInt(requestId, 10);
   if (Number.isNaN(parsedId)) {
@@ -502,7 +500,7 @@ const approveCustomerDeletionRequest = async ({ requestId, adminUserId, adminNot
       throw createServiceError(400, "This customer account has already been deleted.");
     }
 
-    // Re-check orders and refunds inside the transaction to prevent race conditions
+   
     const eligibility = await checkCustomerDeletionEligibility(existing.userId, tx);
     if (!eligibility.eligible) {
       throw createServiceError(
@@ -517,7 +515,7 @@ const approveCustomerDeletionRequest = async ({ requestId, adminUserId, adminNot
     const customerName = existing.customerName || resolveCustomerDisplayName(existing.user, originalEmail);
     const archivedEmail = `deleted_${existing.user.id}_${now.getTime()}_${existing.user.email}`;
 
-    // Soft-delete the customer account and archive its email so the Gmail can register fresh later
+    
     await tx.user.update({
       where: { id: existing.userId },
       data: {
@@ -532,7 +530,7 @@ const approveCustomerDeletionRequest = async ({ requestId, adminUserId, adminNot
       }
     });
 
-    // End any active session records tied to this user
+    
     await tx.userSession.updateMany({
       where: { userId: existing.userId, isActive: true },
       data: { isActive: false, loggedOutAt: now }
@@ -575,7 +573,7 @@ const approveCustomerDeletionRequest = async ({ requestId, adminUserId, adminNot
   });
 };
 
-// Reject a pending customer account deletion request with an Admin explanation
+
 const rejectCustomerDeletionRequest = async ({ requestId, adminUserId, adminNotes }) => {
   const parsedId = parseInt(requestId, 10);
   if (Number.isNaN(parsedId)) {
@@ -645,7 +643,7 @@ const rejectCustomerDeletionRequest = async ({ requestId, adminUserId, adminNote
   };
 };
 
-// Check whether an email matches an approved deletion request or an archived soft-deleted user
+
 const hasDeletedAccountForEmail = async (email, dbClient = prisma) => {
   const normalizedEmail = String(email || "").trim().toLowerCase();
   if (!normalizedEmail) return false;
@@ -662,7 +660,7 @@ const hasDeletedAccountForEmail = async (email, dbClient = prisma) => {
     return true;
   }
 
-  // Fetch soft-deleted user records and decrypt their archived email in JS since encrypted strings cannot match SQL endsWith
+  
   const archivedCandidates = await dbClient.user.findMany({
     where: {
       status: "deleted"

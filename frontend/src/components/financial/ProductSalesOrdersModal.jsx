@@ -2,7 +2,7 @@ import React from 'react';
 import { CustomCloseIcon as CloseIcon } from '../icons';
 import { formatPesoCurrency, formatQuantityNumber } from '../../services/profitBreakdownApi';
 
-// Backdrop-locked audit modal showing every order line item contributing to a product's sales total
+
 const ProductSalesOrdersModal = ({ product, onClose, isDark = false }) => {
   if (!product) return null;
 

@@ -197,13 +197,15 @@ const BulkRestockCoilsModal = ({ open, coils = [], initialSelectedIds = [], onCl
       }}
       maxWidth="md"
       fullWidth
-      PaperProps={{
-        sx: {
-          bgcolor: 'var(--erp-surface)',
-          color: 'var(--erp-text)',
-          border: '1px solid var(--erp-border)',
-          borderRadius: '8px',
-          backgroundImage: 'none',
+      slotProps={{
+        paper: {
+          sx: {
+            bgcolor: 'var(--erp-surface)',
+            color: 'var(--erp-text)',
+            border: '1px solid var(--erp-border)',
+            borderRadius: '8px',
+            backgroundImage: 'none',
+          },
         },
       }}
     >
@@ -256,10 +258,12 @@ const BulkRestockCoilsModal = ({ open, coils = [], initialSelectedIds = [], onCl
 
             {quantityMode === 'uniform' ? (
               <div style={{ minWidth: 210 }}>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--erp-text-muted)', marginBottom: 4 }}>
+                <label htmlFor="bulk-restock-uniform-rolls" style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--erp-text-muted)', marginBottom: 4 }}>
                   Rolls to Add per Selected Coil *
                 </label>
                 <input
+                  id="bulk-restock-uniform-rolls"
+                  name="uniformRolls"
                   type="number"
                   min="1"
                   step="1"
@@ -281,7 +285,10 @@ const BulkRestockCoilsModal = ({ open, coils = [], initialSelectedIds = [], onCl
               <div style={{ position: 'relative', width: 210, maxWidth: '100%' }}>
                 <SearchIcon sx={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', color: 'var(--erp-text-muted)', fontSize: 16, pointerEvents: 'none' }} />
                 <input
+                  id="bulk-restock-search"
+                  name="bulkRestockSearch"
                   type="text"
+                  aria-label="Search coils by color or gauge"
                   placeholder="Search color or gauge..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -290,6 +297,8 @@ const BulkRestockCoilsModal = ({ open, coils = [], initialSelectedIds = [], onCl
               </div>
 
               <select
+                id="bulk-restock-status-filter"
+                name="statusFilter"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 aria-label="Filter coils by stock health"
@@ -301,6 +310,8 @@ const BulkRestockCoilsModal = ({ open, coils = [], initialSelectedIds = [], onCl
               </select>
 
               <select
+                id="bulk-restock-thickness-filter"
+                name="thicknessFilter"
                 value={thicknessFilter}
                 onChange={(e) => setThicknessFilter(e.target.value)}
                 aria-label="Filter coils by thickness gauge"
@@ -403,10 +414,12 @@ const BulkRestockCoilsModal = ({ open, coils = [], initialSelectedIds = [], onCl
 
           {/* Shipment Batch Reference & Summary */}
           <div>
-            <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--erp-text-muted)', display: 'block', marginBottom: 4 }}>
+            <label htmlFor="bulk-restock-reason" style={{ fontSize: 12, fontWeight: 600, color: 'var(--erp-text-muted)', display: 'block', marginBottom: 4 }}>
               Supplier / Shipment Batch Reference
             </label>
             <input
+              id="bulk-restock-reason"
+              name="bulkRestockReason"
               type="text"
               placeholder="ex. Shipment batch #CS-2026-10"
               value={reason}

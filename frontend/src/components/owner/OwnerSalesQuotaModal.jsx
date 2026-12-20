@@ -31,7 +31,7 @@ const OwnerSalesQuotaModal = ({ isOpen, onClose, initialQuota, onQuotaUpdated })
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState('');
 
-  // Only initialize inputs when opening the modal so background refreshes do not erase unsaved edits
+
   useEffect(() => {
     if (isOpen && !wasOpenRef.current) {
       setPeriodType(initialQuota?.periodType || 'monthly');
@@ -56,7 +56,7 @@ const OwnerSalesQuotaModal = ({ isOpen, onClose, initialQuota, onQuotaUpdated })
   const handleTargetOrdersInputChange = (e) => setTargetOrders(e.target.value);
   const handleNoteToSalesInputChange = (e) => setNoteToSales(e.target.value);
 
-  // Save the updated sales quota target and broadcast it to the Sales team
+  
   const handleSendSalesQuotaToStaff = async (e) => {
     e.preventDefault();
     const numericTarget = Number(targetAmount);
@@ -100,7 +100,7 @@ const OwnerSalesQuotaModal = ({ isOpen, onClose, initialQuota, onQuotaUpdated })
   };
 
   return (
-    /* Backdrop-safe modal for setting a new business sales quota */
+    
     <div
       role="dialog"
       aria-modal="true"

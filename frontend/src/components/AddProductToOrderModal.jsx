@@ -269,17 +269,19 @@ const AddProductToOrderModal = ({
       maxWidth="lg"
       fullWidth
       fullScreen={isMobile}
-      PaperProps={{
-        sx: {
-          borderRadius: { xs: 0, sm: '12px' },
-          border: { xs: 'none', sm: '1px solid #e2e8f0' },
-          maxHeight: { xs: '100vh', sm: '92vh' },
-          height: { xs: '100vh', sm: 'auto' },
-          display: 'flex',
-          flexDirection: 'column',
-          overflowX: 'hidden',
-          bgcolor: '#ffffff',
-          boxShadow: '0 20px 44px rgba(15, 23, 42, 0.14)',
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: { xs: 0, sm: '12px' },
+            border: { xs: 'none', sm: '1px solid #e2e8f0' },
+            maxHeight: { xs: '100vh', sm: '92vh' },
+            height: { xs: '100vh', sm: 'auto' },
+            display: 'flex',
+            flexDirection: 'column',
+            overflowX: 'hidden',
+            bgcolor: '#ffffff',
+            boxShadow: '0 20px 44px rgba(15, 23, 42, 0.14)',
+          }
         }
       }}
     >
@@ -372,13 +374,15 @@ const AddProductToOrderModal = ({
                   placeholder="Search products or profiles..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <i className="fi fi-rr-search" style={{ fontSize: 15, color: '#94a3b8' }} />
-                      </InputAdornment>
-                    ),
-                    sx: { borderRadius: 2.5, bgcolor: 'background.paper' }
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <i className="fi fi-rr-search" style={{ fontSize: 15, color: '#94a3b8' }} />
+                        </InputAdornment>
+                      ),
+                      sx: { borderRadius: 2.5, bgcolor: 'background.paper' }
+                    }
                   }}
                 />
 
@@ -804,12 +808,6 @@ const AddProductToOrderModal = ({
                         <TextField
                           value={customLength}
                           type="number"
-                          inputProps={{
-                            step: 0.1,
-                            min: MIN_PREORDER_LENGTH_METERS,
-                            max: MAX_PREORDER_LENGTH_METERS,
-                            style: { textAlign: 'center', fontWeight: 800, fontSize: '1.1rem' }
-                          }}
                           onChange={(e) => {
                             const val = e.target.value;
                             if (val === '') setCustomLength('');
@@ -827,20 +825,28 @@ const AddProductToOrderModal = ({
                               setCustomLength(MAX_PREORDER_LENGTH_METERS);
                             }
                           }}
-                          InputProps={{
-                            endAdornment: (
-                              <InputAdornment position="end">
-                                <Typography variant="body2" fontWeight={800} color="text.secondary">
-                                  meters
-                                </Typography>
-                              </InputAdornment>
-                            ),
-                            sx: {
-                              borderRadius: 2.5,
-                              bgcolor: 'background.paper',
-                              height: 44,
-                              maxWidth: { xs: '100%', sm: 190 },
-                              flexGrow: 1
+                          slotProps={{
+                            htmlInput: {
+                              step: 0.1,
+                              min: MIN_PREORDER_LENGTH_METERS,
+                              max: MAX_PREORDER_LENGTH_METERS,
+                              style: { textAlign: 'center', fontWeight: 800, fontSize: '1.1rem' }
+                            },
+                            input: {
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  <Typography variant="body2" fontWeight={800} color="text.secondary">
+                                    meters
+                                  </Typography>
+                                </InputAdornment>
+                              ),
+                              sx: {
+                                borderRadius: 2.5,
+                                bgcolor: 'background.paper',
+                                height: 44,
+                                maxWidth: { xs: '100%', sm: 190 },
+                                flexGrow: 1
+                              }
                             }
                           }}
                           size="small"

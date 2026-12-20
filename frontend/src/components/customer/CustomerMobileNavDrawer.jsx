@@ -24,7 +24,7 @@ const getInitials = (name) => {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 };
 
-// Mobile slide-out navigation drawer for the Customer Portal
+
 const CustomerMobileNavDrawer = ({
   open,
   user,
@@ -44,13 +44,15 @@ const CustomerMobileNavDrawer = ({
       anchor="left"
       open={open}
       onClose={onCloseDrawer}
-      PaperProps={{
-        sx: {
-          width: 288,
-          bgcolor: '#ffffff',
-          p: 2.25,
-          display: 'flex',
-          flexDirection: 'column',
+      slotProps={{
+        paper: {
+          sx: {
+            width: 288,
+            bgcolor: '#ffffff',
+            p: 2.25,
+            display: 'flex',
+            flexDirection: 'column',
+          },
         },
       }}
     >

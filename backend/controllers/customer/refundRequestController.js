@@ -1,9 +1,9 @@
-// Controller handling customer-submitted refund requests for orders still in Order Placed
+
 
 const { submitCustomerRefundRequest } = require("../../services/orderRefundRequestService");
 const { notifySalesRefundRequestSubmitted } = require("../../services/notificationManagerService");
 
-// Submit a customer refund request for an eligible order and notify Sales in real time
+
 const requestOrderRefund = async (req, res) => {
   try {
     if (req.user?.role !== "customer") {

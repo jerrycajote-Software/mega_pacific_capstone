@@ -23,7 +23,7 @@ const CUSTOMIZATION_STEPS = [
   },
 ];
 
-// Dedicated Home page spotlight section that launches the full-screen 3D Customization portal
+
 const Home3DCustomizationBanner = ({ availableProducts = [], onOpen3DCustomization }) => {
   const activeRoofs = useMemo(
     () => getAvailableStudioRoofs(availableProducts),

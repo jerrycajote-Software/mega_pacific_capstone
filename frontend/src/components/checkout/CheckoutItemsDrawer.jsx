@@ -8,7 +8,7 @@ import {
 } from '../../config/customerThemeTokens';
 import { formatPeso } from './formatPeso';
 
-// Slide-over drawer for reviewing, adjusting quantities, adding cut lengths, or removing checkout items
+
 const CheckoutItemsDrawer = ({
   open,
   onClose,
@@ -40,14 +40,16 @@ const CheckoutItemsDrawer = ({
       onClose={(_event, reason) => {
         if (reason !== 'backdropClick') onClose();
       }}
-      PaperProps={{
-        sx: {
-          width: { xs: '100%', sm: 540 },
-          maxWidth: '100vw',
-          bgcolor: '#ffffff',
-          boxShadow: '-12px 0 36px rgba(15, 23, 42, 0.12)',
-          display: 'flex',
-          flexDirection: 'column',
+      slotProps={{
+        paper: {
+          sx: {
+            width: { xs: '100%', sm: 540 },
+            maxWidth: '100vw',
+            bgcolor: '#ffffff',
+            boxShadow: '-12px 0 36px rgba(15, 23, 42, 0.12)',
+            display: 'flex',
+            flexDirection: 'column',
+          },
         },
       }}
     >

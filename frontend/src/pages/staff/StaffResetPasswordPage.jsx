@@ -279,13 +279,15 @@ const StaffResetPasswordPage = () => {
         }}
         maxWidth="xs"
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: '12px',
-            border: '1px solid #e2e8f0',
-            boxShadow: '0 20px 44px rgba(15, 23, 42, 0.14)',
-            p: { xs: 1, sm: 1.5 },
-            mx: 2,
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: '12px',
+              border: '1px solid #e2e8f0',
+              boxShadow: '0 20px 44px rgba(15, 23, 42, 0.14)',
+              p: { xs: 1, sm: 1.5 },
+              mx: 2,
+            },
           },
         }}
       >

@@ -20,7 +20,7 @@ import {
 import { formatOrderNumber } from '../../utils/orderNumberFormatter';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
-export const ORDER_FILTER_TABS = [
+const ORDER_FILTER_TABS = [
   { id: 'all', label: 'All Orders' },
   { id: 'in_progress', label: 'In Progress' },
   { id: 'ready_for_pickup', label: 'Ready for Pick-up' },
@@ -28,7 +28,7 @@ export const ORDER_FILTER_TABS = [
   { id: 'cancelled', label: 'Cancelled' },
 ];
 
-export const getOrderStatusMeta = (status, fulfillmentType, paymentStatus) => {
+const getOrderStatusMeta = (status, fulfillmentType, paymentStatus) => {
   const s = (status || '').toLowerCase();
   const ps = (paymentStatus || '').toLowerCase();
   const isPickup = (fulfillmentType || '').toLowerCase() === 'pickup';
@@ -111,7 +111,7 @@ export const getOrderStatusMeta = (status, fulfillmentType, paymentStatus) => {
   };
 };
 
-export const formatPaymentMode = (rawMode) => {
+const formatPaymentMode = (rawMode) => {
   if (!rawMode) return { primary: 'Standard Checkout', secondary: null };
   const mode = String(rawMode);
   const lower = mode.toLowerCase();
@@ -338,7 +338,7 @@ const OrdersHistoryLedger = ({
         />
       </Box>
 
-      {/* Sub-header result counter */}
+
       <Box
         sx={{
           px: { xs: 2, sm: 3 },
@@ -395,7 +395,7 @@ const OrdersHistoryLedger = ({
         </Box>
       ) : (
         <>
-          {/* Desktop Shopify-style flat tabular ledger */}
+
           <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
             <Table sx={{ minWidth: 820 }}>
               <TableHead>
@@ -644,7 +644,7 @@ const OrdersHistoryLedger = ({
             </Table>
           </TableContainer>
 
-          {/* Mobile hairline-divided rows inside the unified sheet */}
+          
           <Box sx={{ display: { xs: 'block', md: 'none' } }}>
             {orders.map((order, idx) => {
               const isPickup = (order.fulfillmentType || '').toLowerCase() === 'pickup';

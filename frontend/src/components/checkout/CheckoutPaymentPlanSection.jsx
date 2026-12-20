@@ -4,7 +4,7 @@ import CheckoutSectionCard from './CheckoutSectionCard';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 import { formatPeso } from './formatPeso';
 
-// Section 2 inside the forms-first checkout canvas: 2-column payment plan selector
+
 const CheckoutPaymentPlanSection = ({
   paymentPlan,
   fulfillmentType,

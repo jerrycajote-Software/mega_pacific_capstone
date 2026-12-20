@@ -88,7 +88,7 @@ const AccountDeletionModalForm = ({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               disabled={submitting}
-              inputProps={{ maxLength: 500 }}
+              slotProps={{ htmlInput: { maxLength: 500 } }}
               helperText={`${reason.length}/500 characters`}
             />
 
@@ -105,19 +105,21 @@ const AccountDeletionModalForm = ({
               }}
               disabled={submitting}
               autoComplete="current-password"
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      edge="end"
-                      size="small"
-                    >
-                      {showPassword ? <VisibilityOffIcon sx={{ fontSize: 18 }} /> : <VisibilityIcon sx={{ fontSize: 18 }} />}
-                    </IconButton>
-                  </InputAdornment>
-                )
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        edge="end"
+                        size="small"
+                      >
+                        {showPassword ? <VisibilityOffIcon sx={{ fontSize: 18 }} /> : <VisibilityIcon sx={{ fontSize: 18 }} />}
+                      </IconButton>
+                    </InputAdornment>
+                  )
+                }
               }}
             />
           </Stack>
@@ -174,12 +176,14 @@ const AccountDeletionModal = ({
       onClose={handleDialogClose}
       maxWidth="sm"
       fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: '12px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 20px 44px rgba(15, 23, 42, 0.16)',
-          p: 0.5
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 20px 44px rgba(15, 23, 42, 0.16)',
+            p: 0.5
+          }
         }
       }}
     >

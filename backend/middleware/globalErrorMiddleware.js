@@ -5,7 +5,7 @@ const {
   installConsoleErrorAdvisor
 } = require("../utils/terminalLogger");
 
-// Catch unhandled Express errors, log a full backend terminal trace, and return a safe JSON payload
+
 const globalErrorMiddleware = (err, req, res, next) => {
   if (res.headersSent) {
     return next(err);
@@ -34,7 +34,7 @@ const globalErrorMiddleware = (err, req, res, next) => {
   });
 };
 
-// Register process-level listeners and controller console.error diagnostics once on server startup
+
 const registerProcessErrorTracers = () => {
   installConsoleErrorAdvisor();
 

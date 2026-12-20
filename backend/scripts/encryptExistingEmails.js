@@ -10,7 +10,7 @@ const {
   isEncryptedEmail
 } = require("../utils/emailPrivacy");
 
-// Build a raw Prisma client without the read-decryption extension so we can inspect raw DB values
+
 const createRawPrismaClient = () => {
   const config = parse(process.env.DATABASE_URL);
   config.password = String(config.password);
@@ -20,7 +20,7 @@ const createRawPrismaClient = () => {
   return { prisma: new PrismaClient({ adapter }), pool };
 };
 
-// Encrypt plaintext emails and populate lookup hashes across a table inside a transaction
+
 const backfillTableEmails = async (tx, { delegateName, emailField, hashField, isUserTable = false }) => {
   const selectFields = {
     id: true,

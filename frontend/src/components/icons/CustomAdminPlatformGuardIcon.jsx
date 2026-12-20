@@ -1,7 +1,7 @@
 import React from 'react';
 import './customIcons.css';
 
-// Based on Icons8 Flat Color Icons (flat-color-icons:data-protection, MIT License)
+
 const CustomAdminPlatformGuardIcon = ({ size = 26, className = '', ...props }) => {
   return (
     <svg

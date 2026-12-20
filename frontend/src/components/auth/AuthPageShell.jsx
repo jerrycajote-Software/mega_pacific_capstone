@@ -2,7 +2,7 @@ import React from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { Box, Typography } from '@mui/material';
 
-// Brand wordmark that links back to the customer sign-in page
+
 const AuthBrandWordmark = () => (
   <Box
     component={RouterLink}
@@ -39,7 +39,7 @@ const AuthBrandWordmark = () => (
   </Box>
 );
 
-// Open white canvas layout shared by the Customer Login, Registration, and recovery screens
+
 const AuthPageShell = ({
   promptText,
   actionLabel,

@@ -346,7 +346,7 @@ async function getDeliveryConfig() {
 }
 
 function extractDimensionsAndWeight(items = []) {
-  // Start at 0 when items exist so explicit lengths under 5m are preserved accurately
+  
   let longestPanelLength = Array.isArray(items) && items.length > 0 ? 0 : 5.0;
   let totalWeightKg = 0;
 
@@ -374,7 +374,7 @@ function extractDimensionsAndWeight(items = []) {
       if (item.weight && parseFloat(item.weight) > 0) {
         totalWeightKg += parseFloat(item.weight) * qty;
       } else {
-        // Estimate sheet weight from resolved panel length when exact weight is not stored
+        
         const weightPerUnitKg = itemLength * 4.0;
         totalWeightKg += weightPerUnitKg * qty;
       }
@@ -445,7 +445,7 @@ function resolveDistance(province, city) {
     }
   }
 
-  // Fallback by province
+ 
   const fallback = PROVINCE_FALLBACK_DISTANCES[normProvince];
   if (fallback) {
     return fallback;
@@ -462,7 +462,7 @@ async function calculateDeliveryFee({ province, city, items = [], customDieselPr
 
   const destination = resolveDistance(province, city);
   const oneWayDistanceKm = destination.km;
-  const kilometersTravelled = oneWayDistanceKm * 2; // KT = Distance * 2 (Round trip)
+  const kilometersTravelled = oneWayDistanceKm * 2; 
   const tollFee = destination.toll || 0;
 
   const { longestPanelLength, totalWeightMt } = extractDimensionsAndWeight(items);
@@ -472,8 +472,7 @@ async function calculateDeliveryFee({ province, city, items = [], customDieselPr
     config.vehicleSpecs
   );
 
-  // 3. Formula:
-  // Fuel Cost = (KT / KL) * DP
+  
   const fuelLiters = kilometersTravelled / vehicle.kl;
   const fuelCost = Math.round(fuelLiters * dieselPrice * 100) / 100;
 

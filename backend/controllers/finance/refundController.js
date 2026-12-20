@@ -6,8 +6,12 @@ const { roundCurrency } = require("../../services/paymentCalculationService");
 const { computeOrderRefundBreakdown } = require("../../services/financialSummaryService");
 const { loadOrderGatewayFeeMap } = require("../../services/orderIdempotencyService");
 const { formatOrderNumber, formatRefundNumber } = require("../../utils/orderNumberFormatter");
+const {
+  STAFF_ORDER_ROLES,
+  emitToOwnerAndRoles
+} = require("../../utils/socketEmitHelper");
 
-// Resolve the effective net refund amount for a refund row while protecting pending PayPal refunds
+
 const resolveRefundRowBreakdown = (refundRow, gatewayFeeMap = {}) => {
   const orderLike = refundRow?.order || {
     id: refundRow?.orderId,
@@ -251,7 +255,7 @@ const processRefund = async (req, res) => {
 
     const financeUserId = req.user?.userId || req.user?.id || null;
 
-    // Atomically claim the pending refund before calling external payment APIs to prevent double payouts
+    
     const claimResult = await prisma.refund.updateMany({
       where: { id: refundId, status: "pending" },
       data: {
@@ -276,9 +280,34 @@ const processRefund = async (req, res) => {
     const gatewayFeeMap = await loadOrderGatewayFeeMap([refund.orderId]);
     const refundBreakdown = resolveRefundRowBreakdown(refund, gatewayFeeMap);
 
-    let finalAmount = amount !== undefined && !isNaN(parseFloat(amount))
-      ? roundCurrency(parseFloat(amount))
-      : refundBreakdown.effectiveAmount;
+    const hasCustomAmount = amount !== undefined && amount !== null && String(amount).trim() !== "";
+    let finalAmount = refundBreakdown.effectiveAmount;
+    if (hasCustomAmount) {
+      const parsedAmount = Number(amount);
+      if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+        await prisma.refund.updateMany({
+          where: { id: refundId, status: "processing" },
+          data: { status: "pending", processedBy: null }
+        });
+        lockClaimed = false;
+        return res.status(400).json({
+          success: false,
+          error: "Refund amount must be a positive number greater than ₱0.00."
+        });
+      }
+      if (refundBreakdown.grossPaidAmount > 0 && roundCurrency(parsedAmount) > refundBreakdown.grossPaidAmount) {
+        await prisma.refund.updateMany({
+          where: { id: refundId, status: "processing" },
+          data: { status: "pending", processedBy: null }
+        });
+        lockClaimed = false;
+        return res.status(400).json({
+          success: false,
+          error: "Refund amount cannot exceed the customer's paid amount."
+        });
+      }
+      finalAmount = roundCurrency(parsedAmount);
+    }
 
     const finalMethod = returnMethod || refund.paymentMethod;
     let refNo = transactionReference && transactionReference.trim()
@@ -290,7 +319,7 @@ const processRefund = async (req, res) => {
     const paypalCaptureId = extractPaypalCaptureIdFromPaymentMethod(finalMethod);
     const paymongoLinked = extractPaymongoIdFromPaymentMethod(finalMethod);
 
-    // Always cap PayPal refunds to the net received amount so Mega Pacific does not absorb PayPal's non-refundable fee
+    
     if ((paypalCaptureId || refundBreakdown.isPaypal) && refundBreakdown.netRefundableAmount > 0) {
       if (finalAmount > refundBreakdown.netRefundableAmount) {
         finalAmount = refundBreakdown.netRefundableAmount;
@@ -309,7 +338,7 @@ const processRefund = async (req, res) => {
         if (paypalRefundResult?.refundId) {
           refNo = paypalRefundResult.refundId;
         }
-        // Persist the exact net PHP amount refunded by PayPal
+        
         if (typeof paypalRefundResult?.refundedAmountPhp === "number" && paypalRefundResult.refundedAmountPhp > 0) {
           finalAmount = paypalRefundResult.refundedAmountPhp;
         }
@@ -318,7 +347,7 @@ const processRefund = async (req, res) => {
           refundBreakdown.netRefundableAmount = finalAmount;
         }
       } catch (ppErr) {
-        // Release the processing lock so Finance can retry after resolving the PayPal error
+        
         await prisma.refund.updateMany({
           where: { id: refundId, status: "processing" },
           data: { status: "pending", processedBy: null }
@@ -355,7 +384,7 @@ const processRefund = async (req, res) => {
             finalNotes = `Direct GCash Refund Sent for PayMongo QR Ph (${paymongoLinked.id})`;
           }
         } else {
-          // Release the processing lock so Finance can retry after resolving the PayMongo error
+          
           await prisma.refund.updateMany({
             where: { id: refundId, status: "processing" },
             data: { status: "pending", processedBy: null }
@@ -370,7 +399,7 @@ const processRefund = async (req, res) => {
       }
     }
 
-    // Include the non-refundable PayPal fee deduction in the saved refund audit note
+    
     if (refundBreakdown.isPaypal && refundBreakdown.gatewayFeeDeducted > 0) {
       const feeSummary = `Net refund of ₱${finalAmount.toFixed(2)} (₱${refundBreakdown.grossPaidAmount.toFixed(2)} paid less ₱${refundBreakdown.gatewayFeeDeducted.toFixed(2)} non-refundable PayPal fee)`;
       if (!finalNotes) {
@@ -403,7 +432,7 @@ const processRefund = async (req, res) => {
         }
       });
 
-      // Use a deterministic reference per refund ID so duplicate refund expense rows are impossible
+      
       const expenseRef = `EXP-REF-${refund.id}`;
       await tx.expense.upsert({
         where: { reference: expenseRef },
@@ -444,10 +473,15 @@ const processRefund = async (req, res) => {
         processedAt: processedAt.toISOString()
       });
 
-      io.emit("order_status_updated", {
-        orderId: refund.orderId,
-        status: updatedOrder.status,
-        paymentStatus: updatedOrder.paymentStatus
+      emitToOwnerAndRoles(io, {
+        ownerUserId: refund.userId,
+        allowedRoles: STAFF_ORDER_ROLES,
+        eventName: "order_status_updated",
+        payload: {
+          orderId: refund.orderId,
+          status: updatedOrder.status,
+          paymentStatus: updatedOrder.paymentStatus
+        }
       });
     }
 

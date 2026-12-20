@@ -16,7 +16,7 @@ const createServiceError = (statusCode, message) => {
 const isAdminRole = (role) => ADMIN_REVIEWER_ROLES.includes(String(role || "").toLowerCase());
 const isStaffSenderRole = (role) => STAFF_SENDER_ROLES.includes(String(role || "").toLowerCase());
 
-// Resolve a readable display name across all staff and admin profile tables
+
 const resolveUserDisplayName = (user) => {
   if (!user) return "Staff Member";
   return (
@@ -30,7 +30,7 @@ const resolveUserDisplayName = (user) => {
   );
 };
 
-// Build a short one-line preview shown in the conversation sidebar
+
 const buildMessagePreview = (content, imageUrl) => {
   const trimmed = String(content || "").trim();
   if (trimmed) {
@@ -54,7 +54,7 @@ const userProfileSelect = {
   superAdminProfile: { select: { name: true } }
 };
 
-// Format a thread record consistently for both Staff and Admin portals
+
 const formatThreadSummary = (thread) => {
   if (!thread) return null;
   return {
@@ -92,7 +92,7 @@ const formatThreadSummary = (thread) => {
   };
 };
 
-// Create a new Staff-to-Admin support thread with its initial message and optional screenshot
+
 const createStaffSupportThread = async ({
   userId,
   userRole,
@@ -175,7 +175,7 @@ const createStaffSupportThread = async ({
   return formatThreadSummary(createdThread);
 };
 
-// List conversations for the signed-in staff user or all staff conversations for Admin
+
 const listStaffSupportThreads = async ({
   requesterId,
   requesterRole,
@@ -269,7 +269,7 @@ const listStaffSupportThreads = async ({
   };
 };
 
-// Load a single thread with full message history after verifying ownership or Admin privilege
+
 const getStaffSupportThreadById = async ({ threadId, requesterId, requesterRole }) => {
   const parsedId = parseInt(threadId, 10);
   if (Number.isNaN(parsedId)) {
@@ -300,7 +300,7 @@ const getStaffSupportThreadById = async ({ threadId, requesterId, requesterRole 
   return formatThreadSummary(thread);
 };
 
-// Append a new reply message to an existing thread and update unread counts atomically
+
 const addStaffSupportMessage = async ({ threadId, senderId, senderRole, content, image }) => {
   const parsedThreadId = parseInt(threadId, 10);
   if (Number.isNaN(parsedThreadId)) {
@@ -348,7 +348,7 @@ const addStaffSupportMessage = async ({ threadId, senderId, senderRole, content,
   const now = new Date();
   const preview = buildMessagePreview(cleanContent, uploadedImageUrl);
 
-  // Move Open threads to In Progress on first Admin reply; reopen Resolved threads if staff follows up
+  
   let nextStatus = existingThread.status;
   let nextResolvedAt = existingThread.resolvedAt;
   let nextResolvedById = existingThread.resolvedById;
@@ -410,7 +410,7 @@ const addStaffSupportMessage = async ({ threadId, senderId, senderRole, content,
   };
 };
 
-// Clear unread counter for the side currently viewing the thread
+
 const markStaffSupportThreadRead = async ({ threadId, readerId, readerRole }) => {
   const parsedThreadId = parseInt(threadId, 10);
   if (Number.isNaN(parsedThreadId)) {
@@ -437,7 +437,7 @@ const markStaffSupportThreadRead = async ({ threadId, readerId, readerRole }) =>
   return formatThreadSummary(updated);
 };
 
-// Update thread status (Open, In Progress, Resolved) from the Admin portal
+
 const updateStaffSupportThreadStatus = async ({ threadId, adminUserId, status }) => {
   const parsedThreadId = parseInt(threadId, 10);
   if (Number.isNaN(parsedThreadId)) {
@@ -472,7 +472,7 @@ const updateStaffSupportThreadStatus = async ({ threadId, adminUserId, status })
   return formatThreadSummary(updated);
 };
 
-// Return lightweight unread count metrics for sidebar navigation badges
+
 const getStaffSupportUnreadSummary = async ({ userId, role }) => {
   const roleLower = String(role || "").toLowerCase();
   const adminAccess = isAdminRole(roleLower);

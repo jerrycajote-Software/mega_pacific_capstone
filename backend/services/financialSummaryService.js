@@ -1,4 +1,3 @@
-// Shared helper service for computing company expenses, PayPal gateway fees, and net profit
 
 const {
   roundCurrency,
@@ -10,7 +9,7 @@ const {
 const PAYPAL_PH_PERCENT_RATE = 0.039;
 const PAYPAL_PH_FIXED_FEE_PHP = 15.0;
 
-// Check whether an expense row is a refund audit entry rather than an operating expense
+
 const isRefundAuditExpense = (expense) => {
   if (!expense) return false;
   const category = String(expense.category || "").trim().toLowerCase();
@@ -18,7 +17,7 @@ const isRefundAuditExpense = (expense) => {
   return category === "refund" || reference.startsWith("EXP-REF-");
 };
 
-// Separate operating expenses from completed refund audit records to prevent double-subtraction
+
 const splitOperatingAndRefundExpenses = (expenses = []) => {
   const safeExpenses = Array.isArray(expenses) ? expenses : [];
   const operatingExpenses = [];
@@ -44,7 +43,7 @@ const splitOperatingAndRefundExpenses = (expenses = []) => {
   };
 };
 
-// Calculate the PayPal gateway processing fee deducted from the PayPal-paid portion of an order
+
 const computeOrderGatewayFee = (order, gatewayFeeMap = {}) => {
   const collectedAmount = getCollectedRevenueAmount(order);
   if (!order || collectedAmount <= 0) {
@@ -97,7 +96,7 @@ const computeOrderGatewayFee = (order, gatewayFeeMap = {}) => {
   };
 };
 
-// Calculate gross paid amount, non-refundable PayPal fee, and net refund amount for an order
+
 const computeOrderRefundBreakdown = (order, gatewayFeeMap = {}) => {
   if (!order) {
     return {
@@ -163,7 +162,7 @@ const computeOrderRefundBreakdown = (order, gatewayFeeMap = {}) => {
   };
 };
 
-// Resolve a supported Owner/Finance reporting period into start/end dates and a clear label
+
 const resolveFinancialPeriodRange = (rawPeriod = "all") => {
   const normalized = String(rawPeriod || "all").trim().toLowerCase();
   const now = new Date();
@@ -218,7 +217,7 @@ const resolveFinancialPeriodRange = (rawPeriod = "all") => {
   };
 };
 
-// Group approved operating expenses by category with amounts, entry counts, and percentage share
+
 const buildExpenseCategoryBreakdown = (expenses = []) => {
   const { operatingExpenses } = splitOperatingAndRefundExpenses(expenses);
   const totalExpenses = operatingExpenses.reduce((sum, item) => sum + (Number(item?.amount) || 0), 0);
@@ -243,7 +242,7 @@ const buildExpenseCategoryBreakdown = (expenses = []) => {
     .sort((a, b) => b.amount - a.amount);
 };
 
-// Calculate consistent revenue, PayPal gateway fees, operating expenses, net profit, and BIR VAT reference
+
 const computeProfitSummary = ({ totalRevenue = 0, totalGatewayFees = 0, expenses = [] }) => {
   const safeRevenue = roundCurrency(totalRevenue);
   const safeGatewayFees = roundCurrency(totalGatewayFees);

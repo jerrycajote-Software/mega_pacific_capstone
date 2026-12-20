@@ -1,11 +1,10 @@
-// Enforces a per-customer email request rate limit (max 10 requests per 5 minutes)
-// and applies a temporary 10-minute spam cooldown block when exceeded.
+
 
 const EMAIL_SPAM_WINDOW_MS = 5 * 60 * 1000;
 const MAX_EMAIL_REQUESTS_PER_WINDOW = 15;
 const SPAM_COOLDOWN_DURATION_MS = 10 * 60 * 1000;
 
-// In-memory store keyed by normalized email address
+
 const customerEmailActivity = new Map();
 
 /**
@@ -67,7 +66,7 @@ const getActiveRecord = (key, now) => {
     return record;
   }
 
-  // Clear expired cooldown blocks and start a fresh 5-minute window
+  
   if (record.blockedUntil && now >= record.blockedUntil) {
     record.blockedUntil = null;
     record.timestamps = [];
@@ -114,9 +113,7 @@ const checkEmailSpamPolicy = (email, now = Date.now()) => {
   };
 };
 
-/**
- * Record a customer-triggered email request and trigger a 10-minute spam cooldown if the 5-minute limit of 10 is exceeded.
- */
+
 const consumeEmailSpamQuota = (email, action = "email_request", now = Date.now()) => {
   const key = normalizeSpamKey(email);
   if (!key) {
@@ -135,7 +132,7 @@ const consumeEmailSpamQuota = (email, action = "email_request", now = Date.now()
 
   const record = getActiveRecord(key, now);
 
-  // If 10 requests were already made in the active 5-minute window, this 11th request triggers the 10-minute spam cooldown
+  
   if (record.timestamps.length >= MAX_EMAIL_REQUESTS_PER_WINDOW) {
     record.blockedUntil = now + SPAM_COOLDOWN_DURATION_MS;
     record.lastAction = action;
@@ -166,9 +163,7 @@ const consumeEmailSpamQuota = (email, action = "email_request", now = Date.now()
   };
 };
 
-/**
- * Build a consistent HTTP 429 response payload for blocked spam users.
- */
+
 const buildSpamPolicyErrorResponse = (policyResult) => ({
   success: false,
   error: policyResult.message,

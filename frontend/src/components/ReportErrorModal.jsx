@@ -78,11 +78,13 @@ const ReportErrorModal = ({ open, onClose, errorRecord, onSubmitted }) => {
       disableEscapeKeyDown
       maxWidth="sm"
       fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: 3.5,
-          overflow: 'hidden',
-          border: '1px solid #e2e8f0'
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: 3.5,
+            overflow: 'hidden',
+            border: '1px solid #e2e8f0'
+          }
         }
       }}
     >

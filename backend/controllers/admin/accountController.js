@@ -5,7 +5,7 @@ const { validateRealisticEmail } = require("../../utils/emailValidator");
 
 const getAccounts = async (req, res) => {
   try {
-    // Include the owner account alongside operational staff so Admin can assist with owner profile edits and password resets
+    
     const rolesToInclude = ["owner", "sales", "logistic", "finance"];
     const isSuperAdmin = req.user.role === 'superadmin' || req.user.role === 'super_admin';
     if (req.user.role === 'owner') {

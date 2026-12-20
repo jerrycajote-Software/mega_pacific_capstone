@@ -235,12 +235,14 @@ const PaymongoQrModal = ({
       disableEscapeKeyDown
       maxWidth="xs"
       fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: '12px',
-          overflow: 'hidden',
-          border: '1px solid #cbd5e1',
-          boxShadow: '0 20px 44px rgba(15, 23, 42, 0.16)'
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: '12px',
+            overflow: 'hidden',
+            border: '1px solid #cbd5e1',
+            boxShadow: '0 20px 44px rgba(15, 23, 42, 0.16)'
+          }
         }
       }}
     >

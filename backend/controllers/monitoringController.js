@@ -11,7 +11,7 @@ const {
 } = require("../services/errorReportService");
 const { extractClientIp } = require("../services/loginRateLimitService");
 
-// Safely extract user identity from an optional Bearer token without blocking guest error reports
+
 const extractOptionalUserFromRequest = (req) => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
@@ -24,7 +24,7 @@ const extractOptionalUserFromRequest = (req) => {
   }
 };
 
-// Receive automatic frontend error traces and print them cleanly to the backend terminal
+
 const logClientMonitoringError = async (req, res) => {
   try {
     const payload = req.body || {};
@@ -68,7 +68,7 @@ const logClientMonitoringError = async (req, res) => {
   }
 };
 
-// Save an end-user error report and immediately alert the Admin portal in real time
+
 const submitUserErrorReport = async (req, res, next) => {
   try {
     const clientIp = extractClientIp(req);

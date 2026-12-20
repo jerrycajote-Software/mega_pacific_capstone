@@ -13,20 +13,20 @@ const CHANNEL_COLOR_MAP = {
 
 const FALLBACK_COLORS = ['#1E3A8A', '#0369A1', '#15803D', '#2563EB', '#0284C7', '#64748B'];
 
-// Format peso amounts consistently with two decimal places
+
 const formatPesoExact = (value) => {
   const num = Number(value || 0);
   return `₱${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 };
 
-// Resolve a consistent ledger color for each payment channel
+
 const getChannelColor = (name, index) => (
   CHANNEL_COLOR_MAP[name] || FALLBACK_COLORS[index % FALLBACK_COLORS.length]
 );
 
-// Display Payment Distribution ledger with proportional bar and channel share breakdown
+
 const PaymentDistributionCard = ({ paymentBreakdown = [], totalRevenue = 0 }) => {
-  // Normalize and sort channel entries defensively so the panel never breaks on empty or raw data
+  
   const channels = useMemo(() => {
     if (!Array.isArray(paymentBreakdown)) return [];
     return paymentBreakdown
@@ -41,7 +41,7 @@ const PaymentDistributionCard = ({ paymentBreakdown = [], totalRevenue = 0 }) =>
       .sort((a, b) => b.value - a.value);
   }, [paymentBreakdown]);
 
-  // Compute total inflow and order count from channel breakdown with safe fallback
+  
   const computedTotal = useMemo(() => {
     const sum = channels.reduce((acc, item) => acc + item.value, 0);
     return sum > 0 ? sum : Number(totalRevenue || 0);
@@ -117,7 +117,7 @@ const PaymentDistributionCard = ({ paymentBreakdown = [], totalRevenue = 0 }) =>
           </Box>
         ) : (
           <Box>
-            {/* Segmented proportion strip across all channels */}
+           
             <Box
               sx={{
                 display: 'flex',

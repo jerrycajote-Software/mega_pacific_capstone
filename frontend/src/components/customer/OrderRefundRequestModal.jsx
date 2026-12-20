@@ -1,4 +1,4 @@
-// Modal allowing customers to request a refund while an order is still in Order Placed
+
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -33,7 +33,7 @@ const roundCurrency = (value) => Math.round((Number(value) || 0) * 100) / 100;
 const formatCurrency = (value) =>
   `₱${Number(value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-// Derive gross paid amount, non-refundable PayPal fee, and net refund amount for the modal
+
 const resolveOrderRefundBreakdown = (order) => {
   if (!order) {
     return {
@@ -153,12 +153,14 @@ const OrderRefundRequestModal = ({ open, order, token, onClose, onSubmitted }) =
       onClose={handleCloseModal}
       maxWidth="sm"
       fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: '12px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 20px 44px rgba(15, 23, 42, 0.14)',
-          overflow: 'hidden'
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 20px 44px rgba(15, 23, 42, 0.14)',
+            overflow: 'hidden'
+          }
         }
       }}
     >
@@ -291,7 +293,7 @@ const OrderRefundRequestModal = ({ open, order, token, onClose, onSubmitted }) =
               setReason(e.target.value);
               if (errorMessage) setErrorMessage('');
             }}
-            inputProps={{ maxLength: 500 }}
+            slotProps={{ htmlInput: { maxLength: 500 } }}
             helperText={`${reason.length}/500 characters`}
             disabled={submitting}
           />

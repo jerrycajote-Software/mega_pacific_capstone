@@ -28,7 +28,7 @@ const tdStyle = {
   borderBottom: '1px solid var(--erp-border)',
 };
 
-// Display operating expense category shares, searchable ledger, and separate refund audit summary for Owner
+
 const OwnerExpenseLedgerPanel = ({
   categoryBreakdown = [],
   totalExpenses = 0,

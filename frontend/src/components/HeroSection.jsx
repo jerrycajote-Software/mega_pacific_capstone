@@ -9,7 +9,7 @@ import HeroStudioViewportPreview from './home/HeroStudioViewportPreview';
 const FEATURED_COILS = ROOFING_COLORS.slice(0, 8);
 const EXTRA_COIL_COUNT = Math.max(0, ROOFING_COLORS.length - FEATURED_COILS.length);
 
-// Full-width architectural Navy Hero and 3D Roof Studio split stage
+
 const HeroSection = ({
   availableProducts = [],
   onOpen3DCustomization,

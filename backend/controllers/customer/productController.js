@@ -76,7 +76,7 @@ const getProducts = async (req, res) => {
       orderBy: { createdAt: "desc" }
     });
 
-    // Compute sales volume and review statistics
+    
     const productsWithStats = products.map((product) => {
       const totalSales = Array.isArray(product.orderItems)
         ? product.orderItems.reduce((sum, item) => sum + (item.quantity || 0), 0)
@@ -88,7 +88,7 @@ const getProducts = async (req, res) => {
         calculatedRating = Number((totalRating / product.reviews.length).toFixed(1));
       }
 
-      // Exclude raw order items from client payload
+      
       const { orderItems, ...cleanedProduct } = product;
       return {
         ...cleanedProduct,
@@ -98,7 +98,7 @@ const getProducts = async (req, res) => {
       };
     });
 
-    // Determine top best sellers by sales volume (or rating fallback)
+    
     const sortedBySales = [...productsWithStats].sort((a, b) => {
       if (b.totalSales !== a.totalSales) {
         return b.totalSales - a.totalSales;
@@ -106,7 +106,7 @@ const getProducts = async (req, res) => {
       return (b.averageRating || 0) - (a.averageRating || 0);
     });
 
-    // Tag the top 6 products as best sellers
+    
     const topCount = Math.min(6, sortedBySales.length);
     const bestSellerIds = new Set(
       sortedBySales

@@ -1,7 +1,7 @@
 import React from 'react';
 import './customIcons.css';
 
-// Based on Icons8 Flat Color Icons (flat-color-icons:multiple-devices, MIT License)
+
 const CustomAdminConcurrencyIcon = ({ size = 26, className = '', ...props }) => {
   return (
     <svg

@@ -2,7 +2,7 @@ import React from 'react';
 import { Avatar, Box, Rating, Stack, Typography } from '@mui/material';
 import { ReviewsListSkeleton } from '../common/CustomerSkeletons';
 
-// Card-free customer reviews section using an Apple/Aesop 2-column hairline editorial layout
+
 const ProductReviewsSection = ({
   reviews = [],
   reviewCount = 0,

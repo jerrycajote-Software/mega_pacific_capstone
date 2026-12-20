@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Paper, Typography } from '@mui/material';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS, customerSurfaceCardSx } from '../../config/customerThemeTokens';
 
-// Section wrapper supporting either standalone card or hairline-divided unified sheet mode
+
 const CheckoutSectionCard = ({ title, subtitle, action, embedded = false, children }) => {
   const content = (
     <>

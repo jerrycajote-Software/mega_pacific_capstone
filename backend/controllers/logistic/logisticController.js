@@ -1,7 +1,7 @@
 const prisma = require('../../config/db');
 const { formatOrderNumber } = require('../../utils/orderNumberFormatter');
 
-// Compute midnight (00:00:00) in Asia/Manila (UTC+8) so daily counts stay accurate on UTC servers
+
 const getManilaStartOfToday = () => {
   const manilaOffsetMs = 8 * 60 * 60 * 1000;
   const nowManila = new Date(Date.now() + manilaOffsetMs);
@@ -15,7 +15,7 @@ const getDashboardData = async (req, res) => {
   try {
     const startOfTodayManila = getManilaStartOfToday();
 
-    // Count Sales-approved, Finance-verified, and processing delivery orders waiting to be loaded onto a truck
+    
     const readyToShip = await prisma.order.count({
       where: {
         status: { in: ['sales_approved', 'finance_verified', 'processing'] },
@@ -23,7 +23,7 @@ const getDashboardData = async (req, res) => {
       },
     });
 
-    // Count active delivery orders currently loaded on a truck or out for delivery
+    
     const outForDelivery = await prisma.order.count({
       where: {
         status: { in: ['shipped', 'out_for_delivery'] },
@@ -31,7 +31,7 @@ const getDashboardData = async (req, res) => {
       },
     });
 
-    // Count both completed and delivered orders finalized today in Manila time
+    
     const completedToday = await prisma.order.count({
       where: {
         status: { in: ['completed', 'delivered'] },

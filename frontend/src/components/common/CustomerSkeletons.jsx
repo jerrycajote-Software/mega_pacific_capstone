@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import { AppSkeleton } from './AppSkeletons';
 import { CUSTOMER_COLORS } from '../../config/customerThemeTokens';
 
-// Open white canvas skeleton matching the card-free Customer Profile page
+
 export const ProfilePageSkeleton = () => (
   <Box
     role="status"
@@ -96,7 +96,7 @@ export const ProfilePageSkeleton = () => (
   </Box>
 );
 
-// Responsive card shimmer grid reused by the product catalog and Add Product modal
+
 export const CatalogGridSkeleton = ({ count = 8, columns }) => (
   <Box
     role="status"
@@ -137,7 +137,7 @@ export const CatalogGridSkeleton = ({ count = 8, columns }) => (
   </Box>
 );
 
-// Card-free editorial skeleton matching the Product Details page layout
+
 export const ProductDetailsSkeleton = () => (
   <Box
     role="status"
@@ -184,7 +184,7 @@ export const ProductDetailsSkeleton = () => (
   </Box>
 );
 
-// Two-column skeleton matching the Checkout forms and sticky summary panel
+
 export const CheckoutPageSkeleton = () => (
   <Box
     role="status"
@@ -210,7 +210,7 @@ export const CheckoutPageSkeleton = () => (
   </Box>
 );
 
-// Flat ledger skeleton matching the Customer Orders history table
+
 export const OrdersLedgerSkeleton = () => (
   <Box role="status" aria-label="Loading your orders..." sx={{ maxWidth: 1280, mx: 'auto', px: { xs: 1.5, sm: 2.5 }, py: 3 }}>
     <AppSkeleton width={170} height={32} sx={{ mb: 0.75 }} />
@@ -247,7 +247,7 @@ export const OrdersLedgerSkeleton = () => (
   </Box>
 );
 
-// Unified document skeleton matching Order Details and billing summary rail
+
 export const OrderDetailsSkeleton = () => (
   <Box role="status" aria-label="Loading order details..." sx={{ maxWidth: 1200, mx: 'auto', px: { xs: 1.5, sm: 2.5 }, py: 3 }}>
     <AppSkeleton width={160} height={14} sx={{ mb: 2.5 }} />
@@ -295,7 +295,7 @@ export const OrderDetailsSkeleton = () => (
   </Box>
 );
 
-// Compact hairline review list skeleton for ProductDetails
+
 export const ReviewsListSkeleton = ({ rows = 3 }) => (
   <Box role="status" aria-label="Loading product reviews..." sx={{ display: 'flex', flexDirection: 'column' }}>
     {Array.from({ length: rows }).map((_, idx) => (
@@ -311,7 +311,7 @@ export const ReviewsListSkeleton = ({ rows = 3 }) => (
   </Box>
 );
 
-// Minimal skeleton preview shown while initializing the 3D Roof Customizer viewport
+
 export const StudioLoadingSkeleton = ({ dark = false, message = 'Preparing 3D Customization...' }) => (
   <Box
     role="status"
@@ -334,7 +334,7 @@ export const StudioLoadingSkeleton = ({ dark = false, message = 'Preparing 3D Cu
   </Box>
 );
 
-// Modal placeholder skeleton for PayMongo QR code and PayPal button initialization
+
 export const PaymentModalSkeleton = ({ variant = 'buttons', message = 'Loading payment options...' }) => (
   <Box
     role="status"

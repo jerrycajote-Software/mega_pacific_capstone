@@ -1,4 +1,3 @@
-// Service for querying Logistics product catalog entries and linked raw coil stock
 
 const prisma = require('../config/db');
 const {
@@ -8,7 +7,7 @@ const {
   getCoilStockStatus
 } = require('./coilInventoryService');
 
-// Precompute linear meters, roll counts, and stock statuses for raw coil records
+
 const indexCoilsByThickness = (coils = []) => {
   const coilsByThickness = new Map();
 
@@ -39,7 +38,7 @@ const indexCoilsByThickness = (coils = []) => {
   return coilsByThickness;
 };
 
-// Collect unique thickness options defined on the product or its variants
+
 const collectThicknessOptions = (product, variants = []) => {
   const seen = new Map();
   const addThickness = (value) => {
@@ -57,7 +56,7 @@ const collectThicknessOptions = (product, variants = []) => {
   return Array.from(seen.values());
 };
 
-// Find matching coil rows for a product based on thickness options and configured colors
+
 const findMatchingCoils = (thicknessOptions = [], colors = [], coilsByThickness) => {
   const matched = [];
   const normalizedColors = new Set(
@@ -78,7 +77,7 @@ const findMatchingCoils = (thicknessOptions = [], colors = [], coilsByThickness)
   return matched;
 };
 
-// Derive a single stock status label exclusively from matching raw steel coil inventory
+
 const resolveProductStockStatus = (product, variants = [], matchingCoils = []) => {
   if (product?.isActive === false) {
     return 'Out of Stock';
@@ -99,7 +98,7 @@ const resolveProductStockStatus = (product, variants = [], matchingCoils = []) =
     return 'Available';
   }
 
-  // Non-coil items without thickness specifications stay available unless all variants are disabled
+  
   const hasThicknessRequirement = Boolean(product?.thickness) || variants.some((v) => Boolean(v?.thickness));
   if (hasThicknessRequirement) {
     return 'Out of Stock';
@@ -112,7 +111,7 @@ const resolveProductStockStatus = (product, variants = [], matchingCoils = []) =
   return 'Available';
 };
 
-// Convert a Prisma product and its variants into a normalized Logistics catalog item
+
 const mapProductToLogisticRecord = (product, coilsByThickness) => {
   const colors = Array.isArray(product?.colors) ? product.colors : [];
   const variants = (Array.isArray(product?.variants) ? product.variants : []).map((variant) => ({
@@ -159,7 +158,7 @@ const mapProductToLogisticRecord = (product, coilsByThickness) => {
   };
 };
 
-// Filter normalized product records by optional search text
+
 const matchesProductSearch = (record, search) => {
   const normalizedSearch = String(search || '').trim().toLowerCase();
   if (!normalizedSearch) return true;
@@ -176,7 +175,6 @@ const matchesProductSearch = (record, search) => {
   );
 };
 
-// Compute summary counts across the matched Logistics products
 const buildLogisticProductSummary = (records = []) => {
   let activeProductsCount = 0;
   let inactiveProductsCount = 0;
@@ -220,7 +218,7 @@ const buildLogisticProductSummary = (records = []) => {
   };
 };
 
-// Load live Logistics product catalog records and coil stock availability from Prisma
+
 const getLogisticProductsOverview = async (filters = {}) => {
   const { type, isActive, search } = filters || {};
   const normalizedType = String(type || '').trim();

@@ -1,15 +1,14 @@
-// Enforces a per-email and IP login attempt limit (max 5 failed attempts)
-// and applies a 10-minute cooldown wait when the limit is reached.
+
 
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 const LOGIN_ATTEMPT_WINDOW_MS = 10 * 60 * 1000;
 const LOGIN_LOCKOUT_DURATION_MS = 10 * 60 * 1000;
 const MAX_TRACKED_ENTRIES = 1000;
 
-// In-memory store keyed by normalized email and client IP address
+
 const failedLoginAttempts = new Map();
 
-// Normalize client IP addresses so IPv4-mapped IPv6 addresses match consistently
+
 const extractClientIp = (req) => {
   const forwarded = req?.headers?.["x-forwarded-for"];
   const rawIp = Array.isArray(forwarded)
@@ -21,7 +20,7 @@ const extractClientIp = (req) => {
   return String(rawIp || "unknown").trim().replace(/^::ffff:/, "");
 };
 
-// Build a normalized composite key combining email and client IP address
+
 const buildAttemptKey = (email, ipAddress) => {
   const normalizedEmail = String(email || "").trim().toLowerCase();
   const normalizedIp = String(ipAddress || "unknown").trim();
@@ -29,7 +28,7 @@ const buildAttemptKey = (email, ipAddress) => {
   return `${normalizedEmail}|${normalizedIp}`;
 };
 
-// Format remaining cooldown seconds into plain, easy-to-read English text
+
 const formatWaitDuration = (remainingSeconds) => {
   const safeSeconds = Math.max(1, Math.ceil(remainingSeconds));
   const minutes = Math.floor(safeSeconds / 60);
@@ -44,7 +43,7 @@ const formatWaitDuration = (remainingSeconds) => {
   return `${seconds} ${seconds === 1 ? "second" : "seconds"}`;
 };
 
-// Build a clear cooldown message when a user is temporarily locked out
+
 const buildLockoutMessage = (remainingSeconds, isInitialTrigger = false) => {
   const waitText = formatWaitDuration(remainingSeconds);
   if (isInitialTrigger) {
@@ -53,7 +52,7 @@ const buildLockoutMessage = (remainingSeconds, isInitialTrigger = false) => {
   return `Too many failed sign-in attempts. Please wait ${waitText} before trying again.`;
 };
 
-// Remove expired records periodically so unused keys do not accumulate in memory
+
 const pruneExpiredRecords = (now) => {
   if (failedLoginAttempts.size < MAX_TRACKED_ENTRIES) return;
 
@@ -67,7 +66,7 @@ const pruneExpiredRecords = (now) => {
   }
 };
 
-// Fetch an active tracking record and automatically reset expired lockouts or stale windows
+
 const getActiveAttemptRecord = (key, now) => {
   const existing = failedLoginAttempts.get(key);
   if (!existing) {
@@ -87,7 +86,7 @@ const getActiveAttemptRecord = (key, now) => {
   return existing;
 };
 
-// Check whether an email and IP pair is currently inside a 10-minute login cooldown
+
 const checkLoginAttemptPolicy = (email, ipAddress, now = Date.now()) => {
   const key = buildAttemptKey(email, ipAddress);
   if (!key) {
@@ -124,7 +123,7 @@ const checkLoginAttemptPolicy = (email, ipAddress, now = Date.now()) => {
   };
 };
 
-// Record a failed sign-in attempt and lock immediately on the 5th failure for 10 minutes
+
 const recordFailedLoginAttempt = (email, ipAddress, now = Date.now()) => {
   const key = buildAttemptKey(email, ipAddress);
   if (!key) {
@@ -193,7 +192,7 @@ const recordFailedLoginAttempt = (email, ipAddress, now = Date.now()) => {
   };
 };
 
-// Clear failed attempt history after a valid password verification
+
 const clearFailedLoginAttempts = (email, ipAddress) => {
   const key = buildAttemptKey(email, ipAddress);
   if (key) {
@@ -201,7 +200,7 @@ const clearFailedLoginAttempts = (email, ipAddress) => {
   }
 };
 
-// Build a standardized HTTP 429 response body for locked-out login attempts
+
 const buildLoginLockoutErrorResponse = (policyResult) => ({
   success: false,
   error: policyResult.message,

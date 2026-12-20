@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Stack, Typography } from '@mui/material';
 
-// Flat two-column delivery destination and customer support section without extra card wrappers
+
 const OrderDetailsDestinationAndHelp = ({ order, isPickup = false }) => {
   const cityLine = [
     order?.shippingCity || '',

@@ -12,7 +12,7 @@ const twoColumnSx = {
 
 const hidePasswordRevealSx = { '& input::-ms-reveal, & input::-ms-clear': { display: 'none' } };
 
-// Step 1 of Customer Registration: personal details and password
+
 const RegisterAccountStep = ({ form, onContinueToAddress }) => {
   const {
     values,

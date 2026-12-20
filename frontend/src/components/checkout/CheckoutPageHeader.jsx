@@ -3,7 +3,7 @@ import { Box, Typography } from '@mui/material';
 import { ChevronRight } from 'lucide-react';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
-// Top checkout header with catalog exit breadcrumb and page title
+
 const CheckoutPageHeader = ({ onRequestExitCheckout }) => {
   return (
     <Box sx={{ mb: 2 }}>

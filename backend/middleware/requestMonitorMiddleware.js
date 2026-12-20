@@ -8,7 +8,7 @@ const SILENT_MONITOR_PATHS = [
   "/api/monitoring/client-error"
 ];
 
-// Attach a Trace ID to every request and log response status, duration, and error details
+
 const requestMonitorMiddleware = (req, res, next) => {
   const incomingTrace = req.headers["x-trace-id"];
   const traceId =
@@ -24,7 +24,7 @@ const requestMonitorMiddleware = (req, res, next) => {
   let capturedErrorMessage = null;
   let capturedSourceFile = null;
 
-  // Capture error messages and exact backend file location when a controller sends an error JSON response
+  
   const originalJson = res.json.bind(res);
   res.json = (payload) => {
     if (res.statusCode >= 400 && payload && typeof payload === "object" && !Array.isArray(payload)) {

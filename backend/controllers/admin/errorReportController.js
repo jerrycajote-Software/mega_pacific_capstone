@@ -4,7 +4,7 @@ const {
   updateErrorReportStatus
 } = require("../../services/errorReportService");
 
-// Return filtered user error reports and open-count KPIs for the Admin portal
+
 const listAdminErrorReports = async (req, res, next) => {
   try {
     const { status, portal, source, search } = req.query;
@@ -21,7 +21,7 @@ const listAdminErrorReports = async (req, res, next) => {
   }
 };
 
-// Return full technical diagnostics and user notes for a single error report
+
 const getAdminErrorReportById = async (req, res, next) => {
   try {
     const report = await getErrorReportById(req.params.id);
@@ -42,7 +42,7 @@ const getAdminErrorReportById = async (req, res, next) => {
   }
 };
 
-// Update the investigation status and Admin notes for an error report
+
 const updateAdminErrorReportStatus = async (req, res, next) => {
   try {
     const { status, adminNotes } = req.body || {};

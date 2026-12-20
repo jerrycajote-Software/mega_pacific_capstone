@@ -25,13 +25,15 @@ const RestoreArchivedProductModal = ({
       onClose={handleDialogClose}
       maxWidth="xs"
       fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: '16px',
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          color: 'var(--text-primary)',
-          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.4)'
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: '16px',
+            background: 'var(--bg-secondary)',
+            border: '1px solid var(--border-light)',
+            color: 'var(--text-primary)',
+            boxShadow: '0 24px 64px rgba(0, 0, 0, 0.4)'
+          }
         }
       }}
     >

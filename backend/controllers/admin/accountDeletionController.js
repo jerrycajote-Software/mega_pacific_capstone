@@ -9,7 +9,7 @@ const {
   notifyCustomerDeletionRejected
 } = require("../../services/notificationManagerService");
 
-// Return filtered customer account deletion requests and KPI counts for the Admin portal
+
 const listAccountDeletionRequests = async (req, res) => {
   try {
     const { status, search } = req.query || {};
@@ -30,7 +30,7 @@ const listAccountDeletionRequests = async (req, res) => {
   }
 };
 
-// Return full customer details and live order/refund eligibility checks for one request
+
 const getAccountDeletionRequestDetail = async (req, res) => {
   try {
     const requestDetail = await getAdminDeletionRequestById(req.params.id);
@@ -49,7 +49,7 @@ const getAccountDeletionRequestDetail = async (req, res) => {
   }
 };
 
-// Approve a customer deletion request after re-verifying there are no ongoing orders or pending refunds
+
 const approveAccountDeletionRequest = async (req, res) => {
   try {
     const { adminNotes } = req.body || {};
@@ -93,7 +93,7 @@ const approveAccountDeletionRequest = async (req, res) => {
   }
 };
 
-// Reject a customer deletion request with a clear Admin explanation
+
 const rejectAccountDeletionRequest = async (req, res) => {
   try {
     const { adminNotes } = req.body || {};

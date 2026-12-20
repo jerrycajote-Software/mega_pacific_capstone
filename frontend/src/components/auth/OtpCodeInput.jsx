@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Box, Typography } from '@mui/material';
 
-// Shared 6-digit verification code input used across email verification and password reset
+
 const OtpCodeInput = ({
   idPrefix = 'otp-digit',
   label = '6-Digit Verification Code',

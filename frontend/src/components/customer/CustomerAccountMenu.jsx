@@ -19,7 +19,7 @@ const getInitials = (name) => {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 };
 
-// Compact rounded-square account chip and dropdown menu in the customer header
+
 const CustomerAccountMenu = ({ user, onNavigate, onLogout }) => {
   const [menuAnchorEl, setMenuAnchorEl] = useState(null);
   const [isSignOutModalOpen, setIsSignOutModalOpen] = useState(false);

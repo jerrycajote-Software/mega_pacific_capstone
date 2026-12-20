@@ -19,7 +19,7 @@ import {
   customerPrimaryButtonSx,
 } from '../../config/customerThemeTokens';
 
-// Message input bar with clean FAQ popover trigger, image upload, draft reset, and send action
+
 const SupportComposer = ({
   newMessage = '',
   onChangeMessage,

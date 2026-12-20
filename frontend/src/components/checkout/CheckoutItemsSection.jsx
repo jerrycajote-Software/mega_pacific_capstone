@@ -4,7 +4,7 @@ import CheckoutSectionCard from './CheckoutSectionCard';
 import CheckoutItemRow from './CheckoutItemRow';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
-// Section 1 inside the unified sheet: compact order item rows and add-product action
+
 const CheckoutItemsSection = ({
   orderItems,
   computeItemUnitPrice,

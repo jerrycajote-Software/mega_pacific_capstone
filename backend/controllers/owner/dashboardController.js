@@ -15,7 +15,7 @@ const { buildTopProductsSummary } = require("../../services/profitBreakdownServi
 const { loadOrderGatewayFeeMap } = require("../../services/orderIdempotencyService");
 const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
 
-// Fetch all business summary statistics for the Owner dashboard, including the sales quota
+
 const getOwnerDashboardStats = async (req, res) => {
   try {
     const totalUsers = await prisma.user.count({ where: { role: "customer" } });
@@ -52,7 +52,7 @@ const getOwnerDashboardStats = async (req, res) => {
     );
     const pending50OrdersCount = completedOrders.filter(isPartial50Order).length;
 
-    // Fetch approved expenses and separate operating expenses from refund audit entries
+    
     const approvedExpenses = await prisma.expense.findMany({
       where: { status: "Approved" },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }]
@@ -148,7 +148,7 @@ const getOwnerDashboardStats = async (req, res) => {
     const lowCoils = coils.filter(c => (c.coilCount != null ? c.coilCount : 0) <= (c.minAlertCount || 1) && (c.coilCount != null ? c.coilCount : 0) > 0);
     const criticalCoils = coils.filter(c => (c.coilCount != null ? c.coilCount : 0) === 0);
 
-    // Derive low-stock alerts exclusively from raw steel coil inventory
+    
     const stockAlerts = [...criticalCoils, ...lowCoils].slice(0, 10).map(c => ({
       name: `${c.color} (${c.thickness})`,
       stock: c.coilCount != null ? c.coilCount : 0,
@@ -157,7 +157,7 @@ const getOwnerDashboardStats = async (req, res) => {
 
     const avgOrderValue = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
 
-    // Fetch the current sales quota target and progress for the Sales team
+   
     const salesQuota = await getBusinessSalesQuotaSummary();
 
     res.status(200).json({

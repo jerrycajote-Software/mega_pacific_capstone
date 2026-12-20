@@ -1,7 +1,7 @@
 import React from 'react';
 import { useDashboardMockData } from '../../context/DashboardMockDataContext';
 
-// Compact segmented switch to flip dashboards between Live Data and simulated Sample Data
+
 export const DashboardDataModeToggle = () => {
   const { useMockData, setDashboardMockData } = useDashboardMockData();
 
@@ -66,7 +66,7 @@ export const DashboardDataModeToggle = () => {
   );
 };
 
-// Small chip displayed next to dashboard titles when Sample Data preview mode is turned on
+
 export const SampleDataActiveBadge = () => {
   const { useMockData } = useDashboardMockData();
   if (!useMockData) return null;
@@ -91,7 +91,7 @@ export const SampleDataActiveBadge = () => {
   );
 };
 
-// Notice bar shown under the dashboard header so simulated numbers are never confused with live sales
+
 export const SampleDataNoticeBanner = () => {
   const { useMockData } = useDashboardMockData();
   if (!useMockData) return null;

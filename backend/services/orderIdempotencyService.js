@@ -7,7 +7,7 @@ const GATEWAY_FEE_PREFIX = "order_gateway_fee_";
 
 const roundCurrencyValue = (value) => Math.round((Number(value) || 0) * 100) / 100;
 
-// Sanitize client-generated idempotency keys to safe alphanumeric tokens
+
 const sanitizeIdempotencyToken = (rawToken) => {
   if (!rawToken || typeof rawToken !== "string") return null;
   const cleaned = rawToken.trim().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -25,7 +25,7 @@ const buildPaymongoSettingKey = (paymentIntentId) => {
   return token ? `${PAYMONGO_PREFIX}${token}` : null;
 };
 
-// Collect unique gateway idempotency keys from single or multiple payment identifiers
+
 const collectGatewaySettingKeys = ({ paymentIntentId, paymentIntentIds = [] }) => {
   const candidates = [
     paymentIntentId,
@@ -43,7 +43,7 @@ const collectGatewaySettingKeys = ({ paymentIntentId, paymentIntentIds = [] }) =
   return Array.from(uniqueKeys);
 };
 
-// Check whether any gateway payment identifier has already been claimed by an existing order
+
 const findGatewayPaymentClaim = async ({ paymentIntentId, paymentIntentIds = [] }) => {
   const gatewayKeys = collectGatewaySettingKeys({ paymentIntentId, paymentIntentIds });
   if (gatewayKeys.length === 0) return null;
@@ -65,14 +65,14 @@ const findGatewayPaymentClaim = async ({ paymentIntentId, paymentIntentIds = [] 
         userId: Number.isNaN(savedUserId) ? null : savedUserId
       };
     } catch {
-      // Ignore malformed legacy entries
+      
     }
   }
 
   return null;
 };
 
-// Look up an already-created order matching this checkout request ID or payment gateway IDs
+
 const findExistingOrderByIdempotency = async ({
   userId,
   clientRequestId,
@@ -123,14 +123,14 @@ const findExistingOrderByIdempotency = async ({
         return existingOrder;
       }
     } catch {
-      // Ignore malformed legacy entries
+      
     }
   }
 
   return null;
 };
 
-// Persist checkout idempotency keys and optional gateway fee metadata inside the order transaction
+
 const recordOrderIdempotencyInTx = async (
   tx,
   {
@@ -193,7 +193,7 @@ const recordOrderIdempotencyInTx = async (
   }
 };
 
-// Load persisted gateway processing fees keyed by order ID
+
 const loadOrderGatewayFeeMap = async (orderIds = []) => {
   const feeMap = {};
   try {
@@ -233,7 +233,7 @@ const loadOrderGatewayFeeMap = async (orderIds = []) => {
           };
         }
       } catch {
-        // Ignore malformed gateway fee records
+        
       }
     }
   } catch (err) {

@@ -45,10 +45,12 @@ const AddressFormFields = ({ formData, errors, onInputChange }) => (
         onChange={onInputChange}
         error={!!errors.customerName}
         helperText={errors.customerName}
-        InputProps={{
-          startAdornment: (
-            <CustomAccountCircleIcon size={16} color="#64748b" style={{ marginRight: '8px' }} />
-          ),
+        slotProps={{
+          input: {
+            startAdornment: (
+              <CustomAccountCircleIcon size={16} color="#64748b" style={{ marginRight: '8px' }} />
+            ),
+          },
         }}
       />
     </Grid>
@@ -64,11 +66,13 @@ const AddressFormFields = ({ formData, errors, onInputChange }) => (
         error={!!errors.customerEmail}
         helperText={errors.customerEmail || 'Linked to your account (cannot be changed)'}
         sx={{ bgcolor: '#f8fafc' }}
-        InputProps={{
-          readOnly: true,
-          startAdornment: (
-            <CustomMailIcon size={16} color="#64748b" style={{ marginRight: '8px' }} />
-          ),
+        slotProps={{
+          input: {
+            readOnly: true,
+            startAdornment: (
+              <CustomMailIcon size={16} color="#64748b" style={{ marginRight: '8px' }} />
+            ),
+          },
         }}
       />
     </Grid>
@@ -89,10 +93,12 @@ const AddressFormFields = ({ formData, errors, onInputChange }) => (
             inputMode: 'tel',
           },
         }}
-        InputProps={{
-          startAdornment: (
-            <CustomPhoneIcon size={16} color="#64748b" style={{ marginRight: '8px' }} />
-          ),
+        slotProps={{
+          input: {
+            startAdornment: (
+              <CustomPhoneIcon size={16} color="#64748b" style={{ marginRight: '8px' }} />
+            ),
+          },
         }}
       />
     </Grid>
@@ -145,11 +151,13 @@ const AddressFormFields = ({ formData, errors, onInputChange }) => (
         name="zipCode"
         required
         value={formData.zipCode}
-        InputProps={{
-          readOnly: true,
-          startAdornment: (
-            <CustomLocationOnIcon size={16} color="#64748b" style={{ marginRight: '8px' }} />
-          ),
+        slotProps={{
+          input: {
+            readOnly: true,
+            startAdornment: (
+              <CustomLocationOnIcon size={16} color="#64748b" style={{ marginRight: '8px' }} />
+            ),
+          },
         }}
         sx={{ bgcolor: 'rgba(0,0,0,0.02)' }}
         error={!!errors.zipCode}
@@ -167,10 +175,12 @@ const AddressFormFields = ({ formData, errors, onInputChange }) => (
         onChange={onInputChange}
         error={!!errors.address}
         helperText={errors.address}
-        InputProps={{
-          startAdornment: (
-            <CustomLocationOnIcon size={16} color="#64748b" style={{ marginRight: '8px' }} />
-          ),
+        slotProps={{
+          input: {
+            startAdornment: (
+              <CustomLocationOnIcon size={16} color="#64748b" style={{ marginRight: '8px' }} />
+            ),
+          },
         }}
       />
     </Grid>
@@ -394,7 +404,7 @@ const ShippingInfoWidget = ({
         }}
         maxWidth="sm"
         fullWidth
-        PaperProps={{ sx: customerDialogPaperSx }}
+        slotProps={{ paper: { sx: customerDialogPaperSx } }}
       >
         <DialogTitle
           sx={{

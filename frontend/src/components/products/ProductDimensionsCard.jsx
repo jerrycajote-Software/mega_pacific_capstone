@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Tooltip, Typography } from '@mui/material';
 import { CustomInfoIcon } from '../icons';
 
-// Displays Effective Width, Nominal Width, and Rib Height as a card-free hairline specification row
+
 const ProductDimensionsCard = ({ product, defaultExplanations }) => {
   if (!product?.effectiveWidth && !product?.nominalWidth && !product?.ribHeight) {
     return null;

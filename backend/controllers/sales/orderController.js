@@ -14,6 +14,12 @@ const {
   notifyFinanceRefundRequired
 } = require("../../services/notificationManagerService");
 const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
+const {
+  STAFF_ORDER_ROLES,
+  STAFF_FINANCE_ROLES,
+  emitToAuthenticatedRoles,
+  emitToOwnerAndRoles
+} = require("../../utils/socketEmitHelper");
 
 const getSalesOrders = async (req, res) => {
   try {
@@ -153,7 +159,7 @@ const approveOrder = async (req, res) => {
       });
     }
 
-    // Atomically claim the pending order so concurrent approve/reject clicks cannot overwrite each other
+    
     const claimed = await prisma.order.updateMany({
       where: { id: orderId, status: "pending" },
       data: {
@@ -181,7 +187,12 @@ const approveOrder = async (req, res) => {
     
     const io = req.app.get("io");
     if (io) {
-      io.emit("order_status_updated", { orderId: updatedOrder.id, status: updatedOrder.status });
+      emitToOwnerAndRoles(io, {
+        ownerUserId: updatedOrder.userId,
+        allowedRoles: STAFF_ORDER_ROLES,
+        eventName: "order_status_updated",
+        payload: { orderId: updatedOrder.id, status: updatedOrder.status }
+      });
       notifyOrderApprovedForLogistics({ io, order: updatedOrder });
     }
 
@@ -230,7 +241,7 @@ const rejectOrder = async (req, res) => {
     const refundableAmount = refundBreakdown.netRefundableAmount;
 
     const txOutcome = await prisma.$transaction(async (tx) => {
-      // Atomically claim the pending order inside the transaction so simultaneous approve/reject actions cannot collide
+      
       const claimed = await tx.order.updateMany({
         where: { id: orderId, status: "pending" },
         data: {
@@ -272,7 +283,7 @@ const rejectOrder = async (req, res) => {
         reason: `Restored coil length from rejected Order ${formatOrderNumber(orderId)}${reason ? ` (${reason})` : ""}`
       });
 
-      // Resolve any pending customer refund request when Sales rejects the order directly
+      
       const pendingRefundReq = await tx.orderRefundRequest.findUnique({
         where: { orderId }
       });
@@ -311,12 +322,17 @@ const rejectOrder = async (req, res) => {
     const io = req.app.get("io");
     if (io) {
       emitCoilInventoryUpdates(io, restoredCoils);
-      io.emit("order_status_updated", {
-        orderId: updatedOrder.id,
-        status: updatedOrder.status,
-        paymentStatus: updatedOrder.paymentStatus
+      emitToOwnerAndRoles(io, {
+        ownerUserId: updatedOrder.userId,
+        allowedRoles: STAFF_ORDER_ROLES,
+        eventName: "order_status_updated",
+        payload: {
+          orderId: updatedOrder.id,
+          status: updatedOrder.status,
+          paymentStatus: updatedOrder.paymentStatus
+        }
       });
-      io.emit("new_refund_request", {
+      emitToAuthenticatedRoles(io, STAFF_FINANCE_ROLES, "new_refund_request", {
         refundId: refund.id,
         orderId: updatedOrder.id,
         orderNumber: formatOrderNumber(updatedOrder.id),
@@ -332,7 +348,7 @@ const rejectOrder = async (req, res) => {
       }
     }
 
-    // Send customer browser and Gmail notification about order rejection
+    
     notifyOrderRejected({
       io,
       order: {

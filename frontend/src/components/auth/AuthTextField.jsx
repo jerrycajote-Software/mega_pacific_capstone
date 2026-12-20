@@ -31,7 +31,7 @@ const authInputSx = {
   },
 };
 
-// Form field with a visible top label, matching the approved Figma auth screens
+
 const AuthTextField = ({
   id,
   label,

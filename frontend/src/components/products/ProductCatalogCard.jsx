@@ -9,7 +9,7 @@ import {
   formatCategoryAndSpec,
 } from './productCardFormatting';
 
-// Clean architectural steel catalog card supporting desktop hover quick-view and mobile long-press preview
+
 const ProductCatalogCard = ({
   product,
   isPreviewActive = false,

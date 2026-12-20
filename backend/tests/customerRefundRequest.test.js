@@ -9,7 +9,7 @@ const { approveOrder } = require("../controllers/sales/orderController");
 const { verifyPayment } = require("../controllers/finance/orderController");
 const { formatOrderNumber } = require("../utils/orderNumberFormatter");
 
-// Create a minimal Express mock response object that captures HTTP status and JSON body
+
 const createMockRes = () => {
   const result = { statusCode: null, body: null };
   const res = {
@@ -25,7 +25,7 @@ const createMockRes = () => {
   return { res, result };
 };
 
-// Create a mock Express app carrying a lightweight Socket.IO emitter
+
 const createMockApp = () => ({
   get: (key) => {
     if (key === "io") {
@@ -137,7 +137,7 @@ const runCustomerRefundRequestVerification = async () => {
 
     console.log("PASS: Created test users and orders.");
 
-    // 1. Customer submits refund request on pending order
+    
     {
       const { res, result } = createMockRes();
       await requestOrderRefund(
@@ -156,7 +156,7 @@ const runCustomerRefundRequestVerification = async () => {
       console.log(`PASS: Customer submitted PayPal refund request for ${formatOrderNumber(pendingOrder.id)} (₱9,595 net).`);
     }
 
-    // 2. Duplicate refund request on same order is blocked
+    
     {
       const { res, result } = createMockRes();
       await requestOrderRefund(
@@ -172,7 +172,7 @@ const runCustomerRefundRequestVerification = async () => {
       console.log("PASS: Duplicate refund request blocked cleanly.");
     }
 
-    // 3. Sales cannot approveOrder while refund request is pending
+    
     {
       const { res, result } = createMockRes();
       await approveOrder(
@@ -187,7 +187,7 @@ const runCustomerRefundRequestVerification = async () => {
       console.log("PASS: Sales approveOrder blocked while refund request is pending.");
     }
 
-    // 4. Sales rejects refund request with processing explanation
+   
     {
       const { res, result } = createMockRes();
       await rejectOrderRefundRequest(
@@ -207,7 +207,7 @@ const runCustomerRefundRequestVerification = async () => {
       console.log("PASS: Sales rejected refund request and kept order active.");
     }
 
-    // 5. Customer cannot submit a second refund request after rejection
+    
     {
       const { res, result } = createMockRes();
       await requestOrderRefund(
@@ -223,7 +223,6 @@ const runCustomerRefundRequestVerification = async () => {
       console.log("PASS: Re-requesting refund on the same order blocked after rejection.");
     }
 
-    // 6. Customer submits refund request on a pending 50% downpayment order
     {
       const { res, result } = createMockRes();
       await requestOrderRefund(
@@ -240,7 +239,7 @@ const runCustomerRefundRequestVerification = async () => {
       console.log("PASS: Customer submitted refund request on pending 50% order (₱4,000 refundable).");
     }
 
-    // 7. Sales approves refund request on pending 50% order
+    
     {
       const { res, result } = createMockRes();
       await approveOrderRefundRequest(

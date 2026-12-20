@@ -8,7 +8,7 @@ const POPOVER_MAX_HEIGHT = 560;
 const VIEWPORT_PADDING = 16;
 const ANCHOR_GAP = 12;
 
-// Floating desktop quick-view card anchored beside the hovered product card
+
 const ProductQuickViewPopover = ({
   open,
   product,

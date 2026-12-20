@@ -40,7 +40,7 @@ async function run() {
     console.log(`Updated ${resProducts.rowCount} existing products with less 30% discount:`);
     console.log(resProducts.rows);
 
-    // 4. Update existing ProductVariant records
+    
     const resVariants = await client.query(`
       UPDATE "ProductVariant"
       SET 

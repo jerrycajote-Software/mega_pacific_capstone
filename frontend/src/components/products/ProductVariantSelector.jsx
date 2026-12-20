@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Button, Tooltip, Typography } from '@mui/material';
 import { isCoilInStock } from '../../utils/coilAvailability';
 
-// Thickness selector grid aligned with the Navy & Slate architectural product design
+
 const ProductVariantSelector = ({
   options,
   selectedOption,

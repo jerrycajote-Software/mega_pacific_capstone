@@ -3,7 +3,7 @@ const { getCollectedRevenueAmount, getPendingBalanceAmount } = require("./paymen
 
 const BUSINESS_SALES_QUOTA_KEY = "business_sales_quota";
 
-// Return the default quota configuration when the Owner has not saved a custom target yet
+
 const getDefaultQuotaConfig = () => ({
   targetAmount: 500000,
   periodType: "monthly",
@@ -13,7 +13,7 @@ const getDefaultQuotaConfig = () => ({
   updatedAt: null
 });
 
-// Determine the date range and display label for the chosen quota period (daily, weekly, or monthly)
+
 const getQuotaPeriodWindow = (periodType = "monthly") => {
   const now = new Date();
   const normalizedPeriod = ["daily", "weekly", "monthly"].includes(periodType) ? periodType : "monthly";
@@ -36,7 +36,7 @@ const getQuotaPeriodWindow = (periodType = "monthly") => {
   }
 
   if (normalizedPeriod === "weekly") {
-    // Align the weekly range to run from Monday through Sunday
+    
     const dayOfWeek = now.getDay();
     const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
     const startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday, 0, 0, 0, 0);
@@ -52,7 +52,7 @@ const getQuotaPeriodWindow = (periodType = "monthly") => {
     };
   }
 
-  // Default to the current calendar month (first day through last day)
+  
   const startDate = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
   const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
   const periodRangeText = startDate.toLocaleDateString("en-PH", {
@@ -69,13 +69,13 @@ const getQuotaPeriodWindow = (periodType = "monthly") => {
   };
 };
 
-// Format numeric values as Philippine Peso amounts with comma separators
+
 const formatPesoAmount = (amount) => {
   const numericValue = Number(amount || 0);
   return `₱${numericValue.toLocaleString("en-PH", { maximumFractionDigits: 2 })}`;
 };
 
-// Read the saved sales quota settings from SystemSetting, falling back to defaults if unavailable
+
 const getStoredQuotaConfig = async () => {
   const defaultConfig = getDefaultQuotaConfig();
   try {
@@ -105,12 +105,12 @@ const getStoredQuotaConfig = async () => {
   }
 };
 
-// Build the full sales quota summary by comparing actual valid orders against the target
+
 const getBusinessSalesQuotaSummary = async () => {
   const config = await getStoredQuotaConfig();
   const periodWindow = getQuotaPeriodWindow(config.periodType);
 
-  // Only count active orders that have not been cancelled, rejected, or refunded
+  
   const validPeriodOrders = await prisma.order.findMany({
     where: {
       createdAt: {
@@ -129,7 +129,7 @@ const getBusinessSalesQuotaSummary = async () => {
     }
   });
 
-  // Record 50% collected for downpayment orders until Logistics confirms full payment
+  
   const currentSalesAmount = validPeriodOrders.reduce((sum, order) => sum + getCollectedRevenueAmount(order), 0);
   const pendingBalanceAmount = validPeriodOrders.reduce((sum, order) => sum + getPendingBalanceAmount(order), 0);
   const currentOrdersCount = validPeriodOrders.length;
@@ -179,7 +179,7 @@ const getBusinessSalesQuotaSummary = async () => {
   };
 };
 
-// Save the updated target sales quota from the Owner and return the refreshed summary
+
 const saveBusinessSalesQuota = async ({ targetAmount, periodType, targetOrders, noteToSales, updatedBy }) => {
   const parsedAmount = Number(targetAmount);
   if (Number.isNaN(parsedAmount) || parsedAmount <= 0) {

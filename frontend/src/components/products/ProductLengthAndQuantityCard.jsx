@@ -3,7 +3,7 @@ import { Box, Button, IconButton, Typography } from '@mui/material';
 
 const PRESET_CUT_LENGTHS = [1.0, 2.0, 3.0, 3.8, 4.2, 4.8, 6.0, 8.0, 10.0, 12.0, 18.0, 21.0];
 
-// Card-free cut length and sheet quantity controls separated by clean hairline dividers
+
 const ProductLengthAndQuantityCard = ({
   isPerMeter = false,
   customLength = 3.0,

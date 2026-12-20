@@ -1177,13 +1177,15 @@ const ProductDetails = () => {
         }}
         maxWidth="xs"
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: '12px',
-            border: '1px solid #e2e8f0',
-            bgcolor: '#ffffff',
-            boxShadow: '0 20px 44px rgba(15, 23, 42, 0.14)',
-            p: 1,
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: '12px',
+              border: '1px solid #e2e8f0',
+              bgcolor: '#ffffff',
+              boxShadow: '0 20px 44px rgba(15, 23, 42, 0.14)',
+              p: 1,
+            },
           },
         }}
       >

@@ -41,7 +41,7 @@ const OrderBundleItemThumbnail = ({ product, name }) => {
   );
 };
 
-// Slide-over drawer showing the current configured product and all additional items in the order
+
 const OrderBundleDrawer = ({
   open,
   onClose,
@@ -62,14 +62,16 @@ const OrderBundleDrawer = ({
       onClose={(_event, reason) => {
         if (reason !== 'backdropClick') onClose();
       }}
-      PaperProps={{
-        sx: {
-          width: { xs: '100%', sm: 440 },
-          maxWidth: '100vw',
-          bgcolor: '#ffffff',
-          boxShadow: '-12px 0 36px rgba(15, 23, 42, 0.12)',
-          display: 'flex',
-          flexDirection: 'column',
+      slotProps={{
+        paper: {
+          sx: {
+            width: { xs: '100%', sm: 440 },
+            maxWidth: '100vw',
+            bgcolor: '#ffffff',
+            boxShadow: '-12px 0 36px rgba(15, 23, 42, 0.12)',
+            display: 'flex',
+            flexDirection: 'column',
+          },
         },
       }}
     >
@@ -293,7 +295,7 @@ const OrderBundleDrawer = ({
         )}
       </Box>
 
-      {/* Footer with combined total and equal-sized action buttons */}
+      
       <Box
         sx={{
           px: { xs: 2.5, sm: 3 },

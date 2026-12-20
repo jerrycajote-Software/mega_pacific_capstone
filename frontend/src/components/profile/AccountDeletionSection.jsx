@@ -401,7 +401,7 @@ const AccountDeletionSection = ({
         onClose={handleCloseCancelDeletionDialog}
         maxWidth="xs"
         fullWidth
-        PaperProps={{ sx: { ...customerDialogPaperSx } }}
+        slotProps={{ paper: { sx: { ...customerDialogPaperSx } } }}
       >
         <DialogTitle sx={{ pr: 6 }}>
           <Typography variant="h6" fontWeight={800}>

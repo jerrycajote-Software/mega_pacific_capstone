@@ -106,9 +106,11 @@ const DeliveryFleetRateControls = ({
             label="Current Diesel Price (DP)"
             value={deliverySettings?.dieselPrice ?? 105}
             onChange={(e) => setDeliverySettings((prev) => ({ ...prev, dieselPrice: e.target.value }))}
-            InputProps={{
-              startAdornment: <InputAdornment position="start">₱</InputAdornment>,
-              endAdornment: <InputAdornment position="end">/ Liter</InputAdornment>,
+            slotProps={{
+              input: {
+                startAdornment: <InputAdornment position="start">₱</InputAdornment>,
+                endAdornment: <InputAdornment position="end">/ Liter</InputAdornment>,
+              }
             }}
             helperText="Fuel unit rate"
           />
@@ -120,8 +122,10 @@ const DeliveryFleetRateControls = ({
             label="Admin Cost / PMS Rate"
             value={deliverySettings?.adminCostPct ?? 20}
             onChange={(e) => setDeliverySettings((prev) => ({ ...prev, adminCostPct: e.target.value }))}
-            InputProps={{
-              endAdornment: <InputAdornment position="end">%</InputAdornment>,
+            slotProps={{
+              input: {
+                endAdornment: <InputAdornment position="end">%</InputAdornment>,
+              }
             }}
             helperText="Overhead & PMS rate (Guideline: 20%)"
           />
@@ -133,12 +137,14 @@ const DeliveryFleetRateControls = ({
             disabled
             label="Manufacturing Plant Origin"
             value={deliverySettings?.plantOrigin ?? 'Mega Pacific Imus Plant (Imus, Cavite)'}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <CustomLocationOnIcon size={14} color="var(--erp-text-muted)" />
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <CustomLocationOnIcon size={14} color="var(--erp-text-muted)" />
+                  </InputAdornment>
+                ),
+              }
             }}
             helperText="Origin for CALABARZON route quotations"
           />
@@ -275,8 +281,10 @@ const DeliveryFleetRateControls = ({
                         type="number"
                         value={vehicle.kl}
                         onChange={(e) => handleUpdateVehicleField(vehicle.code, 'kl', e.target.value)}
-                        inputProps={{ min: 0.5, step: 0.5, style: { padding: '4px 8px', fontSize: '0.78rem', width: 58 } }}
-                        InputProps={{ endAdornment: <InputAdornment position="end"><Typography variant="caption">km/L</Typography></InputAdornment> }}
+                        slotProps={{
+                          htmlInput: { min: 0.5, step: 0.5, style: { padding: '4px 8px', fontSize: '0.78rem', width: 58 } },
+                          input: { endAdornment: <InputAdornment position="end"><Typography variant="caption">km/L</Typography></InputAdornment> }
+                        }}
                       />
                     )}
                   </TableCell>
@@ -289,8 +297,10 @@ const DeliveryFleetRateControls = ({
                         type="number"
                         value={vehicle.manpower}
                         onChange={(e) => handleUpdateVehicleField(vehicle.code, 'manpower', e.target.value)}
-                        inputProps={{ min: 0, step: 100, style: { padding: '4px 8px', fontSize: '0.78rem', width: 78 } }}
-                        InputProps={{ startAdornment: <InputAdornment position="start"><Typography variant="caption">₱</Typography></InputAdornment> }}
+                        slotProps={{
+                          htmlInput: { min: 0, step: 100, style: { padding: '4px 8px', fontSize: '0.78rem', width: 78 } },
+                          input: { startAdornment: <InputAdornment position="start"><Typography variant="caption">₱</Typography></InputAdornment> }
+                        }}
                       />
                     )}
                   </TableCell>
@@ -305,8 +315,10 @@ const DeliveryFleetRateControls = ({
                           label="Max Length"
                           value={vehicle.maxBedLength}
                           onChange={(e) => handleUpdateVehicleField(vehicle.code, 'maxBedLength', e.target.value)}
-                          inputProps={{ min: 1, step: 0.5, style: { padding: '4px 6px', fontSize: '0.75rem', width: 48 } }}
-                          InputProps={{ endAdornment: <InputAdornment position="end"><Typography variant="caption">m</Typography></InputAdornment> }}
+                          slotProps={{
+                            htmlInput: { min: 1, step: 0.5, style: { padding: '4px 6px', fontSize: '0.75rem', width: 48 } },
+                            input: { endAdornment: <InputAdornment position="end"><Typography variant="caption">m</Typography></InputAdornment> }
+                          }}
                         />
                         <TextField
                           size="small"
@@ -314,8 +326,10 @@ const DeliveryFleetRateControls = ({
                           label="Max Weight"
                           value={vehicle.maxBedWeight}
                           onChange={(e) => handleUpdateVehicleField(vehicle.code, 'maxBedWeight', e.target.value)}
-                          inputProps={{ min: 0.5, step: 0.5, style: { padding: '4px 6px', fontSize: '0.75rem', width: 48 } }}
-                          InputProps={{ endAdornment: <InputAdornment position="end"><Typography variant="caption">mt</Typography></InputAdornment> }}
+                          slotProps={{
+                            htmlInput: { min: 0.5, step: 0.5, style: { padding: '4px 6px', fontSize: '0.75rem', width: 48 } },
+                            input: { endAdornment: <InputAdornment position="end"><Typography variant="caption">mt</Typography></InputAdornment> }
+                          }}
                         />
                       </Stack>
                     )}
@@ -338,8 +352,10 @@ const DeliveryFleetRateControls = ({
                               label={rangeLabel}
                               value={tier.tla}
                               onChange={(e) => handleUpdateVehicleTierFee(vehicle.code, tIdx, e.target.value)}
-                              inputProps={{ min: 0, step: 250, style: { padding: '4px 6px', fontSize: '0.75rem', width: 68 } }}
-                              InputProps={{ startAdornment: <InputAdornment position="start"><Typography variant="caption">₱</Typography></InputAdornment> }}
+                              slotProps={{
+                                htmlInput: { min: 0, step: 250, style: { padding: '4px 6px', fontSize: '0.75rem', width: 68 } },
+                                input: { startAdornment: <InputAdornment position="start"><Typography variant="caption">₱</Typography></InputAdornment> }
+                              }}
                             />
                           );
                         })}
@@ -350,8 +366,10 @@ const DeliveryFleetRateControls = ({
                             label="Max Top Wt"
                             value={vehicle.maxTopWeight}
                             onChange={(e) => handleUpdateVehicleField(vehicle.code, 'maxTopWeight', e.target.value)}
-                            inputProps={{ min: 0.5, step: 0.5, style: { padding: '4px 6px', fontSize: '0.75rem', width: 48 } }}
-                            InputProps={{ endAdornment: <InputAdornment position="end"><Typography variant="caption">mt</Typography></InputAdornment> }}
+                            slotProps={{
+                              htmlInput: { min: 0.5, step: 0.5, style: { padding: '4px 6px', fontSize: '0.75rem', width: 48 } },
+                              input: { endAdornment: <InputAdornment position="end"><Typography variant="caption">mt</Typography></InputAdornment> }
+                            }}
                           />
                         )}
                       </Stack>
@@ -366,8 +384,10 @@ const DeliveryFleetRateControls = ({
                         type="number"
                         value={vehicle.depreciation}
                         onChange={(e) => handleUpdateVehicleField(vehicle.code, 'depreciation', e.target.value)}
-                        inputProps={{ min: 0, step: 500, style: { padding: '4px 8px', fontSize: '0.78rem', width: 82 } }}
-                        InputProps={{ startAdornment: <InputAdornment position="start"><Typography variant="caption">₱</Typography></InputAdornment> }}
+                        slotProps={{
+                          htmlInput: { min: 0, step: 500, style: { padding: '4px 8px', fontSize: '0.78rem', width: 82 } },
+                          input: { startAdornment: <InputAdornment position="start"><Typography variant="caption">₱</Typography></InputAdornment> }
+                        }}
                       />
                     )}
                   </TableCell>

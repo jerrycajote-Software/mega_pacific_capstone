@@ -6,7 +6,7 @@ import { authPrimaryButtonSx } from './authStyles';
 const dialogPaperSx = { borderRadius: '12px', p: { xs: 1, sm: 1.5 }, mx: 2 };
 
 const ResultDialog = ({ open, icon, title, message, onContinue }) => (
-  <Dialog open={open} maxWidth="xs" fullWidth PaperProps={{ sx: dialogPaperSx }}>
+  <Dialog open={open} maxWidth="xs" fullWidth slotProps={{ paper: { sx: dialogPaperSx } }}>
     <DialogContent sx={{ textAlign: 'center', pt: 4, pb: 2 }}>
       <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2.5 }}>{icon}</Box>
       <Typography component="h2" sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 800, fontSize: '1.3rem', mb: 1, color: '#0f172a' }}>
@@ -24,7 +24,7 @@ const ResultDialog = ({ open, icon, title, message, onContinue }) => (
   </Dialog>
 );
 
-// Dialogs shown after a new account is created or a deactivated account is restored
+
 const RegistrationResultDialogs = ({
   successOpen,
   restorationOpen,

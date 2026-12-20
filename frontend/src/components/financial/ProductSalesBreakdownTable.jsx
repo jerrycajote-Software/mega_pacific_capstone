@@ -7,7 +7,7 @@ import {
 } from '../icons';
 import { formatPesoCurrency, formatQuantityNumber } from '../../services/profitBreakdownApi';
 
-// Display all products sold in the active period with search, product type filter, sorting, and order drill-down
+
 const ProductSalesBreakdownTable = ({
   productSales = [],
   productTypes = [],

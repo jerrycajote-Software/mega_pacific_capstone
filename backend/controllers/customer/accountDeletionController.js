@@ -7,7 +7,7 @@ const {
   notifyAdminNewDeletionRequest
 } = require("../../services/notificationManagerService");
 
-// Return the signed-in customer's live eligibility and current account deletion request status
+
 const getMyAccountDeletionStatus = async (req, res) => {
   try {
     if (req.user?.role !== "customer") {
@@ -32,7 +32,7 @@ const getMyAccountDeletionStatus = async (req, res) => {
   }
 };
 
-// Submit a new customer account deletion request after verifying password and order/refund eligibility
+
 const submitMyAccountDeletionRequest = async (req, res) => {
   try {
     if (req.user?.role !== "customer") {
@@ -75,7 +75,7 @@ const submitMyAccountDeletionRequest = async (req, res) => {
   }
 };
 
-// Cancel the signed-in customer's pending account deletion request before Admin reviews it
+
 const cancelMyAccountDeletionRequest = async (req, res) => {
   try {
     if (req.user?.role !== "customer") {

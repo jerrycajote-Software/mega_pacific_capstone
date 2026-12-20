@@ -10,6 +10,11 @@ const {
   notifyFinanceBalanceCollected
 } = require("../../services/notificationManagerService");
 const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
+const {
+  STAFF_ORDER_ROLES,
+  STAFF_FINANCE_ROLES,
+  emitToOwnerAndRoles
+} = require("../../utils/socketEmitHelper");
 
 const getLogisticOrders = async (req, res) => {
   try {
@@ -105,11 +110,15 @@ const getLogisticOrders = async (req, res) => {
 };
 
 const updateLogisticStatus = async (req, res) => {
-  const { id } = req.params;
+  const rawOrderId = String(req.params.id ?? "").trim();
+  if (!/^\d+$/.test(rawOrderId)) {
+    return res.status(400).json({ success: false, error: "Invalid order ID." });
+  }
+  const orderId = Number(rawOrderId);
   const { status, paymentProofImage } = req.body;
   try {
     const existingOrder = await prisma.order.findUnique({
-      where: { id: parseInt(id) },
+      where: { id: orderId },
       include: {
         user: {
           select: {
@@ -133,6 +142,14 @@ const updateLogisticStatus = async (req, res) => {
 
     if (existingOrder.status === "pending") {
       return res.status(400).json({ success: false, error: "Order is waiting for Sales approval before Logistics processing." });
+    }
+
+    const normalizedCurrentStatus = String(existingOrder.status || "").trim().toLowerCase();
+    if (normalizedCurrentStatus === "cancelled" || normalizedCurrentStatus === "rejected") {
+      return res.status(400).json({
+        success: false,
+        error: "Cannot update delivery or pick-up status because this order was cancelled or rejected."
+      });
     }
     
     const validDeliveryStatuses = ["shipped", "out_for_delivery", "completed", "delivered"];
@@ -221,9 +238,6 @@ const updateLogisticStatus = async (req, res) => {
       updateData.paymentStatus = "paid";
     }
 
-    const orderId = parseInt(id, 10);
-
-    // Atomically verify the order is still in the expected state before transitioning or attaching proof
     const claimed = await prisma.order.updateMany({
       where: isAttachingMissingProof
         ? { id: orderId, status: existingOrder.status, paymentProofUrl: null }
@@ -297,23 +311,35 @@ const updateLogisticStatus = async (req, res) => {
             : `Order ${orderNumber} status updated to ${status.replace(/_/g, " ")}.`
       };
 
-      io.emit("order_status_updated", payload);
+      emitToOwnerAndRoles(io, {
+        ownerUserId: updatedOrder.userId,
+        allowedRoles: STAFF_ORDER_ROLES,
+        eventName: "order_status_updated",
+        payload
+      });
       if (!isAttachingMissingProof) {
         if (status === "ready_for_pickup") {
-          io.emit("order_ready_for_pickup", payload);
-          if (updatedOrder.userId) {
-            io.to(`user_${updatedOrder.userId}`).emit("order_ready_for_pickup", payload);
-          }
+          emitToOwnerAndRoles(io, {
+            ownerUserId: updatedOrder.userId,
+            allowedRoles: new Set(),
+            eventName: "order_ready_for_pickup",
+            payload
+          });
         }
 
         if (isCompletingOrder && needsBalanceCollection) {
-          io.emit("order_payment_completed", {
-            orderId: updatedOrder.id,
-            orderNumber,
-            totalAmount: updatedOrder.total,
-            paymentProofUrl: updatedOrder.paymentProofUrl,
-            confirmedBy: updatedOrder.balanceConfirmedByName,
-            confirmedAt: updatedOrder.balanceConfirmedAt
+          emitToOwnerAndRoles(io, {
+            ownerUserId: updatedOrder.userId,
+            allowedRoles: STAFF_FINANCE_ROLES,
+            eventName: "order_payment_completed",
+            payload: {
+              orderId: updatedOrder.id,
+              orderNumber,
+              totalAmount: updatedOrder.total,
+              paymentProofUrl: updatedOrder.paymentProofUrl,
+              confirmedBy: updatedOrder.balanceConfirmedByName,
+              confirmedAt: updatedOrder.balanceConfirmedAt
+            }
           });
           notifyFinanceBalanceCollected({ io, order: updatedOrder });
         }
@@ -322,7 +348,7 @@ const updateLogisticStatus = async (req, res) => {
       }
     }
 
-    // Dispatch Gmail and real-time browser notifications only on live status transitions, not retroactive proof uploads
+    
     if (!isAttachingMissingProof) {
       if (status === "out_for_delivery") {
         notifyOrderOutForDelivery({ io, order: updatedOrder }).catch(err => {

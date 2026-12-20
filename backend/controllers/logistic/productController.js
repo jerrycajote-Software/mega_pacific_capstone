@@ -1,8 +1,8 @@
-// Controller for loading Logistics product catalog entries and linked coil availability
+
 
 const { getLogisticProductsOverview } = require('../../services/logisticProductService');
 
-// Fetch live product catalog records, coil stock counts, and summary metrics for Logistics
+
 const getLogisticProducts = async (req, res) => {
   try {
     const { type, isActive, search } = req.query || {};

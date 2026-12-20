@@ -1,4 +1,4 @@
-// Server-side verification for PayPal and legacy PayMongo checkout payments
+
 
 const { getPaypalOrderDetails } = require("./paypalService");
 const { fetchPaymentIntentStatus } = require("./paymongoService");
@@ -6,10 +6,10 @@ const { roundCurrency } = require("./paymentCalculationService");
 const { findGatewayPaymentClaim } = require("./orderIdempotencyService");
 const { getDefenseTestCheckoutConfig } = require("./defenseCheckoutService");
 
-// Allow a 2-centavo tolerance to avoid false mismatches from half-centavo 50% splits
+
 const PAYMENT_AMOUNT_TOLERANCE_PHP = 0.02;
 
-// Create a structured payment verification error with HTTP status and code
+
 const createPaymentVerificationError = ({ statusCode = 400, code, message, details = null }) => {
   const err = new Error(message);
   err.type = "PAYMENT_VERIFICATION_ERROR";
@@ -21,14 +21,14 @@ const createPaymentVerificationError = ({ statusCode = 400, code, message, detai
   return err;
 };
 
-// Format a Philippine Peso amount cleanly for error messages
+
 const formatPhpAmount = (value) =>
   `₱${roundCurrency(value).toLocaleString("en-PH", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   })}`;
 
-// Determine whether the order uses 50% downpayment or 100% full payment
+
 const resolveOrderPaymentPlan = (paymentPlan, paymentMode) => {
   if (paymentPlan === "COD_50" || paymentPlan === "FULL_PAYMENT") {
     return paymentPlan;
@@ -40,14 +40,14 @@ const resolveOrderPaymentPlan = (paymentPlan, paymentMode) => {
   return "FULL_PAYMENT";
 };
 
-// Compute the exact PHP amount that must have been captured upfront
+
 const calculateRequiredPaymentNowPhp = ({ orderTotalPhp, paymentPlan, paymentMode }) => {
   const total = roundCurrency(orderTotalPhp);
   const plan = resolveOrderPaymentPlan(paymentPlan, paymentMode);
   return plan === "COD_50" ? roundCurrency(total * 0.5) : total;
 };
 
-// Collect all gateway idempotency keys associated with an incoming order request
+
 const buildOrderGatewayIds = ({ paymentIntentId, paymongoReference, paypalOrderId, paypalCaptureId }) => {
   const ids = new Set();
 
@@ -67,7 +67,7 @@ const buildOrderGatewayIds = ({ paymentIntentId, paymongoReference, paypalOrderI
   return Array.from(ids);
 };
 
-// Verify that a verified payment has not already been claimed by another user account
+
 const assertPaymentNotClaimedByAnotherUser = async ({ userId, gatewayIntentIds, providerLabel }) => {
   const existingClaim = await findGatewayPaymentClaim({ paymentIntentIds: gatewayIntentIds });
   if (
@@ -83,7 +83,7 @@ const assertPaymentNotClaimedByAnotherUser = async ({ userId, gatewayIntentIds, 
   }
 };
 
-// Verify that the captured amount meets the server-computed upfront payment requirement
+
 const assertCapturedAmountMatchesOrder = ({
   verifiedAmountPhp,
   orderTotalPhp,
@@ -128,7 +128,7 @@ const assertCapturedAmountMatchesOrder = ({
   return expectedPayNowPhp;
 };
 
-// Verify a PayPal or legacy PayMongo checkout payment directly with the gateway before saving an order
+
 const verifyOrderGatewayPayment = async ({
   userId,
   orderTotalPhp,

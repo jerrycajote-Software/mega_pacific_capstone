@@ -611,7 +611,10 @@ const CoilInventoryPage = () => {
             <div style={{ position: 'relative', width: 260, maxWidth: '100%' }}>
               <SearchIcon sx={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--erp-text-muted)', fontSize: 17, pointerEvents: 'none' }} />
               <input
+                id="coil-inventory-search"
+                name="coilSearch"
                 type="text"
+                aria-label="Search steel coil finish or color name"
                 placeholder="Search finish / color name..."
                 value={searchColor}
                 onChange={(e) => setSearchColor(e.target.value)}
@@ -804,6 +807,8 @@ const CoilInventoryPage = () => {
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                                   <input
+                                    id={`coil-card-select-${coil.id}`}
+                                    name={`coil-select-${coil.id}`}
                                     type="checkbox"
                                     checked={isSelectedForBulk}
                                     onChange={() => handleToggleCoilForBulkRestock(coil.id)}
@@ -891,6 +896,8 @@ const CoilInventoryPage = () => {
                   <tr style={{ background: 'transparent', borderBottom: '1px solid var(--erp-border)' }}>
                     <th style={{ padding: '10px 12px 10px 16px', width: 34 }}>
                       <input
+                        id="coil-select-all-visible"
+                        name="coilSelectAllVisible"
                         type="checkbox"
                         checked={filteredCoils.length > 0 && filteredCoils.every((c) => selectedRestockCoilIds.includes(c.id))}
                         onChange={handleToggleAllVisibleForBulkRestock}
@@ -916,6 +923,8 @@ const CoilInventoryPage = () => {
                       <tr key={coil.id} style={{ borderBottom: '1px solid var(--erp-border)', background: isSelectedForBulk ? 'var(--erp-accent-soft)' : 'transparent' }}>
                         <td style={{ padding: '12px 12px 12px 16px' }}>
                           <input
+                            id={`coil-row-select-${coil.id}`}
+                            name={`coil-select-${coil.id}`}
                             type="checkbox"
                             checked={isSelectedForBulk}
                             onChange={() => handleToggleCoilForBulkRestock(coil.id)}
@@ -1084,7 +1093,7 @@ const CoilInventoryPage = () => {
           }}
           maxWidth="sm"
           fullWidth
-          PaperProps={{ sx: { bgcolor: 'var(--erp-surface)', color: 'var(--erp-text)', border: '1px solid var(--erp-border)', borderRadius: '8px', backgroundImage: 'none' } }}
+          slotProps={{ paper: { sx: { bgcolor: 'var(--erp-surface)', color: 'var(--erp-text)', border: '1px solid var(--erp-border)', borderRadius: '8px', backgroundImage: 'none' } } }}
         >
           <DialogTitle sx={{ fontWeight: 700, display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 2, px: 3, borderBottom: '1px solid var(--erp-border)' }}>
             <span>Deduct Steel Coil Roll</span>
@@ -1244,7 +1253,7 @@ const CoilInventoryPage = () => {
           }}
           maxWidth="sm"
           fullWidth
-          PaperProps={{ sx: { bgcolor: 'var(--erp-surface)', color: 'var(--erp-text)', border: '1px solid var(--erp-border)', borderRadius: '8px', backgroundImage: 'none' } }}
+          slotProps={{ paper: { sx: { bgcolor: 'var(--erp-surface)', color: 'var(--erp-text)', border: '1px solid var(--erp-border)', borderRadius: '8px', backgroundImage: 'none' } } }}
         >
           <DialogTitle sx={{ fontWeight: 700, display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 2, px: 3, borderBottom: '1px solid var(--erp-border)' }}>
             <span>Restock Steel Coil Rolls</span>
@@ -1375,7 +1384,7 @@ const CoilInventoryPage = () => {
           }}
           maxWidth="md"
           fullWidth
-          PaperProps={{ sx: { bgcolor: 'var(--erp-surface)', color: 'var(--erp-text)', border: '1px solid var(--erp-border)', borderRadius: '8px', backgroundImage: 'none' } }}
+          slotProps={{ paper: { sx: { bgcolor: 'var(--erp-surface)', color: 'var(--erp-text)', border: '1px solid var(--erp-border)', borderRadius: '8px', backgroundImage: 'none' } } }}
         >
           <DialogTitle sx={{ fontWeight: 700, display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 2, px: 3, borderBottom: '1px solid var(--erp-border)' }}>
             <span>Add Coil Inventory / Thickness Specification</span>

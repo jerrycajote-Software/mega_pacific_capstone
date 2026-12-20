@@ -6,13 +6,13 @@ const PAYPAL_SANDBOX_BASE = "https://api-m.sandbox.paypal.com";
 const PAYPAL_LIVE_BASE = "https://api-m.paypal.com";
 const PAYPAL_REFUND_ROUNDING_TOLERANCE_PHP = 0.02;
 
-// Determine the active PayPal REST API base URL from PAYPAL_MODE
+
 const getPaypalApiBase = () => {
   const mode = (process.env.PAYPAL_MODE || "sandbox").trim().toLowerCase();
   return mode === "live" ? PAYPAL_LIVE_BASE : PAYPAL_SANDBOX_BASE;
 };
 
-// Inspect PayPal environment configuration without exposing the secret key
+
 const getPaypalEnvironmentInfo = () => {
   const clientId = (process.env.PAYPAL_CLIENT_ID || "").trim();
   const clientSecret = (process.env.PAYPAL_CLIENT_SECRET || "").trim();
@@ -28,7 +28,7 @@ const getPaypalEnvironmentInfo = () => {
   };
 };
 
-// Check whether PayPal checkout is enabled in system settings
+
 const isPaypalCheckoutEnabled = async () => {
   try {
     const setting = await prisma.systemSetting.findUnique({
@@ -44,7 +44,7 @@ const isPaypalCheckoutEnabled = async () => {
   }
 };
 
-// Request a short-lived OAuth 2.0 access token from PayPal
+
 const getPaypalAccessToken = async () => {
   const { clientId, isConfigured } = getPaypalEnvironmentInfo();
   const clientSecret = (process.env.PAYPAL_CLIENT_SECRET || "").trim();
@@ -73,7 +73,7 @@ const getPaypalAccessToken = async () => {
   return payload.access_token;
 };
 
-// Create a PayPal Checkout order in PHP for either 50% downpayment or full payment
+
 const createPaypalOrder = async ({
   amountPhp,
   description,
@@ -133,7 +133,7 @@ const createPaypalOrder = async ({
   };
 };
 
-// Extract the primary capture object from a PayPal order payload
+
 const extractCaptureDetails = (orderPayload) => {
   const purchaseUnit = Array.isArray(orderPayload?.purchase_units) ? orderPayload.purchase_units[0] : null;
   const capture = Array.isArray(purchaseUnit?.payments?.captures) ? purchaseUnit.payments.captures[0] : null;
@@ -158,7 +158,7 @@ const extractCaptureDetails = (orderPayload) => {
   };
 };
 
-// Capture funds for an approved PayPal order
+
 const capturePaypalOrder = async (paypalOrderId) => {
   if (!paypalOrderId || typeof paypalOrderId !== "string") {
     throw new Error("A valid PayPal Order ID is required to capture payment.");
@@ -205,7 +205,7 @@ const capturePaypalOrder = async (paypalOrderId) => {
   };
 };
 
-// Fetch an existing PayPal order and its capture state for verification or reconnect recovery
+
 const getPaypalOrderDetails = async (paypalOrderId) => {
   if (!paypalOrderId || typeof paypalOrderId !== "string") {
     throw new Error("A valid PayPal Order ID is required.");
@@ -246,7 +246,7 @@ const getPaypalOrderDetails = async (paypalOrderId) => {
   };
 };
 
-// Extract the stored PayPal Capture ID from an order or refund paymentMethod string
+
 const extractPaypalCaptureIdFromPaymentMethod = (paymentMethodStr) => {
   if (!paymentMethodStr || typeof paymentMethodStr !== "string") return null;
   const captureMatch = paymentMethodStr.match(/Capture ID:\s*([A-Za-z0-9_-]+)/i);
@@ -260,7 +260,7 @@ const extractPaypalCaptureIdFromPaymentMethod = (paymentMethodStr) => {
   return null;
 };
 
-// Fetch a PayPal capture record to verify its captured PHP amount and refund status
+
 const getPaypalCaptureDetails = async (captureId, existingAccessToken = null) => {
   if (!captureId || typeof captureId !== "string") {
     throw new Error("A valid PayPal Capture ID is required.");
@@ -295,7 +295,7 @@ const getPaypalCaptureDetails = async (captureId, existingAccessToken = null) =>
   };
 };
 
-// Issue a live or sandbox refund through PayPal Captures Refund API
+
 const createPaypalRefund = async ({
   paymentMethodStr,
   amountPhp,
@@ -326,7 +326,7 @@ const createPaypalRefund = async ({
   let adjustedForRounding = false;
   let adjustedForPaypalFee = false;
 
-  // Verify the actual captured amount and net received amount on PayPal before sending the refund
+  
   let captureDetails = null;
   try {
     captureDetails = await getPaypalCaptureDetails(captureId, accessToken);
@@ -341,7 +341,7 @@ const createPaypalRefund = async ({
 
     const currencyCode = String(captureDetails.currencyCode || "PHP").toUpperCase();
     if (currencyCode === "PHP" && typeof captureDetails.capturedAmountPhp === "number" && captureDetails.capturedAmountPhp > 0) {
-      // Cap PayPal refunds to the exact net received amount so the company never loses the non-refundable PayPal fee
+      
       if (
         enforceNetCap &&
         typeof captureDetails.netAmountPhp === "number" &&
@@ -372,7 +372,7 @@ const createPaypalRefund = async ({
     }
   }
 
-  // Include the centavo amount in the idempotency key so a rounded retry never conflicts with an earlier failed payload
+  
   const amountCents = Math.round(refundAmountPhp * 100);
   const idempotencyKey = (
     requestId

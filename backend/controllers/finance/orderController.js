@@ -149,11 +149,11 @@ const verifyPayment = async (req, res) => {
       });
     }
 
-    // Keep 50% downpayment orders marked as pending remaining 50% balance until Logistics confirms final collection
+    
     const isDownpayment50 = isPartial50Order(existingOrder);
     const verifiedPaymentStatus = isDownpayment50 ? "50% Downpayment Paid" : "paid";
 
-    // Atomically transition from sales_approved to finance_verified so simultaneous verifications do not duplicate alerts
+    
     const claimed = await prisma.order.updateMany({
       where: { id: orderId, status: "sales_approved" },
       data: {

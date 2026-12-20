@@ -55,7 +55,7 @@ class SocketTrackingService {
     return null;
   }
 
-  // Compute live Sales consultant online presence from active Socket.IO connections
+  
   getSalesPresenceSummary() {
     let onlineSalesCount = 0;
     for (const data of this.activeUsers.values()) {

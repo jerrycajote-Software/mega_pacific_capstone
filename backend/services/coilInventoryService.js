@@ -5,16 +5,20 @@ const {
   lockOrderRowById
 } = require("../utils/concurrencyHelper");
 const { formatOrderNumber } = require("../utils/orderNumberFormatter");
+const {
+  STAFF_INVENTORY_ROLES,
+  emitToAuthenticatedRoles
+} = require("../utils/socketEmitHelper");
 
 const METERS_PER_COIL_ROLL = 4100;
 
-// Round meter values to 2 decimal places to avoid floating-point drift
+
 const roundMeters = (value) => {
   const num = Number(value) || 0;
   return Math.round(num * 100) / 100;
 };
 
-// Normalize coil thickness strings (ex. "0.35mm Thickness" -> "0.35mm")
+
 const normalizeCoilThickness = (rawThickness) => {
   if (!rawThickness) return "0.35mm";
   const str = String(rawThickness).trim();
@@ -22,7 +26,7 @@ const normalizeCoilThickness = (rawThickness) => {
   return match ? `${match[0]}mm` : str;
 };
 
-// Resolve exact remaining meters for a coil record, falling back to roll count for legacy rows
+
 const resolveCoilAvailableMeters = (coil) => {
   if (!coil) return 0;
   const storedMeters = Number(coil.availableMeters);
@@ -37,14 +41,14 @@ const resolveCoilAvailableMeters = (coil) => {
   return 0;
 };
 
-// Calculate physical active roll count from remaining meters (1 roll = 4,100m)
+
 const computeRollCountFromMeters = (availableMeters) => {
   const meters = roundMeters(availableMeters);
   if (meters <= 0) return 0;
   return Math.ceil(meters / METERS_PER_COIL_ROLL);
 };
 
-// Evaluate coil health status from both roll count and remaining meters
+
 const getCoilStockStatus = (coil) => {
   const meters = resolveCoilAvailableMeters(coil);
   const count = computeRollCountFromMeters(meters);
@@ -56,7 +60,7 @@ const getCoilStockStatus = (coil) => {
   return "Optimal";
 };
 
-// Compute total linear meters needed from coil inventory for a single order item
+
 const computeOrderItemCoilMeters = ({ customLength, quantity, variantName, productUnit, isPerMeter }) => {
   const qty = Math.max(1, parseInt(quantity, 10) || 1);
   const numericLength = customLength !== null && customLength !== undefined && customLength !== ""
@@ -67,7 +71,7 @@ const computeOrderItemCoilMeters = ({ customLength, quantity, variantName, produ
     return roundMeters(numericLength * qty);
   }
 
-  // Extract fixed standard sheet length when specified in variant/unit text (ex. "0.40mm (2.44m)")
+  
   const lengthSource = `${variantName || ""} ${productUnit || ""}`;
   const fixedMeterMatch = lengthSource.match(/(\d+(?:\.\d+)?)\s*m\b/i);
   if (fixedMeterMatch) {
@@ -77,7 +81,7 @@ const computeOrderItemCoilMeters = ({ customLength, quantity, variantName, produ
   return isPerMeter ? roundMeters(1 * qty) : roundMeters(qty);
 };
 
-// Atomically validate and deduct coil meters for all colored sheet items inside an order transaction
+
 const deductCoilsForOrderInTx = async (tx, { orderId, userId, items = [] }) => {
   const groupedDemands = new Map();
 
@@ -110,7 +114,7 @@ const deductCoilsForOrderInTx = async (tx, { orderId, userId, items = [] }) => {
 
   const updates = [];
 
-  // Sort grouped demands deterministically so concurrent bulk orders always lock rows in the same order
+  
   const sortedDemands = Array.from(groupedDemands.entries())
     .sort(([keyA], [keyB]) => keyA.localeCompare(keyB))
     .map(([, demand]) => demand);
@@ -183,15 +187,15 @@ const deductCoilsForOrderInTx = async (tx, { orderId, userId, items = [] }) => {
   return updates;
 };
 
-// Atomically restore deducted coil meters when an order is rejected or cancelled (idempotent)
+
 const restoreCoilsForOrderInTx = async (tx, { orderId, staffUserId = null, reason = "" }) => {
   const parsedOrderId = parseInt(orderId, 10);
   if (Number.isNaN(parsedOrderId)) return [];
 
-  // Lock the order row first so simultaneous cancel/reject requests cannot both restore the same meters
+ 
   await lockOrderRowById(tx, parsedOrderId);
 
-  // Skip if this order's coil meters were already restored
+  
   const alreadyRestoredCount = await tx.coilInventoryLog.count({
     where: {
       orderId: parsedOrderId,
@@ -216,7 +220,7 @@ const restoreCoilsForOrderInTx = async (tx, { orderId, staffUserId = null, reaso
     const metersToRestore = roundMeters(Math.abs(Number(log.metersDeducted) || 0));
     if (metersToRestore <= 0) continue;
 
-    // Lock the coil row before adding restored meters back
+    
     const coil = await lockCoilInventoryRowById(tx, log.coilId);
     if (!coil) continue;
 
@@ -261,7 +265,7 @@ const restoreCoilsForOrderInTx = async (tx, { orderId, staffUserId = null, reaso
   return restoredUpdates;
 };
 
-// Atomically restock a single coil inventory record inside an existing Prisma transaction
+
 const restockCoilRecordInTx = async (tx, { coilId, coilsAdded, staffId = null, reason = "Coil shipment delivery replenishment" }) => {
   const lockedCoil = await lockCoilInventoryRowById(tx, coilId);
   if (!lockedCoil) {
@@ -310,7 +314,7 @@ const restockCoilRecordInTx = async (tx, { coilId, coilsAdded, staffId = null, r
   };
 };
 
-// Emit real-time Socket.IO coil inventory updates and low-stock alerts after transaction commits
+
 const emitCoilInventoryUpdates = (io, updates = []) => {
   if (!io || !Array.isArray(updates) || updates.length === 0) return;
 
@@ -318,7 +322,7 @@ const emitCoilInventoryUpdates = (io, updates = []) => {
     const coil = entry?.coil;
     if (!coil) continue;
 
-    io.emit("coil_inventory_updated", {
+    emitToAuthenticatedRoles(io, STAFF_INVENTORY_ROLES, "coil_inventory_updated", {
       coilId: coil.id,
       thickness: coil.thickness,
       color: coil.color,

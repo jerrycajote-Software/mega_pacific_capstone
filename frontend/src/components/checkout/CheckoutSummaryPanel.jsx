@@ -19,7 +19,7 @@ import {
   customerSecondaryButtonSx,
 } from '../../config/customerThemeTokens';
 
-// Right-hand order summary rail with a compact item-count drawer trigger and clean financial breakdown
+
 const CheckoutSummaryPanel = ({
   orderItems = [],
   itemCount,
@@ -129,7 +129,7 @@ const CheckoutSummaryPanel = ({
         )}
       </Box>
 
-      {/* Single compact items recap bar replacing the duplicate scrolling item box */}
+      
       <Box
         sx={{
           py: 1.15,

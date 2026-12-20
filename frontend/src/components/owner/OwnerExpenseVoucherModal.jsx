@@ -3,7 +3,7 @@ import { CustomCloseIcon as CloseIcon } from '../icons';
 import { formatOwnerPeso } from '../../services/ownerFinanceApi';
 import { generateExpenseVoucherPDF } from '../../utils/documentGenerator';
 
-// Read-only modal displaying official details for a selected company expense with PDF record export
+
 const OwnerExpenseVoucherModal = ({ expense, onClose }) => {
   if (!expense) return null;
 

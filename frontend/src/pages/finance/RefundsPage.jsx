@@ -499,13 +499,15 @@ const RefundsPage = () => {
         }}
         maxWidth="sm"
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: '8px',
-            bgcolor: 'var(--erp-surface)',
-            border: '1px solid var(--erp-border)',
-            color: 'var(--erp-text)',
-            backgroundImage: 'none',
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: '8px',
+              bgcolor: 'var(--erp-surface)',
+              border: '1px solid var(--erp-border)',
+              color: 'var(--erp-text)',
+              backgroundImage: 'none',
+            },
           },
         }}
       >
@@ -598,11 +600,13 @@ const RefundsPage = () => {
                     ? `Net amount received after PayPal's non-refundable ${formatCurrency(selectedRefund.gatewayFeeDeducted)} processing fee`
                     : 'Calculated from order payment status (ex. 50% downpayment or full paid total)'
                 }
-                InputProps={{
-                  readOnly: true,
-                  startAdornment: <InputAdornment position="start">₱</InputAdornment>,
+                slotProps={{
+                  input: {
+                    readOnly: true,
+                    startAdornment: <InputAdornment position="start">₱</InputAdornment>,
+                  },
+                  htmlInput: { tabIndex: -1, readOnly: true },
                 }}
-                inputProps={{ tabIndex: -1, readOnly: true }}
                 sx={READONLY_FIELD_SX}
               />
 
@@ -613,8 +617,10 @@ const RefundsPage = () => {
                 fullWidth
                 size="small"
                 helperText="Payment channel where funds will be returned to the customer"
-                InputProps={{ readOnly: true }}
-                inputProps={{ tabIndex: -1, readOnly: true }}
+                slotProps={{
+                  input: { readOnly: true },
+                  htmlInput: { tabIndex: -1, readOnly: true },
+                }}
                 sx={READONLY_FIELD_SX}
               />
 
@@ -625,8 +631,10 @@ const RefundsPage = () => {
                 fullWidth
                 size="small"
                 helperText="Audit identifier shown to customer and on company records"
-                InputProps={{ readOnly: true }}
-                inputProps={{ tabIndex: -1, readOnly: true }}
+                slotProps={{
+                  input: { readOnly: true },
+                  htmlInput: { tabIndex: -1, readOnly: true },
+                }}
                 sx={READONLY_FIELD_SX}
               />
 
@@ -689,13 +697,15 @@ const RefundsPage = () => {
         }}
         maxWidth="sm"
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: '8px',
-            bgcolor: 'var(--erp-surface)',
-            border: '1px solid var(--erp-border)',
-            color: 'var(--erp-text)',
-            backgroundImage: 'none',
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: '8px',
+              bgcolor: 'var(--erp-surface)',
+              border: '1px solid var(--erp-border)',
+              color: 'var(--erp-text)',
+              backgroundImage: 'none',
+            },
           },
         }}
       >

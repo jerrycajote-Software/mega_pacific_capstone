@@ -1,4 +1,4 @@
-// Shared calculation engine for exact profit reconciliation and all-product sales reporting across Owner and Finance
+
 
 const prisma = require("../config/db");
 const {
@@ -23,13 +23,13 @@ const { formatOrderNumber } = require("../utils/orderNumberFormatter");
 
 const CUSTOM_LENGTH_PROFILE_TYPES = ["rib type", "corrugated", "tile profile"];
 
-// Check if a product type supports per-meter custom cut lengths
+
 const isCustomLengthProfile = (type) => {
   if (!type || typeof type !== "string") return false;
   return CUSTOM_LENGTH_PROFILE_TYPES.includes(type.trim().toLowerCase());
 };
 
-// Compute billed subtotal and linear meters for a single order line item using checkout pricing rules
+
 const computeOrderItemMetrics = (item) => {
   const product = item?.product || null;
   const isCustomEligible = isCustomLengthProfile(product?.type);
@@ -61,7 +61,7 @@ const computeOrderItemMetrics = (item) => {
   };
 };
 
-// Decompose an order into exact product items, derived delivery fee, collected share, pending 50%, and gateway fee
+
 const computeOrderFinancialBreakdown = (order, gatewayFeeMap = {}) => {
   const orderTotal = roundCurrency(Number(order?.total) || 0);
   const collectedAmount = getCollectedRevenueAmount(order);
@@ -181,7 +181,7 @@ const computeOrderFinancialBreakdown = (order, gatewayFeeMap = {}) => {
   };
 };
 
-// Aggregate all products sold across valid collected orders, including order-level line items for drill-down audit
+
 const buildAllProductSalesBreakdown = (orders = [], gatewayFeeMap = {}) => {
   const safeOrders = Array.isArray(orders) ? orders : [];
   const productMap = {};
@@ -255,7 +255,7 @@ const buildAllProductSalesBreakdown = (orders = [], gatewayFeeMap = {}) => {
     .sort((a, b) => b.collectedRevenue - a.collectedRevenue || b.unitsSold - a.unitsSold);
 };
 
-// Return top-selling products formatted cleanly for Owner and Sales dashboards
+
 const buildTopProductsSummary = (orders = [], gatewayFeeMap = {}, limit = 5) => {
   return buildAllProductSalesBreakdown(orders, gatewayFeeMap)
     .slice(0, limit)
@@ -270,7 +270,7 @@ const buildTopProductsSummary = (orders = [], gatewayFeeMap = {}, limit = 5) => 
     }));
 };
 
-// Group non-revenue orders (unpaid, cancelled, rejected, refund pending, refunded) for audit transparency
+
 const buildExcludedOrdersSummary = (allOrders = [], completedRefunds = []) => {
   const buckets = {
     unpaid: { key: "unpaid", label: "Unpaid / Pending Checkout", count: 0, total: 0 },
@@ -320,7 +320,7 @@ const buildExcludedOrdersSummary = (allOrders = [], completedRefunds = []) => {
   };
 };
 
-// Build the complete profit reconciliation and all-product sales report for Owner and Finance
+
 const getProfitAndProductSalesReportData = async ({ period = "all" } = {}) => {
   const { period: resolvedPeriod, periodLabel, startDate, endDate } = resolveFinancialPeriodRange(period);
 

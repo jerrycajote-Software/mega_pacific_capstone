@@ -3,7 +3,7 @@ import { Box, Typography } from '@mui/material';
 
 const STEP_LABELS = ['Account & Security', 'Delivery Address & Terms'];
 
-// Two-step progress bar for Customer Registration
+
 const RegistrationStepIndicator = ({ currentStep }) => (
   <Box
     role="list"
