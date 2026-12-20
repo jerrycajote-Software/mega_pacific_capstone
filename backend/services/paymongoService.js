@@ -50,6 +50,7 @@ const createGcashQrPaymentSession = async ({
   customerEmail,
   contactNumber,
   paymentPlan,
+  userId,
   returnUrl
 }) => {
   const authHeader = getPaymongoAuthHeader();
@@ -81,7 +82,8 @@ const createGcashQrPaymentSession = async ({
             customerName: customerName || "Customer",
             customerEmail: customerEmail || "",
             contactNumber: contactNumber || "",
-            paymentPlan: paymentPlan || "COD_50"
+            paymentPlan: paymentPlan || "COD_50",
+            ...(userId ? { userId: String(userId) } : {})
           }
         }
       }
@@ -203,8 +205,9 @@ const fetchPaymentIntentStatus = async (paymentIntentId) => {
   };
 };
 
+// Verify PayMongo HMAC-SHA256 webhook signature (fails closed when missing or invalid)
 const verifyPaymongoWebhookSignature = (rawBody, signatureHeader, webhookSecret) => {
-  if (!webhookSecret || !signatureHeader) return true;
+  if (!webhookSecret || !signatureHeader || typeof rawBody !== "string") return false;
   try {
     const parts = signatureHeader.split(",").reduce((acc, part) => {
       const [k, v] = part.split("=");
@@ -222,8 +225,12 @@ const verifyPaymongoWebhookSignature = (rawBody, signatureHeader, webhookSecret)
       .update(signedPayload)
       .digest("hex");
 
-    return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature));
-  } catch (err) {
+    const receivedBuffer = Buffer.from(signature, "utf8");
+    const expectedBuffer = Buffer.from(expectedSignature, "utf8");
+    if (receivedBuffer.length !== expectedBuffer.length) return false;
+
+    return crypto.timingSafeEqual(receivedBuffer, expectedBuffer);
+  } catch {
     return false;
   }
 };

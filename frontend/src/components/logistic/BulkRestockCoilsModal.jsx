@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import { Dialog, DialogActions, DialogContent, DialogTitle, IconButton } from '@mui/material';
 import { CustomCloseIcon as CloseIcon, CustomSearchIcon as SearchIcon } from '../icons';
@@ -30,8 +30,17 @@ const BulkRestockCoilsModal = ({ open, coils = [], initialSelectedIds = [], onCl
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
+  const wasOpenRef = useRef(false);
+
+  // Initialize selections and filters only when the modal opens so live inventory updates do not clear edits
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      wasOpenRef.current = false;
+      return;
+    }
+    if (wasOpenRef.current) return;
+    wasOpenRef.current = true;
+
     const preselected = {};
     for (const id of initialSelectedIds) {
       if (coils.some((c) => c.id === id)) {
@@ -352,7 +361,8 @@ const BulkRestockCoilsModal = ({ open, coils = [], initialSelectedIds = [], onCl
                       <input
                         type="checkbox"
                         checked={isSelected}
-                        onChange={() => {}}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={() => handleToggleCoilSelection(coil.id)}
                         aria-label={`Select ${coil.color} ${coil.thickness}`}
                         style={{ width: 15, height: 15, cursor: 'pointer', accentColor: 'var(--erp-accent)' }}
                       />

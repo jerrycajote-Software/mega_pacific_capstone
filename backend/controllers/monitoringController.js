@@ -6,8 +6,10 @@ const {
 } = require("../utils/terminalLogger");
 const {
   shouldLogClientTelemetry,
+  checkErrorReportRateLimit,
   createErrorReport
 } = require("../services/errorReportService");
+const { extractClientIp } = require("../services/loginRateLimitService");
 
 // Safely extract user identity from an optional Bearer token without blocking guest error reports
 const extractOptionalUserFromRequest = (req) => {
@@ -69,6 +71,16 @@ const logClientMonitoringError = async (req, res) => {
 // Save an end-user error report and immediately alert the Admin portal in real time
 const submitUserErrorReport = async (req, res, next) => {
   try {
+    const clientIp = extractClientIp(req);
+    const rateLimit = checkErrorReportRateLimit(clientIp);
+    if (!rateLimit.allowed) {
+      res.setHeader("Retry-After", String(rateLimit.retryAfterSeconds));
+      return res.status(429).json({
+        success: false,
+        message: "Too many error reports sent in a short time. Please wait a few minutes before sending another report."
+      });
+    }
+
     const payload = req.body || {};
     if (!payload.errorMessage && !payload.userDescription) {
       return res.status(400).json({

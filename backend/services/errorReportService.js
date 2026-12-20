@@ -10,6 +10,38 @@ const ALLOWED_STATUSES = new Set(["open", "investigating", "resolved"]);
 const recentClientTraceMap = new Map();
 const DEDUPE_WINDOW_MS = 5000;
 
+// Limit public error report submissions per IP to reduce spam while allowing normal crash reports
+const errorReportSubmissionMap = new Map();
+const ERROR_REPORT_WINDOW_MS = 10 * 60 * 1000;
+const MAX_ERROR_REPORTS_PER_WINDOW = 10;
+const MAX_RATE_LIMIT_ENTRIES = 1000;
+
+const checkErrorReportRateLimit = (ipAddress, now = Date.now()) => {
+  const key = String(ipAddress || "unknown").trim();
+
+  if (errorReportSubmissionMap.size >= MAX_RATE_LIMIT_ENTRIES) {
+    for (const [entryKey, timestamps] of errorReportSubmissionMap.entries()) {
+      const recent = timestamps.filter((ts) => now - ts < ERROR_REPORT_WINDOW_MS);
+      if (recent.length === 0) errorReportSubmissionMap.delete(entryKey);
+      else errorReportSubmissionMap.set(entryKey, recent);
+    }
+  }
+
+  const existing = errorReportSubmissionMap.get(key) || [];
+  const activeTimestamps = existing.filter((ts) => now - ts < ERROR_REPORT_WINDOW_MS);
+
+  if (activeTimestamps.length >= MAX_ERROR_REPORTS_PER_WINDOW) {
+    const oldestActive = activeTimestamps[0];
+    const retryAfterSeconds = Math.max(1, Math.ceil((ERROR_REPORT_WINDOW_MS - (now - oldestActive)) / 1000));
+    errorReportSubmissionMap.set(key, activeTimestamps);
+    return { allowed: false, retryAfterSeconds };
+  }
+
+  activeTimestamps.push(now);
+  errorReportSubmissionMap.set(key, activeTimestamps);
+  return { allowed: true, retryAfterSeconds: 0 };
+};
+
 const shouldLogClientTelemetry = (dedupeKey) => {
   const now = Date.now();
   const lastSeen = recentClientTraceMap.get(dedupeKey);
@@ -234,6 +266,7 @@ const updateErrorReportStatus = async (reportId, { status, adminNotes, resolvedB
 
 module.exports = {
   shouldLogClientTelemetry,
+  checkErrorReportRateLimit,
   createErrorReport,
   listErrorReports,
   getErrorReportById,

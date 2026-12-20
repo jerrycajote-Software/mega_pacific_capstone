@@ -1,6 +1,6 @@
 import React from 'react';
 
-// Based on Icons8 Flat Color Icons (flat-color-icons:todo-list, MIT License)
+// Based on Icons8 Flat Color Icons checklist icon (MIT License)
 const CustomFulfillmentPlacedIcon = ({ size = 28, className = '', ...props }) => {
   return (
     <svg

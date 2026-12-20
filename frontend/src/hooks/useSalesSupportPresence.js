@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import axios from 'axios';
+import { getStoredAuthToken } from '../utils/authApiHelper';
 import { createAppSocket } from '../utils/socketClient';
 
 // Shared store so header, mobile drawer, and support dock share one presence stream
@@ -14,7 +15,7 @@ let sharedSocket = null;
 let hasFetchedInitial = false;
 
 const notifyListeners = () => {
-  listeners.forEach((listener) => listener({ ...currentPresence }));
+  listeners.forEach((listener) => listener());
 };
 
 const updatePresenceState = (payload) => {
@@ -31,10 +32,14 @@ const updatePresenceState = (payload) => {
 
 const fetchInitialSalesPresence = async () => {
   if (hasFetchedInitial) return;
+  const token = getStoredAuthToken();
+  if (!token) return;
   hasFetchedInitial = true;
   try {
     const API_URL = import.meta.env.VITE_API_URL || '';
-    const res = await axios.get(`${API_URL}/api/inquiries/sales-status`);
+    const res = await axios.get(`${API_URL}/api/inquiries/sales-status`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     if (res.data?.success && res.data?.data) {
       updatePresenceState(res.data.data);
     }
@@ -44,7 +49,7 @@ const fetchInitialSalesPresence = async () => {
 };
 
 const ensureSharedSocket = () => {
-  if (sharedSocket) return;
+  if (sharedSocket || !getStoredAuthToken()) return;
   sharedSocket = createAppSocket();
   sharedSocket.on('sales_presence_updated', updatePresenceState);
 };
@@ -59,21 +64,20 @@ const releaseSharedSocketIfUnused = () => {
   hasFetchedInitial = false;
 };
 
+const subscribeToPresence = (listener) => {
+  listeners.add(listener);
+  fetchInitialSalesPresence();
+  ensureSharedSocket();
+
+  return () => {
+    listeners.delete(listener);
+    releaseSharedSocketIfUnused();
+  };
+};
+
+const getPresenceSnapshot = () => currentPresence;
+
 // Subscribe to live Sales consultant online/offline status across Customer Support UI
 export const useSalesSupportPresence = () => {
-  const [presence, setPresence] = useState(() => ({ ...currentPresence }));
-
-  useEffect(() => {
-    listeners.add(setPresence);
-    setPresence({ ...currentPresence });
-    fetchInitialSalesPresence();
-    ensureSharedSocket();
-
-    return () => {
-      listeners.delete(setPresence);
-      releaseSharedSocketIfUnused();
-    };
-  }, []);
-
-  return presence;
+  return useSyncExternalStore(subscribeToPresence, getPresenceSnapshot, getPresenceSnapshot);
 };

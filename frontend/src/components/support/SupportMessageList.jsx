@@ -343,11 +343,13 @@ const SupportMessageList = ({
         }}
         maxWidth="md"
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: '12px',
-            bgcolor: 'background.paper',
-            overflow: 'hidden',
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: '12px',
+              bgcolor: 'background.paper',
+              overflow: 'hidden',
+            },
           },
         }}
       >

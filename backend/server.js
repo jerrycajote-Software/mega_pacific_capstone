@@ -77,7 +77,15 @@ registerProcessErrorTracers();
 
 app.use(securityHeadersMiddleware);
 app.use(cors(corsOptions));
-app.use(express.json({ limit: "100mb" }));
+app.use(express.json({
+  limit: "100mb",
+  verify: (req, _res, buf) => {
+    // Capture raw request body only for PayMongo webhook signature verification
+    if (req.originalUrl?.startsWith("/api/payments/paymongo/webhook")) {
+      req.rawBody = buf.toString("utf8");
+    }
+  }
+}));
 app.use(express.urlencoded({ limit: "100mb", extended: true }));
 app.use(requestMonitorMiddleware);
 
@@ -150,6 +158,16 @@ const { authenticateSocketConnection, authorizeSocketRoomJoin } = require("./ser
 
 io.use(authenticateSocketConnection);
 
+// Send live Sales availability updates only to authenticated Socket.IO clients
+const broadcastSalesPresenceToAuthenticatedClients = () => {
+  const summary = socketTrackingService.getSalesPresenceSummary();
+  for (const connectedSocket of io.sockets.sockets.values()) {
+    if (connectedSocket.authUser?.id) {
+      connectedSocket.emit("sales_presence_updated", summary);
+    }
+  }
+};
+
 io.on("connection", (socket) => {
   console.log("Client connected:", socket.id);
 
@@ -157,12 +175,14 @@ io.on("connection", (socket) => {
     socketTrackingService.addUser(socket.id, socket.authUser);
     io.to("superadmin").emit("active_users_update", socketTrackingService.getActiveUsers());
     if (socket.authUser.role === "sales") {
-      io.emit("sales_presence_updated", socketTrackingService.getSalesPresenceSummary());
+      broadcastSalesPresenceToAuthenticatedClients();
     }
   }
 
-  // Send immediate live Sales support availability snapshot to the newly connected client
-  socket.emit("sales_presence_updated", socketTrackingService.getSalesPresenceSummary());
+  // Send immediate live Sales support availability snapshot only to authenticated clients
+  if (socket.authUser?.id) {
+    socket.emit("sales_presence_updated", socketTrackingService.getSalesPresenceSummary());
+  }
 
   socket.on("join_room", async (room) => {
     try {
@@ -195,7 +215,7 @@ io.on("connection", (socket) => {
     if (removedUserId) {
       io.to("superadmin").emit("active_users_update", socketTrackingService.getActiveUsers());
       if (disconnectedRole === "sales") {
-        io.emit("sales_presence_updated", socketTrackingService.getSalesPresenceSummary());
+        broadcastSalesPresenceToAuthenticatedClients();
       }
     }
   });
