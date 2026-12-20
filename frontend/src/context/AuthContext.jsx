@@ -7,7 +7,29 @@ import {
   getStoredAuthToken
 } from '../utils/authApiHelper';
 
-const AuthContext = createContext();
+const DEFAULT_AUTH_CONTEXT = {
+  user: null,
+  token: null,
+  login: async () => ({
+    success: false,
+    error: 'Authentication is still loading. Please try again in a moment.',
+  }),
+  register: async () => ({
+    success: false,
+    error: 'Authentication is still loading. Please try again in a moment.',
+  }),
+  logout: async () => {},
+  loading: true,
+  updateUser: () => {},
+  triggerAccountDeletedNotice: () => {},
+};
+
+// Reuse the same context instance during Vite hot reloads so mounted consumers stay connected
+const AuthContext =
+  import.meta.hot?.data?.AuthContext || createContext(DEFAULT_AUTH_CONTEXT);
+if (import.meta.hot) {
+  import.meta.hot.data.AuthContext = AuthContext;
+}
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
@@ -149,7 +171,7 @@ export const AuthProvider = ({ children }) => {
       delete axios.defaults.headers.common['Authorization'];
       setLoading(false);
     }
-  }, [token, logout]);
+  }, [token, logout, triggerAccountDeletedNotice]);
 
   const login = async (email, password, otp = null, expectedRoles = null) => {
     try {
@@ -291,4 +313,5 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-export const useAuth = () => useContext(AuthContext);
+// Always return a valid auth context object so consumers never crash while destructuring
+export const useAuth = () => useContext(AuthContext) ?? DEFAULT_AUTH_CONTEXT;

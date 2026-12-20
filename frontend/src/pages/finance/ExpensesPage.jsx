@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { ErpPageTableSkeleton } from '../../components/common/AppSkeletons';
 import {
   Box,
@@ -54,7 +54,7 @@ const ExpensesPage = () => {
 
   const API_URL = import.meta.env.VITE_API_URL || '';
 
-  const fetchExpenses = async () => {
+  const fetchExpenses = useCallback(async () => {
     try {
       const token = localStorage.getItem('appToken');
       const res = await axios.get(`${API_URL}/api/finance/expenses`, {
@@ -69,7 +69,7 @@ const ExpensesPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [API_URL]);
 
   useEffect(() => {
     fetchExpenses();
@@ -78,7 +78,7 @@ const ExpensesPage = () => {
     return () => {
       window.removeEventListener('focus', handleFocus);
     };
-  }, []);
+  }, [fetchExpenses]);
 
   const handleAddExpense = async () => {
     if (!formData.description || !formData.amount) {

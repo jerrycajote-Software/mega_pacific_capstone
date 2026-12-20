@@ -16,15 +16,18 @@ export const usePortalNotificationManager = ({
 }) => {
   const [activeNotification, setActiveNotification] = useState(null);
   const [permissionFeedback, setPermissionFeedback] = useState(null);
+  const userId = user?.id;
+  const roomsKey = Array.isArray(rooms) ? rooms.filter(Boolean).join('|') : '';
+  const userRef = useRef(user);
   const extraEventsRef = useRef(extraEvents);
   const fetchPendingReminderRef = useRef(fetchPendingReminder);
 
-  extraEventsRef,
-  // Sync latest callbacks into refs outside render so socket handlers stay fresh
+  // Sync latest user and callbacks into refs outside render so socket handlers stay fresh
   useEffect(() => {
+    userRef.current = user;
     extraEventsRef.current = extraEvents;
     fetchPendingReminderRef.current = fetchPendingReminder;
-  }, [extraEvents, fetchPendingReminder]);
+  }, [user, extraEvents, fetchPendingReminder]);
 
   const triggerAlert = (payload) => {
     if (!payload) return;
@@ -50,21 +53,23 @@ export const usePortalNotificationManager = ({
   };
 
   useEffect(() => {
-    if (!user?.id) return undefined;
+    if (!userId) return undefined;
 
-    const socket = createAppSocket(user);
+    const socket = createAppSocket(userRef.current);
 
-    socket.emit('join_room', `user_${user.id}`);
-    rooms.filter(Boolean).forEach((room) => {
-      socket.emit('join_room', room);
-    });
+    socket.emit('join_room', `user_${userId}`);
+    if (roomsKey) {
+      roomsKey.split('|').forEach((room) => {
+        socket.emit('join_room', room);
+      });
+    }
 
     socket.on('new_device_login', (data) => {
       triggerAlert({
         title: 'New Device Sign-in',
         body: data?.message || 'A new device signed in to your account.',
         severity: 'warning',
-        tag: `new-device-${user.id}`
+        tag: `new-device-${userId}`
       });
     });
 
@@ -87,7 +92,7 @@ export const usePortalNotificationManager = ({
     return () => {
       socket.close();
     };
-  }, [user?.id, primaryEvent, rooms.join('|')]);
+  }, [userId, primaryEvent, roomsKey]);
 
   useEffect(() => {
     if (!user?.id || typeof fetchPendingReminderRef.current !== 'function') return undefined;

@@ -19,6 +19,8 @@ import {
   CustomInfoIcon
 } from './icons';
 
+const API_URL = import.meta.env.VITE_API_URL || '';
+
 const PaymongoQrModal = ({
   open,
   onClose,
@@ -40,8 +42,8 @@ const PaymongoQrModal = ({
     typeof navigator !== 'undefined' ? navigator.onLine === false : false
   );
   const confirmedRef = useRef(false);
-
-  const API_URL = import.meta.env.VITE_API_URL || '';
+  const generateQrSessionRef = useRef(null);
+  const onPaymentConfirmedRef = useRef(onPaymentConfirmed);
 
   const generateQrSession = async () => {
     setLoadingQr(true);
@@ -101,9 +103,15 @@ const PaymongoQrModal = ({
     }
   };
 
+  // Keep latest session generator and callback refs without restarting active QR sessions or polling
+  useEffect(() => {
+    generateQrSessionRef.current = generateQrSession;
+    onPaymentConfirmedRef.current = onPaymentConfirmed;
+  });
+
   useEffect(() => {
     if (open && amountPhp > 0) {
-      generateQrSession();
+      generateQrSessionRef.current?.();
     } else if (!open) {
       setQrSession(null);
       setErrorMessage('');
@@ -144,8 +152,8 @@ const PaymongoQrModal = ({
         if (statusData?.isPaid && !confirmedRef.current) {
           confirmedRef.current = true;
           clearInterval(intervalId);
-          if (onPaymentConfirmed) {
-            onPaymentConfirmed({
+          if (onPaymentConfirmedRef.current) {
+            onPaymentConfirmedRef.current({
               paymentIntentId: statusData.paymentIntentId,
               paymentRecordId: statusData.paymentRecordId
             });

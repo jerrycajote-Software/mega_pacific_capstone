@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
@@ -115,43 +115,87 @@ const SuperAdminDashboardPage = () => {
     return () => clearInterval(timer);
   }, []);
 
+  const userId = user?.id;
+  const userRef = useRef(user);
+
+  // Keep latest user object available without reconnecting the socket on unrelated profile updates
   useEffect(() => {
-    fetchAllData();
+    userRef.current = user;
+  }, [user]);
 
-    const intervalId = setInterval(() => {
-      if (document.visibilityState !== 'visible') return;
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          fetchAllData(false);
-          return 120;
-        }
-        return prev - 1;
+  const fetchAccounts = useCallback(async () => {
+    try {
+      const API_URL = import.meta.env.VITE_API_URL || '';
+      const res = await axios.get(`${API_URL}/api/admin/sales`, {
+        headers: { Authorization: `Bearer ${token}` },
       });
-    }, 1000);
-
-    const socket = createAppSocket(user);
-    socketRef.current = socket;
-
-    socket.emit('join_room', 'superadmin');
-
-    socket.on('active_users_update', (users) => {
-      setActiveUsers(users || []);
-    });
-
-    socket.on('system_status_updated', ({ key, value }) => {
-      setStatuses((prev) => ({ ...prev, [key]: value }));
-      toast(`Portal ${key.replace(/_/g, ' ')} changed to ${value.toUpperCase()}`, {
-        icon: value === 'online' ? '🟢' : '🔴',
-      });
-    });
-
-    return () => {
-      clearInterval(intervalId);
-      socket.disconnect();
-    };
+      if (res.data.success) {
+        const data = res.data.data || [];
+        setAllAccounts(data);
+        setPendingAccounts(data.filter((acc) => acc.status === 'pending'));
+      }
+    } catch (err) {
+      console.error('Failed to fetch accounts', err);
+    }
   }, [token]);
 
-  const fetchAllData = async (showToast = false) => {
+  const fetchStatuses = useCallback(async () => {
+    try {
+      const API_URL = import.meta.env.VITE_API_URL || '';
+      const res = await axios.get(`${API_URL}/api/superadmin/status`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.data.success) {
+        setStatuses(res.data.data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch statuses', err);
+    }
+  }, [token]);
+
+  const fetchActiveUsers = useCallback(async () => {
+    try {
+      const API_URL = import.meta.env.VITE_API_URL || '';
+      const res = await axios.get(`${API_URL}/api/superadmin/active-users`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.data.success) {
+        setActiveUsers(res.data.data || []);
+      }
+    } catch (err) {
+      console.error('Failed to fetch active users', err);
+    }
+  }, [token]);
+
+  const fetchSessionLogs = useCallback(async () => {
+    try {
+      const API_URL = import.meta.env.VITE_API_URL || '';
+      const res = await axios.get(`${API_URL}/api/superadmin/session-logs`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.data.success) {
+        setSessionLogs(res.data.data || []);
+      }
+    } catch (err) {
+      console.error('Failed to fetch session logs', err);
+    }
+  }, [token]);
+
+  const fetchSystemInfo = useCallback(async () => {
+    try {
+      const API_URL = import.meta.env.VITE_API_URL || '';
+      const res = await axios.get(`${API_URL}/api/superadmin/system-info`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.data.success) {
+        setSystemInfo(res.data.data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch system info', err);
+    }
+  }, [token]);
+
+  const fetchAllData = useCallback(async (showToast = false) => {
     try {
       setRefreshing(true);
       await Promise.allSettled([
@@ -168,79 +212,46 @@ const SuperAdminDashboardPage = () => {
       setRefreshing(false);
       setLoading(false);
     }
-  };
+  }, [fetchStatuses, fetchActiveUsers, fetchSessionLogs, fetchAccounts, fetchSystemInfo]);
 
-  const fetchAccounts = async () => {
-    try {
-      const API_URL = import.meta.env.VITE_API_URL || '';
-      const res = await axios.get(`${API_URL}/api/admin/sales`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.data.success) {
-        const data = res.data.data || [];
-        setAllAccounts(data);
-        setPendingAccounts(data.filter((acc) => acc.status === 'pending'));
-      }
-    } catch (err) {
-      console.error('Failed to fetch accounts', err);
-    }
-  };
+  useEffect(() => {
+    const initTimer = setTimeout(() => {
+      fetchAllData();
+    }, 0);
 
-  const fetchStatuses = async () => {
-    try {
-      const API_URL = import.meta.env.VITE_API_URL || '';
-      const res = await axios.get(`${API_URL}/api/superadmin/status`, {
-        headers: { Authorization: `Bearer ${token}` },
+    const intervalId = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      setCountdown((prev) => {
+        if (prev <= 1) {
+          fetchAllData(false);
+          return 120;
+        }
+        return prev - 1;
       });
-      if (res.data.success) {
-        setStatuses(res.data.data);
-      }
-    } catch (err) {
-      console.error('Failed to fetch statuses', err);
-    }
-  };
+    }, 1000);
 
-  const fetchActiveUsers = async () => {
-    try {
-      const API_URL = import.meta.env.VITE_API_URL || '';
-      const res = await axios.get(`${API_URL}/api/superadmin/active-users`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.data.success) {
-        setActiveUsers(res.data.data || []);
-      }
-    } catch (err) {
-      console.error('Failed to fetch active users', err);
-    }
-  };
+    const socket = createAppSocket(userRef.current);
+    socketRef.current = socket;
 
-  const fetchSessionLogs = async () => {
-    try {
-      const API_URL = import.meta.env.VITE_API_URL || '';
-      const res = await axios.get(`${API_URL}/api/superadmin/session-logs`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.data.success) {
-        setSessionLogs(res.data.data || []);
-      }
-    } catch (err) {
-      console.error('Failed to fetch session logs', err);
-    }
-  };
+    socket.emit('join_room', 'superadmin');
 
-  const fetchSystemInfo = async () => {
-    try {
-      const API_URL = import.meta.env.VITE_API_URL || '';
-      const res = await axios.get(`${API_URL}/api/superadmin/system-info`, {
-        headers: { Authorization: `Bearer ${token}` },
+    socket.on('active_users_update', (users) => {
+      setActiveUsers(users || []);
+    });
+
+    socket.on('system_status_updated', ({ key, value }) => {
+      setStatuses((prev) => ({ ...prev, [key]: value }));
+      toast(`Portal ${key.replace(/_/g, ' ')} changed to ${value.toUpperCase()}`, {
+        icon: value === 'online' ? '🟢' : '🔴',
       });
-      if (res.data.success) {
-        setSystemInfo(res.data.data);
-      }
-    } catch (err) {
-      console.error('Failed to fetch system info', err);
-    }
-  };
+    });
+
+    return () => {
+      clearTimeout(initTimer);
+      clearInterval(intervalId);
+      socket.disconnect();
+    };
+  }, [token, userId, fetchAllData]);
 
   const measureLatency = async () => {
     setTestingLatency(true);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Box } from '@mui/material';
@@ -16,7 +16,7 @@ const DashboardPage = () => {
 
   const API_URL = import.meta.env.VITE_API_URL || '';
 
-  const fetchStats = async () => {
+  const fetchStats = useCallback(async () => {
     try {
       const token = localStorage.getItem('appToken');
       const res = await axios.get(`${API_URL}/api/admin/dashboard`, {
@@ -31,7 +31,7 @@ const DashboardPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [API_URL]);
 
   useEffect(() => {
     fetchStats();
@@ -40,7 +40,7 @@ const DashboardPage = () => {
     return () => {
       window.removeEventListener('focus', handleFocus);
     };
-  }, []);
+  }, [fetchStats]);
 
   if (loading) {
     return <ErpDashboardSkeleton label="Loading administrative metrics..." />;

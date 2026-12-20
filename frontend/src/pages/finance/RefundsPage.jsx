@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { ErpMuiTableRowsSkeleton } from '../../components/common/AppSkeletons';
 import {
@@ -94,7 +94,7 @@ const RefundsPage = () => {
 
   const API_URL = import.meta.env.VITE_API_URL || '';
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const token = localStorage.getItem('appToken');
       const headers = { Authorization: `Bearer ${token}` };
@@ -116,7 +116,7 @@ const RefundsPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [API_URL]);
 
   useEffect(() => {
     fetchData();
@@ -125,7 +125,7 @@ const RefundsPage = () => {
     return () => {
       window.removeEventListener('focus', handleFocus);
     };
-  }, []);
+  }, [fetchData]);
 
   const handleOpenProcessModal = (refund) => {
     setSelectedRefund(refund);

@@ -45,10 +45,11 @@ async function runLoginMissingAndDeletedAccountTests() {
   const originalDeletionFindFirst = prisma.accountDeletionRequest.findFirst;
 
   const clientIp = "10.10.10.25";
-  const unregisteredEmail = "never_registered_customer@gmail.com";
-  const deletedEmail = "deleted_customer_account@gmail.com";
-  const archivedOnlyEmail = "archived_only_customer@gmail.com";
-  const activeEmail = "active_customer_account@gmail.com";
+  // Use dot-separated Gmail usernames because Gmail disallows underscores
+  const unregisteredEmail = "never.registered.customer@gmail.com";
+  const deletedEmail = "deleted.customer.account@gmail.com";
+  const archivedOnlyEmail = "archived.only.customer@gmail.com";
+  const activeEmail = "active.customer.account@gmail.com";
   const activePasswordHash = await bcrypt.hash("CorrectPassword123!", 10);
 
   try {

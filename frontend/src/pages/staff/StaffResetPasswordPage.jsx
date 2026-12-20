@@ -16,7 +16,6 @@ import AuthTextField from '../../components/auth/AuthTextField';
 import OtpCodeInput from '../../components/auth/OtpCodeInput';
 import PasswordStrengthPanel from '../../components/auth/PasswordStrengthPanel';
 import {
-  authNoticeBoxSx,
   authPrimaryButtonSx,
   authSecondaryButtonSx,
 } from '../../components/auth/authStyles';

@@ -58,7 +58,7 @@ export default defineConfig([
   {
     files: ['src/context/**/*.{js,jsx}'],
     rules: {
-      'react-refresh/only-export-components': ['error', { allowExportNames: ['useAuth', 'useAdminTheme'] }],
+      'react-refresh/only-export-components': ['error', { allowExportNames: ['useAuth', 'useAdminTheme', 'useDashboardMockData'] }],
     },
   },
 ])

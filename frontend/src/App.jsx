@@ -72,7 +72,7 @@ const RoofStudio3DPage = React.lazy(() => import('./pages/customer/RoofStudio3DP
 
 
 const ProtectedRoute = ({ children, redirectTo = "/login", requiredRole }) => {
-  const { token, user, loading } = useAuth();
+  const { token, user, loading } = useAuth() || {};
 
   if (loading) {
     return <RouteGuardSkeleton dark={window.location.pathname.startsWith('/superadmin')} label="Checking access..." />;
@@ -99,7 +99,7 @@ const ProtectedRoute = ({ children, redirectTo = "/login", requiredRole }) => {
 };
 
 const GuestRoute = ({ children }) => {
-  const { token, user, loading } = useAuth();
+  const { token, user, loading } = useAuth() || {};
 
   if (loading) {
     return <RouteGuardSkeleton dark={window.location.pathname.startsWith('/superadmin')} label="Checking access..." />;
@@ -118,7 +118,7 @@ const GuestRoute = ({ children }) => {
 };
 
 const App = () => {
-  const { user, token, loading: authLoading } = useAuth();
+  const { user, token, loading: authLoading } = useAuth() || {};
   const [systemStatuses, setSystemStatuses] = React.useState({
     admin_portal_status: 'online',
     sales_portal_status: 'online',
@@ -143,8 +143,16 @@ const App = () => {
     fetchSystemStatus();
   }, []);
 
+  const userId = user?.id;
+  const userRef = React.useRef(user);
+
+  // Keep latest user object available without reconnecting the socket on unrelated profile updates
   React.useEffect(() => {
-    const socket = createAppSocket(user);
+    userRef.current = user;
+  }, [user]);
+
+  React.useEffect(() => {
+    const socket = createAppSocket(userRef.current);
     socket.on("system_status_updated", (data) => {
       setSystemStatuses((prev) => ({
         ...prev,
@@ -155,7 +163,7 @@ const App = () => {
     return () => {
       socket.disconnect();
     };
-  }, [token, user?.id]);
+  }, [token, userId]);
 
   const navigate = useNavigate();
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Avatar,
   Box,
@@ -217,13 +217,16 @@ const ShippingInfoWidget = ({
 }) => {
   const showInlineForm = !hasProfile;
   const isAddressDialogOpen = Boolean(hasProfile && isEditingAddress);
+  const [prevDialogOpen, setPrevDialogOpen] = useState(false);
   const [initialDialogSnapshot, setInitialDialogSnapshot] = useState('');
 
-  useEffect(() => {
+  // Capture a baseline snapshot whenever the address dialog opens
+  if (isAddressDialogOpen !== prevDialogOpen) {
+    setPrevDialogOpen(isAddressDialogOpen);
     if (isAddressDialogOpen) {
       setInitialDialogSnapshot(buildCheckoutAddressSnapshot(formData));
     }
-  }, [isAddressDialogOpen]);
+  }
 
   const hasAddressChanges = buildCheckoutAddressSnapshot(formData) !== initialDialogSnapshot;
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import { ErpDashboardSkeleton } from '../../components/common/AppSkeletons';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
