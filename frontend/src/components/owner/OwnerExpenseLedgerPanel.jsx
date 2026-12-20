@@ -9,20 +9,20 @@ import { formatPesoCurrency } from '../../services/profitBreakdownApi';
 import OwnerExpenseCategoryCard from './OwnerExpenseCategoryCard';
 
 const thStyle = {
-  padding: '10px 16px',
+  padding: '10px 12px',
   fontSize: 11,
   fontWeight: 700,
   letterSpacing: '0.06em',
   textTransform: 'uppercase',
   color: 'var(--erp-text-muted)',
-  background: 'var(--erp-surface-muted)',
+  background: 'transparent',
   borderBottom: '1px solid var(--erp-border)',
   whiteSpace: 'nowrap',
   textAlign: 'left',
 };
 
 const tdStyle = {
-  padding: '11px 16px',
+  padding: '11px 12px',
   fontSize: 13,
   color: 'var(--erp-text)',
   borderBottom: '1px solid var(--erp-border)',
@@ -80,7 +80,7 @@ const OwnerExpenseLedgerPanel = ({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <OwnerExpenseCategoryCard
         title="Operating Expense Breakdown"
         subtitle="Click any category to filter the operating expense records below."
@@ -93,11 +93,10 @@ const OwnerExpenseLedgerPanel = ({
 
       {refundAudit?.count > 0 && (
         <div
-          className="erp-surface"
           style={{
             padding: '12px 16px',
+            borderRadius: 6,
             background: 'var(--erp-warning-soft)',
-            borderColor: 'var(--erp-accent-border)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -112,10 +111,10 @@ const OwnerExpenseLedgerPanel = ({
         </div>
       )}
 
-      <div className="erp-surface" style={{ overflow: 'hidden' }}>
+      <div className="erp-section">
         <div
           style={{
-            padding: '12px 16px',
+            padding: '12px 0',
             borderBottom: '1px solid var(--erp-border)',
             display: 'flex',
             justifyContent: 'space-between',
@@ -184,17 +183,17 @@ const OwnerExpenseLedgerPanel = ({
           </div>
         </div>
 
-        <div style={{ overflowX: 'auto' }}>
+        <div className="erp-ledger">
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
               <tr>
-                <th style={thStyle}>Reference</th>
+                <th style={{ ...thStyle, paddingLeft: 0 }}>Reference</th>
                 <th style={thStyle}>Date</th>
                 <th style={thStyle}>Category</th>
                 <th style={thStyle}>Description</th>
                 <th style={thStyle}>Status</th>
                 <th style={{ ...thStyle, textAlign: 'right' }}>Amount</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Record</th>
+                <th style={{ ...thStyle, textAlign: 'right', paddingRight: 0 }}>Record</th>
               </tr>
             </thead>
             <tbody>
@@ -207,7 +206,7 @@ const OwnerExpenseLedgerPanel = ({
               ) : (
                 paginatedExpenses.map((expense) => (
                   <tr key={expense.id}>
-                    <td style={{ ...tdStyle, fontWeight: 700, color: 'var(--erp-accent-text)', whiteSpace: 'nowrap' }} className="erp-mono">
+                    <td style={{ ...tdStyle, paddingLeft: 0, fontWeight: 700, color: 'var(--erp-accent-text)', whiteSpace: 'nowrap' }} className="erp-mono">
                       {expense.reference}
                     </td>
                     <td style={{ ...tdStyle, color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>
@@ -234,7 +233,7 @@ const OwnerExpenseLedgerPanel = ({
                     <td style={{ ...tdStyle, textAlign: 'right', fontWeight: 700, color: 'var(--erp-danger)', whiteSpace: 'nowrap' }} className="erp-tabular">
                       {formatPesoCurrency(expense.amount)}
                     </td>
-                    <td style={{ ...tdStyle, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                    <td style={{ ...tdStyle, paddingRight: 0, textAlign: 'right', whiteSpace: 'nowrap' }}>
                       <button
                         type="button"
                         onClick={() => onOpenVoucher && onOpenVoucher(expense)}
@@ -268,8 +267,7 @@ const OwnerExpenseLedgerPanel = ({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              padding: '12px 16px',
-              borderTop: '1px solid var(--erp-border)',
+              padding: '12px 0',
               flexWrap: 'wrap',
               gap: 10,
             }}

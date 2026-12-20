@@ -267,16 +267,15 @@ const UserManagement = () => {
         />
       ) : (
         <>
-          {/* Joined 3-column summary strip */}
+          {/* Open 3-column summary strip */}
           <Box
-            className="erp-surface"
+            className="erp-kpi-strip"
             sx={{
               display: 'grid',
               gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' },
-              overflow: 'hidden',
             }}
           >
-            <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
+            <Box sx={{ py: '16px', pl: 0, pr: { xs: 0, sm: '20px' }, borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
               <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
                 Customer Accounts
               </div>
@@ -285,7 +284,7 @@ const UserManagement = () => {
               </div>
             </Box>
 
-            <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
+            <Box sx={{ py: '16px', px: { xs: 0, sm: '20px' }, borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
               <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
                 Active Accounts
               </div>
@@ -294,7 +293,7 @@ const UserManagement = () => {
               </div>
             </Box>
 
-            <Box sx={{ p: '16px 20px' }}>
+            <Box sx={{ py: '16px', pl: { xs: 0, sm: '20px' }, pr: 0 }}>
               <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
                 Suspended Accounts
               </div>
@@ -305,7 +304,18 @@ const UserManagement = () => {
           </Box>
 
           {/* Search and filter toolbar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <div
+            className="erp-section"
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 12,
+              paddingBottom: 16,
+              borderBottom: '1px solid var(--erp-border)',
+            }}
+          >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 260, flexWrap: 'wrap' }}>
               <div style={{ position: 'relative', flex: 1, minWidth: 220, maxWidth: 360 }}>
                 <SearchIcon sx={{ fontSize: 17, color: 'var(--erp-text-muted)', position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
@@ -381,24 +391,24 @@ const UserManagement = () => {
           </div>
 
           {/* Customer accounts table */}
-          <div className="erp-surface" style={{ overflow: 'hidden' }}>
-            <div style={{ overflowX: 'auto' }}>
+          <section className="erp-section">
+            <div className="erp-ledger">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
                 <thead>
-                  <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
-                    <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Customer Profile</th>
+                  <tr style={{ background: 'transparent', borderBottom: '1px solid var(--erp-border)' }}>
+                    <th style={{ padding: '10px 14px 10px 0', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Customer Profile</th>
                     <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Contact Info</th>
                     <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Registered Location</th>
                     <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Verification</th>
                     <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Status</th>
                     <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Registered</th>
-                    <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', textAlign: 'right', whiteSpace: 'nowrap' }}>Access Control</th>
+                    <th style={{ padding: '10px 0 10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', textAlign: 'right', whiteSpace: 'nowrap' }}>Access Control</th>
                   </tr>
                 </thead>
                 <tbody>
                   {paginatedUsers.length === 0 ? (
                     <tr>
-                      <td colSpan="7" style={{ padding: '44px 16px', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
+                      <td colSpan="7" style={{ padding: '44px 0', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
                         No customer accounts found matching your search or filter.
                       </td>
                     </tr>
@@ -410,7 +420,7 @@ const UserManagement = () => {
 
                       return (
                         <tr key={user.id} style={{ borderBottom: '1px solid var(--erp-border)' }}>
-                          <td style={{ padding: '12px 16px' }}>
+                          <td style={{ padding: '12px 14px 12px 0' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                               <div
                                 style={{
@@ -500,7 +510,7 @@ const UserManagement = () => {
                             {user?.createdAt ? new Date(user.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
                           </td>
 
-                          <td style={{ padding: '12px 16px', textAlign: 'right' }}>
+                          <td style={{ padding: '12px 0 12px 14px', textAlign: 'right' }}>
                             {isDeleted ? (
                               <span style={{ fontSize: 12, color: 'var(--erp-text-muted)', fontWeight: 500 }}>Archived</span>
                             ) : (
@@ -533,8 +543,7 @@ const UserManagement = () => {
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  padding: '12px 16px',
-                  borderTop: '1px solid var(--erp-border)',
+                  padding: '14px 0 0',
                   flexWrap: 'wrap',
                   gap: 12,
                 }}
@@ -614,7 +623,7 @@ const UserManagement = () => {
                 </div>
               </div>
             )}
-          </div>
+          </section>
         </>
       )}
 

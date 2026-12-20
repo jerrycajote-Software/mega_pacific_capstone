@@ -255,7 +255,7 @@ const FinanceDashboardPage = () => {
   ];
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3.5 }}>
       {/* Clean Industrial ERP header */}
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 1.5 }}>
         <div>
@@ -302,22 +302,31 @@ const FinanceDashboardPage = () => {
 
       <SampleDataNoticeBanner />
 
-      {/* Joined 4-column ERP metric strip */}
+      {/* Joined 4-column open ERP metric strip */}
       <Box
-        className="erp-surface"
+        className="erp-kpi-strip"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
-          overflow: 'hidden',
         }}
       >
         {kpis.map((kpi, idx) => (
           <Box
             key={kpi.label}
             sx={{
-              p: '16px 20px',
-              borderBottom: { xs: idx < 3 ? '1px solid var(--erp-border)' : 'none', lg: 'none' },
-              borderRight: { sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none', lg: idx < 3 ? '1px solid var(--erp-border)' : 'none' },
+              py: '18px',
+              pl: { xs: 0, sm: idx % 2 === 0 ? 0 : '20px', lg: idx === 0 ? 0 : '20px' },
+              pr: { xs: 0, sm: idx % 2 === 0 ? '20px' : 0, lg: idx === 3 ? 0 : '20px' },
+              borderBottom: {
+                xs: idx < 3 ? '1px solid var(--erp-border)' : 'none',
+                sm: idx < 2 ? '1px solid var(--erp-border)' : 'none',
+                lg: 'none',
+              },
+              borderRight: {
+                xs: 'none',
+                sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none',
+                lg: idx < 3 ? '1px solid var(--erp-border)' : 'none',
+              },
             }}
           >
             <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
@@ -375,7 +384,7 @@ const FinanceDashboardPage = () => {
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', xl: '1.45fr 1fr' },
-          gap: 2.5,
+          gap: { xs: 3.5, xl: 4 },
           alignItems: 'stretch',
         }}
       >

@@ -93,12 +93,11 @@ const LogisticOrderDrawer = ({
           </button>
         </div>
 
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
           {modalIsPending50 ? (
             <div
               style={{
                 background: 'var(--erp-warning-soft)',
-                border: '1px solid rgba(180, 83, 9, 0.28)',
                 borderRadius: 6,
                 padding: '12px 14px',
                 fontSize: 13,
@@ -117,7 +116,6 @@ const LogisticOrderDrawer = ({
               className="erp-tabular"
               style={{
                 background: 'var(--erp-success-soft)',
-                border: '1px solid rgba(21, 128, 61, 0.25)',
                 borderRadius: 6,
                 padding: '10px 14px',
                 fontSize: 13,
@@ -133,10 +131,8 @@ const LogisticOrderDrawer = ({
           {order.paymentProofUrl && (
             <div
               style={{
-                background: 'var(--erp-subtle)',
-                border: '1px solid rgba(21, 128, 61, 0.28)',
-                borderRadius: 6,
-                padding: 12,
+                padding: '0 0 14px',
+                borderBottom: '1px solid var(--erp-border)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 12,
@@ -184,8 +180,6 @@ const LogisticOrderDrawer = ({
             <div
               style={{
                 background: order.orderStatus === 'ready_for_pickup' ? 'var(--erp-success-soft)' : 'var(--erp-accent-soft)',
-                border: '1px solid',
-                borderColor: order.orderStatus === 'ready_for_pickup' ? 'rgba(21, 128, 61, 0.28)' : 'var(--erp-accent-border)',
                 borderRadius: 6,
                 padding: '12px 14px',
                 display: 'flex',
@@ -215,10 +209,8 @@ const LogisticOrderDrawer = ({
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
               gap: 12,
-              padding: 14,
-              borderRadius: 6,
-              border: '1px solid var(--erp-border)',
-              backgroundColor: 'var(--erp-subtle)',
+              padding: '0 0 16px',
+              borderBottom: '1px solid var(--erp-border)',
               flexShrink: 0,
             }}
           >
@@ -245,7 +237,7 @@ const LogisticOrderDrawer = ({
             </div>
           </div>
 
-          <div style={{ padding: 14, borderRadius: 6, border: '1px solid var(--erp-border)', backgroundColor: 'var(--erp-surface)', flexShrink: 0 }}>
+          <div style={{ padding: '0 0 16px', borderBottom: '1px solid var(--erp-border)', flexShrink: 0 }}>
             <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)', fontWeight: 600, marginBottom: 6 }}>
               {isPickup ? 'Pick-Up Location' : 'Shipping Destination'}
             </div>
@@ -262,8 +254,8 @@ const LogisticOrderDrawer = ({
           </div>
 
           {order.items && order.items.length > 0 && (
-            <div style={{ borderRadius: 6, border: '1px solid var(--erp-border)', overflow: 'hidden', flexShrink: 0 }}>
-              <div style={{ padding: '10px 14px', backgroundColor: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)', fontWeight: 600 }}>
+            <div style={{ flexShrink: 0 }}>
+              <div style={{ padding: '0 0 8px', borderBottom: '1px solid var(--erp-border)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)', fontWeight: 600 }}>
                 Sheet Specifications to Prepare &amp; Release ({order.items.length})
               </div>
               {order.items.map((i, idx) => {
@@ -281,8 +273,8 @@ const LogisticOrderDrawer = ({
                   <div
                     key={idx}
                     style={{
-                      padding: '10px 14px',
-                      borderBottom: idx < order.items.length - 1 ? '1px solid var(--erp-border)' : 'none',
+                      padding: '10px 0',
+                      borderBottom: '1px solid var(--erp-border)',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
@@ -367,7 +359,7 @@ const LogisticOrderDrawer = ({
                       Delivery completed and proof confirmed in system.
                     </div>
                   ) : (
-                    <div style={{ background: 'var(--erp-warning-soft)', border: '1px solid rgba(180, 83, 9, 0.3)', borderRadius: 6, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div style={{ background: 'var(--erp-warning-soft)', borderRadius: 6, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
                       <div style={{ fontSize: 12.5, color: 'var(--erp-warning)', fontWeight: 600 }}>
                         No delivery receipt or proof photo is attached yet for this completed order.
                       </div>
@@ -418,7 +410,7 @@ const LogisticOrderDrawer = ({
                       Order picked up and proof confirmed in system.
                     </div>
                   ) : (
-                    <div style={{ background: 'var(--erp-warning-soft)', border: '1px solid rgba(180, 83, 9, 0.3)', borderRadius: 6, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div style={{ background: 'var(--erp-warning-soft)', borderRadius: 6, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
                       <div style={{ fontSize: 12.5, color: 'var(--erp-warning)', fontWeight: 600 }}>
                         No store pick-up proof photo is attached yet for this completed order.
                       </div>

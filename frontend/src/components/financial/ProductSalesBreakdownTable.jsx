@@ -66,38 +66,30 @@ const ProductSalesBreakdownTable = ({
   }, [filteredAndSorted, safePage]);
 
   const thStyle = {
-    padding: '0.8rem 1rem',
+    padding: '10px 12px',
     fontSize: '0.7rem',
     fontWeight: 700,
     letterSpacing: '0.06em',
     textTransform: 'uppercase',
-    color: 'var(--text-muted)',
-    background: 'rgba(255,255,255,0.02)',
-    borderBottom: '1px solid var(--border-light)',
+    color: 'var(--erp-text-muted)',
+    background: 'transparent',
+    borderBottom: '1px solid var(--erp-border)',
     whiteSpace: 'nowrap'
   };
 
   const tdStyle = {
-    padding: '0.85rem 1rem',
+    padding: '11px 12px',
     fontSize: '0.83rem',
-    color: 'var(--text-primary)',
-    borderBottom: '1px solid var(--border-light)'
+    color: 'var(--erp-text)',
+    borderBottom: '1px solid var(--erp-border)'
   };
 
   return (
-    <div
-      style={{
-        background: 'var(--bg-secondary)',
-        borderRadius: 16,
-        border: '1px solid var(--border-light)',
-        overflow: 'hidden',
-        boxShadow: '0 4px 20px -8px rgba(0,0,0,0.08)'
-      }}
-    >
+    <div className="erp-section">
       <div
         style={{
-          padding: '1.1rem 1.25rem',
-          borderBottom: '1px solid var(--border-light)',
+          padding: '0 0 14px',
+          borderBottom: '1px solid var(--erp-border)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -106,10 +98,10 @@ const ProductSalesBreakdownTable = ({
         }}
       >
         <div>
-          <h3 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+          <h3 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800, color: 'var(--erp-text)' }}>
             All Product Sales Breakdown
           </h3>
-          <p style={{ margin: '3px 0 0', fontSize: '0.77rem', color: 'var(--text-muted)' }}>
+          <p style={{ margin: '3px 0 0', fontSize: '0.77rem', color: 'var(--erp-text-muted)' }}>
             Showing {filteredAndSorted.length} sold {filteredAndSorted.length === 1 ? 'product' : 'products'}
             {totalCatalogProducts > 0 ? ` out of ${totalCatalogProducts} catalog products` : ''} using Unit Price × Cut Length × Quantity.
           </p>
@@ -117,7 +109,7 @@ const ProductSalesBreakdownTable = ({
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <div style={{ position: 'relative', minWidth: 210 }}>
-            <SearchIcon sx={{ fontSize: 16, color: 'var(--text-muted)', position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }} />
+            <SearchIcon sx={{ fontSize: 16, color: 'var(--erp-text-muted)', position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }} />
             <input
               type="text"
               placeholder="Search product name or type..."
@@ -128,11 +120,11 @@ const ProductSalesBreakdownTable = ({
               }}
               style={{
                 width: '100%',
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-light)',
+                background: 'var(--erp-canvas)',
+                border: '1px solid var(--erp-border)',
                 padding: '7px 12px 7px 34px',
-                borderRadius: 10,
-                color: 'var(--text-primary)',
+                borderRadius: 6,
+                color: 'var(--erp-text)',
                 fontSize: '0.82rem',
                 outline: 'none',
                 boxSizing: 'border-box'
@@ -141,7 +133,7 @@ const ProductSalesBreakdownTable = ({
           </div>
 
           <div style={{ position: 'relative' }}>
-            <FilterListIcon sx={{ fontSize: 15, color: 'var(--text-muted)', position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+            <FilterListIcon sx={{ fontSize: 15, color: 'var(--erp-text-muted)', position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
             <select
               aria-label="Filter product sales by category"
               value={selectedType}
@@ -151,11 +143,11 @@ const ProductSalesBreakdownTable = ({
               }}
               style={{
                 appearance: 'none',
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-light)',
+                background: 'var(--erp-canvas)',
+                border: '1px solid var(--erp-border)',
                 padding: '7px 20px 7px 30px',
-                borderRadius: 10,
-                color: 'var(--text-primary)',
+                borderRadius: 6,
+                color: 'var(--erp-text)',
                 fontSize: '0.8rem',
                 fontWeight: 600,
                 cursor: 'pointer'
@@ -178,11 +170,11 @@ const ProductSalesBreakdownTable = ({
               setCurrentPage(1);
             }}
             style={{
-              background: 'var(--bg-primary)',
-              border: '1px solid var(--border-light)',
+              background: 'var(--erp-canvas)',
+              border: '1px solid var(--erp-border)',
               padding: '7px 12px',
-              borderRadius: 10,
-              color: 'var(--text-primary)',
+              borderRadius: 6,
+              color: 'var(--erp-text)',
               fontSize: '0.8rem',
               fontWeight: 600,
               cursor: 'pointer'
@@ -196,7 +188,7 @@ const ProductSalesBreakdownTable = ({
         </div>
       </div>
 
-      <div style={{ overflowX: 'auto' }}>
+      <div className="erp-ledger">
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
           <thead>
             <tr>
@@ -214,7 +206,7 @@ const ProductSalesBreakdownTable = ({
           <tbody>
             {paginatedItems.length === 0 ? (
               <tr>
-                <td colSpan={9} style={{ padding: '2.75rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                <td colSpan={9} style={{ padding: '2.75rem', textAlign: 'center', color: 'var(--erp-text-muted)', fontSize: '0.85rem' }}>
                   No product sales recorded for the selected period or filter.
                 </td>
               </tr>
@@ -223,12 +215,12 @@ const ProductSalesBreakdownTable = ({
                 <tr
                   key={product.productId || product.name}
                   style={{ transition: 'background 0.15s' }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.02)'; }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--erp-hover)'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                 >
                   <td style={tdStyle}>
-                    <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{product.name}</div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{product.type}</div>
+                    <div style={{ fontWeight: 700, color: 'var(--erp-text)' }}>{product.name}</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--erp-text-muted)' }}>{product.type}</div>
                   </td>
                   <td style={{ ...tdStyle, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                     {formatQuantityNumber(product.ordersCount)}
@@ -236,7 +228,7 @@ const ProductSalesBreakdownTable = ({
                   <td style={{ ...tdStyle, textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                     {formatQuantityNumber(product.unitsSold)}
                   </td>
-                  <td style={{ ...tdStyle, textAlign: 'right', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                  <td style={{ ...tdStyle, textAlign: 'right', color: 'var(--erp-text-muted)', fontVariantNumeric: 'tabular-nums' }}>
                     {product.totalMeters > 0 ? `${formatQuantityNumber(product.totalMeters, 2)} m` : '—'}
                   </td>
                   <td style={{ ...tdStyle, textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
@@ -245,7 +237,7 @@ const ProductSalesBreakdownTable = ({
                   <td style={{ ...tdStyle, textAlign: 'right', fontWeight: 800, color: greenColor, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                     {formatPesoCurrency(product.collectedRevenue)}
                   </td>
-                  <td style={{ ...tdStyle, textAlign: 'right', fontWeight: 600, color: product.pendingBalance > 0 ? amberColor : 'var(--text-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                  <td style={{ ...tdStyle, textAlign: 'right', fontWeight: 600, color: product.pendingBalance > 0 ? amberColor : 'var(--erp-text-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                     {formatPesoCurrency(product.pendingBalance)}
                   </td>
                   <td style={{ ...tdStyle, textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
@@ -277,7 +269,7 @@ const ProductSalesBreakdownTable = ({
           </tbody>
           {filteredAndSorted.length > 0 && (
             <tfoot>
-              <tr style={{ background: 'rgba(16, 185, 129, 0.06)', borderTop: '2px solid var(--border-light)' }}>
+              <tr style={{ background: 'rgba(16, 185, 129, 0.06)', borderTop: '2px solid var(--erp-border-strong)' }}>
                 <td style={{ ...tdStyle, fontWeight: 800 }}>
                   Total ({filteredAndSorted.length} {filteredAndSorted.length === 1 ? 'Product' : 'Products'})
                 </td>
@@ -313,13 +305,12 @@ const ProductSalesBreakdownTable = ({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            padding: '0.9rem 1.25rem',
-            borderTop: '1px solid var(--border-light)',
+            padding: '12px 0',
             flexWrap: 'wrap',
             gap: 10
           }}
         >
-          <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: '0.78rem', color: 'var(--erp-text-muted)' }}>
             Showing <strong>{(safePage - 1) * itemsPerPage + 1}</strong> to{' '}
             <strong>{Math.min(safePage * itemsPerPage, filteredAndSorted.length)}</strong> of{' '}
             <strong>{filteredAndSorted.length}</strong> products
@@ -331,10 +322,10 @@ const ProductSalesBreakdownTable = ({
               disabled={safePage === 1}
               aria-label="Previous product sales page"
               style={{
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-light)',
-                color: 'var(--text-primary)',
-                borderRadius: 8,
+                background: 'var(--erp-surface)',
+                border: '1px solid var(--erp-border)',
+                color: 'var(--erp-text)',
+                borderRadius: 6,
                 padding: 6,
                 display: 'inline-flex',
                 cursor: safePage === 1 ? 'not-allowed' : 'pointer',
@@ -343,7 +334,7 @@ const ProductSalesBreakdownTable = ({
             >
               <ChevronLeftIcon sx={{ fontSize: 16 }} />
             </button>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', padding: '0 6px' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--erp-text)', padding: '0 6px' }}>
               Page {safePage} of {totalPages}
             </span>
             <button
@@ -352,10 +343,10 @@ const ProductSalesBreakdownTable = ({
               disabled={safePage === totalPages}
               aria-label="Next product sales page"
               style={{
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-light)',
-                color: 'var(--text-primary)',
-                borderRadius: 8,
+                background: 'var(--erp-surface)',
+                border: '1px solid var(--erp-border)',
+                color: 'var(--erp-text)',
+                borderRadius: 6,
                 padding: 6,
                 display: 'inline-flex',
                 cursor: safePage === totalPages ? 'not-allowed' : 'pointer',

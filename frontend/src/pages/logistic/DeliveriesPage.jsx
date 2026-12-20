@@ -457,19 +457,19 @@ const DeliveriesPage = () => {
         </div>
       </div>
 
-      {/* Main queue container */}
-      <div className="erp-surface" style={{ overflow: 'hidden' }}>
+      {/* Main queue section */}
+      <div className="erp-section">
         {loading ? (
-          <div style={{ padding: '12px 20px' }}>
+          <div style={{ padding: '12px 0' }}>
             <ErpTableRowsSkeleton rows={6} columns={6} />
           </div>
         ) : (
           <>
             {/* Desktop Table View */}
-            <div className="logistics-desktop-table" style={{ overflowX: 'auto' }}>
+            <div className="logistics-desktop-table erp-ledger">
               <table style={{ width: '100%', minWidth: 780, borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
                 <thead>
-                  <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
+                  <tr style={{ background: 'transparent', borderBottom: '1px solid var(--erp-border)' }}>
                     <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Order ID</th>
                     <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Customer &amp; Contact</th>
                     <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Method &amp; Payment</th>
@@ -612,9 +612,9 @@ const DeliveriesPage = () => {
               </table>
             </div>
 
-            {/* Mobile Card View */}
-            <div className="logistics-mobile-cards" style={{ padding: 12 }}>
-              {filteredOrders.map((order) => {
+            {/* Mobile List View */}
+            <div className="logistics-mobile-cards">
+              {filteredOrders.map((order, idx) => {
                 const isPickup = order.fulfillmentType === 'Pickup';
                 const isPending50 = checkIsOrderPending50(order);
                 const pendingBal = order.pendingBalanceAmount ?? Math.round((order.totalAmount || 0) * 0.5 * 100) / 100;
@@ -636,10 +636,8 @@ const DeliveriesPage = () => {
                   <div
                     key={`mobile-${order.id}`}
                     style={{
-                      background: 'var(--erp-subtle)',
-                      border: isPending50 ? '1px solid rgba(180, 83, 9, 0.35)' : '1px solid var(--erp-border)',
-                      borderRadius: 6,
-                      padding: 14,
+                      padding: '16px 0',
+                      borderBottom: idx < filteredOrders.length - 1 ? '1px solid var(--erp-border)' : 'none',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 10,
@@ -669,7 +667,7 @@ const DeliveriesPage = () => {
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, paddingTop: 8, borderTop: '1px solid var(--erp-border)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, paddingTop: 2 }}>
                       <span style={{ padding: '2px 8px', borderRadius: 4, fontSize: 11.5, fontWeight: 600, background: 'var(--erp-accent-soft)', color: 'var(--erp-accent-text)' }}>
                         {isPickup ? 'Store Pick-up' : 'Truck Delivery'}
                       </span>

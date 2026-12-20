@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Box, Paper, Typography, Stack } from '@mui/material';
+import { Box, Typography, Stack } from '@mui/material';
 
 const ALLOCATION_COLORS = ['#1E3A8A', '#0369A1', '#15803D', '#B45309', '#64748B', '#4338CA'];
 
@@ -31,21 +31,10 @@ const ExpenseAllocationsCard = ({ expenseCategoryBreakdown = [], totalExpenses =
   }, [categories, totalExpenses]);
 
   return (
-    <Paper
-      elevation={0}
-      className="erp-surface"
-      sx={{
-        bgcolor: 'var(--erp-surface)',
-        border: '1px solid var(--erp-border)',
-        borderRadius: '8px',
-        backgroundImage: 'none',
-        overflow: 'hidden',
-      }}
-    >
+    <Box component="section" className="erp-section">
       <Box
         sx={{
-          px: '18px',
-          py: '14px',
+          pb: 1.75,
           borderBottom: '1px solid var(--erp-border)',
           display: 'flex',
           flexWrap: 'wrap',
@@ -78,7 +67,7 @@ const ExpenseAllocationsCard = ({ expenseCategoryBreakdown = [], totalExpenses =
         </span>
       </Box>
 
-      <Box sx={{ p: '18px' }}>
+      <Box sx={{ pt: 2.5 }}>
         {categories.length === 0 ? (
           <Box
             sx={{
@@ -86,8 +75,6 @@ const ExpenseAllocationsCard = ({ expenseCategoryBreakdown = [], totalExpenses =
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              borderRadius: '6px',
-              border: '1px dashed var(--erp-border)',
               p: 3,
             }}
           >
@@ -146,7 +133,7 @@ const ExpenseAllocationsCard = ({ expenseCategoryBreakdown = [], totalExpenses =
           </Stack>
         )}
       </Box>
-    </Paper>
+    </Box>
   );
 };
 

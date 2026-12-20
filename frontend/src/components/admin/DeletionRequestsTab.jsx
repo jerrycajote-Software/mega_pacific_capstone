@@ -133,7 +133,18 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
         </div>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+      <div
+        className="erp-section"
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 12,
+          paddingBottom: 16,
+          borderBottom: '1px solid var(--erp-border)',
+        }}
+      >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 260, flexWrap: 'wrap' }}>
           <div style={{ position: 'relative', flex: 1, minWidth: 220, maxWidth: 360 }}>
             <SearchIcon sx={{ fontSize: 17, color: 'var(--erp-text-muted)', position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
@@ -186,9 +197,9 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
         </div>
       </div>
 
-      <div className="erp-surface" style={{ overflow: 'hidden' }}>
+      <section className="erp-section">
         {loading ? (
-          <div style={{ padding: '12px 20px' }}>
+          <div style={{ padding: '12px 0' }}>
             <ErpTableRowsSkeleton rows={5} columns={5} />
           </div>
         ) : error ? (
@@ -199,22 +210,22 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
             </button>
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
+          <div className="erp-ledger">
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
               <thead>
-                <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
-                  <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Customer</th>
+                <tr style={{ background: 'transparent', borderBottom: '1px solid var(--erp-border)' }}>
+                  <th style={{ padding: '10px 14px 10px 0', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Customer</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Reason</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Order &amp; Refund Check</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Status</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Requested Date</th>
-                  <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', textAlign: 'right' }}>Action</th>
+                  <th style={{ padding: '10px 0 10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', textAlign: 'right' }}>Action</th>
                 </tr>
               </thead>
               <tbody>
                 {requests.length === 0 ? (
                   <tr>
-                    <td colSpan="6" style={{ padding: '44px 16px', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
+                    <td colSpan="6" style={{ padding: '44px 0', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
                       No account deletion requests found for this filter.
                     </td>
                   </tr>
@@ -228,7 +239,7 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
 
                     return (
                       <tr key={item.id} style={{ borderBottom: '1px solid var(--erp-border)' }}>
-                        <td style={{ padding: '12px 16px' }}>
+                        <td style={{ padding: '12px 14px 12px 0' }}>
                           <div style={{ fontWeight: 600, color: 'var(--erp-text)' }}>{item.customerName || 'Customer'}</div>
                           <div className="erp-mono" style={{ fontSize: 11.5, color: 'var(--erp-text-muted)', marginTop: 2 }}>
                             {item.customerEmail || 'N/A'}
@@ -262,7 +273,7 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
                         <td className="erp-tabular" style={{ padding: '12px 14px', fontSize: 12.5, color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>
                           {item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
                         </td>
-                        <td style={{ padding: '12px 16px', textAlign: 'right' }}>
+                        <td style={{ padding: '12px 0 12px 14px', textAlign: 'right' }}>
                           <button
                             type="button"
                             onClick={() => handleOpenReviewModal(item)}
@@ -281,7 +292,7 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
             </table>
           </div>
         )}
-      </div>
+      </section>
 
       <DeletionRequestReviewModal
         requestId={selectedRequest?.id || null}

@@ -145,7 +145,7 @@ const OwnerExpensesPage = () => {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -229,10 +229,10 @@ const OwnerExpensesPage = () => {
 
       {error && (
         <div
-          className="erp-surface"
           style={{
             padding: '12px 16px',
-            borderColor: 'var(--erp-danger)',
+            borderRadius: 6,
+            border: '1px solid var(--erp-danger)',
             background: 'var(--erp-danger-soft)',
             color: 'var(--erp-danger)',
             display: 'flex',
@@ -255,11 +255,10 @@ const OwnerExpensesPage = () => {
 
       {/* Joined 4-column financial summary strip */}
       <div
-        className="erp-surface"
+        className="erp-kpi-strip"
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-          overflow: 'hidden',
         }}
       >
         {summaryCells.map((cell, index) => (
@@ -297,6 +296,7 @@ const OwnerExpensesPage = () => {
 
       {/* Bottom-bordered ERP Tabs */}
       <div
+        className="erp-section"
         style={{
           display: 'flex',
           flexWrap: 'wrap',

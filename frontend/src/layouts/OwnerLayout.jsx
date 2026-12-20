@@ -174,9 +174,9 @@ const OwnerLayout = () => {
           </Tooltip>
         </div>
 
-        <nav style={{ flex: 1, padding: '8px 10px 14px', overflowY: 'auto' }}>
+        <nav className="erp-rail-nav">
           {NAV_GROUPS.map((group) => (
-            <div key={group.label} style={{ marginBottom: 10 }}>
+            <div key={group.label} className="erp-rail-group">
               <div className="erp-rail-group-label">{group.label}</div>
               {group.items.map((item) => {
                 const isTabActive = checkIsActive(item.path);
@@ -194,14 +194,15 @@ const OwnerLayout = () => {
                         <span
                           className="erp-rail-hide-collapsed erp-mono"
                           style={{
-                            minWidth: 20,
+                            minWidth: 18,
                             height: 18,
-                            padding: '0 6px',
+                            padding: '0 5px',
                             borderRadius: 4,
                             backgroundColor: '#dc2626',
                             color: '#ffffff',
                             fontSize: 11,
                             fontWeight: 700,
+                            flexShrink: 0,
                             display: 'inline-flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -218,7 +219,7 @@ const OwnerLayout = () => {
           ))}
         </nav>
 
-        <div style={{ padding: '12px 10px', borderTop: '1px solid var(--erp-border)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div className="erp-rail-footer">
           <Tooltip title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'} placement="right" arrow disableHoverListener={!isSidebarCollapsed}>
             <button
               type="button"

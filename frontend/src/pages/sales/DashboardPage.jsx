@@ -71,7 +71,20 @@ const SalesDashboard = () => {
 
   if (fetchError || !data) {
     return (
-      <div className="erp-surface" style={{ padding: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+      <div
+        role="alert"
+        style={{
+          padding: '16px',
+          backgroundColor: 'rgba(220, 38, 38, 0.06)',
+          borderTop: '1px solid rgba(220, 38, 38, 0.28)',
+          borderBottom: '1px solid rgba(220, 38, 38, 0.28)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 12,
+        }}
+      >
         <span style={{ fontSize: '13px', fontWeight: 600, color: '#dc2626' }}>
           {fetchError || 'No dashboard metrics available.'}
         </span>
@@ -144,7 +157,7 @@ const SalesDashboard = () => {
   const rawQuotaPct = Number(salesQuota?.rawProgressPercent ?? 0);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', paddingBottom: '24px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '24px' }}>
       {/* Page title row with synced timestamp */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
         <div>
@@ -159,27 +172,33 @@ const SalesDashboard = () => {
         </div>
       </div>
 
-      {/* Joined 4-Column Summary Strip */}
+      {/* Open 4-Column Summary Strip */}
       <Box
-        className="erp-surface"
+        className="erp-kpi-strip"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(4, minmax(0, 1fr))' },
-          overflow: 'hidden',
           '& > div': {
-            p: '18px 20px',
+            py: '18px',
+            px: { xs: 0, sm: '20px' },
             borderBottom: { xs: '1px solid var(--erp-border)', xl: 'none' },
-            borderRight: { sm: '1px solid var(--erp-border)' },
+            borderRight: { xs: 'none', sm: '1px solid var(--erp-border)' },
+          },
+          '& > div:nth-of-type(1)': {
+            pl: 0,
+          },
+          '& > div:nth-of-type(2)': {
+            borderRight: { xs: 'none', sm: 'none', xl: '1px solid var(--erp-border)' },
+            pr: { sm: 0, xl: '20px' },
+          },
+          '& > div:nth-of-type(3)': {
+            borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' },
+            pl: { sm: 0, xl: '20px' },
           },
           '& > div:last-child': {
             borderBottom: 'none',
             borderRight: 'none',
-          },
-          '& > div:nth-of-type(2)': {
-            borderRight: { xs: 'none', sm: 'none', xl: '1px solid var(--erp-border)' },
-          },
-          '& > div:nth-of-type(3)': {
-            borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' },
+            pr: 0,
           },
         }}
       >
@@ -230,38 +249,37 @@ const SalesDashboard = () => {
         </div>
       </Box>
 
-      {/* Needs Attention Triage Ledger */}
+      {/* Needs Attention Triage List */}
       {attentionItems.length > 0 && (
-        <div className="erp-surface" style={{ overflow: 'hidden' }}>
+        <div className="erp-section">
           <div
             style={{
-              padding: '10px 16px',
-              backgroundColor: 'var(--erp-subtle)',
+              padding: '0 0 10px',
               borderBottom: '1px solid var(--erp-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
             }}
           >
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--erp-text)' }}>Needs Attention</span>
+            <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--erp-text)' }}>Needs Attention</span>
             <span className="erp-tabular" style={{ fontSize: '12px', color: 'var(--erp-text-muted)' }}>
               {attentionItems.length} {attentionItems.length === 1 ? 'item' : 'items'}
             </span>
           </div>
           <div>
-            {attentionItems.map((item, idx) => (
+            {attentionItems.map((item) => (
               <div
                 key={item.id}
                 onClick={() => navigate(item.path)}
                 style={{
-                  padding: '11px 16px',
-                  borderBottom: idx < attentionItems.length - 1 ? '1px solid var(--erp-border)' : 'none',
+                  padding: '12px 0',
+                  borderBottom: '1px solid var(--erp-border)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 12,
                   cursor: 'pointer',
-                  backgroundColor: 'var(--erp-surface)',
+                  backgroundColor: 'transparent',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
@@ -283,14 +301,14 @@ const SalesDashboard = () => {
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', xl: '8fr 4fr' },
-          gap: '20px',
+          gap: { xs: '24px', xl: '32px' },
           alignItems: 'start',
         }}
       >
         {/* Left Column: 7-Day Volume + Top Selling Roofing Profiles */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', minWidth: 0 }}>
           {/* 7-Day Order Volume */}
-          <div className="erp-surface" style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div className="erp-section" style={{ paddingBottom: '24px', borderBottom: '1px solid var(--erp-border)', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
               <div>
                 <h2 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--erp-text)' }}>
@@ -305,11 +323,7 @@ const SalesDashboard = () => {
                 style={{
                   fontSize: '12px',
                   fontWeight: 500,
-                  padding: '4px 10px',
-                  borderRadius: 6,
-                  backgroundColor: 'var(--erp-subtle)',
-                  border: '1px solid var(--erp-border)',
-                  color: 'var(--erp-text-secondary)',
+                  color: hoveredSlot ? 'var(--erp-accent-text)' : 'var(--erp-text-secondary)',
                 }}
               >
                 {hoveredSlot
@@ -409,10 +423,10 @@ const SalesDashboard = () => {
           </div>
 
           {/* Top Selling Roofing Profiles Table */}
-          <div className="erp-surface" style={{ overflow: 'hidden' }}>
+          <div className="erp-section">
             <div
               style={{
-                padding: '14px 20px',
+                padding: '0 0 12px',
                 borderBottom: '1px solid var(--erp-border)',
                 display: 'flex',
                 alignItems: 'center',
@@ -450,19 +464,19 @@ const SalesDashboard = () => {
             </div>
 
             {(!topProducts || topProducts.length === 0) ? (
-              <div style={{ padding: '28px', textAlign: 'center', fontSize: '13px', color: 'var(--erp-text-muted)' }}>
+              <div style={{ padding: '28px 0', textAlign: 'center', fontSize: '13px', color: 'var(--erp-text-muted)' }}>
                 No product sales recorded yet.
               </div>
             ) : (
-              <div style={{ overflowX: 'auto' }}>
+              <div className="erp-ledger">
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                   <thead>
-                    <tr style={{ backgroundColor: 'var(--erp-subtle)', borderBottom: '1px solid var(--erp-border)', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted)' }}>
-                      <th style={{ padding: '10px 16px', width: 44 }}>#</th>
-                      <th style={{ padding: '10px 16px' }}>Product</th>
-                      <th style={{ padding: '10px 16px' }}>Profile</th>
-                      <th style={{ padding: '10px 16px', minWidth: 160 }}>Volume</th>
-                      <th style={{ padding: '10px 16px', textAlign: 'right' }}>Revenue</th>
+                    <tr style={{ borderBottom: '1px solid var(--erp-border)', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted)' }}>
+                      <th style={{ padding: '10px 12px 10px 0', width: 44 }}>#</th>
+                      <th style={{ padding: '10px 12px' }}>Product</th>
+                      <th style={{ padding: '10px 12px' }}>Profile</th>
+                      <th style={{ padding: '10px 12px', minWidth: 160 }}>Volume</th>
+                      <th style={{ padding: '10px 0 10px 12px', textAlign: 'right' }}>Revenue</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -473,20 +487,20 @@ const SalesDashboard = () => {
                         <tr
                           key={product.name || idx}
                           style={{
-                            borderBottom: idx < topProducts.length - 1 ? '1px solid var(--erp-border)' : 'none',
+                            borderBottom: '1px solid var(--erp-border)',
                             fontSize: '13px',
                           }}
                         >
-                          <td className="erp-mono" style={{ padding: '12px 16px', fontSize: '12px', color: 'var(--erp-text-muted)' }}>
+                          <td className="erp-mono" style={{ padding: '12px 12px 12px 0', fontSize: '12px', color: 'var(--erp-text-muted)' }}>
                             {rankText}
                           </td>
-                          <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--erp-text)' }}>
+                          <td style={{ padding: '12px', fontWeight: 600, color: 'var(--erp-text)' }}>
                             {product.name}
                           </td>
-                          <td style={{ padding: '12px 16px', fontSize: '12px', color: 'var(--erp-text-secondary)' }}>
+                          <td style={{ padding: '12px', fontSize: '12px', color: 'var(--erp-text-secondary)' }}>
                             {product.type}
                           </td>
-                          <td className="erp-tabular" style={{ padding: '12px 16px' }}>
+                          <td className="erp-tabular" style={{ padding: '12px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                               <div style={{ flex: 1, height: 6, borderRadius: 99, backgroundColor: 'var(--erp-subtle)', overflow: 'hidden' }}>
                                 <div style={{ height: '100%', width: `${pct}%`, borderRadius: 99, backgroundColor: 'var(--erp-accent)' }} />
@@ -496,7 +510,7 @@ const SalesDashboard = () => {
                               </span>
                             </div>
                           </td>
-                          <td className="erp-tabular" style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: 'var(--erp-text)' }}>
+                          <td className="erp-tabular" style={{ padding: '12px 0 12px 12px', textAlign: 'right', fontWeight: 600, color: 'var(--erp-text)' }}>
                             {product.revenue}
                           </td>
                         </tr>
@@ -510,9 +524,9 @@ const SalesDashboard = () => {
         </div>
 
         {/* Right Column: Business Sales Target + Today's Activity */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', minWidth: 0 }}>
           {/* Monthly Sales Target */}
-          <div className="erp-surface" style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div className="erp-section" style={{ paddingBottom: '24px', borderBottom: '1px solid var(--erp-border)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <h2 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--erp-text)' }}>
                 {salesQuota?.periodLabel || 'Business Sales Target'}
@@ -566,7 +580,6 @@ const SalesDashboard = () => {
                       padding: '10px 12px',
                       borderRadius: 6,
                       backgroundColor: 'var(--erp-subtle)',
-                      border: '1px solid var(--erp-border)',
                       fontSize: '12px',
                       lineHeight: 1.5,
                     }}
@@ -583,16 +596,16 @@ const SalesDashboard = () => {
             )}
           </div>
 
-          {/* Today's Activity Ledger */}
-          <div className="erp-surface" style={{ overflow: 'hidden' }}>
-            <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--erp-border)' }}>
+          {/* Today's Activity List */}
+          <div className="erp-section">
+            <div style={{ padding: '0 0 12px', borderBottom: '1px solid var(--erp-border)' }}>
               <h2 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--erp-text)' }}>
                 Today&apos;s Activity
               </h2>
             </div>
             <div>
               {[
-                { label: 'New orders placed', value: dailyActivity.newOrders ?? 0 },
+                { label: 'New orders placed', value: dailyActivity.placed ?? 0 },
                 { label: 'In production / processing', value: counts.processing ?? 0 },
                 { label: 'Delivered today', value: dailyActivity.delivered ?? 0 },
                 { label: 'Pending approvals', value: counts.pending ?? 0, highlight: (counts.pending || 0) > 0 },
@@ -600,7 +613,7 @@ const SalesDashboard = () => {
                 <div
                   key={row.label}
                   style={{
-                    padding: '11px 20px',
+                    padding: '11px 0',
                     borderBottom: idx < arr.length - 1 ? '1px solid var(--erp-border)' : 'none',
                     display: 'flex',
                     alignItems: 'center',

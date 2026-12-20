@@ -208,21 +208,22 @@ const ReviewManagement = () => {
         </p>
       </div>
 
-      {/* Joined 4-Column Summary Strip */}
+      {/* Open 4-Column Summary Strip */}
       <Box
-        className="erp-surface"
+        className="erp-kpi-strip"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(4, minmax(0, 1fr))' },
-          overflow: 'hidden',
           '& > div': {
-            p: '16px 20px',
+            py: '16px',
+            px: { xs: 0, sm: '20px' },
             borderBottom: { xs: '1px solid var(--erp-border)', xl: 'none' },
-            borderRight: { sm: '1px solid var(--erp-border)' },
+            borderRight: { xs: 'none', sm: '1px solid var(--erp-border)' },
           },
-          '& > div:last-child': { borderBottom: 'none', borderRight: 'none' },
-          '& > div:nth-of-type(2)': { borderRight: { xs: 'none', sm: 'none', xl: '1px solid var(--erp-border)' } },
-          '& > div:nth-of-type(3)': { borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' } },
+          '& > div:nth-of-type(1)': { pl: 0 },
+          '& > div:nth-of-type(2)': { borderRight: { xs: 'none', sm: 'none', xl: '1px solid var(--erp-border)' }, pr: { sm: 0, xl: '20px' } },
+          '& > div:nth-of-type(3)': { borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' }, pl: { sm: 0, xl: '20px' } },
+          '& > div:last-child': { borderBottom: 'none', borderRight: 'none', pr: 0 },
         }}
       >
         <div>
@@ -268,7 +269,7 @@ const ReviewManagement = () => {
       </Box>
 
       {/* Filter Tabs + Search + Sort Toolbar */}
-      <div className="erp-surface" style={{ padding: '0 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+      <div className="erp-section" style={{ padding: 0, borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, overflowX: 'auto' }}>
           {[
             { id: 'All', label: 'All Reviews', count: metrics.total },
@@ -287,6 +288,7 @@ const ReviewManagement = () => {
                   padding: '11px 12px',
                   border: 'none',
                   borderBottom: isActive ? '2px solid var(--erp-accent)' : '2px solid transparent',
+                  marginBottom: -1,
                   background: 'transparent',
                   color: isActive ? 'var(--erp-accent-text)' : 'var(--erp-text-secondary)',
                   fontSize: '12.5px',
@@ -377,7 +379,7 @@ const ReviewManagement = () => {
 
       {/* Reviews List */}
       {filteredReviews.length === 0 ? (
-        <div className="erp-surface" style={{ padding: '48px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+        <div className="erp-section" style={{ padding: '56px 24px', borderBottom: '1px solid var(--erp-border)', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
           <CustomEmptyReviewsIcon size={54} />
           <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--erp-text)' }}>
             No reviews found matching your filters
@@ -387,14 +389,14 @@ const ReviewManagement = () => {
           </div>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div className="erp-section" style={{ display: 'flex', flexDirection: 'column' }}>
           {filteredReviews.map((review) => {
             const customerName = getCustomerName(review);
             const ratingTone = getRatingTone(Number(review.rating) || 5);
             const hasImages = review.imageUrls && review.imageUrls.length > 0;
 
             return (
-              <div key={review.id} className="erp-surface" style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div key={review.id} style={{ padding: '22px 0', borderBottom: '1px solid var(--erp-border)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <div
@@ -457,7 +459,7 @@ const ReviewManagement = () => {
                   </div>
                 </div>
 
-                <div style={{ padding: '12px 14px', borderRadius: 6, backgroundColor: 'var(--erp-canvas)', border: '1px solid var(--erp-border)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {review.title && (
                     <div style={{ fontWeight: 600, fontSize: '13px', color: 'var(--erp-text)' }}>{review.title}</div>
                   )}
@@ -492,7 +494,6 @@ const ReviewManagement = () => {
                       padding: '12px 14px',
                       borderRadius: 6,
                       backgroundColor: 'var(--erp-accent-soft)',
-                      border: '1px solid var(--erp-border)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 4,

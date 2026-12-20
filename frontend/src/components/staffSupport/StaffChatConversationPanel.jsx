@@ -77,7 +77,7 @@ const StaffChatConversationPanel = ({
 
   if (loading) {
     return (
-      <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 16, minHeight: 540, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: 'transparent', minHeight: 540, display: 'flex', flexDirection: 'column' }}>
         <ChatMessagesSkeleton />
       </div>
     );
@@ -85,7 +85,7 @@ const StaffChatConversationPanel = ({
 
   if (!thread) {
     return (
-      <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 16, minHeight: 540, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center' }}>
+      <div style={{ background: 'transparent', minHeight: 540, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center' }}>
         <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}>
           {isAdminView ? 'Select a Staff Conversation' : 'No Conversation Selected'}
         </h3>
@@ -107,9 +107,7 @@ const StaffChatConversationPanel = ({
   return (
     <div
       style={{
-        background: 'var(--bg-secondary)',
-        border: '1px solid var(--border-light)',
-        borderRadius: 16,
+        background: 'transparent',
         display: 'flex',
         flexDirection: 'column',
         minHeight: 540,
@@ -117,7 +115,7 @@ const StaffChatConversationPanel = ({
         overflow: 'hidden'
       }}
     >
-      <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
+      <div style={{ padding: '1rem 0 1rem 1.25rem', borderBottom: '1px solid var(--erp-border, var(--border-light))', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <h3 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800, color: 'var(--text-primary)' }}>
@@ -149,11 +147,11 @@ const StaffChatConversationPanel = ({
               disabled={updatingStatus}
               onChange={(e) => onUpdateStatus?.(thread.id, e.target.value)}
               style={{
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-light)',
+                background: 'var(--erp-surface, var(--bg-primary))',
+                border: '1px solid var(--erp-border, var(--border-light))',
                 borderRadius: 9,
                 padding: '6px 12px',
-                color: 'var(--text-primary)',
+                color: 'var(--erp-text, var(--text-primary))',
                 fontSize: '0.8rem',
                 fontWeight: 700,
                 cursor: updatingStatus ? 'not-allowed' : 'pointer'
@@ -200,9 +198,9 @@ const StaffChatConversationPanel = ({
                   maxWidth: '78%',
                   padding: '0.75rem 1rem',
                   borderRadius: 14,
-                  background: isOwnMessage ? '#1e3a8a' : 'var(--bg-primary)',
-                  color: isOwnMessage ? '#ffffff' : 'var(--text-primary)',
-                  border: isOwnMessage ? 'none' : '1px solid var(--border-light)',
+                  background: isOwnMessage ? '#1e3a8a' : 'var(--erp-surface-muted, var(--bg-primary))',
+                  color: isOwnMessage ? '#ffffff' : 'var(--erp-text, var(--text-primary))',
+                  border: 'none',
                   fontSize: '0.85rem',
                   lineHeight: 1.5,
                   whiteSpace: 'pre-wrap',
@@ -232,7 +230,7 @@ const StaffChatConversationPanel = ({
         <div ref={messagesEndRef} />
       </div>
 
-      <form onSubmit={handleSubmitReplyMessage} style={{ padding: '0.9rem 1.25rem', borderTop: '1px solid var(--border-light)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <form onSubmit={handleSubmitReplyMessage} style={{ padding: '0.9rem 0 0.9rem 1.25rem', borderTop: '1px solid var(--erp-border, var(--border-light))', display: 'flex', flexDirection: 'column', gap: 10 }}>
         {shownError && (
           <div style={{ padding: '0.6rem 0.85rem', borderRadius: 8, background: 'rgba(239,68,68,0.12)', color: '#ef4444', fontSize: '0.78rem', fontWeight: 600 }}>
             {shownError}
@@ -241,7 +239,7 @@ const StaffChatConversationPanel = ({
 
         {attachedImage && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <img src={attachedImage} alt="Reply attachment preview" style={{ height: 58, borderRadius: 8, border: '1px solid var(--border-light)' }} />
+            <img src={attachedImage} alt="Reply attachment preview" style={{ height: 58, borderRadius: 8, border: '1px solid var(--erp-border, var(--border-light))' }} />
             <button
               type="button"
               onClick={() => setAttachedImage(null)}
@@ -268,11 +266,11 @@ const StaffChatConversationPanel = ({
           disabled={sending}
           style={{
             width: '100%',
-            background: 'var(--bg-primary)',
-            border: '1px solid var(--border-light)',
+            background: 'var(--erp-surface, var(--bg-primary))',
+            border: '1px solid var(--erp-border, var(--border-light))',
             borderRadius: 10,
             padding: '0.65rem 0.85rem',
-            color: 'var(--text-primary)',
+            color: 'var(--erp-text, var(--text-primary))',
             fontSize: '0.84rem',
             resize: 'none',
             boxSizing: 'border-box'
@@ -294,9 +292,9 @@ const StaffChatConversationPanel = ({
             style={{
               padding: '0.55rem 1rem',
               borderRadius: 9,
-              border: '1px solid var(--border-light)',
-              background: 'var(--bg-primary)',
-              color: 'var(--text-primary)',
+              border: '1px solid var(--erp-border, var(--border-light))',
+              background: 'var(--erp-surface, var(--bg-primary))',
+              color: 'var(--erp-text, var(--text-primary))',
               fontSize: '0.78rem',
               fontWeight: 700,
               cursor: sending || compressing ? 'not-allowed' : 'pointer'

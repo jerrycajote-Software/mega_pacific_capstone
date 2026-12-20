@@ -155,20 +155,29 @@ const ErrorReportsPage = () => {
         </button>
       </Box>
 
-      {/* Joined 4-column summary strip */}
+      {/* Open 4-column summary strip */}
       <Box
-        className="erp-surface"
+        className="erp-kpi-strip"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
-          overflow: 'hidden',
         }}
       >
         {metricCells.map((cell, idx) => (
           <Box
             key={cell.label}
             sx={{
-              p: '16px 20px',
+              py: '16px',
+              pl: {
+                xs: 0,
+                sm: idx % 2 === 1 ? '20px' : 0,
+                lg: idx > 0 ? '20px' : 0,
+              },
+              pr: {
+                xs: 0,
+                sm: idx % 2 === 0 ? '20px' : 0,
+                lg: idx < 3 ? '20px' : 0,
+              },
               borderBottom: { xs: idx < 3 ? '1px solid var(--erp-border)' : 'none', lg: 'none' },
               borderRight: { sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none', lg: idx < 3 ? '1px solid var(--erp-border)' : 'none' },
             }}
@@ -185,10 +194,13 @@ const ErrorReportsPage = () => {
 
       {/* Filter Bar */}
       <Box
+        className="erp-section"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: '1fr 190px 190px' },
           gap: 1.5,
+          pb: 2,
+          borderBottom: '1px solid var(--erp-border)',
         }}
       >
         <TextField
@@ -253,13 +265,13 @@ const ErrorReportsPage = () => {
       )}
 
       {/* Error Reports Table */}
-      <div className="erp-surface" style={{ overflow: 'hidden' }}>
+      <section className="erp-section">
         {loading ? (
-          <Box sx={{ px: 2.5, py: 1.5 }}>
+          <Box sx={{ px: 0, py: 1.5 }}>
             <ErpTableRowsSkeleton rows={6} columns={5} />
           </Box>
         ) : reports.length === 0 ? (
-          <Box sx={{ py: 8, px: 3, textAlign: 'center' }}>
+          <Box sx={{ py: 8, px: 2, textAlign: 'center' }}>
             <Typography variant="subtitle1" fontWeight={700} sx={{ color: 'var(--erp-text)', mb: 0.5 }}>
               No Error Reports Found
             </Typography>
@@ -268,16 +280,16 @@ const ErrorReportsPage = () => {
             </Typography>
           </Box>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
+          <div className="erp-ledger">
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
               <thead>
-                <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
-                  <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Reference Code</th>
+                <tr style={{ background: 'transparent', borderBottom: '1px solid var(--erp-border)' }}>
+                  <th style={{ padding: '10px 14px 10px 0', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Reference Code</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Portal &amp; Reporter</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Page &amp; Error Summary</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Status</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Reported At</th>
-                  <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', textAlign: 'right', whiteSpace: 'nowrap' }}>Action</th>
+                  <th style={{ padding: '10px 0 10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', textAlign: 'right', whiteSpace: 'nowrap' }}>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -287,7 +299,7 @@ const ErrorReportsPage = () => {
 
                   return (
                     <tr key={report.id} style={{ borderBottom: '1px solid var(--erp-border)' }}>
-                      <td style={{ padding: '12px 16px' }}>
+                      <td style={{ padding: '12px 14px 12px 0' }}>
                         <span
                           className="erp-mono"
                           style={{
@@ -380,7 +392,7 @@ const ErrorReportsPage = () => {
                         {new Date(report.createdAt).toLocaleString('en-PH')}
                       </td>
 
-                      <td style={{ padding: '12px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '12px 0 12px 14px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                         <button
                           type="button"
                           onClick={() => handleInspectReport(report)}
@@ -398,7 +410,7 @@ const ErrorReportsPage = () => {
             </table>
           </div>
         )}
-      </div>
+      </section>
 
       <ErrorReportDetailModal
         open={Boolean(selectedReport)}

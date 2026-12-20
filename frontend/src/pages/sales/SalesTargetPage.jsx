@@ -113,10 +113,12 @@ const SalesTargetPage = () => {
         <ErpDetailSplitSkeleton label="Loading Business Sales Target..." />
       ) : error ? (
         <div
-          className="erp-surface"
+          role="alert"
           style={{
-            padding: '16px 20px',
-            borderColor: 'rgba(220, 38, 38, 0.35)',
+            padding: '14px 16px',
+            backgroundColor: 'rgba(220, 38, 38, 0.06)',
+            borderTop: '1px solid rgba(220, 38, 38, 0.28)',
+            borderBottom: '1px solid rgba(220, 38, 38, 0.28)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',

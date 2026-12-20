@@ -3,7 +3,6 @@ import { ErpPageTableSkeleton } from '../../components/common/AppSkeletons';
 import {
   Box,
   Typography,
-  Paper,
   Table,
   TableBody,
   TableCell,
@@ -125,7 +124,7 @@ const ExpensesPage = () => {
   }
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--erp-text)' }}>
@@ -145,16 +144,15 @@ const ExpensesPage = () => {
         </button>
       </Box>
 
-      {/* Joined 3-column expense summary strip */}
+      {/* Joined 3-column open expense summary strip */}
       <Box
-        className="erp-surface"
+        className="erp-kpi-strip"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
-          overflow: 'hidden',
         }}
       >
-        <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', md: 'none' }, borderRight: { md: '1px solid var(--erp-border)' } }}>
+        <Box sx={{ py: '18px', pl: 0, pr: { xs: 0, md: '20px' }, borderBottom: { xs: '1px solid var(--erp-border)', md: 'none' }, borderRight: { md: '1px solid var(--erp-border)' } }}>
           <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
             Total Operating Expenses
           </div>
@@ -166,7 +164,7 @@ const ExpensesPage = () => {
           </div>
         </Box>
 
-        <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', md: 'none' }, borderRight: { md: '1px solid var(--erp-border)' } }}>
+        <Box sx={{ py: '18px', px: { xs: 0, md: '20px' }, borderBottom: { xs: '1px solid var(--erp-border)', md: 'none' }, borderRight: { md: '1px solid var(--erp-border)' } }}>
           <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
             Refund Audit Logs
           </div>
@@ -178,7 +176,7 @@ const ExpensesPage = () => {
           </div>
         </Box>
 
-        <Box sx={{ p: '16px 20px' }}>
+        <Box sx={{ py: '18px', pl: { xs: 0, md: '20px' }, pr: 0 }}>
           <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
             Recorded Ledger Entries
           </div>
@@ -191,19 +189,9 @@ const ExpensesPage = () => {
         </Box>
       </Box>
 
-      {/* Search bar and ledger table */}
-      <Paper
-        elevation={0}
-        className="erp-surface"
-        sx={{
-          bgcolor: 'var(--erp-surface)',
-          border: '1px solid var(--erp-border)',
-          borderRadius: '8px',
-          backgroundImage: 'none',
-          overflow: 'hidden',
-        }}
-      >
-        <Box sx={{ p: '14px 18px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
+      {/* Search bar and flat ledger table */}
+      <Box component="section" className="erp-section">
+        <Box sx={{ pb: 2, borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
           <TextField
             size="small"
             placeholder="Search reference, category, or description..."
@@ -216,7 +204,7 @@ const ExpensesPage = () => {
                   <SearchIcon sx={{ fontSize: 16, color: 'var(--erp-text-muted)' }} />
                 </InputAdornment>
               ),
-              sx: { borderRadius: '6px', minWidth: { xs: 240, sm: 320 }, bgcolor: 'var(--erp-subtle)' },
+              sx: { borderRadius: '6px', minWidth: { xs: 240, sm: 320 }, bgcolor: 'var(--erp-surface)' },
             }}
           />
           <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>
@@ -224,9 +212,9 @@ const ExpensesPage = () => {
           </Typography>
         </Box>
 
-        <TableContainer>
+        <TableContainer className="erp-ledger">
           <Table>
-            <TableHead sx={{ bgcolor: 'var(--erp-surface-muted)' }}>
+            <TableHead sx={{ bgcolor: 'transparent' }}>
               <TableRow
                 sx={{
                   '& th': {
@@ -237,6 +225,8 @@ const ExpensesPage = () => {
                     textTransform: 'uppercase',
                     letterSpacing: '0.06em',
                     py: 1.5,
+                    '&:first-of-type': { pl: 0 },
+                    '&:last-of-type': { pr: 0 },
                   },
                 }}
               >
@@ -249,7 +239,17 @@ const ExpensesPage = () => {
                 <TableCell align="right">Record</TableCell>
               </TableRow>
             </TableHead>
-            <TableBody sx={{ '& td': { borderBottom: '1px solid var(--erp-border)', color: 'var(--erp-text)', py: 1.5 } }}>
+            <TableBody
+              sx={{
+                '& td': {
+                  borderBottom: '1px solid var(--erp-border)',
+                  color: 'var(--erp-text)',
+                  py: 1.5,
+                  '&:first-of-type': { pl: 0 },
+                  '&:last-of-type': { pr: 0 },
+                },
+              }}
+            >
               {filteredExpenses.map((row) => (
                 <TableRow key={row.id} hover>
                   <TableCell className="erp-mono" sx={{ fontWeight: 700, color: 'var(--erp-accent-text)', fontSize: 12.5 }}>
@@ -316,7 +316,7 @@ const ExpensesPage = () => {
             </TableBody>
           </Table>
         </TableContainer>
-      </Paper>
+      </Box>
 
       {/* Log New Expense Modal */}
       <Dialog
@@ -460,9 +460,16 @@ const ExpensesPage = () => {
             </DialogTitle>
 
             <DialogContent sx={{ p: 3 }}>
-              <Stack spacing={2} sx={{ mt: 0.5 }}>
-                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.5 }}>
-                  <Box sx={{ p: 1.5, borderRadius: '6px', bgcolor: 'var(--erp-subtle)', border: '1px solid var(--erp-border)' }}>
+              <Stack spacing={2.5} sx={{ mt: 0.5 }}>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, 1fr)',
+                    borderTop: '1px solid var(--erp-border)',
+                    borderBottom: '1px solid var(--erp-border)',
+                  }}
+                >
+                  <Box sx={{ py: 1.5, pr: 2, borderRight: '1px solid var(--erp-border)', borderBottom: '1px solid var(--erp-border)' }}>
                     <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Category
                     </Typography>
@@ -471,7 +478,7 @@ const ExpensesPage = () => {
                     </Typography>
                   </Box>
 
-                  <Box sx={{ p: 1.5, borderRadius: '6px', bgcolor: 'var(--erp-subtle)', border: '1px solid var(--erp-border)' }}>
+                  <Box sx={{ py: 1.5, pl: 2, borderBottom: '1px solid var(--erp-border)' }}>
                     <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Date Logged
                     </Typography>
@@ -480,7 +487,7 @@ const ExpensesPage = () => {
                     </Typography>
                   </Box>
 
-                  <Box sx={{ p: 1.5, borderRadius: '6px', bgcolor: 'var(--erp-subtle)', border: '1px solid var(--erp-border)' }}>
+                  <Box sx={{ py: 1.5, pr: 2, borderRight: '1px solid var(--erp-border)' }}>
                     <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Amount Paid
                     </Typography>
@@ -489,7 +496,7 @@ const ExpensesPage = () => {
                     </Typography>
                   </Box>
 
-                  <Box sx={{ p: 1.5, borderRadius: '6px', bgcolor: 'var(--erp-subtle)', border: '1px solid var(--erp-border)' }}>
+                  <Box sx={{ py: 1.5, pl: 2 }}>
                     <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Approval Status
                     </Typography>
@@ -499,15 +506,13 @@ const ExpensesPage = () => {
                   </Box>
                 </Box>
 
-                <Box>
+                <Box sx={{ pb: 2, borderBottom: '1px solid var(--erp-border)' }}>
                   <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block', mb: 0.75 }}>
                     Description &amp; Details
                   </Typography>
-                  <Box sx={{ p: 2, borderRadius: '6px', bgcolor: 'var(--erp-subtle)', border: '1px solid var(--erp-border)' }}>
-                    <Typography variant="body2" sx={{ color: 'var(--erp-text)', lineHeight: 1.6 }}>
-                      {selectedExpense.description}
-                    </Typography>
-                  </Box>
+                  <Typography variant="body2" sx={{ color: 'var(--erp-text)', lineHeight: 1.6 }}>
+                    {selectedExpense.description}
+                  </Typography>
                 </Box>
 
                 <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', display: 'block' }}>

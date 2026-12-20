@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Box } from '@mui/material';
 import { createAppSocket } from '../../utils/socketClient';
 import { useAuth } from '../../context/AuthContext';
 import NewStaffThreadModal from '../../components/staffSupport/NewStaffThreadModal';
@@ -285,38 +286,49 @@ const StaffAdminChatPage = () => {
         </button>
       </div>
 
-      <div
-        style={{
+      <Box
+        sx={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(290px, 360px) 1fr',
-          gap: '1.25rem',
-          alignItems: 'stretch'
+          gridTemplateColumns: { xs: '1fr', lg: 'minmax(290px, 360px) 1fr' },
+          gap: 0,
+          alignItems: 'stretch',
+          borderTop: '1px solid var(--erp-border, var(--border-light))',
         }}
       >
-        <StaffThreadListSidebar
-          isAdminView={false}
-          threads={threads}
-          loading={loadingList}
-          selectedThreadId={selectedThreadId}
-          searchTerm={searchTerm}
-          statusFilter={statusFilter}
-          categoryFilter={categoryFilter}
-          onSearchChange={setSearchTerm}
-          onStatusFilterChange={setStatusFilter}
-          onCategoryFilterChange={setCategoryFilter}
-          onSelectThread={handleSelectThread}
-        />
+        <Box
+          sx={{
+            minWidth: 0,
+            borderRight: { lg: '1px solid var(--erp-border, var(--border-light))' },
+            borderBottom: { xs: '1px solid var(--erp-border, var(--border-light))', lg: 'none' },
+          }}
+        >
+          <StaffThreadListSidebar
+            isAdminView={false}
+            threads={threads}
+            loading={loadingList}
+            selectedThreadId={selectedThreadId}
+            searchTerm={searchTerm}
+            statusFilter={statusFilter}
+            categoryFilter={categoryFilter}
+            onSearchChange={setSearchTerm}
+            onStatusFilterChange={setStatusFilter}
+            onCategoryFilterChange={setCategoryFilter}
+            onSelectThread={handleSelectThread}
+          />
+        </Box>
 
-        <StaffChatConversationPanel
-          isAdminView={false}
-          currentUserId={user?.id}
-          thread={activeThread}
-          loading={loadingThread}
-          sending={sendingReply}
-          errorMessage={replyError}
-          onSendReply={handleSendThreadReply}
-        />
-      </div>
+        <Box sx={{ minWidth: 0 }}>
+          <StaffChatConversationPanel
+            isAdminView={false}
+            currentUserId={user?.id}
+            thread={activeThread}
+            loading={loadingThread}
+            sending={sendingReply}
+            errorMessage={replyError}
+            onSendReply={handleSendThreadReply}
+          />
+        </Box>
+      </Box>
 
       <NewStaffThreadModal
         open={newModalOpen}

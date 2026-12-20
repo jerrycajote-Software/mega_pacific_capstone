@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import {
   Box,
   Typography,
-  Paper,
   Grid,
   Stack,
   TextField,
@@ -152,7 +151,7 @@ const ReportsPage = () => {
   ];
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Box
         sx={{
           display: 'flex',
@@ -256,22 +255,31 @@ const ReportsPage = () => {
         <ErpDetailSplitSkeleton label="Compiling profit reconciliation and product sales..." />
       ) : (
         <>
-          {/* Joined 4-column report summary strip */}
+          {/* Joined 4-column open report summary strip */}
           <Box
-            className="erp-surface"
+            className="erp-kpi-strip"
             sx={{
               display: 'grid',
               gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
-              overflow: 'hidden',
             }}
           >
             {reportMetrics.map((metric, idx) => (
               <Box
                 key={metric.label}
                 sx={{
-                  p: '16px 20px',
-                  borderBottom: { xs: idx < 3 ? '1px solid var(--erp-border)' : 'none', lg: 'none' },
-                  borderRight: { sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none', lg: idx < 3 ? '1px solid var(--erp-border)' : 'none' },
+                  py: '18px',
+                  pl: { xs: 0, sm: idx % 2 === 0 ? 0 : '20px', lg: idx === 0 ? 0 : '20px' },
+                  pr: { xs: 0, sm: idx % 2 === 0 ? '20px' : 0, lg: idx === 3 ? 0 : '20px' },
+                  borderBottom: {
+                    xs: idx < 3 ? '1px solid var(--erp-border)' : 'none',
+                    sm: idx < 2 ? '1px solid var(--erp-border)' : 'none',
+                    lg: 'none',
+                  },
+                  borderRight: {
+                    xs: 'none',
+                    sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none',
+                    lg: idx < 3 ? '1px solid var(--erp-border)' : 'none',
+                  },
                 }}
               >
                 <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
@@ -287,18 +295,8 @@ const ReportsPage = () => {
             ))}
           </Box>
 
-          <Paper
-            elevation={0}
-            className="erp-surface"
-            sx={{
-              bgcolor: 'var(--erp-surface)',
-              border: '1px solid var(--erp-border)',
-              borderRadius: '8px',
-              backgroundImage: 'none',
-              overflow: 'hidden',
-            }}
-          >
-            <Box sx={{ borderBottom: '1px solid var(--erp-border)', px: 2.5 }}>
+          <Box component="section" className="erp-section">
+            <Box sx={{ borderBottom: '1px solid var(--erp-border)' }}>
               <Tabs
                 value={activeTab}
                 onChange={handleSelectReportTab}
@@ -328,13 +326,13 @@ const ReportsPage = () => {
             </Box>
 
             {activeTab === 0 && (
-              <Box sx={{ p: { xs: 2, md: 3 } }}>
+              <Box sx={{ py: 3 }}>
                 <ProfitComputationBreakdown reportData={reportData} isDark={isDark} />
               </Box>
             )}
 
             {activeTab === 1 && (
-              <Box sx={{ p: { xs: 2, md: 3 } }}>
+              <Box sx={{ py: 3 }}>
                 <ProductSalesBreakdownTable
                   productSales={reportData?.productSales || []}
                   productTypes={reportData?.productTypes || []}
@@ -346,9 +344,9 @@ const ReportsPage = () => {
             )}
 
             {activeTab === 2 && (
-              <Box sx={{ p: 3 }}>
+              <Box sx={{ py: 3 }}>
                 {refundAudit.count > 0 && (
-                  <Box sx={{ p: 1.75, mb: 2.5, borderRadius: '6px', bgcolor: 'var(--erp-warning-soft)', border: '1px solid rgba(180, 83, 9, 0.25)' }}>
+                  <Box sx={{ p: 1.75, mb: 3, borderRadius: '6px', bgcolor: 'var(--erp-warning-soft)' }}>
                     <Typography variant="body2" sx={{ color: 'var(--erp-text)' }}>
                       <strong>Refund Audit Logs ({refundAudit.count}):</strong> Customer refunds totaling{' '}
                       <strong className="erp-tabular">{formatPesoCurrency(refundAudit.total)}</strong> are listed separately because refunded orders are excluded from Gross Collected Revenue.
@@ -356,21 +354,24 @@ const ReportsPage = () => {
                   </Box>
                 )}
 
-                <Grid container spacing={3}>
+                <Grid container spacing={4}>
                   <Grid size={{ xs: 12, md: 6 }}>
                     <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1.5, color: 'var(--erp-text)' }}>
                       Category Operating Expenses Summary
                     </Typography>
-                    <Stack spacing={1.25}>
-                      {categoryBreakdown.length === 0 ? (
-                        <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)' }}>
-                          No approved operating expenses recorded for this period.
-                        </Typography>
-                      ) : (
-                        categoryBreakdown.map((cat) => (
+                    {categoryBreakdown.length === 0 ? (
+                      <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)' }}>
+                        No approved operating expenses recorded for this period.
+                      </Typography>
+                    ) : (
+                      <Stack
+                        sx={{ borderTop: '1px solid var(--erp-border)' }}
+                        divider={<Box sx={{ borderBottom: '1px solid var(--erp-border)' }} />}
+                      >
+                        {categoryBreakdown.map((cat) => (
                           <Box
                             key={cat.name}
-                            sx={{ p: 1.75, borderRadius: '6px', border: '1px solid var(--erp-border)', bgcolor: 'var(--erp-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                            sx={{ py: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
                           >
                             <Stack direction="row" spacing={1.5} alignItems="center">
                               <Box sx={{ width: 9, height: 9, borderRadius: '2px', bgcolor: 'var(--erp-accent)' }} />
@@ -382,25 +383,46 @@ const ReportsPage = () => {
                               {formatPesoCurrency(cat.amount)}
                             </Typography>
                           </Box>
-                        ))
-                      )}
-                    </Stack>
+                        ))}
+                      </Stack>
+                    )}
                   </Grid>
 
                   <Grid size={{ xs: 12, md: 6 }}>
                     <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1.5, color: 'var(--erp-text)' }}>
                       Operating Expense Records
                     </Typography>
-                    <TableContainer sx={{ border: '1px solid var(--erp-border)', borderRadius: '6px' }}>
+                    <TableContainer className="erp-ledger">
                       <Table size="small">
-                        <TableHead sx={{ bgcolor: 'var(--erp-surface-muted)' }}>
-                          <TableRow sx={{ '& th': { borderBottom: '1px solid var(--erp-border)', color: 'var(--erp-text-muted)', fontWeight: 600, fontSize: 11, textTransform: 'uppercase' } }}>
+                        <TableHead sx={{ bgcolor: 'transparent' }}>
+                          <TableRow
+                            sx={{
+                              '& th': {
+                                borderBottom: '1px solid var(--erp-border)',
+                                color: 'var(--erp-text-muted)',
+                                fontWeight: 600,
+                                fontSize: 11,
+                                textTransform: 'uppercase',
+                                '&:first-of-type': { pl: 0 },
+                                '&:last-of-type': { pr: 0 },
+                              },
+                            }}
+                          >
                             <TableCell>Ref</TableCell>
                             <TableCell>Category</TableCell>
                             <TableCell align="right">Amount</TableCell>
                           </TableRow>
                         </TableHead>
-                        <TableBody sx={{ '& td': { borderBottom: '1px solid var(--erp-border)', color: 'var(--erp-text)' } }}>
+                        <TableBody
+                          sx={{
+                            '& td': {
+                              borderBottom: '1px solid var(--erp-border)',
+                              color: 'var(--erp-text)',
+                              '&:first-of-type': { pl: 0 },
+                              '&:last-of-type': { pr: 0 },
+                            },
+                          }}
+                        >
                           {operatingItems.length === 0 ? (
                             <TableRow>
                               <TableCell colSpan={3} align="center" sx={{ py: 3, color: 'var(--erp-text-muted)' }}>
@@ -429,7 +451,7 @@ const ReportsPage = () => {
             {activeTab === 3 && (
               <FinanceOrderSettlementTable orders={reportData?.settledOrders || []} />
             )}
-          </Paper>
+          </Box>
         </>
       )}
 

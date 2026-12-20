@@ -68,10 +68,10 @@ const OwnerProfitTooltip = ({ active, payload, label }) => {
 };
 
 const SurfaceSection = ({ title, subtitle, action, badge, children }) => (
-  <div className="erp-surface" style={{ overflow: 'hidden' }}>
+  <div className="erp-section">
     <div
       style={{
-        padding: '13px 18px',
+        padding: '0 0 12px',
         borderBottom: '1px solid var(--erp-border)',
         display: 'flex',
         justifyContent: 'space-between',
@@ -190,20 +190,20 @@ const getOrderChipStyle = (status) => {
 };
 
 const thStyle = {
-  padding: '10px 16px',
+  padding: '10px 12px',
   fontSize: 11,
   fontWeight: 700,
   letterSpacing: '0.06em',
   textTransform: 'uppercase',
   color: 'var(--erp-text-muted)',
-  background: 'var(--erp-surface-muted)',
+  background: 'transparent',
   borderBottom: '1px solid var(--erp-border)',
   whiteSpace: 'nowrap',
   textAlign: 'left',
 };
 
 const tdStyle = (right = false) => ({
-  padding: '11px 16px',
+  padding: '11px 12px',
   fontSize: 13,
   color: 'var(--erp-text)',
   textAlign: right ? 'right' : 'left',
@@ -267,10 +267,10 @@ const OwnerDashboardPage = () => {
           <DashboardDataModeToggle />
         </div>
         <div
-          className="erp-surface"
           style={{
             padding: '18px 20px',
-            borderColor: 'var(--erp-danger)',
+            borderRadius: 6,
+            border: '1px solid var(--erp-danger)',
             background: 'var(--erp-danger-soft)',
             color: 'var(--erp-danger)',
             display: 'flex',
@@ -308,7 +308,7 @@ const OwnerDashboardPage = () => {
   const expenseStroke = isDark ? '#f87171' : '#dc2626';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -379,11 +379,10 @@ const OwnerDashboardPage = () => {
         </div>
 
         <div
-          className="erp-surface"
+          className="erp-kpi-strip"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
-            overflow: 'hidden',
           }}
         >
           <MetricCell
@@ -423,11 +422,10 @@ const OwnerDashboardPage = () => {
         </div>
 
         <div
-          className="erp-surface"
+          className="erp-kpi-strip"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
-            overflow: 'hidden',
           }}
         >
           <MetricCell
@@ -461,7 +459,7 @@ const OwnerDashboardPage = () => {
         subtitle="Daily collected revenue compared against Finance-approved company expenses"
         action={{ label: 'View All Expenses', fn: () => navigate('/owner/expenses?tab=expenses') }}
       >
-        <div style={{ width: '100%', height: 300, padding: '16px 16px 12px' }}>
+        <div style={{ width: '100%', height: 300, padding: '16px 0 8px' }}>
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={revenueChartData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
               <defs>
@@ -487,18 +485,18 @@ const OwnerDashboardPage = () => {
       </SurfaceSection>
 
       {/* Side-by-side Top Selling Products & Raw Material Coil Stock */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 18 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 28 }}>
         <SurfaceSection
           title="Top Selling Products"
           action={{ label: 'View All Product Sales', fn: () => navigate('/owner/expenses?tab=products') }}
         >
-          <div style={{ overflowX: 'auto' }}>
+          <div className="erp-ledger">
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
-                  <th style={thStyle}>Product</th>
+                  <th style={{ ...thStyle, paddingLeft: 0 }}>Product</th>
                   <th style={thStyle}>Sold</th>
-                  <th style={{ ...thStyle, textAlign: 'right' }}>Generated Revenue</th>
+                  <th style={{ ...thStyle, textAlign: 'right', paddingRight: 0 }}>Generated Revenue</th>
                 </tr>
               </thead>
               <tbody>
@@ -511,12 +509,12 @@ const OwnerDashboardPage = () => {
                 ) : (
                   topProducts.map((p) => (
                     <tr key={p.name}>
-                      <td style={tdStyle()}>
+                      <td style={{ ...tdStyle(), paddingLeft: 0 }}>
                         <div style={{ fontWeight: 600, color: 'var(--erp-text)' }}>{p.name}</div>
                         <div style={{ fontSize: 11.5, color: 'var(--erp-text-muted)' }}>{p.type}</div>
                       </td>
                       <td style={tdStyle()} className="erp-tabular">{p.sold}</td>
-                      <td style={{ ...tdStyle(true), color: 'var(--erp-success)', fontWeight: 700 }} className="erp-tabular">
+                      <td style={{ ...tdStyle(true), paddingRight: 0, color: 'var(--erp-success)', fontWeight: 700 }} className="erp-tabular">
                         {p.revenueStr}
                       </td>
                     </tr>
@@ -545,12 +543,12 @@ const OwnerDashboardPage = () => {
             </span>
           )}
         >
-          <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ padding: '12px 0 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ fontSize: 12, color: 'var(--erp-text-muted)' }}>
               Steel coils tracked across {activeData?.coilHealth?.uniqueColorCount || 14} finishes
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', maxHeight: 240 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', overflowY: 'auto', maxHeight: 240 }}>
               {activeData?.coilHealth?.lowCoils && activeData.coilHealth.lowCoils.length > 0 ? (
                 activeData.coilHealth.lowCoils.map((c) => {
                   const isEmpty = (c.availableMeters || 0) === 0;
@@ -561,10 +559,8 @@ const OwnerDashboardPage = () => {
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        padding: '10px 12px',
-                        borderRadius: 6,
-                        background: isEmpty ? 'var(--erp-danger-soft)' : 'var(--erp-warning-soft)',
-                        border: `1px solid ${isEmpty ? 'var(--erp-danger)' : 'var(--erp-accent-border)'}`,
+                        padding: '11px 0',
+                        borderBottom: '1px solid var(--erp-border)',
                       }}
                     >
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -582,7 +578,7 @@ const OwnerDashboardPage = () => {
                           borderRadius: 4,
                           fontSize: 11.5,
                           fontWeight: 700,
-                          background: 'var(--erp-surface)',
+                          background: isEmpty ? 'var(--erp-danger-soft)' : 'var(--erp-warning-soft)',
                           color: isEmpty ? 'var(--erp-danger)' : 'var(--erp-warning)',
                           border: `1px solid ${isEmpty ? 'var(--erp-danger)' : 'var(--erp-accent-border)'}`,
                         }}
@@ -609,14 +605,14 @@ const OwnerDashboardPage = () => {
 
       {/* Recent Actionable Orders */}
       <SurfaceSection title="Recent Actionable Orders">
-        <div style={{ overflowX: 'auto' }}>
+        <div className="erp-ledger">
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={thStyle}>Order ID</th>
+                <th style={{ ...thStyle, paddingLeft: 0 }}>Order ID</th>
                 <th style={thStyle}>Customer</th>
                 <th style={thStyle}>Status</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Total</th>
+                <th style={{ ...thStyle, textAlign: 'right', paddingRight: 0 }}>Total</th>
               </tr>
             </thead>
             <tbody>
@@ -631,7 +627,7 @@ const OwnerDashboardPage = () => {
                   const chipStyle = getOrderChipStyle(o.status);
                   return (
                     <tr key={o.id}>
-                      <td style={{ ...tdStyle(), color: 'var(--erp-accent-text)', fontWeight: 700 }} className="erp-mono">
+                      <td style={{ ...tdStyle(), paddingLeft: 0, color: 'var(--erp-accent-text)', fontWeight: 700 }} className="erp-mono">
                         {o.id}
                       </td>
                       <td style={{ ...tdStyle(), fontWeight: 600 }}>{o.customer}</td>
@@ -650,7 +646,7 @@ const OwnerDashboardPage = () => {
                           {o.status}
                         </span>
                       </td>
-                      <td style={{ ...tdStyle(true), fontWeight: 700 }} className="erp-tabular">{o.total}</td>
+                      <td style={{ ...tdStyle(true), paddingRight: 0, fontWeight: 700 }} className="erp-tabular">{o.total}</td>
                     </tr>
                   );
                 })

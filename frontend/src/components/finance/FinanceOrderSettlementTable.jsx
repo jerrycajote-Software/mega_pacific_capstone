@@ -57,7 +57,7 @@ const FinanceOrderSettlementTable = ({ orders = [] }) => {
     <Box>
       <Box
         sx={{
-          p: '14px 18px',
+          py: 2,
           borderBottom: '1px solid var(--erp-border)',
           display: 'flex',
           justifyContent: 'space-between',
@@ -88,9 +88,9 @@ const FinanceOrderSettlementTable = ({ orders = [] }) => {
         </Typography>
       </Box>
 
-      <TableContainer>
+      <TableContainer className="erp-ledger">
         <Table size="small">
-          <TableHead sx={{ bgcolor: 'var(--erp-surface-muted)' }}>
+          <TableHead sx={{ bgcolor: 'transparent' }}>
             <TableRow
               sx={{
                 '& th': {
@@ -102,6 +102,8 @@ const FinanceOrderSettlementTable = ({ orders = [] }) => {
                   letterSpacing: '0.05em',
                   whiteSpace: 'nowrap',
                   py: 1.4,
+                  '&:first-of-type': { pl: 0 },
+                  '&:last-of-type': { pr: 0 },
                 },
               }}
             >
@@ -117,7 +119,16 @@ const FinanceOrderSettlementTable = ({ orders = [] }) => {
               <TableCell align="right">Pending 50%</TableCell>
             </TableRow>
           </TableHead>
-          <TableBody sx={{ '& td': { borderBottom: '1px solid var(--erp-border)', color: 'var(--erp-text)' } }}>
+          <TableBody
+            sx={{
+              '& td': {
+                borderBottom: '1px solid var(--erp-border)',
+                color: 'var(--erp-text)',
+                '&:first-of-type': { pl: 0 },
+                '&:last-of-type': { pr: 0 },
+              },
+            }}
+          >
             {filteredOrders.map((ord) => (
               <TableRow key={ord.id} hover>
                 <TableCell className="erp-mono" sx={{ fontWeight: 700, color: 'var(--erp-accent-text)', fontSize: 12.5, whiteSpace: 'nowrap' }}>
@@ -175,7 +186,7 @@ const FinanceOrderSettlementTable = ({ orders = [] }) => {
             )}
 
             {filteredOrders.length > 0 && (
-              <TableRow sx={{ bgcolor: 'var(--erp-surface-muted)', '& td': { fontWeight: 700, borderTop: '2px solid var(--erp-border)', py: 1.5, whiteSpace: 'nowrap' } }}>
+              <TableRow sx={{ bgcolor: 'transparent', '& td': { fontWeight: 700, borderTop: '2px solid var(--erp-border)', borderBottom: '1px solid var(--erp-border)', py: 1.5, whiteSpace: 'nowrap' } }}>
                 <TableCell colSpan={4}>Total ({filteredOrders.length} {filteredOrders.length === 1 ? 'Order' : 'Orders'})</TableCell>
                 <TableCell align="right" className="erp-tabular">{formatPesoCurrency(totals.productSubtotal)}</TableCell>
                 <TableCell align="right" className="erp-tabular">{formatPesoCurrency(totals.deliveryFee)}</TableCell>

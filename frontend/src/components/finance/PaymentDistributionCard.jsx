@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Box, Paper, Typography, Stack } from '@mui/material';
+import { Box, Typography, Stack } from '@mui/material';
 
 const CHANNEL_COLOR_MAP = {
   'Bank Card': '#1E3A8A',
@@ -53,24 +53,18 @@ const PaymentDistributionCard = ({ paymentBreakdown = [], totalRevenue = 0 }) =>
   );
 
   return (
-    <Paper
-      elevation={0}
-      className="erp-surface"
+    <Box
+      component="section"
+      className="erp-section"
       sx={{
-        bgcolor: 'var(--erp-surface)',
-        border: '1px solid var(--erp-border)',
-        borderRadius: '8px',
-        backgroundImage: 'none',
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        overflow: 'hidden',
       }}
     >
       <Box
         sx={{
-          px: '18px',
-          py: '14px',
+          pb: 1.75,
           borderBottom: '1px solid var(--erp-border)',
           display: 'flex',
           flexWrap: 'wrap',
@@ -106,7 +100,7 @@ const PaymentDistributionCard = ({ paymentBreakdown = [], totalRevenue = 0 }) =>
         )}
       </Box>
 
-      <Box sx={{ p: '18px', flex: 1 }}>
+      <Box sx={{ pt: 2.5, flex: 1 }}>
         {channels.length === 0 ? (
           <Box
             sx={{
@@ -114,8 +108,6 @@ const PaymentDistributionCard = ({ paymentBreakdown = [], totalRevenue = 0 }) =>
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              borderRadius: '6px',
-              border: '1px dashed var(--erp-border)',
               p: 3,
             }}
           >
@@ -199,7 +191,7 @@ const PaymentDistributionCard = ({ paymentBreakdown = [], totalRevenue = 0 }) =>
           </Box>
         )}
       </Box>
-    </Paper>
+    </Box>
   );
 };
 

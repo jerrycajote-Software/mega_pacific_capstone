@@ -272,9 +272,10 @@ const createCustomerDeletionRequest = async ({ userId, password, reason }) => {
     throw createServiceError(403, "Only customer accounts can submit an account deletion request.");
   }
 
+  // Return 400 so an incorrect confirmation password shows an inline error instead of triggering a global 401 logout
   const passwordMatches = await bcrypt.compare(String(password), user.password);
   if (!passwordMatches) {
-    throw createServiceError(401, "The password you entered is incorrect. Please check your password and try again.");
+    throw createServiceError(400, "The password you entered is incorrect. Please check your password and try again.");
   }
 
   const existingPending = await prisma.accountDeletionRequest.findFirst({

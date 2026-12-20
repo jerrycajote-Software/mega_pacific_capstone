@@ -445,16 +445,15 @@ const CoilInventoryPage = () => {
         </div>
       </Box>
 
-      {/* Joined 4-column inventory summary strip */}
+      {/* Open 4-column inventory summary strip */}
       <Box
-        className="erp-surface"
+        className="erp-kpi-strip"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
-          overflow: 'hidden',
         }}
       >
-        <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
+        <Box sx={{ py: '16px', pl: 0, pr: { xs: 0, sm: '20px' }, borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
           <div style={{ fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
             Total Warehouse Coils
           </div>
@@ -466,7 +465,7 @@ const CoilInventoryPage = () => {
           </div>
         </Box>
 
-        <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' }, borderRight: { lg: '1px solid var(--erp-border)' } }}>
+        <Box sx={{ py: '16px', pl: { xs: 0, sm: '20px' }, pr: { xs: 0, lg: '20px' }, borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' }, borderRight: { lg: '1px solid var(--erp-border)' } }}>
           <div style={{ fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
             0.35mm Gauge Rolls
           </div>
@@ -478,7 +477,7 @@ const CoilInventoryPage = () => {
           </div>
         </Box>
 
-        <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
+        <Box sx={{ py: '16px', pl: { xs: 0, lg: '20px' }, pr: { xs: 0, sm: '20px' }, borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
           <div style={{ fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
             0.40mm – 0.60mm Rolls
           </div>
@@ -490,7 +489,7 @@ const CoilInventoryPage = () => {
           </div>
         </Box>
 
-        <Box sx={{ p: '16px 20px' }}>
+        <Box sx={{ py: '16px', pl: { xs: 0, sm: '20px' }, pr: 0 }}>
           <div style={{ fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
             Stock Health Status
           </div>
@@ -560,16 +559,16 @@ const CoilInventoryPage = () => {
 
           {selectedRestockCoilIds.length > 0 && (
             <div
-              className="erp-surface"
+              className="erp-section"
               style={{
-                padding: '10px 16px',
+                padding: '10px 14px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 flexWrap: 'wrap',
                 gap: 10,
                 background: 'var(--erp-accent-soft)',
-                borderColor: 'var(--erp-accent-border)',
+                borderBottom: '1px solid var(--erp-accent-border)',
               }}
             >
               <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--erp-accent-text)' }}>
@@ -597,7 +596,18 @@ const CoilInventoryPage = () => {
           )}
 
           {/* Filter controls row */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+          <div
+            className="erp-section"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 12,
+              paddingBottom: 14,
+              borderBottom: '1px solid var(--erp-border)',
+            }}
+          >
             <div style={{ position: 'relative', width: 260, maxWidth: '100%' }}>
               <SearchIcon sx={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--erp-text-muted)', fontSize: 17, pointerEvents: 'none' }} />
               <input
@@ -728,61 +738,68 @@ const CoilInventoryPage = () => {
           </div>
 
           {loading ? (
-            <div className="erp-surface" style={{ padding: '12px 20px' }}>
+            <div className="erp-section" style={{ padding: '12px 0' }}>
               <ErpTableRowsSkeleton rows={6} columns={5} />
             </div>
           ) : filteredCoils.length === 0 ? (
-            <div className="erp-surface" style={{ padding: '48px 16px', textAlign: 'center', color: 'var(--erp-text-muted)', fontSize: 13 }}>
+            <div className="erp-section" style={{ padding: '48px 16px', textAlign: 'center', color: 'var(--erp-text-muted)', fontSize: 13, borderBottom: '1px solid var(--erp-border)' }}>
               No coils matched the selected filter criteria.
             </div>
           ) : viewMode === 'grouped' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-              {(selectedThickness === 'ALL' ? allThicknesses : [selectedThickness]).map((th) => {
-                const groupCoils = filteredCoils.filter((c) => c.thickness === th);
-                if (groupCoils.length === 0) return null;
-                const totalGaugeRolls = groupCoils.reduce((sum, c) => sum + (c.coilCount ?? 0), 0);
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+              {(selectedThickness === 'ALL' ? allThicknesses : [selectedThickness])
+                .map((th) => ({ th, groupCoils: filteredCoils.filter((c) => c.thickness === th) }))
+                .filter((group) => group.groupCoils.length > 0)
+                .map(({ th, groupCoils }, groupIdx) => {
+                  const totalGaugeRolls = groupCoils.reduce((sum, c) => sum + (c.coilCount ?? 0), 0);
 
-                return (
-                  <div key={th} className="erp-surface" style={{ padding: 20 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid var(--erp-border)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <span className="erp-mono" style={{ display: 'inline-flex', padding: '3px 9px', borderRadius: 4, background: 'var(--erp-accent-soft)', color: 'var(--erp-accent-text)', fontWeight: 700, fontSize: 12.5 }}>
-                          {th} Gauge
-                        </span>
-                        <span style={{ fontWeight: 700, fontSize: 15, color: 'var(--erp-text)' }}>
-                          {th} Master Coil Stock
-                        </span>
-                        <span style={{ fontSize: 12, color: 'var(--erp-text-muted)' }}>
-                          ({groupCoils.length} finishes)
-                        </span>
+                  return (
+                    <section
+                      key={th}
+                      className="erp-section"
+                      style={{
+                        borderTop: groupIdx > 0 ? '1px solid var(--erp-border)' : 'none',
+                        paddingTop: groupIdx > 0 ? 16 : 0,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, paddingBottom: 12, borderBottom: '1px solid var(--erp-border)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <span className="erp-mono" style={{ display: 'inline-flex', padding: '3px 9px', borderRadius: 4, background: 'var(--erp-accent-soft)', color: 'var(--erp-accent-text)', fontWeight: 700, fontSize: 12.5 }}>
+                            {th} Gauge
+                          </span>
+                          <span style={{ fontWeight: 700, fontSize: 15, color: 'var(--erp-text)' }}>
+                            {th} Master Coil Stock
+                          </span>
+                          <span style={{ fontSize: 12, color: 'var(--erp-text-muted)' }}>
+                            ({groupCoils.length} finishes)
+                          </span>
+                        </div>
+
+                        <div className="erp-tabular" style={{ fontSize: 13, color: 'var(--erp-text-muted)' }}>
+                          Total in Stock: <strong style={{ color: 'var(--erp-text)' }}>{totalGaugeRolls} Rolls</strong>
+                        </div>
                       </div>
 
-                      <div className="erp-tabular" style={{ fontSize: 13, color: 'var(--erp-text-muted)' }}>
-                        Total in Stock: <strong style={{ color: 'var(--erp-text)' }}>{totalGaugeRolls} Rolls</strong>
-                      </div>
-                    </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', columnGap: 24, rowGap: 0 }}>
+                        {groupCoils.map((coil) => {
+                          const hex = getColorHex(coil.color);
+                          const badge = getStatusBadgeStyle(coil.status);
+                          const count = coil.coilCount ?? 0;
+                          const isSelectedForBulk = selectedRestockCoilIds.includes(coil.id);
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: 12 }}>
-                      {groupCoils.map((coil) => {
-                        const hex = getColorHex(coil.color);
-                        const badge = getStatusBadgeStyle(coil.status);
-                        const count = coil.coilCount ?? 0;
-                        const isSelectedForBulk = selectedRestockCoilIds.includes(coil.id);
-
-                        return (
-                          <div
-                            key={coil.id}
-                            style={{
-                              background: isSelectedForBulk ? 'var(--erp-accent-soft)' : 'var(--erp-subtle)',
-                              border: `1px solid ${isSelectedForBulk ? 'var(--erp-accent)' : (count === 0 ? 'rgba(220, 38, 38, 0.35)' : (count === 1 ? 'rgba(180, 83, 9, 0.3)' : 'var(--erp-border)'))}`,
-                              borderRadius: 6,
-                              padding: 14,
-                              display: 'flex',
-                              flexDirection: 'column',
-                              justifyContent: 'space-between',
-                              gap: 12,
-                            }}
-                          >
+                          return (
+                            <div
+                              key={coil.id}
+                              style={{
+                                background: isSelectedForBulk ? 'var(--erp-accent-soft)' : 'transparent',
+                                borderBottom: '1px solid var(--erp-border)',
+                                padding: '16px 8px',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                justifyContent: 'space-between',
+                                gap: 12,
+                              }}
+                            >
                             <div>
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
@@ -839,7 +856,7 @@ const CoilInventoryPage = () => {
                               </div>
                             </div>
 
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, paddingTop: 10, borderTop: '1px solid var(--erp-border)' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, paddingTop: 4 }}>
                               <button
                                 type="button"
                                 onClick={() => openDeductModal(coil)}
@@ -862,16 +879,16 @@ const CoilInventoryPage = () => {
                           </div>
                         );
                       })}
-                    </div>
-                  </div>
-                );
-              })}
+                      </div>
+                    </section>
+                  );
+                })}
             </div>
           ) : (
-            <div className="erp-surface" style={{ overflowX: 'auto' }}>
+            <div className="erp-ledger">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
                 <thead>
-                  <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
+                  <tr style={{ background: 'transparent', borderBottom: '1px solid var(--erp-border)' }}>
                     <th style={{ padding: '10px 12px 10px 16px', width: 34 }}>
                       <input
                         type="checkbox"
@@ -973,16 +990,16 @@ const CoilInventoryPage = () => {
       )}
 
       {activeTab === 'logs' && (
-        <div className="erp-surface" style={{ overflow: 'hidden' }}>
+        <div className="erp-section">
           {logs.length === 0 ? (
-            <div style={{ padding: '48px 16px', textAlign: 'center', color: 'var(--erp-text-muted)', fontSize: 13 }}>
+            <div style={{ padding: '48px 16px', textAlign: 'center', color: 'var(--erp-text-muted)', fontSize: 13, borderBottom: '1px solid var(--erp-border)' }}>
               No coil deductions or restocks logged yet.
             </div>
           ) : (
-            <div style={{ overflowX: 'auto' }}>
+            <div className="erp-ledger">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
                 <thead>
-                  <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
+                  <tr style={{ background: 'transparent', borderBottom: '1px solid var(--erp-border)' }}>
                     <th style={{ padding: '10px 16px', fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>Timestamp</th>
                     <th style={{ padding: '10px 14px', fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>Coil Finish &amp; Gauge</th>
                     <th style={{ padding: '10px 14px', fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>Action</th>
