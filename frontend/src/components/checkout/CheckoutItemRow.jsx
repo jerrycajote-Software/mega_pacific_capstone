@@ -6,7 +6,7 @@ import { getColorHex } from '../../constants/roofingSpecs';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 import { formatPeso } from './formatPeso';
 
-// Single linear order line item row for the Option C unified checkout sheet
+
 const CheckoutItemRow = ({
   item,
   unitPrice,

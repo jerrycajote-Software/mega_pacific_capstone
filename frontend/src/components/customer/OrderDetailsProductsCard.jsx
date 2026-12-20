@@ -3,7 +3,7 @@ import { Box, Button, Divider, Typography } from '@mui/material';
 import { getColorHex } from '../../constants/roofingSpecs';
 import { formatPeso } from '../checkout/formatPeso';
 
-// Clean editorial table of ordered items rendered directly on the document canvas
+
 const OrderDetailsProductsCard = ({
   items = [],
   totalItemsCount = 0,
@@ -44,7 +44,7 @@ const OrderDetailsProductsCard = ({
         )}
       </Box>
 
-      {/* Column headers on desktop */}
+
       <Box
         sx={{
           display: { xs: 'none', sm: 'grid' },
@@ -195,7 +195,7 @@ const OrderDetailsProductsCard = ({
                   </Box>
                 </Box>
 
-                {/* Desktop quantity/rate and line amount columns */}
+
                 <Typography
                   variant="caption"
                   color="#64748b"
@@ -213,7 +213,7 @@ const OrderDetailsProductsCard = ({
                   {formatPeso(itemLineTotal)}
                 </Typography>
 
-                {/* Mobile quantity/rate + total row */}
+
                 <Box sx={{ display: { xs: 'flex', sm: 'none' }, justifyContent: 'space-between', alignItems: 'baseline', pt: 0.5 }}>
                   <Typography variant="caption" color="#64748b" sx={{ fontVariantNumeric: 'tabular-nums' }}>
                     {rateSummary}

@@ -1,12 +1,12 @@
-// Service for computing collected amounts, pending 50% balances, and unified payment status labels
+
 
 const CANCELLED_ORDER_STATUSES = ["cancelled", "rejected"];
 const EXCLUDED_PAYMENT_STATUSES = ["refunded", "refund_pending", "unpaid"];
 
-// Round a currency figure cleanly to two decimal places
+
 const roundCurrency = (value) => Math.round((Number(value) || 0) * 100) / 100;
 
-// Check whether an order is on the 50% downpayment plan and still awaiting the remaining 50%
+
 const isPartial50Order = (order) => {
   if (!order) return false;
   const pStatus = String(order.paymentStatus || "").trim().toLowerCase();
@@ -23,13 +23,13 @@ const isPartial50Order = (order) => {
   );
 };
 
-// Check whether an order has completed 100% payment
+
 const isFullyPaidOrder = (order) => {
   if (!order) return false;
   return String(order.paymentStatus || "").trim().toLowerCase() === "paid";
 };
 
-// Calculate the actual cash collected so far for revenue reporting across Finance, Sales, and Owner
+
 const getCollectedRevenueAmount = (order) => {
   if (!order) return 0;
 
@@ -52,7 +52,7 @@ const getCollectedRevenueAmount = (order) => {
   return 0;
 };
 
-// Calculate the remaining 50% balance waiting for Logistics confirmation
+
 const getPendingBalanceAmount = (order) => {
   if (!order) return 0;
 
@@ -71,7 +71,7 @@ const getPendingBalanceAmount = (order) => {
   return 0;
 };
 
-// Build consistent payment breakdown and display labels for Customer, Finance, and Logistics views
+
 const buildOrderPaymentSummary = (order) => {
   const totalAmount = roundCurrency(order?.total || 0);
   const collectedAmount = getCollectedRevenueAmount(order);
@@ -118,7 +118,7 @@ const buildOrderPaymentSummary = (order) => {
   };
 };
 
-// Normalize raw checkout paymentMode descriptions into clean collection channel names
+
 const classifyPaymentChannel = (paymentMode) => {
   const raw = String(paymentMode || "").trim();
   const normalized = raw.toLowerCase();
@@ -155,7 +155,7 @@ const classifyPaymentChannel = (paymentMode) => {
   return "Other Payment";
 };
 
-// Build a short plain-English description of payment terms seen inside a channel bucket
+
 const buildChannelSubtitle = (bucket) => {
   if (bucket.name === "Cash on Delivery") {
     return "100% payment on delivery";
@@ -179,7 +179,7 @@ const buildChannelSubtitle = (bucket) => {
   return "Full payment";
 };
 
-// Aggregate collected revenue across orders into clean, sorted collection channels
+
 const buildPaymentChannelBreakdown = (orders = []) => {
   const channelMap = {};
 

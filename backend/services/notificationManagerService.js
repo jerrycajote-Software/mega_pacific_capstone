@@ -1,4 +1,3 @@
-// Centralized Notification Manager for sending customer browser/socket alerts and Gmail emails
 
 const {
   sendOrderReceiptEmail,
@@ -17,7 +16,7 @@ const { maskEmail } = require("../utils/emailPrivacy");
 const { consumeEmailSpamQuota } = require("./emailSpamPolicyService");
 const { formatOrderNumber } = require("../utils/orderNumberFormatter");
 
-// Emit a real-time browser notification payload to the customer's Socket.IO room
+
 const emitCustomerSocketNotification = (io, userId, payload) => {
   if (!io || !userId) return;
   io.to(`user_${userId}`).emit("customer_notification", {
@@ -26,7 +25,7 @@ const emitCustomerSocketNotification = (io, userId, payload) => {
   });
 };
 
-// Emit a real-time notification payload to one or more staff portal Socket.IO rooms
+
 const emitPortalSocketNotification = (io, rooms, eventName, payload) => {
   if (!io || !eventName) return;
   const targetRooms = Array.isArray(rooms) ? rooms : [rooms];
@@ -42,7 +41,7 @@ const emitPortalSocketNotification = (io, rooms, eventName, payload) => {
   emitter.emit(eventName, enrichedPayload);
 };
 
-// Resolve a customer display name safely from an order record
+
 const resolveOrderCustomerName = (order) =>
   order?.customerName ||
   order?.shippingName ||
@@ -50,7 +49,7 @@ const resolveOrderCustomerName = (order) =>
   order?.user?.name ||
   "Customer";
 
-// Notify Sales when a customer places a new order requiring review and approval
+
 const notifySalesNewOrder = ({ io, order }) => {
   if (!io || !order) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -73,7 +72,7 @@ const notifySalesNewOrder = ({ io, order }) => {
   });
 };
 
-// Notify customer and Sales when a new order is placed
+
 const notifyOrderPlaced = async ({ io, order, customerEmail }) => {
   if (!order) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -108,7 +107,7 @@ const notifyOrderPlaced = async ({ io, order, customerEmail }) => {
   }
 };
 
-// Notify customer when an order is marked Out for Delivery (Browser alert + Gmail email)
+
 const notifyOrderOutForDelivery = async ({ io, order }) => {
   if (!order) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -131,7 +130,7 @@ const notifyOrderOutForDelivery = async ({ io, order }) => {
   }
 };
 
-// Notify customer when a Pick-up order is Ready for Pick-up (Browser alert + Gmail email)
+
 const notifyOrderReadyForPickup = async ({ io, order }) => {
   if (!order) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -154,7 +153,7 @@ const notifyOrderReadyForPickup = async ({ io, order }) => {
   }
 };
 
-// Notify customer when an order is delivered or picked up and full payment is confirmed
+
 const notifyOrderDeliveredOrCompleted = async ({ io, order }) => {
   if (!order) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -180,7 +179,7 @@ const notifyOrderDeliveredOrCompleted = async ({ io, order }) => {
   }
 };
 
-// Notify customer when an order is rejected by Sales
+
 const notifyOrderRejected = async ({ io, order, reason, refundableAmount, refundBreakdown = null }) => {
   if (!order) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -217,7 +216,7 @@ const notifyOrderRejected = async ({ io, order, reason, refundableAmount, refund
   }
 };
 
-// Notify customer when a refund is completed by Finance
+
 const notifyPaymentRefunded = async ({ io, order, refund, refundBreakdown = null, transactionReference, notes, processedAt, customerName, customerEmail }) => {
   if (!order && !refund) return;
   const orderId = order?.id || refund?.orderId;
@@ -256,7 +255,7 @@ const notifyPaymentRefunded = async ({ io, order, refund, refundBreakdown = null
   }
 };
 
-// Notify Logistics directly and update Finance view-only ledger when Sales approves an order
+
 const notifyOrderApprovedForLogistics = ({ io, order }) => {
   if (!io || !order) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -296,7 +295,7 @@ const notifyOrderApprovedForLogistics = ({ io, order }) => {
   });
 };
 
-// Notify Finance when Sales approves an order that needs payment verification (kept for backward compatibility)
+
 const notifyFinancePaymentVerificationNeeded = ({ io, order }) => {
   if (!io || !order) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -319,7 +318,7 @@ const notifyFinancePaymentVerificationNeeded = ({ io, order }) => {
   });
 };
 
-// Notify Finance, Logistics, and Sales when Finance verifies an order payment
+
 const notifyPaymentVerifiedWorkflow = ({ io, order }) => {
   if (!io || !order) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -367,7 +366,7 @@ const notifyPaymentVerifiedWorkflow = ({ io, order }) => {
   });
 };
 
-// Notify Finance when Sales rejects a paid order that requires refund processing
+
 const notifyFinanceRefundRequired = ({ io, order, refund }) => {
   if (!io || !order || !refund) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -390,7 +389,7 @@ const notifyFinanceRefundRequired = ({ io, order, refund }) => {
   });
 };
 
-// Notify Finance when Logistics collects the remaining 50% cash balance and uploads proof
+
 const notifyFinanceBalanceCollected = ({ io, order }) => {
   if (!io || !order) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -409,7 +408,7 @@ const notifyFinanceBalanceCollected = ({ io, order }) => {
   });
 };
 
-// Notify Logistics and Sales whenever Logistics updates delivery or pick-up status
+
 const notifyLogisticsStatusTransition = ({ io, order }) => {
   if (!io || !order) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -474,7 +473,7 @@ const notifyLogisticsStatusTransition = ({ io, order }) => {
   }
 };
 
-// Notify Logistics when coil stock drops to Low Stock or Out of Stock
+
 const notifyLogisticLowCoilStock = ({ io, coil, status }) => {
   if (!io || !coil) return;
   if (status !== "Low Stock" && status !== "Out of Stock") return;
@@ -490,7 +489,7 @@ const notifyLogisticLowCoilStock = ({ io, coil, status }) => {
   });
 };
 
-// Notify Sales when a customer submits a new product review
+
 const notifySalesNewReview = ({ io, review, productName, customerName }) => {
   if (!io || !review) return;
   emitPortalSocketNotification(io, ["sales", "saless"], "sales_notification", {
@@ -504,7 +503,7 @@ const notifySalesNewReview = ({ io, review, productName, customerName }) => {
   });
 };
 
-// Notify Admin in real time and email the customer when a new account deletion request is submitted
+
 const notifyAdminNewDeletionRequest = async ({ io, request }) => {
   if (!request) return;
 
@@ -528,7 +527,7 @@ const notifyAdminNewDeletionRequest = async ({ io, request }) => {
   }
 };
 
-// Force-logout the customer in real time and send approval confirmation email
+
 const notifyCustomerDeletionApproved = async ({ io, userId, customerEmail, customerName, adminNotes, reviewedAt }) => {
   if (io && userId) {
     io.to(`user_${userId}`).emit("account_deleted", {
@@ -550,7 +549,7 @@ const notifyCustomerDeletionApproved = async ({ io, userId, customerEmail, custo
   }
 };
 
-// Notify the customer in real time and via email when Admin rejects their account deletion request
+
 const notifyCustomerDeletionRejected = async ({ io, userId, customerEmail, customerName, adminNotes, reviewedAt }) => {
   if (io && userId) {
     emitCustomerSocketNotification(io, userId, {
@@ -577,7 +576,7 @@ const notifyCustomerDeletionRejected = async ({ io, userId, customerEmail, custo
   }
 };
 
-// Notify Admin when Logistics, Finance, Sales, or Owner opens a new Staff Support conversation
+
 const notifyAdminNewStaffSupportThread = ({ io, thread }) => {
   if (!io || !thread) return;
   const deptLabel = String(thread.staffRole || "staff").toUpperCase();
@@ -598,7 +597,7 @@ const notifyAdminNewStaffSupportThread = ({ io, thread }) => {
   });
 };
 
-// Notify Admin when a staff member sends a follow-up message in an existing thread
+
 const notifyAdminStaffSupportReply = ({ io, thread, message }) => {
   if (!io || !thread) return;
   emitPortalSocketNotification(io, "admin", "admin_staff_support_updated", {
@@ -613,7 +612,7 @@ const notifyAdminStaffSupportReply = ({ io, thread, message }) => {
   });
 };
 
-// Resolve the portal URL path for a given staff role
+
 const resolveStaffSupportPath = (role) => {
   const normalized = String(role || "").toLowerCase();
   if (normalized === "logistic") return "/logistic/admin-support";
@@ -623,7 +622,7 @@ const resolveStaffSupportPath = (role) => {
   return "/";
 };
 
-// Notify the staff member in real time when Admin replies to their conversation
+
 const notifyStaffAdminSupportReply = ({ io, thread, message }) => {
   if (!io || !thread?.staffId) return;
   const targetUrl = `${resolveStaffSupportPath(thread.staffRole)}?threadId=${thread.id}`;
@@ -639,7 +638,7 @@ const notifyStaffAdminSupportReply = ({ io, thread, message }) => {
   });
 };
 
-// Notify Admin and the staff member when Admin changes the conversation status
+
 const notifyStaffSupportStatusChanged = ({ io, thread }) => {
   if (!io || !thread) return;
   const statusLabel =
@@ -665,7 +664,7 @@ const notifyStaffSupportStatusChanged = ({ io, thread }) => {
   }
 };
 
-// Notify Sales staff in real time when a customer submits a refund request on an Order Placed order
+
 const notifySalesRefundRequestSubmitted = ({ io, order, refundRequest }) => {
   if (!io || !order || !refundRequest) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -688,7 +687,7 @@ const notifySalesRefundRequestSubmitted = ({ io, order, refundRequest }) => {
   });
 };
 
-// Notify customer via browser alert and email when Sales approves their refund request
+
 const notifyCustomerRefundRequestApproved = async ({ io, order, refundRequest, refundableAmount, refundBreakdown = null }) => {
   if (!order) return;
   const orderNumber = formatOrderNumber(order.id);
@@ -722,7 +721,7 @@ const notifyCustomerRefundRequestApproved = async ({ io, order, refundRequest, r
   }
 };
 
-// Notify customer via browser alert and email when Sales rejects their refund request
+
 const notifyCustomerRefundRequestRejected = async ({ io, order, refundRequest, salesNotes }) => {
   if (!order) return;
   const orderNumber = formatOrderNumber(order.id);

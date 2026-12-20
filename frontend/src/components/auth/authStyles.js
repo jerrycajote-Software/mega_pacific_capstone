@@ -1,4 +1,4 @@
-// Shared button styles for the Customer Login and Registration screens (48px tall, text only)
+
 export const authPrimaryButtonSx = {
   background: 'none',
   bgcolor: '#1e3a8a',

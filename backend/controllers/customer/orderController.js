@@ -26,7 +26,7 @@ const MAX_ORDER_NOTES_LENGTH = 300;
 
 const CUSTOM_LENGTH_PROFILE_TYPES = ['rib type', 'corrugated', 'tile profile'];
 
-// Validate optional delivery or pick-up notes against the 300-character limit
+
 const validateOrderNotes = (rawNotes) => {
   if (rawNotes === undefined || rawNotes === null) {
     return { isValid: true, value: null };
@@ -49,7 +49,7 @@ const isCustomLengthProfile = (type) => {
   return CUSTOM_LENGTH_PROFILE_TYPES.includes(type.trim().toLowerCase());
 };
 
-// Detect whether the live database subtotal differs from what the customer saw on checkout
+
 const hasCheckoutPriceMismatch = ({ expectedItemsTotal, liveItemsTotal, hasVerifiedPaymongoPayment }) => {
   if (hasVerifiedPaymongoPayment) return false;
   if (expectedItemsTotal === undefined || expectedItemsTotal === null || expectedItemsTotal === "") return false;
@@ -58,7 +58,7 @@ const hasCheckoutPriceMismatch = ({ expectedItemsTotal, liveItemsTotal, hasVerif
   return Math.abs(parsedExpected - liveItemsTotal) > 0.01;
 };
 
-// Compute the authoritative delivery fee on the server so client-sent shipping totals cannot be tampered
+
 const resolveServerShippingFee = async ({
   fulfillmentType,
   shippingProvince,
@@ -87,7 +87,24 @@ const resolveServerShippingFee = async ({
   return HARDCODED_SHIPPING_FEE;
 };
 
-// Pre-compute bulk item prices and delivery dimensions outside the DB transaction before calling PayPal
+
+const parsePositiveIntId = (rawId) => {
+  const normalized = String(rawId ?? "").trim();
+  if (!/^\d+$/.test(normalized)) return null;
+  const parsed = Number(normalized);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+};
+
+// Parse custom cut length safely and reject non-numeric or non-positive values
+const parseSafeCustomLength = (rawLength) => {
+  if (rawLength === undefined || rawLength === null || rawLength === "") return null;
+  const parsed = Number(rawLength);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    throw new Error("Please enter a valid positive cut length in meters.");
+  }
+  return Math.min(21.0, Math.max(0.5, parsed));
+};
+
 const computeBulkOrderPrecheck = async (items) => {
   let precheckItemsTotal = 0;
   const shippingItems = [];
@@ -113,20 +130,23 @@ const computeBulkOrderPrecheck = async (items) => {
       if (!variant) {
         throw new Error(`Variant ID ${parsedVariantId} not found`);
       }
+      if (variant.productId !== parsedProductId) {
+        throw new Error("Selected product option does not belong to the chosen product.");
+      }
       unitPrice = variant.price;
       variantName = variant.name;
     }
 
     const isCustomEligible = isCustomLengthProfile(product.type);
     const isPreOrder = product.isPreOrder ?? true;
-    const customLength = (isCustomEligible && item.customLength)
-      ? Math.min(21.0, Math.max(0.5, parseFloat(item.customLength)))
+    const customLength = isCustomEligible
+      ? parseSafeCustomLength(item.customLength)
       : null;
     const isPerMeterItem = isCustomEligible && (product.unit === "per meter" || product.unit === "meter" || isPreOrder);
     const lengthMultiplier = (customLength && isPerMeterItem) ? customLength : 1;
 
     precheckItemsTotal += Math.round(unitPrice * lengthMultiplier * parsedQuantity * 100) / 100;
-    // Forward validated cut length so server-side truck selection matches checkout estimates
+    
     const resolvedLength = (Number.isFinite(customLength) && customLength > 0)
       ? customLength
       : (Number.isFinite(parseFloat(item.length)) && parseFloat(item.length) > 0 ? parseFloat(item.length) : undefined);
@@ -294,7 +314,7 @@ const createOrder = async (req, res) => {
   });
 
   try {
-    // Return already-created order if this is a retry after a network disconnect
+    
     const existingDuplicateOrder = await findExistingOrderByIdempotency({
       userId: resolvedUserId,
       clientRequestId,
@@ -311,8 +331,13 @@ const createOrder = async (req, res) => {
       });
     }
 
+    const parsedProductId = parsePositiveIntId(productId);
+    if (!parsedProductId) {
+      return res.status(400).json({ success: false, error: "Invalid product ID specified." });
+    }
+
     const product = await prisma.product.findUnique({
-      where: { id: parseInt(productId) }
+      where: { id: parsedProductId }
     });
 
     if (!product) {
@@ -321,12 +346,21 @@ const createOrder = async (req, res) => {
 
     let unitPrice;
     let variantName = null;
-    const parsedVariantId = variantId ? parseInt(variantId) : null;
+    const hasVariantId = variantId !== undefined && variantId !== null && variantId !== "";
+    const parsedVariantId = hasVariantId ? parsePositiveIntId(variantId) : null;
+    if (hasVariantId && !parsedVariantId) {
+      return res.status(400).json({ success: false, error: "Invalid product variant ID specified." });
+    }
     const isPreOrder = product.isPreOrder ?? true;
     const isCustomEligible = isCustomLengthProfile(product.type);
-    const customLength = (isCustomEligible && req.body.customLength)
-      ? Math.min(21.0, Math.max(0.5, parseFloat(req.body.customLength)))
-      : null;
+    let customLength = null;
+    if (isCustomEligible) {
+      try {
+        customLength = parseSafeCustomLength(req.body.customLength);
+      } catch (lengthErr) {
+        return res.status(400).json({ success: false, error: lengthErr.message });
+      }
+    }
     const thickness = req.body.thickness || null;
 
     if (parsedVariantId) {
@@ -336,6 +370,10 @@ const createOrder = async (req, res) => {
 
       if (!variant) {
         return res.status(404).json({ success: false, error: "Product variant not found" });
+      }
+
+      if (variant.productId !== product.id) {
+        return res.status(400).json({ success: false, error: "Selected product option does not belong to the chosen product." });
       }
 
       if (variant.status === "out_of_stock") {
@@ -374,7 +412,7 @@ const createOrder = async (req, res) => {
     const lengthMultiplier = (customLength && isPerMeter) ? customLength : 1;
     const itemsTotal = Math.round(unitPrice * lengthMultiplier * parsedQuantity * 100) / 100;
 
-    // Guard against stale checkout screens when Sales updates a discount right before submission
+    
     const hasVerifiedPaymongoPayment = Boolean(paymentIntentId || paymongoReference || paypalCaptureId || paypalOrderId);
     if (hasCheckoutPriceMismatch({
       expectedItemsTotal: req.body.expectedItemsTotal,
@@ -416,7 +454,7 @@ const createOrder = async (req, res) => {
     });
     const total = roundCurrency(itemsTotal + shippingFee);
 
-    // Verify payment capture status, PHP currency, and captured amount directly with the gateway
+    
     const verifiedPayment = await verifyOrderGatewayPayment({
       userId: resolvedUserId,
       orderTotalPhp: total,
@@ -429,7 +467,7 @@ const createOrder = async (req, res) => {
     });
     activeGatewayIds = verifiedPayment.gatewayIntentIds;
 
-    // Re-check idempotency using authoritative gateway IDs in case client retried with a fresh request ID
+    
     const existingByVerifiedGateway = await findExistingOrderByIdempotency({
       userId: resolvedUserId,
       clientRequestId,
@@ -493,7 +531,7 @@ const createOrder = async (req, res) => {
         }
       });
 
-      // Automatically deduct ordered linear meters from matching coil inventory
+      
       const deductedCoils = await deductCoilsForOrderInTx(tx, {
         orderId: order.id,
         userId: resolvedUserId,
@@ -512,7 +550,7 @@ const createOrder = async (req, res) => {
         ]
       });
 
-      // Save idempotency keys and verified PayPal processing fee inside the order transaction
+      
       await recordOrderIdempotencyInTx(tx, {
         orderId: order.id,
         userId: resolvedUserId,
@@ -618,10 +656,13 @@ const createOrder = async (req, res) => {
 
 
 const getOrderById = async (req, res) => {
-  const { id } = req.params;
+  const orderId = parsePositiveIntId(req.params.id);
+  if (!orderId) {
+    return res.status(400).json({ success: false, error: "Invalid order ID." });
+  }
   try {
     const order = await prisma.order.findUnique({
-      where: { id: parseInt(id) },
+      where: { id: orderId },
       include: {
         items: {
           include: {
@@ -885,7 +926,7 @@ const createBulkOrder = async (req, res) => {
   });
 
   try {
-    // Return already-created bulk order if this is a retry after a network disconnect
+    
     const existingDuplicateBulkOrder = await findExistingOrderByIdempotency({
       userId: resolvedUserId,
       clientRequestId,
@@ -902,7 +943,7 @@ const createBulkOrder = async (req, res) => {
       });
     }
 
-    // Pre-calculate item subtotal and authoritative delivery fee outside the DB transaction
+   
     const { precheckItemsTotal, shippingItems } = await computeBulkOrderPrecheck(items);
     const shippingFee = await resolveServerShippingFee({
       fulfillmentType,
@@ -913,7 +954,7 @@ const createBulkOrder = async (req, res) => {
     });
     const precheckTotal = roundCurrency(precheckItemsTotal + shippingFee);
 
-    // Verify payment capture status, PHP currency, and captured amount directly with the gateway
+    
     const verifiedPayment = await verifyOrderGatewayPayment({
       userId: resolvedUserId,
       orderTotalPhp: precheckTotal,
@@ -926,7 +967,7 @@ const createBulkOrder = async (req, res) => {
     });
     activeGatewayIds = verifiedPayment.gatewayIntentIds;
 
-    // Re-check idempotency using authoritative gateway IDs in case client retried with a fresh request ID
+    
     const existingBulkByVerifiedGateway = await findExistingOrderByIdempotency({
       userId: resolvedUserId,
       clientRequestId,
@@ -962,21 +1003,29 @@ const createBulkOrder = async (req, res) => {
 
       for (const item of items) {
         const { productId, variantId, quantity } = item;
-        const parsedVariantId = variantId ? parseInt(variantId) : null;
+        const hasVariantId = variantId !== undefined && variantId !== null && variantId !== "";
+        const parsedVariantId = hasVariantId ? parsePositiveIntId(variantId) : null;
+        if (hasVariantId && !parsedVariantId) {
+          throw new Error("Invalid product variant ID specified.");
+        }
+        const parsedProductId = parsePositiveIntId(productId);
+        if (!parsedProductId) {
+          throw new Error("Invalid product ID specified.");
+        }
         const parsedItemQty = parseInt(quantity, 10);
         if (Number.isNaN(parsedItemQty) || parsedItemQty < 1) {
           throw new Error("Every order item must have a quantity of at least 1.");
         }
         
-        const product = await tx.product.findUnique({ where: { id: parseInt(productId) } });
+        const product = await tx.product.findUnique({ where: { id: parsedProductId } });
         if (!product) {
           throw new Error(`Product ID ${productId} not found`);
         }
 
         const isCustomEligible = isCustomLengthProfile(product.type);
         const isPreOrder = product.isPreOrder ?? true;
-        const customLength = (isCustomEligible && item.customLength)
-          ? Math.min(21.0, Math.max(0.5, parseFloat(item.customLength)))
+        const customLength = isCustomEligible
+          ? parseSafeCustomLength(item.customLength)
           : null;
         const thickness = item.thickness || null;
 
@@ -986,6 +1035,9 @@ const createBulkOrder = async (req, res) => {
         if (parsedVariantId) {
           const variant = await tx.productVariant.findUnique({ where: { id: parsedVariantId } });
           if (!variant) throw new Error(`Variant ID ${parsedVariantId} not found`);
+          if (variant.productId !== product.id) {
+            throw new Error("Selected product option does not belong to the chosen product.");
+          }
           if (variant.status === "out_of_stock") {
             throw { type: 'STOCK_ERROR', itemName: variant.name, available: 0, requested: parsedItemQty };
           }
@@ -1042,7 +1094,7 @@ const createBulkOrder = async (req, res) => {
 
       const finalTotal = roundCurrency(roundedItemsTotal + shippingFee);
 
-      // Re-verify captured amount against live transaction total in case prices increased mid-checkout
+      
       assertCapturedAmountMatchesOrder({
         verifiedAmountPhp: verifiedPayment.verifiedAmountPhp,
         orderTotalPhp: finalTotal,
@@ -1076,14 +1128,14 @@ const createBulkOrder = async (req, res) => {
         }
       });
 
-      // Atomically validate remaining meters and deduct combined coil length for all items
+      
       const deductedCoils = await deductCoilsForOrderInTx(tx, {
         orderId: order.id,
         userId: resolvedUserId,
         items: coilDeductionItems
       });
 
-      // Save idempotency keys and verified PayPal processing fee inside the order transaction
+      
       await recordOrderIdempotencyInTx(tx, {
         orderId: order.id,
         userId: resolvedUserId,

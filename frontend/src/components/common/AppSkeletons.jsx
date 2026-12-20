@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Skeleton, TableCell, TableRow } from '@mui/material';
 
-// Shared wave shimmer skeleton that adapts automatically to light and dark themes
+
 export const AppSkeleton = ({
   variant = 'rounded',
   width,
@@ -34,7 +34,7 @@ export const AppSkeleton = ({
   );
 };
 
-// Full-screen skeleton shown while checking login session or lazy-loading portal routes
+
 export const RouteGuardSkeleton = ({ dark = false, label = 'Loading...' }) => (
   <Box
     role="status"
@@ -82,7 +82,7 @@ export const RouteGuardSkeleton = ({ dark = false, label = 'Loading...' }) => (
   </Box>
 );
 
-// Shared skeleton for Sales, Finance, Logistics, Owner, and Admin overview dashboards
+
 export const ErpDashboardSkeleton = ({ label = 'Loading dashboard...' }) => (
   <Box role="status" aria-label={label} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
@@ -148,7 +148,7 @@ export const ErpDashboardSkeleton = ({ label = 'Loading dashboard...' }) => (
   </Box>
 );
 
-// Reusable row shimmer block for plain div/table containers
+
 export const ErpTableRowsSkeleton = ({ rows = 6, columns = 5 }) => (
   <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
     {Array.from({ length: rows }).map((_, rowIdx) => (
@@ -175,7 +175,7 @@ export const ErpTableRowsSkeleton = ({ rows = 6, columns = 5 }) => (
   </Box>
 );
 
-// MUI TableRow skeleton used directly inside <TableBody>
+
 export const ErpMuiTableRowsSkeleton = ({ rows = 6, columns = 8 }) => (
   <>
     {Array.from({ length: rows }).map((_, rowIdx) => (
@@ -190,7 +190,7 @@ export const ErpMuiTableRowsSkeleton = ({ rows = 6, columns = 8 }) => (
   </>
 );
 
-// Full page skeleton for ERP management views with header, tabs/filters, and table
+
 export const ErpPageTableSkeleton = ({
   rows = 7,
   columns = 5,
@@ -245,7 +245,7 @@ export const ErpPageTableSkeleton = ({
   </Box>
 );
 
-// Split skeleton for reports, targets, quotas, and review management pages
+
 export const ErpDetailSplitSkeleton = ({ label = 'Loading report...' }) => (
   <Box role="status" aria-label={label} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
@@ -287,7 +287,7 @@ export const ErpDetailSplitSkeleton = ({ label = 'Loading report...' }) => (
   </Box>
 );
 
-// Compact inline skeleton for settings panels, eligibility checks, and discount forms
+
 export const InlineSettingsSkeleton = ({ rows = 3, label = 'Loading settings...' }) => (
   <Box role="status" aria-label={label} sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, py: 1 }}>
     {Array.from({ length: rows }).map((_, idx) => (
@@ -299,7 +299,7 @@ export const InlineSettingsSkeleton = ({ rows = 3, label = 'Loading settings...'
   </Box>
 );
 
-// Sidebar list skeleton for support chat threads
+
 export const ChatThreadListSkeleton = ({ rows = 6 }) => (
   <Box role="status" aria-label="Loading conversations..." sx={{ p: 1.5, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
     {Array.from({ length: rows }).map((_, idx) => (
@@ -314,7 +314,7 @@ export const ChatThreadListSkeleton = ({ rows = 6 }) => (
   </Box>
 );
 
-// Message bubble skeleton for customer and staff chat conversation panels
+
 export const ChatMessagesSkeleton = () => (
   <Box
     role="status"
@@ -334,7 +334,7 @@ export const ChatMessagesSkeleton = () => (
   </Box>
 );
 
-// Dark-mode Mission Control skeleton for the Superadmin dashboard
+
 export const SuperadminDashboardSkeleton = () => (
   <Box
     role="status"

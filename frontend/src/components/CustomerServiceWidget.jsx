@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Drawer } from '@mui/material';
 import axios from 'axios';
 import { createAppSocket } from '../utils/socketClient';
@@ -49,12 +49,31 @@ const CustomerServiceWidget = () => {
     return () => newSocket.close();
   }, [user]);
 
+  const fetchCustomerInquiries = useCallback(async () => {
+    if (!token) return;
+    setLoading(true);
+    try {
+      const res = await axios.get(`${API_URL}/api/inquiries/customer`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (Array.isArray(res.data) && res.data.length > 0) {
+        const recentInquiry = res.data[0];
+        setInquiryId(recentInquiry.id);
+        setMessages(recentInquiry.messages || []);
+      }
+    } catch (error) {
+      console.error('Error fetching customer inquiries:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, [API_URL, token]);
+
   // Fetch recent inquiry when drawer is opened
   useEffect(() => {
     if (isOpen && token) {
       fetchCustomerInquiries();
     }
-  }, [isOpen, token]);
+  }, [isOpen, token, fetchCustomerInquiries]);
 
   // Subscribe to real-time messages in the active inquiry room
   useEffect(() => {
@@ -84,24 +103,6 @@ const CustomerServiceWidget = () => {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isOpen]);
-
-  const fetchCustomerInquiries = async () => {
-    setLoading(true);
-    try {
-      const res = await axios.get(`${API_URL}/api/inquiries/customer`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (Array.isArray(res.data) && res.data.length > 0) {
-        const recentInquiry = res.data[0];
-        setInquiryId(recentInquiry.id);
-        setMessages(recentInquiry.messages || []);
-      }
-    } catch (error) {
-      console.error('Error fetching customer inquiries:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleSendMessage = async (e) => {
     if (e) e.preventDefault();

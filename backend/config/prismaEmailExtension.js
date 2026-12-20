@@ -46,7 +46,7 @@ const WRITE_OPERATIONS = new Set([
   "upsert"
 ]);
 
-// Extract exact email filter values so encrypted fields can be queried via their HMAC hash column
+
 const extractHashableFilter = (filterValue) => {
   if (filterValue === null) return { type: "null" };
   if (typeof filterValue === "string") return { type: "single", value: filterValue };
@@ -60,7 +60,7 @@ const extractHashableFilter = (filterValue) => {
   return null;
 };
 
-// Recursively rewrite email equality filters in Prisma where clauses to use the indexed hash column
+
 const rewriteEmailWhereClause = (where, config) => {
   if (!where || typeof where !== "object") return where;
   if (Array.isArray(where)) {
@@ -94,7 +94,7 @@ const rewriteEmailWhereClause = (where, config) => {
   return nextWhere;
 };
 
-// Encrypt plaintext email fields and populate deterministic lookup hashes before database writes
+
 const rewriteEmailWriteData = (data, config) => {
   if (!data || typeof data !== "object") return data;
   if (Array.isArray(data)) {
@@ -141,7 +141,7 @@ const rewriteEmailWriteData = (data, config) => {
   return nextData;
 };
 
-// Recursively decrypt encrypted email fields on query results and nested relation objects
+
 const decryptRecordEmails = (record) => {
   if (record === null || record === undefined || typeof record !== "object") {
     return record;
@@ -167,7 +167,7 @@ const decryptRecordEmails = (record) => {
   return record;
 };
 
-// Attach transparent email encryption, hash-based lookup rewriting, and result decryption to Prisma
+
 const applyEmailEncryptionExtension = (basePrisma) => {
   return basePrisma.$extends({
     name: "emailEncryptionExtension",

@@ -33,7 +33,7 @@ const parseInquiryId = (rawId) => {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
 };
 
-// Allow only Sales staff or the customer who owns the inquiry
+
 const canAccessInquiry = (user, inquiry) => {
   if (!user || !inquiry) return false;
   return user.role === "sales" || Number(inquiry.customerId) === Number(user.userId);
@@ -365,7 +365,7 @@ exports.updateInquiryStatus = async (req, res) => {
   }
 };
 
-// Return live Sales consultant availability for the Customer Support status indicator
+
 exports.getSalesSupportStatus = async (req, res) => {
   try {
     const presence = socketTrackingService.getSalesPresenceSummary();

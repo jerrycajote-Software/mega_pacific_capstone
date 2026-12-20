@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Chip, Typography } from '@mui/material';
 
-// Context banner shown on the Product Page when a customer arrived from the 3D Roof Customizer
+
 const Product3DOriginBanner = ({ houseShortLabel = '' }) => {
   return (
     <Box

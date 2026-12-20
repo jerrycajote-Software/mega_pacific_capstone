@@ -209,13 +209,15 @@ const ErrorReportsPage = () => {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Search by Reference Code (ex. ERR-2026...), message, user email, or page..."
-          InputProps={{
-            startAdornment: (
-              <Box sx={{ mr: 1, display: 'flex', alignItems: 'center', color: 'var(--erp-text-muted)' }}>
-                <CustomSearchIcon size={16} />
-              </Box>
-            ),
-            sx: { bgcolor: 'var(--erp-surface)', borderRadius: '6px' },
+          slotProps={{
+            input: {
+              startAdornment: (
+                <Box sx={{ mr: 1, display: 'flex', alignItems: 'center', color: 'var(--erp-text-muted)' }}>
+                  <CustomSearchIcon size={16} />
+                </Box>
+              ),
+              sx: { bgcolor: 'var(--erp-surface)', borderRadius: '6px' },
+            },
           }}
         />
 

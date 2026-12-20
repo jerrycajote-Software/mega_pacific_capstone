@@ -3,7 +3,6 @@ import { Link as RouterLink } from 'react-router-dom';
 import { Box, Typography } from '@mui/material';
 
 
-// Open white canvas layout shared by the Business Portal login and password recovery pages
 const StaffAuthShell = ({ cardMaxWidth = 460, children }) => (
   <Box
     sx={{
@@ -13,7 +12,7 @@ const StaffAuthShell = ({ cardMaxWidth = 460, children }) => (
       bgcolor: '#ffffff',
     }}
   >
-    {/* Minimal top header with brand wordmark and portal label */}
+
     <Box
       component="header"
       sx={{
@@ -79,7 +78,7 @@ const StaffAuthShell = ({ cardMaxWidth = 460, children }) => (
       </Typography>
     </Box>
 
-    {/* Centered open form column with no card container */}
+
     <Box
       component="main"
       sx={{
@@ -101,7 +100,7 @@ const StaffAuthShell = ({ cardMaxWidth = 460, children }) => (
       </Box>
     </Box>
 
-    {/* Minimal bottom footer separated by a hairline divider */}
+
     <Box
       component="footer"
       sx={{

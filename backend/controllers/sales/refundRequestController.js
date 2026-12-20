@@ -1,4 +1,3 @@
-// Controller handling Sales review decisions (approve or reject) on customer refund requests
 
 const {
   approveCustomerRefundRequest,
@@ -12,7 +11,7 @@ const {
 } = require("../../services/notificationManagerService");
 const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
 
-// Approve a customer refund request, cancel the order, restore reserved steel coils, and notify Finance and the customer
+
 const approveOrderRefundRequest = async (req, res) => {
   try {
     const salesUserId = req.user?.userId ?? req.user?.id ?? null;
@@ -95,7 +94,7 @@ const approveOrderRefundRequest = async (req, res) => {
   }
 };
 
-// Reject a customer refund request with a reason and keep the order active
+
 const rejectOrderRefundRequest = async (req, res) => {
   try {
     const salesUserId = req.user?.userId ?? req.user?.id ?? null;

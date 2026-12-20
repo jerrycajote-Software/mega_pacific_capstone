@@ -1,8 +1,7 @@
-// Controller for loading Finance payment records and collection summaries
 
 const { getFinancePaymentsOverview } = require('../../services/financePaymentService');
 
-// Fetch live Finance payment records, channel totals, and summary figures
+
 const getFinancePayments = async (req, res) => {
   try {
     const { status, paymentStatus, channel, search } = req.query || {};

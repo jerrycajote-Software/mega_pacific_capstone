@@ -51,7 +51,7 @@ const getPaymentGatewayConfig = async (req, res) => {
   }
 };
 
-// Create a PayPal Checkout order in Philippine Pesos for the current checkout total
+
 const initiatePaypalOrder = async (req, res) => {
   try {
     const settingEnabled = await isPaypalCheckoutEnabled();
@@ -94,7 +94,7 @@ const initiatePaypalOrder = async (req, res) => {
   }
 };
 
-// Capture an approved PayPal Checkout order on the server
+
 const capturePaypalOrderPayment = async (req, res) => {
   try {
     const { paypalOrderId } = req.body || {};
@@ -127,7 +127,7 @@ const capturePaypalOrderPayment = async (req, res) => {
   }
 };
 
-// Check the current status of a PayPal order for reconnect recovery
+
 const checkPaypalOrderStatus = async (req, res) => {
   try {
     const { paypalOrderId } = req.params;

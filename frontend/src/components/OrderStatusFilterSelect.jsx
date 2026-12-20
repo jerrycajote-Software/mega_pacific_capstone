@@ -70,14 +70,16 @@ const OrderStatusFilterSelect = ({
         }
       }}
       MenuProps={{
-        PaperProps: {
-          sx: {
-            mt: 0.75,
-            borderRadius,
-            bgcolor: 'var(--bg-secondary)',
-            border: '1px solid var(--border)',
-            backgroundImage: 'none',
-            boxShadow: '0 12px 28px rgba(0, 0, 0, 0.28)'
+        slotProps: {
+          paper: {
+            sx: {
+              mt: 0.75,
+              borderRadius,
+              bgcolor: 'var(--bg-secondary)',
+              border: '1px solid var(--border)',
+              backgroundImage: 'none',
+              boxShadow: '0 12px 28px rgba(0, 0, 0, 0.28)'
+            }
           }
         }
       }}

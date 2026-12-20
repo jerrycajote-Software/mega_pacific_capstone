@@ -26,7 +26,7 @@ const twoColumnSx = {
   gap: '15px 16px',
 };
 
-const selectMenuProps = { disableScrollLock: true, PaperProps: { sx: { maxHeight: 280, borderRadius: '8px' } } };
+const selectMenuProps = { disableScrollLock: true, slotProps: { paper: { sx: { maxHeight: 280, borderRadius: '8px' } } } };
 
 const renderSelectValue = (placeholder) => (selected) =>
   selected || (
@@ -42,7 +42,7 @@ const policyLinkSx = {
   verticalAlign: 'baseline',
 };
 
-// Step 2 of Customer Registration: CALABARZON delivery address and legal agreement
+
 const RegisterAddressStep = ({ form, loading, onBackToAccount, onCreateAccount }) => {
   const { values, fieldErrors, setFieldValue, handleProvinceChange, handleCityChange } = form;
   const [policyModalOpen, setPolicyModalOpen] = useState(false);

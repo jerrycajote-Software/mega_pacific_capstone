@@ -16,7 +16,7 @@ const formatManilaTimestamp = (dateValue) =>
     hour12: true,
   });
 
-// Extract clean payment plan label and PayPal Capture ID from raw paymentMode strings
+
 const parsePaymentMethodDetails = (rawPaymentMode, isPickup, isPartial50Method) => {
   const modeStr = String(rawPaymentMode || '');
   const captureMatch = modeStr.match(/Capture ID:\s*([A-Za-z0-9-]+)/i);
@@ -35,7 +35,7 @@ const parsePaymentMethodDetails = (rawPaymentMode, isPickup, isPartial50Method) 
   return { planLabel: strippedMode || 'Standard Checkout', captureId };
 };
 
-// Flat invoice-style payment summary rail matching Tailwind UI and Stripe billing ledgers
+
 const OrderDetailsPaymentSummaryCard = ({
   order,
   totalItemsCount = 0,
@@ -175,7 +175,7 @@ const OrderDetailsPaymentSummaryCard = ({
         </Typography>
       </Box>
 
-      {/* 50/50 split breakdown separated by crisp hairline borders */}
+
       {isPending50Balance && (
         <Box sx={{ mb: 2, pt: 1.5, pb: 1.5, borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
@@ -214,7 +214,7 @@ const OrderDetailsPaymentSummaryCard = ({
         </Box>
       )}
 
-      {/* Flat key-value payment metadata without nested gray box */}
+
       <Stack spacing={0.85} sx={{ py: 1.5, mb: 2, borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
           <Typography variant="caption" color="#64748b" fontWeight={600}>Payment Plan</Typography>

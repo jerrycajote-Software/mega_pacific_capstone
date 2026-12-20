@@ -17,11 +17,11 @@ const {
   getCoilStockStatus
 } = require("../../services/coilInventoryService");
 
-// Fetch all metrics and KPIs for the Sales dashboard, including the Owner's quota target
+
 const getSalesDashboardStats = async (req, res) => {
   try {
     const pendingOrdersCount = await prisma.order.count({ where: { status: "pending" } });
-    // Count approved, verified, processing, and ready-for-pickup orders as active in-production work
+    
     const processingOrdersCount = await prisma.order.count({
       where: {
         status: { in: ["sales_approved", "finance_verified", "processing", "ready_for_pickup"] }
@@ -291,7 +291,7 @@ const getSalesDashboardStats = async (req, res) => {
       console.warn("Could not compute review stats:", e.message);
     }
 
-    // Fetch the Owner's active sales quota and current progress
+    
     const salesQuota = await getBusinessSalesQuotaSummary();
 
     res.status(200).json({
@@ -351,7 +351,7 @@ const getSalesDashboardStats = async (req, res) => {
   }
 };
 
-// Fetch the latest target sales quota for Sales staff
+
 const getSalesQuotaForStaff = async (req, res) => {
   try {
     const salesQuota = await getBusinessSalesQuotaSummary();
@@ -368,7 +368,7 @@ const getSalesQuotaForStaff = async (req, res) => {
   }
 };
 
-// Fetch the storewide default discount setting and product discount summary for Sales staff
+
 const getGlobalDiscountSettings = async (req, res) => {
   try {
     const overview = await getGlobalDiscountOverview();
@@ -385,7 +385,7 @@ const getGlobalDiscountSettings = async (req, res) => {
   }
 };
 
-// Update the global product discount percentage and apply it across all products and variants
+
 const updateGlobalDiscountForAllProducts = async (req, res) => {
   try {
     const { discountPercent } = req.body;

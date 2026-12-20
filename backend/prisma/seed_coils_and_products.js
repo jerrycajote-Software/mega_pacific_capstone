@@ -211,7 +211,7 @@ const SEED_PROFILES = [
 
 async function seed() {
   console.log("Seeding raw material Coil Inventory...");
-  // Use a deterministic default count only when creating new coil records so re-seeding never overwrites real stock
+  
   const DEFAULT_INITIAL_COIL_COUNT = 2;
   for (const thickness of THICKNESSES) {
     for (const color of COIL_COLORS) {

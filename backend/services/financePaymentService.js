@@ -1,4 +1,3 @@
-// Service for querying and summarizing Finance payment records from Prisma orders
 
 const prisma = require('../config/db');
 const {
@@ -11,7 +10,7 @@ const { computeOrderGatewayFee } = require('./financialSummaryService');
 const { loadOrderGatewayFeeMap } = require('./orderIdempotencyService');
 const { formatOrderNumber } = require('../utils/orderNumberFormatter');
 
-// Convert a Prisma order record into a normalized Finance payment item
+
 const mapOrderToFinancePaymentRecord = (order, gatewayFeeMap) => {
   const paymentSummary = buildOrderPaymentSummary(order);
   const gatewayFeeDetails = computeOrderGatewayFee(order, gatewayFeeMap);
@@ -46,7 +45,7 @@ const mapOrderToFinancePaymentRecord = (order, gatewayFeeMap) => {
   };
 };
 
-// Check if a normalized payment record matches optional query filters
+
 const matchesPaymentFilters = (record, { paymentStatus, channel, search }) => {
   const normalizedPaymentStatus = String(paymentStatus || '').trim().toLowerCase();
   if (normalizedPaymentStatus && normalizedPaymentStatus !== 'all') {
@@ -84,7 +83,7 @@ const matchesPaymentFilters = (record, { paymentStatus, channel, search }) => {
   return true;
 };
 
-// Compute aggregate totals and status counts for the filtered payment list
+
 const buildFinancePaymentsSummary = (records = []) => {
   let totalOrderAmount = 0;
   let totalCollectedAmount = 0;
@@ -124,7 +123,7 @@ const buildFinancePaymentsSummary = (records = []) => {
   };
 };
 
-// Load live Finance payment records, channel breakdown, and summary totals from Prisma
+
 const getFinancePaymentsOverview = async (filters = {}) => {
   const { status, paymentStatus, channel, search } = filters || {};
   const normalizedStatus = String(status || '').trim();

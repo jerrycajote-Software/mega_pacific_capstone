@@ -6,7 +6,7 @@ import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeToken
 
 const MAX_ORDER_NOTES_LENGTH = 300;
 
-// Section 1 inside the forms-first checkout canvas: 2-column fulfillment selector, saved-address strip, and notes
+
 const CheckoutFulfillmentSection = ({
   formData,
   onSelectFulfillmentType,

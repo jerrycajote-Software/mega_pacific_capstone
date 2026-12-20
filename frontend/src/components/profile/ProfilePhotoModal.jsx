@@ -26,13 +26,15 @@ export const ProfilePhotoPreviewModal = ({
       }}
       maxWidth="xs"
       fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: '12px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 20px 44px rgba(15, 23, 42, 0.16)',
-          p: 1,
-          textAlign: 'center',
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 20px 44px rgba(15, 23, 42, 0.16)',
+            p: 1,
+            textAlign: 'center',
+          },
         },
       }}
     >
@@ -123,12 +125,14 @@ export const RemovePhotoConfirmDialog = ({
       }}
       maxWidth="xs"
       fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: '12px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 20px 44px rgba(15, 23, 42, 0.16)',
-          p: 1,
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 20px 44px rgba(15, 23, 42, 0.16)',
+            p: 1,
+          },
         },
       }}
     >

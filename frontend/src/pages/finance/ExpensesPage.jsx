@@ -198,13 +198,15 @@ const ExpensesPage = () => {
             variant="outlined"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon sx={{ fontSize: 16, color: 'var(--erp-text-muted)' }} />
-                </InputAdornment>
-              ),
-              sx: { borderRadius: '6px', minWidth: { xs: 240, sm: 320 }, bgcolor: 'var(--erp-surface)' },
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon sx={{ fontSize: 16, color: 'var(--erp-text-muted)' }} />
+                  </InputAdornment>
+                ),
+                sx: { borderRadius: '6px', minWidth: { xs: 240, sm: 320 }, bgcolor: 'var(--erp-surface)' },
+              },
             }}
           />
           <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>
@@ -326,13 +328,15 @@ const ExpensesPage = () => {
         }}
         maxWidth="sm"
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: '8px',
-            bgcolor: 'var(--erp-surface)',
-            border: '1px solid var(--erp-border)',
-            color: 'var(--erp-text)',
-            backgroundImage: 'none',
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: '8px',
+              bgcolor: 'var(--erp-surface)',
+              border: '1px solid var(--erp-border)',
+              color: 'var(--erp-text)',
+              backgroundImage: 'none',
+            },
           },
         }}
       >
@@ -414,13 +418,15 @@ const ExpensesPage = () => {
         }}
         maxWidth="sm"
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: '8px',
-            bgcolor: 'var(--erp-surface)',
-            border: '1px solid var(--erp-border)',
-            color: 'var(--erp-text)',
-            backgroundImage: 'none',
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: '8px',
+              bgcolor: 'var(--erp-surface)',
+              border: '1px solid var(--erp-border)',
+              color: 'var(--erp-text)',
+              backgroundImage: 'none',
+            },
           },
         }}
       >

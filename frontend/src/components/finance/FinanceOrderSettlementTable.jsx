@@ -14,7 +14,7 @@ import {
 import { CustomSearchIcon as SearchIcon } from '../icons';
 import { formatPesoCurrency } from '../../services/profitBreakdownApi';
 
-// Display settled order breakdowns showing product subtotal, delivery fee, collected amount, PayPal fee, and pending 50%
+
 const FinanceOrderSettlementTable = ({ orders = [] }) => {
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -71,13 +71,15 @@ const FinanceOrderSettlementTable = ({ orders = [] }) => {
           placeholder="Search order ID, customer, or payment mode..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ fontSize: 16, color: 'var(--erp-text-muted)' }} />
-              </InputAdornment>
-            ),
-            sx: { borderRadius: '6px', minWidth: { xs: 240, sm: 300 }, bgcolor: 'var(--erp-surface)' },
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ fontSize: 16, color: 'var(--erp-text-muted)' }} />
+                </InputAdornment>
+              ),
+              sx: { borderRadius: '6px', minWidth: { xs: 240, sm: 300 }, bgcolor: 'var(--erp-surface)' },
+            },
           }}
         />
         <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>

@@ -193,7 +193,7 @@ const AddressFormModal = ({
               label="Postal / Zip Code"
               name="zipCode"
               value={formData.zipCode}
-              InputProps={{ readOnly: true }}
+              slotProps={{ input: { readOnly: true } }}
               sx={{
                 ...customerInputSx,
                 '& .MuiOutlinedInput-root': {

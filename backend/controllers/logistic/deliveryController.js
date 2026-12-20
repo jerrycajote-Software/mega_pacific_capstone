@@ -1,8 +1,8 @@
-// Controller for loading Logistics delivery and store pick-up records
+
 
 const { getLogisticDeliveriesOverview } = require('../../services/logisticDeliveryService');
 
-// Fetch live delivery and store pick-up records with summary counts for Logistics
+
 const getLogisticDeliveries = async (req, res) => {
   try {
     const { status, deliveryType, search } = req.query || {};

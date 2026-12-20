@@ -1,7 +1,7 @@
-// Service for listing and restoring archived roofing products in Sales
+
 const prisma = require("../config/db");
 
-// Fetch products archived when deleting a catalog item that already has customer order history
+
 const getArchivedProducts = async () => {
   const archivedRows = await prisma.product.findMany({
     where: {
@@ -36,7 +36,7 @@ const getArchivedProducts = async () => {
   });
 };
 
-// Restore an archived product and its variants back to the active pre-order catalog
+
 const restoreArchivedProduct = async (rawProductId) => {
   const productId = parseInt(rawProductId, 10);
   if (!Number.isInteger(productId) || productId <= 0) {

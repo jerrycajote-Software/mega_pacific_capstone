@@ -6,11 +6,11 @@ const ALLOWED_PORTALS = new Set(["customer", "sales", "finance", "logistic", "ow
 const ALLOWED_SOURCES = new Set(["frontend_crash", "frontend_runtime", "api_error", "backend_error", "user_reported"]);
 const ALLOWED_STATUSES = new Set(["open", "investigating", "resolved"]);
 
-// Deduplicate identical automated frontend telemetry logs within 5 seconds to prevent terminal flooding
+
 const recentClientTraceMap = new Map();
 const DEDUPE_WINDOW_MS = 5000;
 
-// Limit public error report submissions per IP to reduce spam while allowing normal crash reports
+
 const errorReportSubmissionMap = new Map();
 const ERROR_REPORT_WINDOW_MS = 10 * 60 * 1000;
 const MAX_ERROR_REPORTS_PER_WINDOW = 10;
@@ -84,7 +84,7 @@ const normalizePortal = (portal, pageUrl = "", role = "") => {
   return "customer";
 };
 
-// Look up the user's profile name when submitting an authenticated error report
+
 const resolveReporterProfile = async (userId) => {
   if (!userId) return null;
   const userRecord = await prisma.user.findUnique({
@@ -122,7 +122,7 @@ const resolveReporterProfile = async (userId) => {
   };
 };
 
-// Save a new error report from any end user into PostgreSQL
+
 const createErrorReport = async (payload, authUser = null) => {
   const resolvedUser = authUser?.userId ? await resolveReporterProfile(authUser.userId) : null;
   const role = clipText(resolvedUser?.role || payload.reporterRole || "guest", 40) || "guest";
@@ -159,7 +159,7 @@ const createErrorReport = async (payload, authUser = null) => {
   });
 };
 
-// Fetch filtered error reports plus live summary KPI counts for the Admin portal
+
 const listErrorReports = async ({ status, portal, source, search } = {}) => {
   const where = {};
 
@@ -190,7 +190,7 @@ const listErrorReports = async ({ status, portal, source, search } = {}) => {
     prisma.errorReport.count({ where: { createdAt: { gte: startOfToday } } })
   ]);
 
-  // Filter search keywords after Prisma decrypts reporterEmail so partial email searches continue working
+  
   const reports = keyword
     ? candidateReports
         .filter((item) => {
@@ -221,14 +221,14 @@ const listErrorReports = async ({ status, portal, source, search } = {}) => {
   };
 };
 
-// Retrieve a single error report with full diagnostics for Admin inspection
+
 const getErrorReportById = async (reportId) => {
   return prisma.errorReport.findUnique({
     where: { id: Number(reportId) }
   });
 };
 
-// Update an error report's investigation status and admin notes
+
 const updateErrorReportStatus = async (reportId, { status, adminNotes, resolvedById }) => {
   const normalizedStatus = String(status || "").toLowerCase().trim();
   if (!ALLOWED_STATUSES.has(normalizedStatus)) {

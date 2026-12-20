@@ -36,7 +36,7 @@ const uploadBase64Image = async (dataUriOrBase64, folder = "products") => {
     throw new Error("Invalid image payload: string expected.");
   }
 
-  // Already a remote CDN or external URL
+  
   if (/^https?:\/\//i.test(dataUriOrBase64.trim())) {
     return dataUriOrBase64.trim();
   }
@@ -56,7 +56,7 @@ const uploadBase64Image = async (dataUriOrBase64, folder = "products") => {
 
   const { isConfigured, cleanUrl, key, bucket } = getStorageConfig();
 
-  // Graceful fallback: return compressed data URI if Supabase Storage is not yet configured in .env
+  
   if (!isConfigured) {
     return dataUriOrBase64;
   }
@@ -84,7 +84,7 @@ const uploadBase64Image = async (dataUriOrBase64, folder = "products") => {
   if (!response.ok) {
     const errorText = await response.text();
     console.error("Supabase Storage upload failed:", response.status, errorText);
-    // Return original data URL as safety fallback so users are never blocked
+    
     return dataUriOrBase64;
   }
 
@@ -96,7 +96,7 @@ const uploadBase64Video = async (dataUriOrBase64, folder = "products/videos") =>
     throw new Error("Invalid video payload: string expected.");
   }
 
-  // Already a remote CDN or external URL (ex. YouTube, Vimeo, Supabase URL)
+  
   if (/^https?:\/\//i.test(dataUriOrBase64.trim())) {
     return dataUriOrBase64.trim();
   }
@@ -115,7 +115,7 @@ const uploadBase64Video = async (dataUriOrBase64, folder = "products/videos") =>
   }
 
   const buffer = Buffer.from(base64Data, "base64");
-  const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB max limit
+  const MAX_VIDEO_BYTES = 25 * 1024 * 1024; 
 
   if (buffer.length > MAX_VIDEO_BYTES) {
     const error = new Error(`Video file size (${(buffer.length / (1024 * 1024)).toFixed(1)} MB) exceeds the 25 MB limit. Please compress or trim the video.`);
@@ -125,7 +125,7 @@ const uploadBase64Video = async (dataUriOrBase64, folder = "products/videos") =>
 
   const { isConfigured, cleanUrl, key, bucket } = getStorageConfig();
 
-  // If Supabase Storage is not configured
+ 
   if (!isConfigured) {
     if (process.env.NODE_ENV === "production") {
       const error = new Error("Storage is insufficient or not configured in production hosting. Please configure storage credentials.");
@@ -133,7 +133,7 @@ const uploadBase64Video = async (dataUriOrBase64, folder = "products/videos") =>
       error.code = "STORAGE_INSUFFICIENT";
       throw error;
     }
-    // Development fallback to allow local testing
+    
     return dataUriOrBase64;
   }
 
@@ -160,7 +160,7 @@ const uploadBase64Video = async (dataUriOrBase64, folder = "products/videos") =>
     const errorText = await response.text();
     console.error("Supabase Storage video upload failed:", response.status, errorText);
 
-    // Detect insufficient storage or quota exceeded
+    
     const isInsufficientStorage = 
       response.status === 507 || 
       response.status === 413 ||

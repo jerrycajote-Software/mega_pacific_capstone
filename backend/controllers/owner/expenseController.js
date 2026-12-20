@@ -9,7 +9,7 @@ const {
 } = require("../../services/financialSummaryService");
 const { loadOrderGatewayFeeMap } = require("../../services/orderIdempotencyService");
 
-// Return read-only company operating expenses, PayPal fee deductions, and true net profit for the Owner
+
 const getOwnerExpenses = async (req, res) => {
   try {
     const { period: rawPeriod = "all", category: rawCategory = "All", search: rawSearch = "" } = req.query;

@@ -4,7 +4,7 @@ import { Headset } from 'lucide-react';
 import SupportGreetingBubble from './SupportGreetingBubble';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
-// Floating bottom-right launcher tab matching the Support Desk Headset identity
+
 const SupportDockTab = ({ onOpenSupport, isOpen = false, isSalesOnline = false }) => {
   if (isOpen) return null;
 

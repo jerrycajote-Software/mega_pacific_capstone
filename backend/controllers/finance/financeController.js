@@ -143,7 +143,7 @@ const getDashboardData = async (req, res) => {
       };
     });
 
-    // Group collected orders into clean, normalized payment channels
+    
     const paymentBreakdown = buildPaymentChannelBreakdown(collectedOrders);
 
     const expenseCategoryBreakdown = profitSummary.categoryBreakdown.map(item => ({
@@ -186,7 +186,7 @@ const getDashboardData = async (req, res) => {
   }
 };
 
-// Return synchronized financial reports, profit equation, and all product sales for Finance
+
 const getFinancialReports = async (req, res) => {
   try {
     const period = req.query?.period || 'month';

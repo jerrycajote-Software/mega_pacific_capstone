@@ -4,7 +4,7 @@ import { ChevronRight, X } from 'lucide-react';
 import { FAQ_QUESTIONS } from '../../utils/supportFaqData';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
-// Quick-answer FAQ popover triggered from the composer toolbar at any stage of the chat
+
 const SupportFaqPopover = ({
   open,
   anchorEl,

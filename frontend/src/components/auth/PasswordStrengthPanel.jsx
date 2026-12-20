@@ -30,7 +30,7 @@ const PasswordRule = ({ passed, label }) => (
   </Box>
 );
 
-// Live password strength meter and requirement checklist shown under the password fields
+
 const PasswordStrengthPanel = ({ passwordChecks, strengthDetails, password, confirmPassword }) => {
   if (!password) return null;
   const passwordsMatch = confirmPassword && password === confirmPassword;

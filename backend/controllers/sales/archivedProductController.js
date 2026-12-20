@@ -1,10 +1,10 @@
-// Controller for viewing and restoring archived pre-order products in the Sales portal
+
 const {
   getArchivedProducts,
   restoreArchivedProduct
 } = require("../../services/archivedProductService");
 
-// Return all archived roofing products that were hidden to preserve customer order history
+
 const getArchivedPreOrderProducts = async (req, res) => {
   try {
     const archivedProducts = await getArchivedProducts();
@@ -21,7 +21,7 @@ const getArchivedPreOrderProducts = async (req, res) => {
   }
 };
 
-// Restore an archived roofing product back into the active pre-order catalog
+
 const restoreArchivedPreOrderProduct = async (req, res) => {
   try {
     const restoredProduct = await restoreArchivedProduct(req.params.id);

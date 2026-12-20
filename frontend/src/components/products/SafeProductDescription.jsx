@@ -5,7 +5,7 @@ import { parseSafeProductHtmlNodes } from '../../utils/productTextHelper';
 const DEFAULT_FALLBACK_TEXT =
   'Detailed specifications and features will appear here once updated by our team.';
 
-// Render allowlisted node descriptors as React elements without raw HTML injection
+
 const renderSafeNodes = (nodes = [], keyPrefix = 'node') =>
   nodes.map((node, index) => {
     const key = `${keyPrefix}-${index}`;
@@ -21,7 +21,7 @@ const renderSafeNodes = (nodes = [], keyPrefix = 'node') =>
     return React.createElement(node.tag, { key, ...(node.attrs || {}) }, ...childElements);
   });
 
-// Safely display rich-text product descriptions from the catalog editor
+
 const SafeProductDescription = ({
   html,
   fallbackText = DEFAULT_FALLBACK_TEXT,

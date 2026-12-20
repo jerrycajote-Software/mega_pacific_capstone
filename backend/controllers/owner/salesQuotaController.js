@@ -4,7 +4,7 @@ const {
   saveBusinessSalesQuota
 } = require("../../services/salesQuotaService");
 
-// Fetch the current target sales quota and progress for the Owner portal
+
 const getOwnerSalesQuota = async (req, res) => {
   try {
     const quotaSummary = await getBusinessSalesQuotaSummary();
@@ -21,7 +21,7 @@ const getOwnerSalesQuota = async (req, res) => {
   }
 };
 
-// Update the target sales quota set by the Owner and broadcast it to the Sales team in real time
+
 const updateAndSendSalesQuota = async (req, res) => {
   try {
     const { targetAmount, periodType, targetOrders, noteToSales } = req.body;
@@ -41,7 +41,7 @@ const updateAndSendSalesQuota = async (req, res) => {
       });
     }
 
-    // Look up the Owner's profile name to display who last updated the quota
+    
     let ownerDisplayName = "Business Owner";
     if (req.user?.userId) {
       const ownerProfile = await prisma.ownerProfile.findUnique({
@@ -61,7 +61,7 @@ const updateAndSendSalesQuota = async (req, res) => {
       updatedBy: ownerDisplayName
     });
 
-    // Notify all connected Sales dashboards about the updated sales quota via Socket.IO
+    
     const io = req.app.get("io");
     if (io) {
       io.emit("sales_quota_updated", {

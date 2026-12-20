@@ -16,7 +16,7 @@ const LEGAL_LINKS = [
   { label: 'Privacy Policy', to: '/privacy' },
 ];
 
-// Dark architectural slate footer matching the approved Figma Customer Home Page close
+
 const Footer = () => {
   const handleOpenFooterSupport = () => {
     openCustomerSupport();

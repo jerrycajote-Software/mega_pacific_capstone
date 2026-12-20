@@ -809,13 +809,15 @@ const CustomerService = () => {
         }}
         maxWidth="md"
         fullWidth
-        PaperProps={{
-          style: {
-            borderRadius: 10,
-            backgroundColor: 'var(--erp-surface)',
-            color: 'var(--erp-text)',
-            border: '1px solid var(--erp-border)',
-            overflow: 'hidden',
+        slotProps={{
+          paper: {
+            style: {
+              borderRadius: 10,
+              backgroundColor: 'var(--erp-surface)',
+              color: 'var(--erp-text)',
+              border: '1px solid var(--erp-border)',
+              overflow: 'hidden',
+            }
           }
         }}
       >

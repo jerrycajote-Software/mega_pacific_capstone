@@ -3,13 +3,13 @@ import { Box, Typography, Stack } from '@mui/material';
 
 const ALLOCATION_COLORS = ['#1E3A8A', '#0369A1', '#15803D', '#B45309', '#64748B', '#4338CA'];
 
-// Format peso amounts consistently with two decimal places
+
 const formatPesoExact = (value) => {
   const num = Number(value || 0);
   return `₱${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 };
 
-// Display Expense Allocations card showing department spending shares
+
 const ExpenseAllocationsCard = ({ expenseCategoryBreakdown = [], totalExpenses = 0 }) => {
   // Normalize and sort expense categories from highest spend to lowest
   const categories = useMemo(() => {
@@ -24,7 +24,7 @@ const ExpenseAllocationsCard = ({ expenseCategoryBreakdown = [], totalExpenses =
       .sort((a, b) => b.value - a.value);
   }, [expenseCategoryBreakdown]);
 
-  // Compute total allocated expenses with safe fallback to KPI total
+
   const computedTotal = useMemo(() => {
     const sum = categories.reduce((acc, item) => acc + item.value, 0);
     return sum > 0 ? sum : Number(totalExpenses || 0);

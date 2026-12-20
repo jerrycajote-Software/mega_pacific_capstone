@@ -711,7 +711,7 @@ const togglePreOrderProductStatus = async (req, res) => {
   }
 };
 
-// Update the discount percentage for a single pre-order product and its thickness variants
+
 const updatePreOrderProductDiscount = async (req, res) => {
   const { id } = req.params;
   const { discountPercent } = req.body;

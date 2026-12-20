@@ -13,6 +13,10 @@ const {
   restockCoilRecordInTx
 } = require("../../services/coilInventoryService");
 const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
+const {
+  STAFF_INVENTORY_ROLES,
+  emitToAuthenticatedRoles
+} = require("../../utils/socketEmitHelper");
 
 const OFFICIAL_COIL_COLORS = [
   "Marshall Dark Gray",
@@ -135,6 +139,9 @@ const deductCoil = async (req, res) => {
 
   try {
     const id = parseInt(coilId, 10);
+    if (isNaN(id) || id <= 0) {
+      return res.status(400).json({ success: false, error: "A valid coil ID is required." });
+    }
     const countToDeduct = parseInt(coilsDeducted ?? metersDeducted ?? 1, 10);
 
     if (isNaN(countToDeduct) || countToDeduct <= 0) {
@@ -142,7 +149,7 @@ const deductCoil = async (req, res) => {
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      // Lock the coil row inside the transaction so concurrent deductions and orders stay accurate
+      
       const lockedCoil = await lockCoilInventoryRowById(tx, id);
       if (!lockedCoil) {
         const notFoundErr = new Error("Coil inventory record not found");
@@ -196,7 +203,7 @@ const deductCoil = async (req, res) => {
 
     const io = req.app.get("io");
     if (io) {
-      io.emit("coil_inventory_updated", {
+      emitToAuthenticatedRoles(io, STAFF_INVENTORY_ROLES, "coil_inventory_updated", {
         coilId: id,
         thickness: result.coil.thickness,
         color: result.coil.color,
@@ -228,6 +235,9 @@ const restockCoil = async (req, res) => {
 
   try {
     const id = parseInt(coilId, 10);
+    if (isNaN(id) || id <= 0) {
+      return res.status(400).json({ success: false, error: "A valid coil ID is required." });
+    }
     const countToAdd = parseInt(coilsAdded ?? metersAdded ?? 1, 10);
 
     if (isNaN(countToAdd) || countToAdd <= 0) {
@@ -235,7 +245,7 @@ const restockCoil = async (req, res) => {
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      // Lock and update the coil row atomically so concurrent restocks and orders do not overwrite each other
+      
       return restockCoilRecordInTx(tx, {
         coilId: id,
         coilsAdded: countToAdd,
@@ -248,7 +258,7 @@ const restockCoil = async (req, res) => {
 
     const io = req.app.get("io");
     if (io) {
-      io.emit("coil_inventory_updated", {
+      emitToAuthenticatedRoles(io, STAFF_INVENTORY_ROLES, "coil_inventory_updated", {
         coilId: id,
         thickness: result.coil.thickness,
         color: result.coil.color,
@@ -297,7 +307,7 @@ const bulkRestockCoils = async (req, res) => {
       });
     }
 
-    // Merge duplicate coil selections and validate positive integer roll counts before opening a transaction
+    
     const mergedById = new Map();
     for (const entry of normalizedInput) {
       const parsedId = parseInt(entry?.coilId, 10);
@@ -317,7 +327,7 @@ const bulkRestockCoils = async (req, res) => {
       mergedById.set(parsedId, (mergedById.get(parsedId) || 0) + parsedCount);
     }
 
-    // Sort by coilId ascending so concurrent transactions always lock coil rows in deterministic order
+    
     const orderedItems = Array.from(mergedById.entries())
       .sort(([idA], [idB]) => idA - idB)
       .map(([coilId, count]) => ({ coilId, coilsAdded: count }));
@@ -353,7 +363,7 @@ const bulkRestockCoils = async (req, res) => {
 
     const io = req.app?.get ? req.app.get("io") : null;
     if (io) {
-      io.emit("coil_inventory_updated", {
+      emitToAuthenticatedRoles(io, STAFF_INVENTORY_ROLES, "coil_inventory_updated", {
         type: "batch_restocked",
         totalCoilsUpdated: batchResult.updatedCoils.length,
         totalRollsAdded: batchResult.totalRollsAdded,
@@ -379,11 +389,19 @@ const getCoilLogs = async (req, res) => {
   try {
     const { coilId, limit = 50 } = req.query;
     const where = {};
-    if (coilId) where.coilId = parseInt(coilId, 10);
+    if (coilId) {
+      const parsedCoilId = parseInt(coilId, 10);
+      if (isNaN(parsedCoilId) || parsedCoilId <= 0) {
+        return res.status(400).json({ success: false, error: "Invalid coil ID filter." });
+      }
+      where.coilId = parsedCoilId;
+    }
+
+    const safeLimit = Math.min(200, Math.max(1, parseInt(limit, 10) || 50));
 
     const logs = await prisma.coilInventoryLog.findMany({
       where,
-      take: parseInt(limit, 10),
+      take: safeLimit,
       orderBy: { createdAt: "desc" },
       include: {
         coil: {
@@ -517,7 +535,7 @@ const addCoil = async (req, res) => {
 
     const io = req.app?.get ? req.app.get("io") : null;
     if (io) {
-      io.emit("coil_inventory_updated", {
+      emitToAuthenticatedRoles(io, STAFF_INVENTORY_ROLES, "coil_inventory_updated", {
         type: "batch_created",
         thickness: normalizedThickness,
         createdCount: createdCoils.length

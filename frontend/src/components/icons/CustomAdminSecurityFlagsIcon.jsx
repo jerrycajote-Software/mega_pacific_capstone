@@ -1,7 +1,7 @@
 import React from 'react';
 import './customIcons.css';
 
-// Based on Icons8 Flat Color Icons (flat-color-icons:high-priority, MIT License)
+
 const CustomAdminSecurityFlagsIcon = ({ size = 20, className = '', ...props }) => {
   return (
     <svg

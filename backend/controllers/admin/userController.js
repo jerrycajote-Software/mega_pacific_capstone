@@ -1,6 +1,6 @@
 const prisma = require("../../config/db");
 
-// Strip the internal archival prefix from soft-deleted account emails for readable Admin display
+
 const formatDisplayEmail = (email) => {
   if (!email) return "";
   return String(email).replace(/^deleted_\d+_\d+_/, "");
@@ -13,7 +13,7 @@ const getUsers = async (req, res) => {
       rolesToExclude.push('owner');
     }
 
-    // Support optional role filtering (ex. ?role=customer) while enforcing role exclusions
+    
     const requestedRole = typeof req.query.role === "string" ? req.query.role.trim().toLowerCase() : "";
     if (requestedRole && rolesToExclude.includes(requestedRole)) {
       return res.status(200).json({ success: true, data: [] });

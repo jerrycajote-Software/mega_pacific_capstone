@@ -4,7 +4,7 @@ import { formatOwnerPeso } from '../../services/ownerFinanceApi';
 
 const CATEGORY_COLORS = ['#dc2626', '#b45309', '#1d4ed8', '#6d28d9', '#047857', '#0369a1'];
 
-// Reusable breakdown card displaying company expense totals and shares per category
+
 const OwnerExpenseCategoryCard = ({
   title = 'Expenses by Category',
   subtitle = 'Share of approved company expenses by department or cost type.',

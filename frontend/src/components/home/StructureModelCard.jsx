@@ -12,7 +12,7 @@ const getRoofStyleDescriptor = (model) => {
   return 'Gable Roof';
 };
 
-// Individual architectural 3D structure preview card with blueprint CAD art and tabular specs
+
 const StructureModelCard = ({ model, onCustomizeIn3D }) => {
   const floorAreaShort = String(model?.floorArea || '').split('(')[0].trim();
   const roofDescriptor = getRoofStyleDescriptor(model);

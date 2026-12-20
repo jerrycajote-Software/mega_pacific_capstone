@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
 
-// Architectural 3D Roof Studio preview stage displayed on the right side of the Customer Hero
+
 const HeroStudioViewportPreview = ({
   activeColorName = 'Marshall Dark Gray',
   estimatedPriceLabel = '₱257.60 / meter',
@@ -51,7 +51,7 @@ const HeroStudioViewportPreview = ({
         },
       }}
     >
-      {/* Viewport Header */}
+      
       <Box
         sx={{
           bgcolor: '#131e33',
@@ -87,7 +87,7 @@ const HeroStudioViewportPreview = ({
         </Typography>
       </Box>
 
-      {/* Isometric 3D House & Truss Vector Canvas */}
+      
       <Box
         sx={{
           position: 'relative',
@@ -170,7 +170,7 @@ const HeroStudioViewportPreview = ({
         </Typography>
       </Box>
 
-      {/* Viewport Live Specs HUD */}
+      
       <Box
         sx={{
           bgcolor: '#131e33',

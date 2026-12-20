@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Box, Button, Typography } from '@mui/material';
 import OrderBundleDrawer from './OrderBundleDrawer';
 
-// Compact hairline order-bundle trigger that opens a slide-over drawer so the page never expands vertically
+
 const ProductAdditionalItemsCard = ({
   primaryItem = null,
   additionalItems = [],

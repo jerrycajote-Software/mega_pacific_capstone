@@ -5,7 +5,7 @@ const getDashboardStats = async (req, res) => {
     const now = new Date();
     const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-    // Customer statistics
+    
     const totalCustomers = await prisma.user.count({
       where: { role: "customer", status: { not: "deleted" } }
     });
@@ -37,7 +37,7 @@ const getDashboardStats = async (req, res) => {
       ? Math.round((verifiedCustomers / totalCustomers) * 100)
       : 100;
 
-    // Departmental staff accounts
+    
     const staffUsers = await prisma.user.findMany({
       where: {
         role: { in: ["sales", "logistic", "finance", "owner", "admin"] },
@@ -75,7 +75,7 @@ const getDashboardStats = async (req, res) => {
     const activeStaff = staffMembers.filter(s => s.status === "active").length;
     const totalStaff = staffMembers.length;
 
-    // Recent 5 customer registrations
+    
     const recentCustomersData = await prisma.user.findMany({
       where: { role: "customer", status: { not: "deleted" } },
       take: 5,
@@ -94,7 +94,7 @@ const getDashboardStats = async (req, res) => {
       createdAt: c.createdAt
     }));
 
-    // System configuration & security status
+    
     const maxDeviceSetting = await prisma.systemSetting.findUnique({
       where: { key: "max_sales_devices" }
     });
@@ -102,7 +102,7 @@ const getDashboardStats = async (req, res) => {
       where: { isActive: true }
     });
 
-    // Orders & revenue for high-level cross-department context
+    
     const totalProducts = await prisma.product.count();
     const totalOrders = await prisma.order.count({
       where: { status: { notIn: ["cancelled", "rejected"] } }

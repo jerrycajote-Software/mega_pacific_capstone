@@ -25,7 +25,7 @@ const resolveProductCadAsset = (product) => {
   return '/assets/figma-home/profile-pico-rib-1220.svg';
 };
 
-// Technical steel profile CAD cross-section illustration fallback when a catalog item has no uploaded photo
+
 const ProductProfileCadArtwork = ({ product }) => {
   const src = resolveProductCadAsset(product);
 

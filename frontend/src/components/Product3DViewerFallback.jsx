@@ -18,15 +18,17 @@ export const Mobile3DNoticeDialog = ({
     disableEscapeKeyDown
     maxWidth="xs"
     fullWidth
-    PaperProps={{
-      sx: {
-        borderRadius: '12px',
-        p: 3,
-        bgcolor: studioTheme.panelBg,
-        border: `1px solid ${studioTheme.border}`,
-        color: studioTheme.inkPrimary,
-        textAlign: 'center',
-        boxShadow: '0 20px 45px rgba(15, 23, 42, 0.25)',
+    slotProps={{
+      paper: {
+        sx: {
+          borderRadius: '12px',
+          p: 3,
+          bgcolor: studioTheme.panelBg,
+          border: `1px solid ${studioTheme.border}`,
+          color: studioTheme.inkPrimary,
+          textAlign: 'center',
+          boxShadow: '0 20px 45px rgba(15, 23, 42, 0.25)',
+        },
       },
     }}
   >

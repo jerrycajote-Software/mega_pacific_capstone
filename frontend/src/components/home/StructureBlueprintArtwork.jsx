@@ -19,7 +19,7 @@ const resolveBlueprintAsset = (model) => {
   return '/assets/figma-home/blueprint-starter-house-6x6.svg';
 };
 
-// Architectural CAD elevation blueprint stage for 3D House & Structure cards
+
 const StructureBlueprintArtwork = ({ model }) => {
   const src = resolveBlueprintAsset(model);
 

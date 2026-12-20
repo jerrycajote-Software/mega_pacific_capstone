@@ -27,7 +27,7 @@ const CHART_VIEW_OPTIONS = [
   { value: 'line', label: 'Line', ariaLabel: 'Show Clean Line Chart' },
 ];
 
-// Format Y-axis currency ticks cleanly for positive and negative values
+
 const formatAxisPeso = (value) => {
   const num = Number(value || 0);
   const abs = Math.abs(num);
@@ -37,14 +37,14 @@ const formatAxisPeso = (value) => {
   return `${sign}₱${abs}`;
 };
 
-// Format full peso amounts with thousand separators
+
 const formatFullPeso = (value) => {
   const num = Number(value || 0);
   const prefix = num < 0 ? '-₱' : '₱';
   return `${prefix}${Math.abs(num).toLocaleString()}`;
 };
 
-// Render detailed hover card showing monthly Revenue, PayPal Fees, Expenses, and Net Profit
+
 const RevenueExpensesTooltip = ({ active, payload, label, chartView, colors }) => {
   if (!active || !payload || payload.length === 0) return null;
 
@@ -115,7 +115,7 @@ const RevenueExpensesTooltip = ({ active, payload, label, chartView, colors }) =
   );
 };
 
-// Display monthly Revenue vs. Expenses with a switchable Combo and Line view
+
 const RevenueExpensesBarChart = ({ trendData = [] }) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
@@ -127,12 +127,12 @@ const RevenueExpensesBarChart = ({ trendData = [] }) => {
     net: isDark ? '#34d399' : '#15803d',
   };
 
-  // Switch the active chart view when Finance staff choose Combo or Line
+
   const handleSelectChartView = (_, nextView) => {
     if (nextView) setChartView(nextView);
   };
 
-  // Safeguard chart records and compute monthly net profit for the Combo view
+  
   const safeTrendData = useMemo(() => {
     if (!Array.isArray(trendData)) return [];
     return trendData.map((row) => {
@@ -144,7 +144,7 @@ const RevenueExpensesBarChart = ({ trendData = [] }) => {
     });
   }, [trendData]);
 
-  // Show a zero baseline in Combo mode whenever any month records a net loss
+ 
   const hasNegativeNet = useMemo(
     () => safeTrendData.some((row) => row.netProfit < 0),
     [safeTrendData]

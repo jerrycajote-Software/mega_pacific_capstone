@@ -1,7 +1,7 @@
 import React from 'react';
 import './customIcons.css';
 
-// Based on Icons8 Flat Color Icons (flat-color-icons:manager, MIT License)
+
 const CustomAdminStaffIcon = ({ size = 26, className = '', ...props }) => {
   return (
     <svg

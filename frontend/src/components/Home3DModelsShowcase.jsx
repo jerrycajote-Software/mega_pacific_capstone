@@ -19,7 +19,7 @@ const PROFILE_SHOWCASE_GROUPS = [
   { id: 'curved', label: 'Mega Curved', matcher: isMegaCurvedRoof, models: AVAILABLE_CURVED_ROOF_MODELS },
 ];
 
-// Architectural 3D House & Structure Models section matching the approved Figma specification
+
 const Home3DModelsShowcase = ({ availableProducts = [], onCustomizeIn3D }) => {
   const [selectedProfileFilter, setSelectedProfileFilter] = useState('all');
 

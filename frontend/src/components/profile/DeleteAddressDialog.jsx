@@ -27,7 +27,7 @@ const DeleteAddressDialog = ({ open, deleting, onClose, onConfirmDelete }) => {
       }}
       maxWidth="xs"
       fullWidth
-      PaperProps={{ sx: { ...customerDialogPaperSx, p: 1 } }}
+      slotProps={{ paper: { sx: { ...customerDialogPaperSx, p: 1 } } }}
     >
       <DialogTitle
         sx={{

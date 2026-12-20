@@ -4,7 +4,7 @@ import { Alert, Box, Button, Paper, Typography } from '@mui/material';
 import { CatalogGridSkeleton } from '../common/CustomerSkeletons';
 import ProductCatalogCard from '../products/ProductCatalogCard';
 
-// Best-Selling Roofing & Accessories section (Home) or Full Product Catalog section (/products)
+
 const CustomerCatalogSection = ({
   showHero = true,
   loading = false,

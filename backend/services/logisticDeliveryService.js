@@ -1,4 +1,4 @@
-// Service for querying and summarizing Logistics delivery and store pick-up records
+
 
 const prisma = require('../config/db');
 const { checkAndExtendDeliveryDates } = require('../utils/deliveryHelper');
@@ -27,7 +27,7 @@ const DELIVERY_STATUS_LABELS = {
   completed: 'Completed'
 };
 
-// Format order line items into a concise readable specification summary
+
 const buildOrderProductsSummary = (items = []) =>
   (Array.isArray(items) ? items : [])
     .map((item) => {
@@ -42,7 +42,7 @@ const buildOrderProductsSummary = (items = []) =>
     })
     .join(', ');
 
-// Convert a Prisma order record into a normalized Logistics delivery entry
+
 const mapOrderToDeliveryRecord = (order) => {
   const items = Array.isArray(order?.items) ? order.items : [];
   const paymentSummary = buildOrderPaymentSummary(order);
@@ -96,7 +96,7 @@ const mapOrderToDeliveryRecord = (order) => {
   };
 };
 
-// Filter normalized delivery records by optional free-text search query
+
 const matchesDeliverySearch = (record, search) => {
   const normalizedSearch = String(search || '').trim().toLowerCase();
   if (!normalizedSearch) return true;
@@ -115,7 +115,7 @@ const matchesDeliverySearch = (record, search) => {
   );
 };
 
-// Compute live summary metrics for Logistics delivery and store pick-up operations
+
 const buildLogisticDeliverySummary = (records = []) => {
   let truckDeliveryCount = 0;
   let storePickupCount = 0;
@@ -160,7 +160,7 @@ const buildLogisticDeliverySummary = (records = []) => {
   };
 };
 
-// Load live Logistics delivery and store pick-up records with summary counts from Prisma
+
 const getLogisticDeliveriesOverview = async (filters = {}) => {
   const { status, deliveryType, search } = filters || {};
   const normalizedStatus = String(status || '').trim();

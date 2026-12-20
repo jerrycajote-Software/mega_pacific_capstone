@@ -5,7 +5,7 @@ const DEFAULT_DISCOUNT_PERCENT = 0;
 const MIN_DISCOUNT_PERCENT = 0;
 const MAX_DISCOUNT_PERCENT = 95;
 
-// Parse and validate a discount percentage between 0% and 95%
+
 const parseAndValidateDiscountPercent = (rawValue) => {
   if (rawValue === undefined || rawValue === null || rawValue === "") {
     const err = new Error("Please enter a discount percentage between 0% and 95%.");

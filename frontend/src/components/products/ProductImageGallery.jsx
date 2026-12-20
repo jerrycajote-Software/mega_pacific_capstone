@@ -10,7 +10,7 @@ const getYouTubeEmbedUrl = (url) => {
   return match ? `https://www.youtube-nocookie.com/embed/${match[1]}?autoplay=0&rel=0` : null;
 };
 
-// Product media gallery with hover zoom, optional video player, thumbnails, and lightbox modal
+
 const ProductImageGallery = ({ images, productName, videoUrl, productType }) => {
   const imgs = useMemo(() => {
     if (!images) return [];

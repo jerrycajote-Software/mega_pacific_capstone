@@ -21,14 +21,14 @@ const DEFAULT_SPEC_HELP = {
   ribHeight: 'Height of the raised waves or ribs that strengthen the sheet and direct rainwater.',
 };
 
-// Format width specs cleanly in millimeters or meters
+
 const formatWidthSpec = (value) => {
   const numeric = parseFloat(value);
   if (Number.isNaN(numeric)) return String(value);
   return numeric > 10 ? `${value} mm` : `${value} m`;
 };
 
-// Sticky footer actions shared by both desktop quick-view popover and mobile bottom sheet
+
 export const ProductPreviewActions = ({
   product,
   onNavigateToProduct,
@@ -106,7 +106,7 @@ export const ProductPreviewActions = ({
   );
 };
 
-// Full product specification and media preview rendered inside quick-view containers
+
 const ProductPreviewContentBody = ({ product, coilInventory = [] }) => {
   const productOptions = useMemo(() => buildProductOptions(product), [product]);
   const defaultOption = useMemo(() => getDefaultOption(productOptions), [productOptions]);
@@ -154,7 +154,7 @@ const ProductPreviewContentBody = ({ product, coilInventory = [] }) => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.75 }}>
-      {/* Product image header with gallery switcher */}
+      
       <Box
         sx={{
           position: 'relative',

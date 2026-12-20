@@ -1,4 +1,4 @@
-// Service for handling customer refund requests while orders are still in Order Placed and Sales decisions
+
 
 const prisma = require("../config/db");
 const { roundCurrency } = require("./paymentCalculationService");
@@ -13,7 +13,7 @@ const { formatOrderNumber } = require("../utils/orderNumberFormatter");
 
 const ELIGIBLE_REFUND_REQUEST_STATUSES = ["pending"];
 
-// Build a structured service error carrying an HTTP status code and optional details
+
 const createServiceError = (statusCode, message, details = null) => {
   const err = new Error(message);
   err.statusCode = statusCode;
@@ -21,13 +21,13 @@ const createServiceError = (statusCode, message, details = null) => {
   return err;
 };
 
-// Compute the net refundable peso amount after deducting any non-refundable PayPal fee
+
 const calculateRefundableAmount = (order, gatewayFeeMap = {}) => {
   if (!order) return 0;
   return computeOrderRefundBreakdown(order, gatewayFeeMap).netRefundableAmount;
 };
 
-// Normalize an OrderRefundRequest record for Customer, Sales, and real-time socket payloads
+
 const formatRefundRequestRecord = (record, order = null, gatewayFeeMap = {}) => {
   if (!record) return null;
 
@@ -69,7 +69,7 @@ const formatRefundRequestRecord = (record, order = null, gatewayFeeMap = {}) => 
   };
 };
 
-// Submit a new customer refund request while the order is still pending Sales approval
+
 const submitCustomerRefundRequest = async ({ orderId, userId, reason }) => {
   const parsedOrderId = parseInt(orderId, 10);
   const parsedUserId = parseInt(userId, 10);
@@ -90,7 +90,7 @@ const submitCustomerRefundRequest = async ({ orderId, userId, reason }) => {
 
   try {
     return await prisma.$transaction(async (tx) => {
-      // Lock the order row so status transitions by Sales/Finance cannot race with this request
+      
       await lockOrderRowById(tx, parsedOrderId);
 
       const order = await tx.order.findUnique({
@@ -167,7 +167,7 @@ const submitCustomerRefundRequest = async ({ orderId, userId, reason }) => {
   }
 };
 
-// Approve a pending customer refund request, cancel the order, restore reserved steel coils, and queue Finance payout if paid
+
 const approveCustomerRefundRequest = async ({ orderId, salesUserId, salesNotes = "" }) => {
   const parsedOrderId = parseInt(orderId, 10);
   const parsedSalesUserId = salesUserId ? parseInt(salesUserId, 10) : null;
@@ -301,7 +301,7 @@ const approveCustomerRefundRequest = async ({ orderId, salesUserId, salesNotes =
   });
 };
 
-// Reject a pending customer refund request with Sales' reason and keep the order active
+
 const rejectCustomerRefundRequest = async ({ orderId, salesUserId, salesNotes }) => {
   const parsedOrderId = parseInt(orderId, 10);
   const parsedSalesUserId = salesUserId ? parseInt(salesUserId, 10) : null;

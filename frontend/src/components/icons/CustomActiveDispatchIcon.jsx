@@ -1,7 +1,7 @@
 import React from 'react';
 import './customIcons.css';
 
-// Based on Icons8 Flat Color Icons (flat-color-icons:shipped, MIT License)
+
 const CustomActiveDispatchIcon = ({ size = 28, className = '', ...props }) => {
   return (
     <svg

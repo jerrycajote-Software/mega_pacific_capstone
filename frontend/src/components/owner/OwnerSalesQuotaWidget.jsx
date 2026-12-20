@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import OwnerSalesQuotaModal from './OwnerSalesQuotaModal';
 
-// Return status styles for the quota status chip and completion bar based on achievement progress
+
 const getQuotaStatusStyle = (statusLabel) => {
   switch (statusLabel) {
     case 'Target Reached':
@@ -74,7 +74,7 @@ const OwnerSalesQuotaWidget = ({ salesQuota, onQuotaUpdated }) => {
           </button>
         </div>
 
-        {/* Joined 3-column quota metric strip */}
+        
         <div
           className="erp-kpi-strip"
           style={{
@@ -127,7 +127,7 @@ const OwnerSalesQuotaWidget = ({ salesQuota, onQuotaUpdated }) => {
           </div>
         </div>
 
-        {/* Completion Progress Bar and Note to Sales Staff */}
+        
         <div
           className="erp-section"
           style={{
@@ -166,7 +166,7 @@ const OwnerSalesQuotaWidget = ({ salesQuota, onQuotaUpdated }) => {
             </div>
           </div>
 
-          {/* Owner goal note shared with the Sales team */}
+          
           <div
             style={{
               padding: '12px 16px',
@@ -190,7 +190,7 @@ const OwnerSalesQuotaWidget = ({ salesQuota, onQuotaUpdated }) => {
         </div>
       </div>
 
-      {/* Modal for setting or updating the Owner's target sales quota */}
+      
       <OwnerSalesQuotaModal
         isOpen={isModalOpen}
         onClose={handleCloseSalesQuotaModal}

@@ -222,7 +222,7 @@ const login = async (req, res) => {
       }
     });
 
-    // Skip rate-limit counting when no active account matches the email address
+    
     if (!user) {
       clearFailedLoginAttempts(normalizedEmail, clientIp);
       const isDeletedAccount = await hasDeletedAccountForEmail(normalizedEmail);
@@ -265,7 +265,7 @@ const login = async (req, res) => {
       });
     }
 
-    // Reset failed password attempts once the password is verified
+    
     clearFailedLoginAttempts(normalizedEmail, clientIp);
 
     if (expectedRoles && expectedRoles.length > 0) {
@@ -333,7 +333,7 @@ const login = async (req, res) => {
           return res.status(400).json({ error: "OTP has expired. Please log in again." });
         }
 
-        // Consume the login OTP atomically so simultaneous requests cannot replay the same code
+        
         const otpClaim = await prisma.user.updateMany({
           where: {
             id: user.id,
@@ -354,7 +354,7 @@ const login = async (req, res) => {
       const ipAddress = req.ip || req.connection.remoteAddress || "Unknown IP";
       const userAgent = req.headers['user-agent'] || "Unknown Device";
 
-      // Serialize staff session limit checks, OTP verification, and session creation per user row
+     
       const staffSessionOutcome = await prisma.$transaction(async (tx) => {
         const lockedUser = await lockUserRowById(tx, user.id);
 
@@ -804,7 +804,7 @@ const verifyOtp = async (req, res) => {
       updateData.deletedAt = null;
     }
 
-    // Atomically verify the account and consume the registration OTP so duplicate submissions cannot replay it
+    
     const verifiedClaim = await prisma.user.updateMany({
       where: {
         id: user.id,
@@ -847,13 +847,13 @@ const resendOtp = async (req, res) => {
       return res.status(400).json({ error: "Email is already verified" });
     }
 
-    // Enforce 10 emails / 5 min spam policy before sending another verification OTP
+    
     const resendSpamCheck = consumeEmailSpamQuota(user.email, "resend_otp");
     if (!resendSpamCheck.allowed) {
       return res.status(429).json(buildSpamPolicyErrorResponse(resendSpamCheck));
     }
 
-    // Check cooldown (60 seconds)
+    
     if (user.lastOtpSentAt) {
       const timeSinceLastOtp = Date.now() - new Date(user.lastOtpSentAt).getTime();
       const cooldownRemaining = 60 - Math.floor(timeSinceLastOtp / 1000);
@@ -868,7 +868,7 @@ const resendOtp = async (req, res) => {
     const otp = generateOtp('REG');
     const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
-    // Save the new OTP first so the user has the newest code
+    
     await prisma.user.update({
       where: { email },
       data: {
@@ -880,7 +880,7 @@ const resendOtp = async (req, res) => {
     const { sendOtpEmail } = require("../utils/emailService");
     await sendOtpEmail(email, otp);
 
-    // Only set cooldown when email is delivered successfully
+    
     await prisma.user.update({
       where: { email },
       data: {
@@ -922,7 +922,7 @@ const forgotPassword = async (req, res) => {
 
     const isStaffScope = portalScope === "staff";
     if (isStaffScope) {
-      // Allow only the 5 business roles and avoid revealing hidden system roles
+      
       if (!BUSINESS_RESET_ROLES.includes(user.role)) {
         return res.status(403).json({
           error: "This email address is not eligible for password reset on this portal."
@@ -937,7 +937,7 @@ const forgotPassword = async (req, res) => {
       return res.status(403).json({ error: "Password reset is only available for customer accounts." });
     }
 
-    // Enforce 10 emails / 5 min spam policy before sending a password reset code
+    
     const forgotSpamCheck = consumeEmailSpamQuota(user.email, "forgot_password_otp");
     if (!forgotSpamCheck.allowed) {
       return res.status(429).json(buildSpamPolicyErrorResponse(forgotSpamCheck));
@@ -1011,7 +1011,7 @@ const resetPassword = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-    // Atomically update the password, clear the reset code, and sign out active business sessions
+    
     const resetClaim = await prisma.$transaction(async (tx) => {
       const claim = await tx.user.updateMany({
         where: {

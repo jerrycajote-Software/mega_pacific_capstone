@@ -165,13 +165,15 @@ const PolicyAgreementModal = ({
       fullWidth
       scroll="paper"
       aria-labelledby="policy-agreement-modal-title"
-      PaperProps={{
-        sx: {
-          borderRadius: '12px',
-          maxHeight: { xs: '90vh', sm: '85vh' },
-          border: '1px solid',
-          borderColor: 'divider',
-          boxShadow: 'none'
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: '12px',
+            maxHeight: { xs: '90vh', sm: '85vh' },
+            border: '1px solid',
+            borderColor: 'divider',
+            boxShadow: 'none'
+          }
         }
       }}
     >

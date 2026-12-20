@@ -1,7 +1,7 @@
 import React from 'react';
 import { formatPesoCurrency } from '../../services/profitBreakdownApi';
 
-// Display the step-by-step profit calculation, PayPal gateway fees, BIR 12% VAT reference, and excluded order audit
+
 const ProfitComputationBreakdown = ({ reportData, isDark = false }) => {
   if (!reportData) return null;
 
@@ -130,7 +130,7 @@ const ProfitComputationBreakdown = ({ reportData, isDark = false }) => {
         </div>
       </div>
 
-      {/* Reference Sections: BIR 12% VAT vs PayPal Gateway Fee, Service Mix, and Excluded Orders */}
+      
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: 28 }}>
         {/* BIR 12% VAT & PayPal Gateway Fee Clarification */}
         <div
@@ -173,7 +173,7 @@ const ProfitComputationBreakdown = ({ reportData, isDark = false }) => {
           </p>
         </div>
 
-        {/* Service Mix & Pending 50% Receivables */}
+        
         <div
           className="erp-section"
           style={{
@@ -212,7 +212,7 @@ const ProfitComputationBreakdown = ({ reportData, isDark = false }) => {
           </p>
         </div>
 
-        {/* Excluded Orders & Completed Refunds Audit */}
+        
         <div
           className="erp-section"
           style={{

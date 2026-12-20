@@ -2756,14 +2756,16 @@ const PreOrderProductsPage = () => {
               setDeleteError('');
             }
           }}
-          PaperProps={{
-            sx: {
-              bgcolor: 'var(--erp-surface)',
-              color: 'var(--erp-text)',
-              border: '1px solid var(--erp-border)',
-              borderRadius: '8px',
-              backgroundImage: 'none',
-              maxWidth: 440,
+          slotProps={{
+            paper: {
+              sx: {
+                bgcolor: 'var(--erp-surface)',
+                color: 'var(--erp-text)',
+                border: '1px solid var(--erp-border)',
+                borderRadius: '8px',
+                backgroundImage: 'none',
+                maxWidth: 440,
+              },
             },
           }}
         >

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Box, Button, Chip, Divider, Popover, Stack, Typography } from '@mui/material';
 import { formatPeso } from './formatPeso';
 
-// Plain-language popover explaining how the delivery fee is calculated
+
 const DeliveryFeeBreakdown = ({ shippingCalculation }) => {
   const [anchorEl, setAnchorEl] = useState(null);
 

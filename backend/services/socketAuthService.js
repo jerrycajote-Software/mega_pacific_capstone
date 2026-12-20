@@ -47,7 +47,7 @@ const resolveProfileName = (user) => {
   return user.email ? user.email.split("@")[0] : "User";
 };
 
-// Verify the client's JWT during the Socket.IO handshake and attach the verified user to socket.authUser
+
 const authenticateSocketConnection = async (socket, next) => {
   socket.authUser = null;
 
@@ -102,14 +102,14 @@ const authenticateSocketConnection = async (socket, next) => {
       name: resolveProfileName(user)
     };
   } catch {
-    // Keep socket connected as unauthenticated guest so public catalog/status broadcasts still work
+    
     socket.authUser = null;
   }
 
   return next();
 };
 
-// Decide whether a verified Socket.IO user is allowed to join a requested room
+
 const authorizeSocketRoomJoin = async (authUser, room) => {
   if (!authUser?.id) {
     return { allowed: false, reason: "Authentication is required to join private rooms." };
