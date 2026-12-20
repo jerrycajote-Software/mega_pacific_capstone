@@ -154,11 +154,14 @@ const CustomerService = () => {
     }
   }, [socket, selectedInquiryId]);
 
+  const hasSelectedInquiry = Boolean(selectedInquiry);
+  const selectedInquiryMessageCount = selectedInquiry?.messages?.length || 0;
+
   useEffect(() => {
-    if (selectedInquiry) {
+    if (hasSelectedInquiry) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [selectedInquiry?.messages?.length, selectedInquiryId]);
+  }, [hasSelectedInquiry, selectedInquiryMessageCount, selectedInquiryId]);
 
   const handleSendInquiryMessage = async (e) => {
     if (e) e.preventDefault();

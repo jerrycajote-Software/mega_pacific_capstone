@@ -6,7 +6,7 @@ import { validateRealisticEmail } from '../../utils/emailValidator';
 import AuthPageShell from '../../components/auth/AuthPageShell';
 import AuthTextField from '../../components/auth/AuthTextField';
 import OtpCodeInput from '../../components/auth/OtpCodeInput';
-import { authNoticeBoxSx, authPrimaryButtonSx } from '../../components/auth/authStyles';
+import { authPrimaryButtonSx } from '../../components/auth/authStyles';
 
 // Customer sign-in page matching the approved centered light Figma design
 const CustomerLoginPage = () => {

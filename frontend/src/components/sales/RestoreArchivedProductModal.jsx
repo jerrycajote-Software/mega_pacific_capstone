@@ -1,6 +1,6 @@
 // Confirmation modal for restoring an archived product back into the active pre-order catalog
 import React from 'react';
-import { Alert, CircularProgress, Dialog, IconButton } from '@mui/material';
+import { Alert, Dialog, IconButton } from '@mui/material';
 import { CustomCloseIcon as CloseIcon } from '../icons';
 
 const RestoreArchivedProductModal = ({

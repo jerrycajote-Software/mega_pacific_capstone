@@ -44,6 +44,26 @@ import { useCheckoutLivePrices } from '../../hooks/useCheckoutLivePrices';
 import { mergeOrderItemIntoList, mergeOrderItems } from '../../utils/orderItemMerger';
 
 
+// Determine whether an item is priced per linear meter based on profile type and unit settings
+const isItemPerMeter = (item) => {
+  const isCustomEligible = isCustomLengthProfile(item.product?.type || item.type);
+  return Boolean(
+    isCustomEligible &&
+    (item.product?.unit === 'per meter' || item.product?.unit === 'meter' || item.product?.isPreOrder)
+  );
+};
+
+// Return the base unit rate (per meter for cut-to-length profiles, or per piece for fixed items)
+const getItemBaseUnitPrice = (item) => {
+  return Number(item.variant?.price ?? item.product?.price ?? (item.price || 0)) || 0;
+};
+
+// Return the single-sheet or single-piece price used for line subtotals and checkout totals
+const computeItemUnitPrice = (item) => {
+  const len = isItemPerMeter(item) && item.customLength ? Number(item.customLength) : 1;
+  return getItemBaseUnitPrice(item) * len;
+};
+
 const Checkout = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -88,26 +108,6 @@ const Checkout = () => {
   const isLeavingRef = useRef(false);
 
   
-  // Determine whether an item is priced per linear meter based on profile type and unit settings
-  const isItemPerMeter = (item) => {
-    const isCustomEligible = isCustomLengthProfile(item.product?.type || item.type);
-    return Boolean(
-      isCustomEligible &&
-      (item.product?.unit === 'per meter' || item.product?.unit === 'meter' || item.product?.isPreOrder)
-    );
-  };
-
-  // Return the base unit rate (per meter for cut-to-length profiles, or per piece for fixed items)
-  const getItemBaseUnitPrice = (item) => {
-    return Number(item.variant?.price ?? item.product?.price ?? (item.price || 0)) || 0;
-  };
-
-  // Return the single-sheet or single-piece price used for line subtotals and checkout totals
-  const computeItemUnitPrice = (item) => {
-    const len = isItemPerMeter(item) && item.customLength ? Number(item.customLength) : 1;
-    return getItemBaseUnitPrice(item) * len;
-  };
-
   const getItemDiscountPercent = (item) => {
     const rawPct = item.variant?.discountPercent ?? item.product?.discountPercent ?? item.discountPercent ?? 0;
     const numericPct = Number(rawPct);
@@ -735,6 +735,13 @@ const Checkout = () => {
     }
   };
 
+  const executeOrderCreationRef = useRef(executeOrderCreation);
+
+  // Keep latest order creation handler so reconnect recovery always uses fresh form values
+  useEffect(() => {
+    executeOrderCreationRef.current = executeOrderCreation;
+  });
+
   // Monitor browser online/offline state and auto-recover any verified PayPal payment on reconnect
   useEffect(() => {
     const handleOfflineEvent = () => setIsOffline(true);
@@ -745,7 +752,7 @@ const Checkout = () => {
       // Resume an already-captured PayPal payment that failed to reach the server while offline
       if (pendingVerifiedPaymentRef.current && !submittingRef.current) {
         setErrors({});
-        await executeOrderCreation(pendingVerifiedPaymentRef.current);
+        await executeOrderCreationRef.current(pendingVerifiedPaymentRef.current);
         return;
       }
 

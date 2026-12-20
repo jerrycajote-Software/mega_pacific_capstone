@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
 import { getStoredAuthToken } from '../../utils/authApiHelper';
@@ -68,7 +68,7 @@ const CoilInventoryPage = () => {
   const API_URL = import.meta.env.VITE_API_URL || '';
   const isFetchingRef = useRef(false);
 
-  const fetchCoilData = async (showLoadingSpinner = false) => {
+  const fetchCoilData = useCallback(async (showLoadingSpinner = false) => {
     if (isFetchingRef.current) return;
     isFetchingRef.current = true;
     try {
@@ -108,7 +108,7 @@ const CoilInventoryPage = () => {
       if (showLoadingSpinner) setLoading(false);
       isFetchingRef.current = false;
     }
-  };
+  }, [API_URL]);
 
   useEffect(() => {
     let isMounted = true;
@@ -128,7 +128,7 @@ const CoilInventoryPage = () => {
       isMounted = false;
       socket.disconnect();
     };
-  }, [API_URL]);
+  }, [API_URL, fetchCoilData]);
 
   const openDeductModal = (coil) => {
     setSelectedCoil(coil);

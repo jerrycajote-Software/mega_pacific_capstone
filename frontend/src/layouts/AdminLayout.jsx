@@ -78,9 +78,14 @@ const AdminLayout = () => {
     return localStorage.getItem('mega_admin_sidebar_collapsed') === 'true';
   });
 
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [location.pathname]);
+  const [prevPathname, setPrevPathname] = useState(location.pathname);
+  // Close the mobile navigation drawer whenever the route changes
+  if (location.pathname !== prevPathname) {
+    setPrevPathname(location.pathname);
+    if (mobileMenuOpen) {
+      setMobileMenuOpen(false);
+    }
+  }
 
   const fetchOpenErrorReportsCount = useCallback(async () => {
     try {

@@ -14,6 +14,8 @@ import {
 } from '@mui/material';
 import { CustomCloseIcon } from './icons';
 
+const API_URL = import.meta.env.VITE_API_URL || '';
+
 // Load the official PayPal JS SDK dynamically for the configured Client ID
 const loadPaypalSdkScript = (clientId) => {
   return new Promise((resolve, reject) => {
@@ -77,7 +79,6 @@ const PaypalCheckoutModal = ({
 
   const buttonContainerRef = useRef(null);
   const confirmedRef = useRef(false);
-  const API_URL = import.meta.env.VITE_API_URL || '';
   const roundedAmountPhp = Math.round((Number(amountPhp) || 0) * 100) / 100;
 
   useEffect(() => {
@@ -91,6 +92,21 @@ const PaypalCheckoutModal = ({
       window.removeEventListener('online', handleBrowserOnline);
     };
   }, []);
+
+  const latestCheckoutPropsRef = useRef({
+    customerName,
+    onOrderSessionCreated,
+    onPaymentConfirmed,
+  });
+
+  // Keep latest checkout callbacks and customer name without reloading PayPal buttons
+  useEffect(() => {
+    latestCheckoutPropsRef.current = {
+      customerName,
+      onOrderSessionCreated,
+      onPaymentConfirmed,
+    };
+  }, [customerName, onOrderSessionCreated, onPaymentConfirmed]);
 
   useEffect(() => {
     if (!open) {
@@ -125,12 +141,16 @@ const PaypalCheckoutModal = ({
           createOrder: async () => {
             setErrorMessage('');
             const planLabel = paymentPlan === 'COD_50' ? '50% Downpayment' : '100% Full Payment';
+            const {
+              customerName: latestCustomerName,
+              onOrderSessionCreated: latestOnOrderSessionCreated,
+            } = latestCheckoutPropsRef.current;
             const res = await axios.post(
               `${API_URL}/api/payments/paypal/create-order`,
               {
                 amountPhp: roundedAmountPhp,
                 description: `Mega Pacific Roofing Order (${planLabel})`,
-                customerName,
+                customerName: latestCustomerName,
                 paymentPlan
               },
               {
@@ -143,8 +163,8 @@ const PaypalCheckoutModal = ({
               throw new Error(res.data?.message || 'Unable to create PayPal order.');
             }
 
-            if (onOrderSessionCreated) {
-              onOrderSessionCreated(orderData);
+            if (latestOnOrderSessionCreated) {
+              latestOnOrderSessionCreated(orderData);
             }
             return orderData.paypalOrderId;
           },
@@ -164,8 +184,9 @@ const PaypalCheckoutModal = ({
               const captureData = res.data?.data;
               if (res.data?.success && captureData?.isPaid) {
                 confirmedRef.current = true;
-                if (onPaymentConfirmed) {
-                  await onPaymentConfirmed({
+                const { onPaymentConfirmed: latestOnPaymentConfirmed } = latestCheckoutPropsRef.current;
+                if (latestOnPaymentConfirmed) {
+                  await latestOnPaymentConfirmed({
                     paypalOrderId: captureData.paypalOrderId,
                     captureId: captureData.captureId,
                     payerEmail: captureData.payerEmail,

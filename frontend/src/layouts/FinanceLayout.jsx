@@ -83,10 +83,14 @@ const FinanceLayout = () => {
     });
   };
 
+  const [prevPathname, setPrevPathname] = useState(location.pathname);
   // Close mobile drawer automatically on route navigation
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [location.pathname]);
+  if (location.pathname !== prevPathname) {
+    setPrevPathname(location.pathname);
+    if (mobileMenuOpen) {
+      setMobileMenuOpen(false);
+    }
+  }
 
   // Fetch pending refund counts for rail badges and session reminders
   const loadPendingSummary = useCallback(async () => {
@@ -107,10 +111,15 @@ const FinanceLayout = () => {
   }, []);
 
   useEffect(() => {
-    loadPendingSummary();
+    const initTimer = setTimeout(() => {
+      loadPendingSummary();
+    }, 0);
     const handleFocus = () => loadPendingSummary();
     window.addEventListener('focus', handleFocus);
-    return () => window.removeEventListener('focus', handleFocus);
+    return () => {
+      clearTimeout(initTimer);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, [loadPendingSummary]);
 
   // Remind Finance staff about pending customer refund requests

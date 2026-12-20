@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import CustomerHeader from '../components/CustomerHeader';
@@ -33,11 +33,19 @@ const CustomerLayoutContent = () => {
   const [liveOrderAlert, setLiveOrderAlert] = useState(null);
   const [permissionFeedback, setPermissionFeedback] = useState(null);
 
-  React.useEffect(() => {
-    if (!user?.id) return;
-    const socket = createAppSocket(user);
+  const userId = user?.id;
+  const userRef = useRef(user);
 
-    socket.emit('join_room', `user_${user.id}`);
+  // Keep latest user object available without reconnecting the socket on unrelated profile updates
+  React.useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
+  React.useEffect(() => {
+    if (!userId) return;
+    const socket = createAppSocket(userRef.current);
+
+    socket.emit('join_room', `user_${userId}`);
 
     socket.on('order_ready_for_pickup', (data) => {
       setPickupNotification(data);
@@ -68,7 +76,7 @@ const CustomerLayoutContent = () => {
     });
 
     return () => socket.close();
-  }, [user?.id, triggerAccountDeletedNotice]);
+  }, [userId, triggerAccountDeletedNotice]);
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: isWhiteCanvasCustomerRoute ? '#ffffff' : 'background.default', display: 'flex', flexDirection: 'column' }}>

@@ -75,17 +75,22 @@ const runRefundSystemVerification = async () => {
     let salesMockResponse = null;
     let salesStatusCode = null;
 
+    // Create a chainable Socket.IO mock so single and multi-room notifications work
+    const createMockIo = (rooms = []) => ({
+      to: (room) => createMockIo([...rooms, room]),
+      emit: (event, payload) => {
+        const target = rooms.length > 0 ? ` to room(s) '${rooms.join(", ")}'` : "";
+        console.log(`[Socket Mock] Emitted '${event}'${target} for Order ${payload?.orderId || payload?.orderNumber}`);
+      }
+    });
+
     const mockSalesReq = {
       params: { id: testOrder.id.toString() },
       body: { reason: "Out of raw marshall coils for specific profile" },
       app: {
         get: (key) => {
           if (key === "io") {
-            return {
-              emit: (event, payload) => {
-                console.log(`[Socket Mock] Emitted '${event}' for Order ${payload?.orderId || payload?.orderNumber}`);
-              }
-            };
+            return createMockIo();
           }
           return null;
         }

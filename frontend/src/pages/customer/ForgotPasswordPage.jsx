@@ -4,7 +4,7 @@ import axios from 'axios';
 import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
 import AuthPageShell from '../../components/auth/AuthPageShell';
 import AuthTextField from '../../components/auth/AuthTextField';
-import { authNoticeBoxSx, authPrimaryButtonSx } from '../../components/auth/authStyles';
+import { authPrimaryButtonSx } from '../../components/auth/authStyles';
 import { validateRealisticEmail } from '../../utils/emailValidator';
 
 // Customer password recovery page matching the unified Navy & Slate auth design

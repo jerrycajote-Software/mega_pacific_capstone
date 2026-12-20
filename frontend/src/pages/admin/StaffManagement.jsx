@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { Box, CircularProgress } from '@mui/material';
 import { ErpPageTableSkeleton } from '../../components/common/AppSkeletons';
@@ -28,7 +28,7 @@ const StaffManagement = () => {
   const currentUser = appUserStr ? JSON.parse(appUserStr) : null;
   const isSuperAdmin = currentUser?.role === 'superadmin' || currentUser?.role === 'super_admin';
 
-  const fetchStaffList = async () => {
+  const fetchStaffList = useCallback(async () => {
     try {
       const token = localStorage.getItem('appToken');
       const res = await axios.get(`${API_URL}/api/admin/sales`, {
@@ -40,7 +40,7 @@ const StaffManagement = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [API_URL]);
 
   useEffect(() => {
     fetchStaffList();
@@ -49,7 +49,7 @@ const StaffManagement = () => {
     return () => {
       window.removeEventListener('focus', handleFocus);
     };
-  }, []);
+  }, [fetchStaffList]);
 
   const handleOpenEditProfileModal = (emp) => {
     setSelectedStaff(emp);

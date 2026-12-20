@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { Box, CircularProgress } from '@mui/material';
@@ -24,14 +24,7 @@ const SettingsPage = () => {
 
   const API_URL = import.meta.env.VITE_API_URL || '';
 
-  useEffect(() => {
-    const initTimer = setTimeout(() => {
-      fetchSettings();
-    }, 0);
-    return () => clearTimeout(initTimer);
-  }, []);
-
-  const fetchSettings = async () => {
+  const fetchSettings = useCallback(async () => {
     setLoading(true);
     try {
       const [res, gatewayRes] = await Promise.all([
@@ -69,7 +62,14 @@ const SettingsPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [API_URL, token]);
+
+  useEffect(() => {
+    const initTimer = setTimeout(() => {
+      fetchSettings();
+    }, 0);
+    return () => clearTimeout(initTimer);
+  }, [fetchSettings]);
 
   const handleTogglePaypalGateway = async () => {
     const nextState = !paypalEnabled;

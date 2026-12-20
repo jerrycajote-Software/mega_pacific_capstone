@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import axios from 'axios';
 import {
   Dialog,
@@ -78,7 +78,8 @@ const AddProductToOrderModal = ({
       : ROOFING_COLORS.map(c => c.name);
   }, [selectedProduct]);
 
-  const selectProductForConfig = (prod, switchTabOnMobile = true, inventorySnapshot = coilInventory) => {
+  // Apply product defaults using an explicit coil snapshot so catalog loading never re-runs
+  const applyProductSelection = useCallback((prod, switchTabOnMobile, inventorySnapshot) => {
     setSelectedProduct(prod);
     setAddedAlert(null);
     const options = buildProductOptions(prod);
@@ -94,6 +95,10 @@ const AddProductToOrderModal = ({
     if (isMobile && switchTabOnMobile) {
       setMobileTab('configure');
     }
+  }, [isMobile]);
+
+  const selectProductForConfig = (prod, switchTabOnMobile = true, inventorySnapshot = coilInventory) => {
+    applyProductSelection(prod, switchTabOnMobile, inventorySnapshot);
   };
 
   useEffect(() => {
@@ -126,12 +131,12 @@ const AddProductToOrderModal = ({
           if (initialProductId) {
             const pre = activeOnly.find(p => p.id === Number(initialProductId));
             if (pre) {
-              selectProductForConfig(pre, false, loadedCoilInventory);
+              applyProductSelection(pre, false, loadedCoilInventory);
             } else if (activeOnly.length > 0) {
-              selectProductForConfig(activeOnly[0], false, loadedCoilInventory);
+              applyProductSelection(activeOnly[0], false, loadedCoilInventory);
             }
           } else if (activeOnly.length > 0) {
-            selectProductForConfig(activeOnly[0], false, loadedCoilInventory);
+            applyProductSelection(activeOnly[0], false, loadedCoilInventory);
           }
           setLoading(false);
         }
@@ -149,7 +154,7 @@ const AddProductToOrderModal = ({
     return () => {
       isMounted = false;
     };
-  }, [open, initialProductId]);
+  }, [open, initialProductId, applyProductSelection]);
 
   const handleOptionChange = (opt) => {
     setSelectedOption(opt);

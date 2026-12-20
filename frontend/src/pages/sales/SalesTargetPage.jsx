@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import { ErpDetailSplitSkeleton } from '../../components/common/AppSkeletons';
 import { createAppSocket } from '../../utils/socketClient';
@@ -58,9 +58,17 @@ const SalesTargetPage = () => {
     };
   }, [fetchSalesQuota]);
 
+  const userId = user?.id;
+  const userRef = useRef(user);
+
+  // Keep latest user object available without reconnecting the socket on unrelated profile updates
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
   // Listen for real-time sales quota updates broadcast by the Business Owner
   useEffect(() => {
-    const socket = createAppSocket(user);
+    const socket = createAppSocket(userRef.current);
 
     socket.on('sales_quota_updated', (payload) => {
       if (payload?.quota) {
@@ -73,7 +81,7 @@ const SalesTargetPage = () => {
     return () => {
       socket.disconnect();
     };
-  }, [API_URL, user?.id]);
+  }, [userId]);
 
   const handleNavigateToOrders = () => {
     navigate('/sales/orders');

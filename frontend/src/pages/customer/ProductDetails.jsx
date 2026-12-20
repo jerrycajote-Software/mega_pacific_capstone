@@ -105,6 +105,13 @@ const ProductDetails = () => {
     [id, location.state, searchParams]
   );
 
+  const incoming3DStateRef = useRef(incoming3DState);
+
+  // Keep latest 3D navigation state available during initial product load without re-fetching
+  useEffect(() => {
+    incoming3DStateRef.current = incoming3DState;
+  }, [incoming3DState]);
+
   const fetchReviews = useCallback(async () => {
     try {
       const API_URL = import.meta.env.VITE_API_URL || '';
@@ -144,7 +151,8 @@ const ProductDetails = () => {
               .catch((err) => console.warn('Coil availability fallback warning:', err));
           }
 
-          const stateColor = incoming3DState?.selectedColor || incoming3DState?.color;
+          const latest3DState = incoming3DStateRef.current;
+          const stateColor = latest3DState?.selectedColor || latest3DState?.color;
           if (stateColor) {
             setSelectedColor(stateColor);
           } else if (productData.colors && productData.colors.length > 0) {
@@ -153,12 +161,12 @@ const ProductDetails = () => {
             setSelectedColor(productData.color);
           }
 
-          const stateQty = incoming3DState?.selectedQuantity || incoming3DState?.quantity;
+          const stateQty = latest3DState?.selectedQuantity || latest3DState?.quantity;
           if (stateQty && !Number.isNaN(Number(stateQty))) {
             setQuantity(Math.max(1, parseInt(stateQty, 10)));
           }
 
-          const stateLen = incoming3DState?.selectedLength || incoming3DState?.length;
+          const stateLen = latest3DState?.selectedLength || latest3DState?.length;
           if (stateLen && !Number.isNaN(Number(stateLen))) {
             setCustomLength(parseFloat(stateLen));
           } else if (isMegaCurvedRoof(productData?.name)) {
@@ -167,7 +175,7 @@ const ProductDetails = () => {
 
           const options = buildProductOptions(productData);
           const defaultOpt = getDefaultOption(options);
-          const stateThick = (incoming3DState?.selectedThickness || incoming3DState?.thickness || '')
+          const stateThick = (latest3DState?.selectedThickness || latest3DState?.thickness || '')
             .toLowerCase()
             .trim();
           if (stateThick && options.length > 0) {

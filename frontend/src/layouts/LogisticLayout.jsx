@@ -115,10 +115,15 @@ const LogisticLayout = () => {
   }, []);
 
   useEffect(() => {
-    loadPendingSummary();
+    const initTimer = setTimeout(() => {
+      loadPendingSummary();
+    }, 0);
     const handleFocus = () => loadPendingSummary();
     window.addEventListener('focus', handleFocus);
-    return () => window.removeEventListener('focus', handleFocus);
+    return () => {
+      clearTimeout(initTimer);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, [loadPendingSummary]);
 
   // Remind Logistics staff about Sales-approved orders waiting for preparation and low coil inventory

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Alert,
   Box,
@@ -51,13 +51,16 @@ const AddressFormModal = ({
   onInputChange,
   onContactNumberChange,
 }) => {
+  const [prevDialogState, setPrevDialogState] = useState({ open: false, editingAddressId: null });
   const [initialSnapshot, setInitialSnapshot] = useState('');
 
-  useEffect(() => {
+  // Capture a baseline snapshot whenever the modal opens or switches address
+  if (open !== prevDialogState.open || editingAddressId !== prevDialogState.editingAddressId) {
+    setPrevDialogState({ open, editingAddressId });
     if (open) {
       setInitialSnapshot(buildAddressSnapshot(formData));
     }
-  }, [open, editingAddressId]);
+  }
 
   const isEditing = Boolean(editingAddressId);
   const hasAddressChanges = !isEditing || buildAddressSnapshot(formData) !== initialSnapshot;

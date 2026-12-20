@@ -5,7 +5,6 @@ import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material'
 import StaffAuthShell from '../../components/auth/StaffAuthShell';
 import AuthTextField from '../../components/auth/AuthTextField';
 import {
-  authNoticeBoxSx,
   authPrimaryButtonSx,
   authSecondaryButtonSx,
 } from '../../components/auth/authStyles';

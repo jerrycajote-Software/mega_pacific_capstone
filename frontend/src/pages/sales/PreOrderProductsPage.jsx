@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import axios from 'axios';
 import { ErpTableRowsSkeleton } from '../../components/common/AppSkeletons';
 import {
@@ -145,7 +145,7 @@ const PreOrderProductsPage = () => {
   const [videoUrlInput, setVideoUrlInput] = useState('');
   const API_URL = import.meta.env.VITE_API_URL || '';
 
-  const fetchProducts = async (showLoadingSpinner = false) => {
+  const fetchProducts = useCallback(async (showLoadingSpinner = false) => {
     try {
       if (showLoadingSpinner) setLoading(true);
       const token = localStorage.getItem('appToken');
@@ -167,10 +167,10 @@ const PreOrderProductsPage = () => {
     } finally {
       if (showLoadingSpinner) setLoading(false);
     }
-  };
+  }, [API_URL]);
 
   // Load products archived after deletion when customer order history exists
-  const loadArchivedProducts = async (showSpinner = false) => {
+  const loadArchivedProducts = useCallback(async (showSpinner = false) => {
     try {
       if (showSpinner) setLoadingArchived(true);
       setArchivedError('');
@@ -186,9 +186,9 @@ const PreOrderProductsPage = () => {
     } finally {
       if (showSpinner) setLoadingArchived(false);
     }
-  };
+  }, []);
 
-  const fetchCoilSummary = async () => {
+  const fetchCoilSummary = useCallback(async () => {
     try {
       const token = localStorage.getItem('appToken');
       const res = await axios.get(`${API_URL}/api/logistic/coils/summary`, {
@@ -200,9 +200,9 @@ const PreOrderProductsPage = () => {
     } catch (err) {
       console.error('Failed to load coil summary:', err);
     }
-  };
+  }, [API_URL]);
 
-  const fetchCoils = async () => {
+  const fetchCoils = useCallback(async () => {
     try {
       const token = localStorage.getItem('appToken');
       const res = await axios.get(`${API_URL}/api/logistic/coils`, {
@@ -214,7 +214,7 @@ const PreOrderProductsPage = () => {
     } catch (err) {
       console.error('Failed to load coils for color availability:', err);
     }
-  };
+  }, [API_URL]);
 
   const availableThicknesses = useMemo(() => {
     const map = new Map();
@@ -319,7 +319,7 @@ const PreOrderProductsPage = () => {
       window.removeEventListener('focus', handleFocus);
       socket.disconnect();
     };
-  }, []);
+  }, [API_URL, fetchProducts, loadArchivedProducts, fetchCoilSummary, fetchCoils]);
 
   const openAddModal = () => {
     setEditingProduct(null);
