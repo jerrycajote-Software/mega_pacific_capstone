@@ -19,10 +19,13 @@ import { useAuth } from '../../context/AuthContext';
 import { createAppSocket } from '../../utils/socketClient';
 import { approveOrderRefundRequest, rejectOrderRefundRequest } from '../../services/refundRequestApi';
 
+const IN_PRODUCTION_STATUSES = ['sales_approved', 'finance_verified', 'processing', 'ready_for_pickup'];
+
 const SALES_STATUS_FILTERS = [
   { value: 'all', label: 'All Statuses', dotColor: null, matches: () => true },
   { value: 'refund_requested', label: 'Refund Requests', dotColor: '#ea580c', matches: (_s, o) => o?.refundRequest?.status === 'pending' },
   { value: 'pending', label: 'Pending', dotColor: '#f59e0b', matches: (s) => s === 'pending' },
+  { value: 'in_production', label: 'In Production', dotColor: '#3b82f6', matches: (s) => IN_PRODUCTION_STATUSES.includes(s) },
   { value: 'sales_approved', label: 'Sales Approved', dotColor: '#8b5cf6', matches: (s) => s === 'sales_approved' },
   { value: 'finance_verified', label: 'Finance Verified', dotColor: '#8b5cf6', matches: (s) => s === 'finance_verified' },
   { value: 'processing', label: 'Processing', dotColor: '#3b82f6', matches: (s) => s === 'processing' },
@@ -38,7 +41,7 @@ const QUICK_TABS = [
   { value: 'all', label: 'All Orders' },
   { value: 'pending', label: 'Pending Approval' },
   { value: 'refund_requested', label: 'Refund Requests' },
-  { value: 'processing', label: 'In Production' },
+  { value: 'in_production', label: 'In Production' },
   { value: 'completed', label: 'Completed' },
 ];
 
@@ -368,10 +371,11 @@ const OrderManagement = () => {
       {fetchError && (
         <div
           role="alert"
-          className="erp-surface"
           style={{
             padding: '12px 16px',
-            borderColor: 'rgba(220, 38, 38, 0.35)',
+            backgroundColor: 'rgba(220, 38, 38, 0.06)',
+            borderTop: '1px solid rgba(220, 38, 38, 0.28)',
+            borderBottom: '1px solid rgba(220, 38, 38, 0.28)',
             color: '#dc2626',
             display: 'flex',
             alignItems: 'center',
@@ -389,11 +393,11 @@ const OrderManagement = () => {
         </div>
       )}
 
-      <div className="erp-surface" style={{ overflow: 'hidden' }}>
+      <div className="erp-section">
         {/* Bottom-bordered status tab bar + search + granular filter select */}
         <div
           style={{
-            padding: '0 16px',
+            padding: 0,
             borderBottom: '1px solid var(--erp-border)',
             display: 'flex',
             alignItems: 'center',
@@ -415,6 +419,7 @@ const OrderManagement = () => {
                     padding: '11px 12px',
                     border: 'none',
                     borderBottom: active ? '2px solid var(--erp-accent)' : '2px solid transparent',
+                    marginBottom: -1,
                     background: 'transparent',
                     color: active ? 'var(--erp-accent-text)' : 'var(--erp-text-secondary)',
                     fontSize: '12.5px',
@@ -485,22 +490,22 @@ const OrderManagement = () => {
         </div>
 
         {/* Dense ERP Orders Table */}
-        <div style={{ overflowX: 'auto' }}>
+        <div className="erp-ledger">
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ backgroundColor: 'var(--erp-subtle)', borderBottom: '1px solid var(--erp-border)', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted)' }}>
-                <th style={{ padding: '10px 16px' }}>Order</th>
-                <th style={{ padding: '10px 16px' }}>Customer</th>
-                <th style={{ padding: '10px 16px' }}>Specifications</th>
-                <th style={{ padding: '10px 16px' }}>Status</th>
-                <th style={{ padding: '10px 16px', textAlign: 'right' }}>Total</th>
-                <th style={{ padding: '10px 16px', textAlign: 'right' }}>Action</th>
+              <tr style={{ borderBottom: '1px solid var(--erp-border)', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted)' }}>
+                <th style={{ padding: '12px 12px 12px 8px' }}>Order</th>
+                <th style={{ padding: '12px' }}>Customer</th>
+                <th style={{ padding: '12px' }}>Specifications</th>
+                <th style={{ padding: '12px' }}>Status</th>
+                <th style={{ padding: '12px', textAlign: 'right' }}>Total</th>
+                <th style={{ padding: '12px 8px 12px 12px', textAlign: 'right' }}>Action</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6} style={{ padding: '8px 16px' }}>
+                  <td colSpan={6} style={{ padding: '8px 0' }}>
                     <ErpTableRowsSkeleton rows={6} columns={6} />
                   </td>
                 </tr>
@@ -511,41 +516,41 @@ const OrderManagement = () => {
                   </td>
                 </tr>
               ) : (
-                filteredOrders.map((order, idx) => {
+                filteredOrders.map((order) => {
                   const isSelected = selectedOrder?.rawId === order.rawId;
                   return (
                     <tr
                       key={order.id}
                       onClick={() => setSelectedOrder(order)}
                       style={{
-                        borderBottom: idx < filteredOrders.length - 1 ? '1px solid var(--erp-border)' : 'none',
-                        backgroundColor: isSelected ? 'var(--erp-accent-soft)' : 'var(--erp-surface)',
+                        borderBottom: '1px solid var(--erp-border)',
+                        backgroundColor: isSelected ? 'var(--erp-accent-soft)' : 'transparent',
                         cursor: 'pointer',
                         fontSize: '13px',
                       }}
                     >
-                      <td className="erp-mono" style={{ padding: '12px 16px', fontSize: '12.5px', fontWeight: 600, color: 'var(--erp-text)', whiteSpace: 'nowrap' }}>
+                      <td className="erp-mono" style={{ padding: '12px 12px 12px 8px', fontSize: '12.5px', fontWeight: 600, color: 'var(--erp-text)', whiteSpace: 'nowrap' }}>
                         {order.id}
                       </td>
-                      <td style={{ padding: '12px 16px' }}>
+                      <td style={{ padding: '12px' }}>
                         <div style={{ fontWeight: 600, color: 'var(--erp-text)' }}>{order.customerName}</div>
                         <div style={{ fontSize: '12px', color: 'var(--erp-text-muted)' }}>
                           {order.fulfillmentType || 'Delivery'}
                         </div>
                       </td>
-                      <td style={{ padding: '12px 16px', fontSize: '12.5px', color: 'var(--erp-text-secondary)', maxWidth: 280 }}>
+                      <td style={{ padding: '12px', fontSize: '12.5px', color: 'var(--erp-text-secondary)', maxWidth: 280 }}>
                         {summarizeSpecs(order)}
                       </td>
-                      <td style={{ padding: '12px 16px', whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '12px', whiteSpace: 'nowrap' }}>
                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                           <SalesOrderStatusBadge status={order.orderStatus} />
                           <SalesRefundRequestBadge refundRequest={order.refundRequest} />
                         </div>
                       </td>
-                      <td className="erp-tabular" style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: 'var(--erp-text)', whiteSpace: 'nowrap' }}>
+                      <td className="erp-tabular" style={{ padding: '12px', textAlign: 'right', fontWeight: 600, color: 'var(--erp-text)', whiteSpace: 'nowrap' }}>
                         ₱{Number(order.totalAmount || 0).toLocaleString()}
                       </td>
-                      <td style={{ padding: '12px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '12px 8px 12px 12px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: '12px', fontWeight: 600, color: 'var(--erp-accent-text)' }}>
                           Inspect
                           <ChevronRightIcon sx={{ fontSize: 15 }} />

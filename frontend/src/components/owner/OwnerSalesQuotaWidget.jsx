@@ -29,12 +29,12 @@ const OwnerSalesQuotaWidget = ({ salesQuota, onQuotaUpdated }) => {
 
   return (
     <>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         {/* Header Bar & Quota Action */}
         <div
-          className="erp-surface"
+          className="erp-section"
           style={{
-            padding: '14px 18px',
+            padding: '0 0 12px',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -76,11 +76,10 @@ const OwnerSalesQuotaWidget = ({ salesQuota, onQuotaUpdated }) => {
 
         {/* Joined 3-column quota metric strip */}
         <div
-          className="erp-surface"
+          className="erp-kpi-strip"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            overflow: 'hidden',
           }}
         >
           <div style={{ padding: '16px 18px', borderRight: '1px solid var(--erp-border)' }}>
@@ -130,12 +129,13 @@ const OwnerSalesQuotaWidget = ({ salesQuota, onQuotaUpdated }) => {
 
         {/* Completion Progress Bar and Note to Sales Staff */}
         <div
-          className="erp-surface"
+          className="erp-section"
           style={{
-            padding: 18,
+            padding: '4px 0 20px',
+            borderBottom: '1px solid var(--erp-border)',
             display: 'flex',
             flexDirection: 'column',
-            gap: 14,
+            gap: 18,
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -149,7 +149,6 @@ const OwnerSalesQuotaWidget = ({ salesQuota, onQuotaUpdated }) => {
                 height: 10,
                 borderRadius: 999,
                 background: 'var(--erp-surface-muted)',
-                border: '1px solid var(--erp-border)',
                 overflow: 'hidden',
               }}
             >
@@ -170,10 +169,9 @@ const OwnerSalesQuotaWidget = ({ salesQuota, onQuotaUpdated }) => {
           {/* Owner goal note shared with the Sales team */}
           <div
             style={{
-              padding: '12px 14px',
+              padding: '12px 16px',
               borderRadius: 6,
               background: 'var(--erp-warning-soft)',
-              border: '1px solid var(--erp-accent-border)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',

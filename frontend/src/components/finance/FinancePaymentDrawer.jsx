@@ -88,16 +88,14 @@ const FinancePaymentDrawer = ({
           </button>
         </div>
 
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div
             style={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
-              gap: 12,
-              padding: 14,
-              borderRadius: 6,
-              border: '1px solid var(--erp-border)',
-              backgroundColor: 'var(--erp-subtle)',
+              gap: 14,
+              paddingBottom: 18,
+              borderBottom: '1px solid var(--erp-border)',
               flexShrink: 0,
             }}
           >
@@ -137,10 +135,8 @@ const FinancePaymentDrawer = ({
 
           <div
             style={{
-              padding: 14,
-              borderRadius: 6,
-              border: '1px solid var(--erp-border)',
-              backgroundColor: 'var(--erp-surface)',
+              paddingBottom: Array.isArray(order.items) && order.items.length > 0 ? 18 : 0,
+              borderBottom: Array.isArray(order.items) && order.items.length > 0 ? '1px solid var(--erp-border)' : 'none',
               display: 'flex',
               flexDirection: 'column',
               gap: 10,
@@ -175,22 +171,15 @@ const FinancePaymentDrawer = ({
           </div>
 
           {Array.isArray(order.items) && order.items.length > 0 && (
-            <div
-              style={{
-                borderRadius: 6,
-                border: '1px solid var(--erp-border)',
-                overflow: 'hidden',
-                flexShrink: 0,
-              }}
-            >
-              <div style={{ padding: '10px 14px', backgroundColor: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)' }}>
+            <div style={{ flexShrink: 0 }}>
+              <div style={{ paddingBottom: 10, borderBottom: '1px solid var(--erp-border)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)' }}>
                 Order Line Items ({order.items.length})
               </div>
               {order.items.map((item, idx) => (
                 <div
                   key={item.id || idx}
                   style={{
-                    padding: '10px 14px',
+                    padding: '10px 0',
                     borderBottom: idx < order.items.length - 1 ? '1px solid var(--erp-border)' : 'none',
                     display: 'flex',
                     justifyContent: 'space-between',

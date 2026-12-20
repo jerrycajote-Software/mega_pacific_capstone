@@ -238,7 +238,7 @@ const RefundsPage = () => {
   ];
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       <div>
         <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--erp-text)' }}>
           Refund Processing Queue
@@ -248,22 +248,31 @@ const RefundsPage = () => {
         </p>
       </div>
 
-      {/* Joined 4-column refund summary strip */}
+      {/* Joined 4-column open refund summary strip */}
       <Box
-        className="erp-surface"
+        className="erp-kpi-strip"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
-          overflow: 'hidden',
         }}
       >
         {metricCells.map((cell, idx) => (
           <Box
             key={cell.label}
             sx={{
-              p: '16px 20px',
-              borderBottom: { xs: idx < 3 ? '1px solid var(--erp-border)' : 'none', lg: 'none' },
-              borderRight: { sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none', lg: idx < 3 ? '1px solid var(--erp-border)' : 'none' },
+              py: '18px',
+              pl: { xs: 0, sm: idx % 2 === 0 ? 0 : '20px', lg: idx === 0 ? 0 : '20px' },
+              pr: { xs: 0, sm: idx % 2 === 0 ? '20px' : 0, lg: idx === 3 ? 0 : '20px' },
+              borderBottom: {
+                xs: idx < 3 ? '1px solid var(--erp-border)' : 'none',
+                sm: idx < 2 ? '1px solid var(--erp-border)' : 'none',
+                lg: 'none',
+              },
+              borderRight: {
+                xs: 'none',
+                sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none',
+                lg: idx < 3 ? '1px solid var(--erp-border)' : 'none',
+              },
             }}
           >
             <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
@@ -281,6 +290,7 @@ const RefundsPage = () => {
 
       {/* Bottom-bordered tabs + search bar */}
       <div
+        className="erp-section"
         style={{
           display: 'flex',
           justifyContent: 'space-between',
@@ -343,10 +353,10 @@ const RefundsPage = () => {
         </div>
       </div>
 
-      {/* Refund queue table */}
-      <TableContainer className="erp-surface" sx={{ overflowX: 'auto' }}>
+      {/* Refund queue flat ledger */}
+      <TableContainer className="erp-ledger">
         <Table sx={{ minWidth: 840 }}>
-          <TableHead sx={{ bgcolor: 'var(--erp-surface-muted)' }}>
+          <TableHead sx={{ bgcolor: 'transparent' }}>
             <TableRow
               sx={{
                 '& th': {
@@ -357,6 +367,8 @@ const RefundsPage = () => {
                   letterSpacing: '0.06em',
                   borderBottom: '1px solid var(--erp-border)',
                   py: 1.5,
+                  '&:first-of-type': { pl: 0 },
+                  '&:last-of-type': { pr: 0 },
                 },
               }}
             >
@@ -370,7 +382,17 @@ const RefundsPage = () => {
               <TableCell align="right">Action</TableCell>
             </TableRow>
           </TableHead>
-          <TableBody sx={{ '& td': { borderBottom: '1px solid var(--erp-border)', py: 1.5, color: 'var(--erp-text)' } }}>
+          <TableBody
+            sx={{
+              '& td': {
+                borderBottom: '1px solid var(--erp-border)',
+                py: 1.5,
+                color: 'var(--erp-text)',
+                '&:first-of-type': { pl: 0 },
+                '&:last-of-type': { pr: 0 },
+              },
+            }}
+          >
             {loading ? (
               <ErpMuiTableRowsSkeleton rows={6} columns={8} />
             ) : filteredRefunds.length === 0 ? (
@@ -499,7 +521,7 @@ const RefundsPage = () => {
         <DialogContent sx={{ pt: 2.5, px: 3 }}>
           {selectedRefund && (
             <Stack spacing={2} sx={{ mt: 0.5 }}>
-              <Box sx={{ p: 2, borderRadius: '6px', bgcolor: 'var(--erp-subtle)', border: '1px solid var(--erp-border)' }}>
+              <Box sx={{ pb: 2, borderBottom: '1px solid var(--erp-border)' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                   <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>
                     Order Reference
@@ -689,7 +711,7 @@ const RefundsPage = () => {
         <DialogContent sx={{ pt: 2.5, px: 3 }}>
           {selectedRefund && (
             <Box sx={{ mt: 0.5 }}>
-              <Box sx={{ textAlign: 'center', py: 2, px: 2, bgcolor: 'var(--erp-success-soft)', borderRadius: '6px', border: '1px solid rgba(21, 128, 61, 0.25)', mb: 2 }}>
+              <Box sx={{ textAlign: 'center', py: 2, px: 2, bgcolor: 'var(--erp-success-soft)', borderRadius: '6px', mb: 2 }}>
                 <CheckCircleIcon sx={{ color: 'var(--erp-success)', fontSize: 30, mb: 0.5 }} />
                 <Typography variant="caption" sx={{ fontWeight: 700, color: 'var(--erp-success)', textTransform: 'uppercase', display: 'block', letterSpacing: '0.08em' }}>
                   Refund Completed
@@ -702,7 +724,7 @@ const RefundsPage = () => {
                 </Typography>
               </Box>
 
-              <Stack spacing={1.25} sx={{ bgcolor: 'var(--erp-subtle)', p: 2, borderRadius: '6px', border: '1px solid var(--erp-border)' }}>
+              <Stack spacing={1.25} sx={{ pt: 0.5 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Typography variant="caption" sx={{ color: 'var(--erp-text-muted)', fontWeight: 600 }}>REFUND REFERENCE</Typography>
                   <Typography variant="body2" className="erp-mono" sx={{ fontWeight: 700, color: 'var(--erp-success)' }}>{selectedRefund.id}</Typography>

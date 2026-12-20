@@ -45,7 +45,7 @@ const ArchivedProductsTable = ({
 
   if (loading) {
     return (
-      <div style={{ padding: '12px 20px' }}>
+      <div style={{ padding: '12px 0' }}>
         <ErpTableRowsSkeleton rows={5} columns={5} />
       </div>
     );
@@ -97,26 +97,26 @@ const ArchivedProductsTable = ({
   }
 
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div className="erp-ledger">
       <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
         <thead>
-          <tr style={{ background: 'var(--erp-subtle, rgba(0,0,0,0.04))', borderBottom: '1px solid var(--erp-border, var(--border-light))' }}>
-            <th style={{ padding: '10px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
+          <tr style={{ borderBottom: '1px solid var(--erp-border, var(--border-light))' }}>
+            <th style={{ padding: '12px 12px 12px 0', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
               Product Profile
             </th>
-            <th style={{ padding: '10px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
+            <th style={{ padding: '12px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
               Status
             </th>
-            <th style={{ padding: '10px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
+            <th style={{ padding: '12px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
               Pricing &amp; Variants
             </th>
-            <th style={{ padding: '10px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
+            <th style={{ padding: '12px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
               Order History
             </th>
-            <th style={{ padding: '10px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
+            <th style={{ padding: '12px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))' }}>
               Last Updated
             </th>
-            <th style={{ padding: '10px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))', textAlign: 'right' }}>
+            <th style={{ padding: '12px 0 12px 12px', fontSize: '12px', fontWeight: 600, color: 'var(--erp-text-muted, var(--text-muted))', textAlign: 'right' }}>
               Actions
             </th>
           </tr>
@@ -130,8 +130,8 @@ const ArchivedProductsTable = ({
             const isRestoringRow = restoringId === product?.id;
 
             return (
-              <tr key={product.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
-                <td style={{ padding: '1rem 1.25rem', verticalAlign: 'middle' }}>
+              <tr key={product.id} style={{ borderBottom: '1px solid var(--erp-border, var(--border-light))' }}>
+                <td style={{ padding: '1rem 0.75rem 1rem 0', verticalAlign: 'middle' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <div style={{ width: 48, height: 48, borderRadius: 10, background: 'var(--bg-tertiary)', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
                       {displayImg ? (
@@ -208,7 +208,7 @@ const ArchivedProductsTable = ({
                   {formatDateLabel(product.updatedAt)}
                 </td>
 
-                <td style={{ padding: '12px 16px', verticalAlign: 'middle', textAlign: 'right' }}>
+                <td style={{ padding: '12px 0 12px 12px', verticalAlign: 'middle', textAlign: 'right' }}>
                   <button
                     type="button"
                     disabled={isRestoringRow}

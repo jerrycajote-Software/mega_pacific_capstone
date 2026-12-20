@@ -34,7 +34,7 @@ const getSalesQuotaPalette = (statusLabel, rawProgressPercent) => {
 const SalesQuotaTrackerWidget = ({ salesQuota }) => {
   if (!salesQuota) {
     return (
-      <div className="erp-surface" style={{ padding: '20px' }}>
+      <div className="erp-section" style={{ padding: '20px 0', borderTop: '1px solid var(--erp-border)', borderBottom: '1px solid var(--erp-border)' }}>
         <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--erp-text)' }}>
           Business Sales Target from Owner
         </div>
@@ -54,12 +54,11 @@ const SalesQuotaTrackerWidget = ({ salesQuota }) => {
     : `Set by ${salesQuota.updatedBy || 'Business Owner'}`;
 
   return (
-    <div className="erp-surface" style={{ overflow: 'hidden' }}>
+    <div className="erp-section">
       {/* Header row with period and status tag */}
       <div
         style={{
-          padding: '16px 20px',
-          borderBottom: '1px solid var(--erp-border)',
+          padding: '0 0 14px',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -92,26 +91,33 @@ const SalesQuotaTrackerWidget = ({ salesQuota }) => {
         </span>
       </div>
 
-      {/* Joined 4-column summary strip */}
+      {/* Open 4-column summary strip */}
       <Box
+        className="erp-kpi-strip"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(4, minmax(0, 1fr))' },
-          borderBottom: '1px solid var(--erp-border)',
           '& > div': {
-            p: '16px 20px',
+            py: '18px',
+            px: { xs: 0, sm: '20px' },
             borderBottom: { xs: '1px solid var(--erp-border)', xl: 'none' },
-            borderRight: { sm: '1px solid var(--erp-border)' },
+            borderRight: { xs: 'none', sm: '1px solid var(--erp-border)' },
+          },
+          '& > div:nth-of-type(1)': {
+            pl: 0,
+          },
+          '& > div:nth-of-type(2)': {
+            borderRight: { xs: 'none', sm: 'none', xl: '1px solid var(--erp-border)' },
+            pr: { sm: 0, xl: '20px' },
+          },
+          '& > div:nth-of-type(3)': {
+            borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' },
+            pl: { sm: 0, xl: '20px' },
           },
           '& > div:last-child': {
             borderBottom: 'none',
             borderRight: 'none',
-          },
-          '& > div:nth-of-type(2)': {
-            borderRight: { xs: 'none', sm: 'none', xl: '1px solid var(--erp-border)' },
-          },
-          '& > div:nth-of-type(3)': {
-            borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' },
+            pr: 0,
           },
         }}
       >
@@ -149,7 +155,7 @@ const SalesQuotaTrackerWidget = ({ salesQuota }) => {
       </Box>
 
       {/* Quota progress bar and Owner's Note */}
-      <div style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div style={{ padding: '20px 0 0', display: 'flex', flexDirection: 'column', gap: '16px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12.5px', fontWeight: 600 }}>
             <span style={{ color: 'var(--erp-text-secondary)' }}>Quota Progress</span>
@@ -175,7 +181,6 @@ const SalesQuotaTrackerWidget = ({ salesQuota }) => {
             padding: '12px 14px',
             borderRadius: 6,
             backgroundColor: 'var(--erp-subtle)',
-            border: '1px solid var(--erp-border)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',

@@ -179,24 +179,18 @@ const RevenueExpensesBarChart = ({ trendData = [] }) => {
   const dotStroke = isDark ? '#111827' : '#ffffff';
 
   return (
-    <Paper
-      elevation={0}
-      className="erp-surface"
+    <Box
+      component="section"
+      className="erp-section"
       sx={{
-        bgcolor: 'var(--erp-surface)',
-        border: '1px solid var(--erp-border)',
-        borderRadius: '8px',
-        backgroundImage: 'none',
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        overflow: 'hidden',
       }}
     >
       <Box
         sx={{
-          px: '18px',
-          py: '14px',
+          pb: 1.75,
           borderBottom: '1px solid var(--erp-border)',
           display: 'flex',
           flexWrap: 'wrap',
@@ -252,7 +246,7 @@ const RevenueExpensesBarChart = ({ trendData = [] }) => {
         </Stack>
       </Box>
 
-      <Box sx={{ p: '18px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <Box sx={{ pt: 2.5, flex: 1, display: 'flex', flexDirection: 'column' }}>
         {safeTrendData.length === 0 ? (
           <Box
             sx={{
@@ -261,8 +255,6 @@ const RevenueExpensesBarChart = ({ trendData = [] }) => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              borderRadius: '6px',
-              border: '1px dashed var(--erp-border)',
               p: 3,
             }}
           >
@@ -325,7 +317,7 @@ const RevenueExpensesBarChart = ({ trendData = [] }) => {
           </Box>
         )}
       </Box>
-    </Paper>
+    </Box>
   );
 };
 

@@ -1,6 +1,6 @@
 /* Light-first Industrial ERP shell and surface tokens for the Sales Operations portal */
 [data-portal-role="sales"][data-theme="light"] {
-  --erp-canvas: #f8fafc;
+  --erp-canvas: #ffffff;
   --erp-surface: #ffffff;
   --erp-surface-muted: #f1f5f9;
   --erp-subtle: #f1f5f9;
@@ -22,7 +22,7 @@
 }
 
 [data-portal-role="sales"][data-theme="dark"] {
-  --erp-canvas: #0b0f17;
+  --erp-canvas: #111827;
   --erp-surface: #111827;
   --erp-surface-muted: #1e293b;
   --erp-subtle: #1e293b;
@@ -44,6 +44,8 @@
 }
 
 .erp-shell {
+  --erp-rail-w: 212px;
+  --erp-rail-w-collapsed: 60px;
   display: flex;
   min-height: 100vh;
   background-color: var(--erp-canvas);
@@ -55,7 +57,7 @@
   top: 0;
   left: 0;
   bottom: 0;
-  width: 240px;
+  width: var(--erp-rail-w);
   background-color: var(--erp-rail-bg);
   border-right: 1px solid var(--erp-border);
   display: flex;
@@ -67,12 +69,12 @@
 }
 
 .erp-rail.collapsed {
-  width: 68px;
+  width: var(--erp-rail-w-collapsed);
 }
 
 .erp-rail-brand {
   height: 56px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-bottom: 1px solid var(--erp-border);
   display: flex;
   align-items: center;
@@ -82,7 +84,7 @@
 }
 
 .erp-rail.collapsed .erp-rail-brand {
-  padding: 0 12px;
+  padding: 0 8px;
   justify-content: center;
 }
 
@@ -91,7 +93,7 @@
 }
 
 .erp-rail-identity {
-  padding: 12px 16px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--erp-border);
   display: flex;
   align-items: center;
@@ -101,12 +103,31 @@
 }
 
 .erp-rail.collapsed .erp-rail-identity {
-  padding: 12px 8px;
+  padding: 10px 8px;
   justify-content: center;
 }
 
+.erp-rail-nav {
+  flex: 1;
+  padding: 6px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.erp-rail.collapsed .erp-rail-nav {
+  padding: 6px 8px 10px;
+}
+
+.erp-rail-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .erp-rail-group-label {
-  padding: 10px 12px 4px;
+  padding: 6px 8px 3px;
   font-size: 11px;
   font-weight: 600;
   color: var(--erp-text-muted);
@@ -117,13 +138,26 @@
   display: none;
 }
 
+.erp-rail-footer {
+  padding: 8px 6px;
+  border-top: 1px solid var(--erp-border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.erp-rail.collapsed .erp-rail-footer {
+  padding: 8px;
+}
+
 .erp-nav-item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  padding: 8px 12px;
+  padding: 7px 8px;
   border-radius: 6px;
   border: none;
   background: transparent;
@@ -161,7 +195,7 @@
 
 .erp-rail.collapsed .erp-nav-item {
   justify-content: center;
-  padding: 9px;
+  padding: 8px;
 }
 
 .erp-rail-toggle-btn {
@@ -187,7 +221,7 @@
 .erp-main {
   flex: 1;
   min-width: 0;
-  margin-left: 240px;
+  margin-left: var(--erp-rail-w);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -195,7 +229,7 @@
 }
 
 .erp-main.collapsed {
-  margin-left: 68px;
+  margin-left: var(--erp-rail-w-collapsed);
 }
 
 .erp-topbar {
@@ -222,10 +256,27 @@
   box-sizing: border-box;
 }
 
+/* Keep bordered cards for dialogs, modals, drawers, and floating tooltips */
 .erp-surface {
   background-color: var(--erp-surface);
   border: 1px solid var(--erp-border);
   border-radius: 8px;
+}
+
+/* Open flat canvas primitives separated by hairline dividers and whitespace */
+.erp-kpi-strip {
+  background-color: transparent;
+  border-top: 1px solid var(--erp-border);
+  border-bottom: 1px solid var(--erp-border);
+}
+
+.erp-section {
+  background-color: transparent;
+}
+
+.erp-ledger {
+  background-color: transparent;
+  overflow-x: auto;
 }
 
 .erp-tabular {

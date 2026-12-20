@@ -959,21 +959,22 @@ const PreOrderProductsPage = () => {
         </button>
       </div>
 
-      {/* Joined 4-column catalog metric strip */}
+      {/* Open 4-column catalog metric strip */}
       <Box
-        className="erp-surface"
+        className="erp-kpi-strip"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
-          mb: 2.5,
-          overflow: 'hidden',
+          mb: 0,
         }}
       >
         <Box
           sx={{
-            p: '16px 20px',
+            py: '16px',
+            pl: 0,
+            pr: { xs: 0, sm: '20px' },
             borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' },
-            borderRight: { sm: '1px solid var(--erp-border)' },
+            borderRight: { xs: 'none', sm: '1px solid var(--erp-border)' },
           }}
         >
           <div style={{ fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
@@ -999,9 +1000,11 @@ const PreOrderProductsPage = () => {
 
         <Box
           sx={{
-            p: '16px 20px',
+            py: '16px',
+            pl: { xs: 0, sm: '20px' },
+            pr: { xs: 0, lg: '20px' },
             borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' },
-            borderRight: { lg: '1px solid var(--erp-border)' },
+            borderRight: { xs: 'none', lg: '1px solid var(--erp-border)' },
           }}
         >
           <div style={{ fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
@@ -1017,9 +1020,11 @@ const PreOrderProductsPage = () => {
 
         <Box
           sx={{
-            p: '16px 20px',
+            py: '16px',
+            pl: { xs: 0, lg: '20px' },
+            pr: { xs: 0, sm: '20px' },
             borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' },
-            borderRight: { sm: '1px solid var(--erp-border)' },
+            borderRight: { xs: 'none', sm: '1px solid var(--erp-border)' },
           }}
         >
           <div style={{ fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
@@ -1033,7 +1038,7 @@ const PreOrderProductsPage = () => {
           </div>
         </Box>
 
-        <Box sx={{ p: '16px 20px' }}>
+        <Box sx={{ py: '16px', pl: { xs: 0, sm: '20px' }, pr: 0 }}>
           <div style={{ fontSize: 11, color: 'var(--erp-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
             Raw Coil Stock Health
           </div>
@@ -1073,7 +1078,7 @@ const PreOrderProductsPage = () => {
       />
 
       {/* Filter tabs and search controls */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, borderBottom: '1px solid var(--erp-border)', marginBottom: 14, paddingBottom: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, borderBottom: '1px solid var(--erp-border)', marginTop: 14, marginBottom: 0, paddingBottom: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
           {[
             { key: 'ALL', label: `All (${products.length})` },
@@ -1157,7 +1162,7 @@ const PreOrderProductsPage = () => {
         </div>
       </div>
 
-      <div className="erp-surface" style={{ overflow: 'hidden' }}>
+      <div className="erp-section">
         {statusFilter === 'ARCHIVED' ? (
           <ArchivedProductsTable
             products={archivedProducts}
@@ -1170,7 +1175,7 @@ const PreOrderProductsPage = () => {
             onRequestRestore={handleOpenRestoreArchivedModal}
           />
         ) : loading ? (
-          <div style={{ padding: '12px 20px' }}>
+          <div style={{ padding: '12px 0' }}>
             <ErpTableRowsSkeleton rows={6} columns={6} />
           </div>
         ) : filteredProducts.length === 0 ? (
@@ -1189,17 +1194,17 @@ const PreOrderProductsPage = () => {
             </button>
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
+          <div className="erp-ledger">
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
               <thead>
-                <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
-                  <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Product Profile</th>
-                  <th style={{ padding: '10px 12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Customer Status</th>
-                  <th style={{ padding: '10px 12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Dimensions</th>
-                  <th style={{ padding: '10px 12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Thickness & Price</th>
-                  <th style={{ padding: '10px 12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Colors Offered</th>
-                  <th style={{ padding: '10px 12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Variants</th>
-                  <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', textAlign: 'right' }}>Actions</th>
+                <tr style={{ borderBottom: '1px solid var(--erp-border)' }}>
+                  <th style={{ padding: '12px 12px 12px 0', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Product Profile</th>
+                  <th style={{ padding: '12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Customer Status</th>
+                  <th style={{ padding: '12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Dimensions</th>
+                  <th style={{ padding: '12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Thickness & Price</th>
+                  <th style={{ padding: '12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Colors Offered</th>
+                  <th style={{ padding: '12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Variants</th>
+                  <th style={{ padding: '12px 0 12px 12px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -1207,7 +1212,7 @@ const PreOrderProductsPage = () => {
                   const displayImg = (p.imageUrls && p.imageUrls[0]) || p.imageUrl;
                   return (
                     <tr key={p.id} style={{ borderBottom: '1px solid var(--erp-border)' }}>
-                      <td style={{ padding: '12px 16px', verticalAlign: 'middle' }}>
+                      <td style={{ padding: '14px 12px 14px 0', verticalAlign: 'middle' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <div style={{ width: 44, height: 44, borderRadius: 6, background: 'var(--erp-surface-muted)', border: '1px solid var(--erp-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
                             {displayImg ? (
@@ -1467,7 +1472,7 @@ const PreOrderProductsPage = () => {
                         </span>
                       </td>
 
-                      <td style={{ padding: '12px 16px', verticalAlign: 'middle', textAlign: 'right' }}>
+                      <td style={{ padding: '14px 0 14px 12px', verticalAlign: 'middle', textAlign: 'right' }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
                           <button
                             type="button"

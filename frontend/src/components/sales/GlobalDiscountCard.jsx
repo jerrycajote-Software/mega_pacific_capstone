@@ -121,9 +121,10 @@ const GlobalDiscountCard = ({ onGlobalDiscountApplied, refreshKey = 0 }) => {
 
   return (
     <div
-      className="erp-surface"
+      className="erp-section"
       style={{
-        padding: '18px 20px',
+        padding: '22px 0',
+        borderBottom: '1px solid var(--erp-border, var(--border-light))',
         display: 'flex',
         flexDirection: 'column',
         gap: '14px',
@@ -261,10 +262,8 @@ const GlobalDiscountCard = ({ onGlobalDiscountApplied, refreshKey = 0 }) => {
               alignItems: 'center',
               flexWrap: 'wrap',
               gap: 10,
-              padding: '0.65rem 0.9rem',
-              borderRadius: 10,
-              background: 'var(--bg-primary)',
-              border: '1px solid var(--border-light)',
+              padding: '10px 0 0',
+              borderTop: '1px solid var(--erp-border, var(--border-light))',
               fontSize: '0.76rem',
               color: 'var(--text-muted)'
             }}
@@ -305,11 +304,10 @@ const GlobalDiscountCard = ({ onGlobalDiscountApplied, refreshKey = 0 }) => {
               role="status"
               style={{
                 padding: '0.65rem 0.9rem',
-                borderRadius: 10,
+                borderRadius: 6,
                 fontSize: '0.78rem',
                 fontWeight: 600,
-                background: feedback.type === 'error' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(22, 163, 74, 0.12)',
-                border: feedback.type === 'error' ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(22, 163, 74, 0.3)',
+                background: feedback.type === 'error' ? 'rgba(239, 68, 68, 0.08)' : 'rgba(22, 163, 74, 0.1)',
                 color: feedback.type === 'error' ? '#ef4444' : '#16a34a'
               }}
             >

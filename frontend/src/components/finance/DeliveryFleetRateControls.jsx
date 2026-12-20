@@ -2,7 +2,6 @@ import React from 'react';
 import {
   Box,
   Grid,
-  Paper,
   Typography,
   Stack,
   Table,
@@ -51,15 +50,12 @@ const DeliveryFleetRateControls = ({
     : (deliverySettings?.customVehicleSpecs ?? deliverySettings?.vehicleSpecs ?? DEFAULT_VEHICLE_RULES);
 
   return (
-    <Paper
-      elevation={0}
-      className="erp-surface"
+    <Box
+      component="section"
+      className="erp-section"
       sx={{
-        p: '18px 20px',
-        bgcolor: 'var(--erp-surface)',
-        border: '1px solid var(--erp-border)',
-        borderRadius: '8px',
-        backgroundImage: 'none',
+        pb: 3,
+        borderBottom: '1px solid var(--erp-border)',
       }}
     >
       <Box
@@ -69,9 +65,7 @@ const DeliveryFleetRateControls = ({
           justifyContent: 'space-between',
           alignItems: { xs: 'flex-start', md: 'center' },
           gap: 1.5,
-          pb: 2,
-          mb: 2,
-          borderBottom: '1px solid var(--erp-border)',
+          mb: 2.25,
         }}
       >
         <div>
@@ -233,14 +227,23 @@ const DeliveryFleetRateControls = ({
           </Stack>
         </Box>
 
-        <TableContainer
-          component={Paper}
-          elevation={0}
-          sx={{ border: '1px solid var(--erp-border)', borderRadius: '6px', bgcolor: 'var(--erp-surface)', backgroundImage: 'none' }}
-        >
+        <TableContainer className="erp-ledger">
           <Table size="small">
-            <TableHead sx={{ bgcolor: 'var(--erp-surface-muted)' }}>
-              <TableRow sx={{ '& th': { borderBottom: '1px solid var(--erp-border)', color: 'var(--erp-text-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' } }}>
+            <TableHead sx={{ bgcolor: 'transparent' }}>
+              <TableRow
+                sx={{
+                  '& th': {
+                    borderBottom: '1px solid var(--erp-border)',
+                    color: 'var(--erp-text-muted)',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                    '&:first-of-type': { pl: 0 },
+                    '&:last-of-type': { pr: 0 },
+                  },
+                }}
+              >
                 <TableCell>Truck Type</TableCell>
                 <TableCell>Fuel Economy (KL)</TableCell>
                 <TableCell>Manpower (TM)</TableCell>
@@ -249,7 +252,17 @@ const DeliveryFleetRateControls = ({
                 <TableCell>Depreciation (VD)</TableCell>
               </TableRow>
             </TableHead>
-            <TableBody sx={{ fontSize: '0.75rem', '& td': { borderBottom: '1px solid var(--erp-border)', color: 'var(--erp-text)' } }}>
+            <TableBody
+              sx={{
+                fontSize: '0.75rem',
+                '& td': {
+                  borderBottom: '1px solid var(--erp-border)',
+                  color: 'var(--erp-text)',
+                  '&:first-of-type': { pl: 0 },
+                  '&:last-of-type': { pr: 0 },
+                },
+              }}
+            >
               {displayedVehicles.map((vehicle, vIdx) => (
                 <TableRow key={vehicle.code || vIdx} hover>
                   <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{vehicle.type}</TableCell>
@@ -364,7 +377,7 @@ const DeliveryFleetRateControls = ({
           </Table>
         </TableContainer>
       </Collapse>
-    </Paper>
+    </Box>
   );
 };
 

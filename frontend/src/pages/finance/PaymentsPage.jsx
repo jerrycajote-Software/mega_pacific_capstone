@@ -154,7 +154,7 @@ const PaymentsPage = () => {
   ];
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       <div>
         <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--erp-text)' }}>
           Order Payments Ledger
@@ -195,6 +195,7 @@ const PaymentsPage = () => {
 
       {/* Filter tabs and search toolbar */}
       <div
+        className="erp-section"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -253,23 +254,23 @@ const PaymentsPage = () => {
         </div>
       </div>
 
-      {/* Ledger table */}
-      <div className="erp-surface" style={{ overflowX: 'auto' }}>
+      {/* Flat open ledger table */}
+      <div className="erp-ledger">
         <table style={{ width: '100%', minWidth: 760, borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
           <thead>
-            <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
-              <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Order #</th>
+            <tr style={{ background: 'transparent', borderBottom: '1px solid var(--erp-border)' }}>
+              <th style={{ padding: '10px 14px 10px 0', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Order #</th>
               <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Customer</th>
               <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Collected &amp; Balance</th>
               <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Payment Status</th>
               <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>Order Status</th>
-              <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', textAlign: 'right' }}>Action</th>
+              <th style={{ padding: '10px 0 10px 14px', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)', textAlign: 'right' }}>Action</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="6" style={{ padding: '8px 16px' }}>
+                <td colSpan="6" style={{ padding: '8px 0' }}>
                   <ErpTableRowsSkeleton rows={6} columns={6} />
                 </td>
               </tr>
@@ -295,7 +296,7 @@ const PaymentsPage = () => {
                         cursor: 'pointer',
                       }}
                     >
-                      <td style={{ padding: '12px 16px' }}>
+                      <td style={{ padding: '12px 14px 12px 0' }}>
                         <div className="erp-mono" style={{ fontWeight: 700, color: 'var(--erp-accent-text)' }}>{order.id}</div>
                         <div style={{ fontSize: 11.5, color: 'var(--erp-text-muted)', marginTop: 2 }}>{handoverLabel}</div>
                       </td>
@@ -338,7 +339,7 @@ const PaymentsPage = () => {
                         <StatusBadge status={order.orderStatus} />
                       </td>
                       <td
-                        style={{ padding: '12px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}
+                        style={{ padding: '12px 0 12px 14px', textAlign: 'right', whiteSpace: 'nowrap' }}
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button

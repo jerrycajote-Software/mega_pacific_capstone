@@ -86,7 +86,7 @@ const OwnerSalesQuotaPage = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
           <Link
@@ -134,11 +134,10 @@ const OwnerSalesQuotaPage = () => {
 
       {quotaFeedback && (
         <div
-          className="erp-surface"
           style={{
             padding: '12px 16px',
+            borderRadius: 6,
             background: 'var(--erp-success-soft)',
-            borderColor: 'var(--erp-success)',
             color: 'var(--erp-success)',
             fontSize: 13,
             fontWeight: 600,
@@ -152,11 +151,11 @@ const OwnerSalesQuotaPage = () => {
         <ErpDetailSplitSkeleton label="Loading Business Sales Quota..." />
       ) : error ? (
         <div
-          className="erp-surface"
           style={{
             padding: '14px 18px',
+            borderRadius: 6,
             background: 'var(--erp-danger-soft)',
-            borderColor: 'var(--erp-danger)',
+            border: '1px solid var(--erp-danger)',
             color: 'var(--erp-danger)',
             display: 'flex',
             justifyContent: 'space-between',
@@ -181,9 +180,11 @@ const OwnerSalesQuotaPage = () => {
         />
       ) : (
         <div
-          className="erp-surface"
+          className="erp-section"
           style={{
-            padding: 28,
+            padding: '36px 16px',
+            borderTop: '1px solid var(--erp-border)',
+            borderBottom: '1px solid var(--erp-border)',
             textAlign: 'center',
             color: 'var(--erp-text-muted)',
             fontSize: 13.5,

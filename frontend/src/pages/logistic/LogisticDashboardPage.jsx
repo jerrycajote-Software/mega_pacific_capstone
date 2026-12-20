@@ -238,22 +238,30 @@ const LogisticDashboardPage = () => {
         </button>
       </Box>
 
-      {/* Joined 4-column metric strip */}
+      {/* Open 4-column metric strip */}
       <Box
-        className="erp-surface"
+        className="erp-kpi-strip"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
-          overflow: 'hidden',
         }}
       >
         {kpis.map((kpi, idx) => (
           <Box
             key={kpi.label}
             sx={{
-              p: '16px 20px',
-              borderBottom: { xs: idx < 3 ? '1px solid var(--erp-border)' : 'none', lg: 'none' },
-              borderRight: { sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none', lg: idx < 3 ? '1px solid var(--erp-border)' : 'none' },
+              py: '16px',
+              pl: { xs: 0, sm: idx % 2 === 0 ? 0 : '20px', lg: idx === 0 ? 0 : '20px' },
+              pr: { xs: 0, sm: idx % 2 === 0 ? '20px' : 0, lg: idx === 3 ? 0 : '20px' },
+              borderBottom: {
+                xs: idx < 3 ? '1px solid var(--erp-border)' : 'none',
+                sm: idx < 2 ? '1px solid var(--erp-border)' : 'none',
+                lg: 'none',
+              },
+              borderRight: {
+                sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none',
+                lg: idx < 3 ? '1px solid var(--erp-border)' : 'none',
+              },
             }}
           >
             <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
@@ -287,24 +295,19 @@ const LogisticDashboardPage = () => {
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', xl: '1.5fr 1fr' },
-          gap: 2.5,
+          gap: { xs: 3, xl: 4 },
           alignItems: 'stretch',
         }}
       >
-        <Paper
-          elevation={0}
-          className="erp-surface"
+        <Box
+          className="erp-section"
           sx={{
-            bgcolor: 'var(--erp-surface)',
-            border: '1px solid var(--erp-border)',
-            borderRadius: '8px',
-            backgroundImage: 'none',
             display: 'flex',
             flexDirection: 'column',
-            overflow: 'hidden',
+            borderTop: '1px solid var(--erp-border)',
           }}
         >
-          <Box sx={{ px: '18px', py: '14px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+          <Box sx={{ px: 0, py: '14px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
             <div>
               <Typography variant="subtitle1" fontWeight={700} sx={{ color: 'var(--erp-text)', letterSpacing: '-0.01em' }}>
                 Delivery &amp; Pick-Up Volume (Past 7 Days)
@@ -328,7 +331,7 @@ const LogisticDashboardPage = () => {
             </span>
           </Box>
 
-          <Box sx={{ p: '18px', width: '100%', height: 310, flex: 1, minHeight: 280 }}>
+          <Box sx={{ px: 0, pt: '18px', pb: '6px', width: '100%', height: 310, flex: 1, minHeight: 280 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data.fulfillmentTrend}
@@ -368,23 +371,18 @@ const LogisticDashboardPage = () => {
               </BarChart>
             </ResponsiveContainer>
           </Box>
-        </Paper>
+        </Box>
 
         {/* Raw Steel Coil Health Alert Panel */}
-        <Paper
-          elevation={0}
-          className="erp-surface"
+        <Box
+          className="erp-section"
           sx={{
-            bgcolor: 'var(--erp-surface)',
-            border: '1px solid var(--erp-border)',
-            borderRadius: '8px',
-            backgroundImage: 'none',
             display: 'flex',
             flexDirection: 'column',
-            overflow: 'hidden',
+            borderTop: '1px solid var(--erp-border)',
           }}
         >
-          <Box sx={{ px: '18px', py: '14px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+          <Box sx={{ px: 0, py: '14px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
             <div>
               <Typography variant="subtitle1" fontWeight={700} sx={{ color: 'var(--erp-text)', letterSpacing: '-0.01em' }}>
                 Raw Steel Coil Stock Health
@@ -397,16 +395,14 @@ const LogisticDashboardPage = () => {
             </div>
           </Box>
 
-          <Box sx={{ p: '18px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 2 }}>
+          <Box sx={{ px: 0, pt: '10px', pb: '4px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 2 }}>
             {coilAlerts.length === 0 ? (
               <Box
                 sx={{
                   py: 4,
                   px: 2,
                   textAlign: 'center',
-                  borderRadius: '6px',
-                  border: '1px dashed var(--erp-border)',
-                  bgcolor: 'var(--erp-subtle)',
+                  borderBottom: '1px solid var(--erp-border)',
                 }}
               >
                 <Typography variant="body2" fontWeight={600} sx={{ color: 'var(--erp-success)' }}>
@@ -479,7 +475,7 @@ const LogisticDashboardPage = () => {
               Open Coil Inventory Manager
             </button>
           </Box>
-        </Paper>
+        </Box>
       </Box>
     </Box>
   );

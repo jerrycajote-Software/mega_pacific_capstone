@@ -125,7 +125,18 @@ const StaffManagement = () => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14 }}>
+      <div
+        className="erp-section"
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          flexWrap: 'wrap',
+          gap: 14,
+          paddingBottom: 18,
+          borderBottom: '1px solid var(--erp-border)',
+        }}
+      >
         <div>
           <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--erp-text)', letterSpacing: '-0.02em' }}>
             Staff Management
@@ -158,22 +169,22 @@ const StaffManagement = () => {
         </div>
       </div>
 
-      <div className="erp-surface" style={{ overflowX: 'auto' }}>
+      <div className="erp-ledger">
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 720, textAlign: 'left', fontSize: 13 }}>
           <thead>
-            <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
-              <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Account</th>
+            <tr style={{ background: 'transparent', borderBottom: '1px solid var(--erp-border)' }}>
+              <th style={{ padding: '10px 14px 10px 0', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Account</th>
               <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Role</th>
               <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Contact</th>
               <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Status</th>
               <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Created</th>
-              <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', textAlign: 'right', whiteSpace: 'nowrap' }}>Actions</th>
+              <th style={{ padding: '10px 0 10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', textAlign: 'right', whiteSpace: 'nowrap' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ padding: '44px 16px', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
+                <td colSpan={6} style={{ padding: '44px 0', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
                   {staffList.length === 0 ? 'No staff accounts yet.' : 'No accounts match your search.'}
                 </td>
               </tr>
@@ -184,7 +195,7 @@ const StaffManagement = () => {
 
                 return (
                   <tr key={emp.id} style={{ borderBottom: '1px solid var(--erp-border)' }}>
-                    <td style={{ padding: '12px 16px' }}>
+                    <td style={{ padding: '12px 14px 12px 0' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <div
                           style={{
@@ -272,7 +283,7 @@ const StaffManagement = () => {
                       {new Date(emp.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </td>
 
-                    <td style={{ padding: '12px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '12px 0 12px 14px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                       <div style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
                         {emp.status === 'pending' && isSuperAdmin && (
                           <button

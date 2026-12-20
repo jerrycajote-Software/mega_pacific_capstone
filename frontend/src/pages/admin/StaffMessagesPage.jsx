@@ -264,20 +264,29 @@ const StaffMessagesPage = () => {
         </p>
       </div>
 
-      {/* Joined 4-column summary strip */}
+      {/* Open 4-column summary strip */}
       <Box
-        className="erp-surface"
+        className="erp-kpi-strip"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
-          overflow: 'hidden',
         }}
       >
         {kpiCards.map((card, idx) => (
           <Box
             key={card.label}
             sx={{
-              p: '16px 20px',
+              py: '16px',
+              pl: {
+                xs: 0,
+                sm: idx % 2 === 1 ? '20px' : 0,
+                lg: idx > 0 ? '20px' : 0,
+              },
+              pr: {
+                xs: 0,
+                sm: idx % 2 === 0 ? '20px' : 0,
+                lg: idx < 3 ? '20px' : 0,
+              },
               borderBottom: { xs: idx < 3 ? '1px solid var(--erp-border)' : 'none', lg: 'none' },
               borderRight: { sm: idx % 2 === 0 ? '1px solid var(--erp-border)' : 'none', lg: idx < 3 ? '1px solid var(--erp-border)' : 'none' },
             }}
@@ -292,41 +301,53 @@ const StaffMessagesPage = () => {
         ))}
       </Box>
 
+      {/* Open split inbox workspace */}
       <Box
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', lg: 'minmax(300px, 370px) 1fr' },
-          gap: 2.5,
+          gap: 0,
           alignItems: 'stretch',
+          borderTop: '1px solid var(--erp-border)',
         }}
       >
-        <StaffThreadListSidebar
-          isAdminView={true}
-          threads={threads}
-          loading={loadingList}
-          selectedThreadId={selectedThreadId}
-          searchTerm={searchTerm}
-          statusFilter={statusFilter}
-          categoryFilter={categoryFilter}
-          departmentFilter={departmentFilter}
-          onSearchChange={setSearchTerm}
-          onStatusFilterChange={setStatusFilter}
-          onCategoryFilterChange={setCategoryFilter}
-          onDepartmentFilterChange={setDepartmentFilter}
-          onSelectThread={handleSelectThread}
-        />
+        <Box
+          sx={{
+            minWidth: 0,
+            borderRight: { lg: '1px solid var(--erp-border)' },
+            borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' },
+          }}
+        >
+          <StaffThreadListSidebar
+            isAdminView={true}
+            threads={threads}
+            loading={loadingList}
+            selectedThreadId={selectedThreadId}
+            searchTerm={searchTerm}
+            statusFilter={statusFilter}
+            categoryFilter={categoryFilter}
+            departmentFilter={departmentFilter}
+            onSearchChange={setSearchTerm}
+            onStatusFilterChange={setStatusFilter}
+            onCategoryFilterChange={setCategoryFilter}
+            onDepartmentFilterChange={setDepartmentFilter}
+            onSelectThread={handleSelectThread}
+          />
+        </Box>
 
-        <StaffChatConversationPanel
-          isAdminView={true}
-          currentUserId={user?.id}
-          thread={activeThread}
-          loading={loadingThread}
-          sending={sendingReply}
-          updatingStatus={updatingStatus}
-          errorMessage={chatError}
-          onSendReply={handleSendAdminReply}
-          onUpdateStatus={handleChangeThreadStatus}
-        />
+        <Box sx={{ minWidth: 0 }}>
+          <StaffChatConversationPanel
+            isAdminView={true}
+            currentUserId={user?.id}
+            thread={activeThread}
+            loading={loadingThread}
+            sending={sendingReply}
+            updatingStatus={updatingStatus}
+            errorMessage={chatError}
+            onSendReply={handleSendAdminReply}
+            onUpdateStatus={handleChangeThreadStatus}
+          />
+        </Box>
       </Box>
     </Box>
   );

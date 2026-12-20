@@ -129,16 +129,15 @@ const DashboardPage = () => {
         </div>
       )}
 
-      {/* Joined 4-column Admin KPI strip */}
+      {/* Open 4-column Admin KPI strip */}
       <Box
-        className="erp-surface"
+        className="erp-kpi-strip"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
-          overflow: 'hidden',
         }}
       >
-        <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
+        <Box sx={{ py: '16px', pl: 0, pr: { xs: 0, sm: '20px' }, borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
           <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
             Registered Customers
           </div>
@@ -153,7 +152,7 @@ const DashboardPage = () => {
           </div>
         </Box>
 
-        <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' }, borderRight: { lg: '1px solid var(--erp-border)' } }}>
+        <Box sx={{ py: '16px', pl: { xs: 0, sm: '20px' }, pr: { xs: 0, lg: '20px' }, borderBottom: { xs: '1px solid var(--erp-border)', lg: 'none' }, borderRight: { lg: '1px solid var(--erp-border)' } }}>
           <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
             Staff Accounts
           </div>
@@ -168,7 +167,7 @@ const DashboardPage = () => {
           </div>
         </Box>
 
-        <Box sx={{ p: '16px 20px', borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
+        <Box sx={{ py: '16px', pl: { xs: 0, lg: '20px' }, pr: { xs: 0, sm: '20px' }, borderBottom: { xs: '1px solid var(--erp-border)', sm: 'none' }, borderRight: { sm: '1px solid var(--erp-border)' } }}>
           <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
             Verified Accounts
           </div>
@@ -203,7 +202,7 @@ const DashboardPage = () => {
           </div>
         </Box>
 
-        <Box sx={{ p: '16px 20px' }}>
+        <Box sx={{ py: '16px', pl: { xs: 0, sm: '20px' }, pr: 0 }}>
           <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--erp-text-muted)' }}>
             Account Alerts
           </div>
@@ -261,10 +260,10 @@ const DashboardPage = () => {
       </Box>
 
       {/* Recent Customer Registrations Ledger */}
-      <div className="erp-surface" style={{ overflow: 'hidden' }}>
+      <section className="erp-section" style={{ marginTop: 4 }}>
         <div
           style={{
-            padding: '14px 18px',
+            padding: '0 0 14px',
             borderBottom: '1px solid var(--erp-border)',
             display: 'flex',
             justifyContent: 'space-between',
@@ -283,29 +282,29 @@ const DashboardPage = () => {
           </div>
         </div>
 
-        <div style={{ overflowX: 'auto' }}>
+        <div className="erp-ledger">
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
             <thead>
-              <tr style={{ background: 'var(--erp-surface-muted)', borderBottom: '1px solid var(--erp-border)' }}>
-                <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Customer Name</th>
+              <tr style={{ background: 'transparent', borderBottom: '1px solid var(--erp-border)' }}>
+                <th style={{ padding: '10px 14px 10px 0', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Customer Name</th>
                 <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Official Email</th>
                 <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Contact Number</th>
                 <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Registered Location</th>
                 <th style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Email Verification</th>
-                <th style={{ padding: '10px 16px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Joined Date</th>
+                <th style={{ padding: '10px 0 10px 14px', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>Joined Date</th>
               </tr>
             </thead>
             <tbody>
               {recentCustomers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ padding: '36px 16px', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
+                  <td colSpan={6} style={{ padding: '36px 0', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
                     No customer registrations recorded yet.
                   </td>
                 </tr>
               ) : (
                 recentCustomers.map((cust) => (
                   <tr key={cust.id} style={{ borderBottom: '1px solid var(--erp-border)' }}>
-                    <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--erp-text)', whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '12px 14px 12px 0', fontWeight: 600, color: 'var(--erp-text)', whiteSpace: 'nowrap' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <div
                           style={{
@@ -355,7 +354,7 @@ const DashboardPage = () => {
                         {cust.isEmailVerified ? 'Verified' : 'Pending OTP'}
                       </span>
                     </td>
-                    <td className="erp-tabular" style={{ padding: '12px 16px', fontSize: 12.5, color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>
+                    <td className="erp-tabular" style={{ padding: '12px 0 12px 14px', fontSize: 12.5, color: 'var(--erp-text-muted)', whiteSpace: 'nowrap' }}>
                       {new Date(cust.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </td>
                   </tr>
@@ -364,7 +363,7 @@ const DashboardPage = () => {
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </Box>
   );
 };

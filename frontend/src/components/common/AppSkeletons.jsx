@@ -97,11 +97,10 @@ export const ErpDashboardSkeleton = ({ label = 'Loading dashboard...' }) => (
     </Box>
 
     <Box
-      className="erp-surface"
+      className="erp-kpi-strip"
       sx={{
         display: 'grid',
         gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' },
-        overflow: 'hidden',
       }}
     >
       {[0, 1, 2, 3].map((idx) => (
@@ -124,14 +123,14 @@ export const ErpDashboardSkeleton = ({ label = 'Loading dashboard...' }) => (
       sx={{
         display: 'grid',
         gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1.7fr) minmax(0, 1fr)' },
-        gap: 2.5,
+        gap: 4,
       }}
     >
-      <Box className="erp-surface" sx={{ p: 2.5 }}>
+      <Box className="erp-section" sx={{ py: 1 }}>
         <AppSkeleton width={180} height={18} sx={{ mb: 2 }} />
         <AppSkeleton height={240} />
       </Box>
-      <Box className="erp-surface" sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.75 }}>
+      <Box className="erp-section" sx={{ py: 1, display: 'flex', flexDirection: 'column', gap: 1.75 }}>
         <AppSkeleton width={150} height={18} />
         {[0, 1, 2, 3, 4].map((idx) => (
           <Box key={idx} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
@@ -142,7 +141,7 @@ export const ErpDashboardSkeleton = ({ label = 'Loading dashboard...' }) => (
       </Box>
     </Box>
 
-    <Box className="erp-surface" sx={{ p: 2.5 }}>
+    <Box className="erp-section" sx={{ pt: 2.5, borderTop: '1px solid var(--erp-border, var(--border-light))' }}>
       <AppSkeleton width={190} height={18} sx={{ mb: 2 }} />
       <ErpTableRowsSkeleton rows={5} columns={5} />
     </Box>
@@ -209,14 +208,22 @@ export const ErpPageTableSkeleton = ({
 
     {showKpis && (
       <Box
+        className="erp-kpi-strip"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-          gap: 1.75,
         }}
       >
         {[0, 1, 2, 3].map((idx) => (
-          <Box key={idx} className="erp-surface" sx={{ p: 2 }}>
+          <Box
+            key={idx}
+            sx={{
+              py: 2,
+              px: { xs: 0, sm: 2 },
+              borderRight: { md: idx < 3 ? '1px solid var(--erp-border, var(--border-light))' : 'none' },
+              borderBottom: { xs: idx < 3 ? '1px solid var(--erp-border, var(--border-light))' : 'none', md: 'none' },
+            }}
+          >
             <AppSkeleton width="55%" height={12} sx={{ mb: 1 }} />
             <AppSkeleton width="42%" height={24} />
           </Box>
@@ -224,7 +231,7 @@ export const ErpPageTableSkeleton = ({
       </Box>
     )}
 
-    <Box className="erp-surface" sx={{ p: 2.25 }}>
+    <Box className="erp-section" sx={{ py: 1 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 2, flexWrap: 'wrap' }}>
         <Box sx={{ display: 'flex', gap: 1.25 }}>
           <AppSkeleton width={88} height={32} />
@@ -250,14 +257,22 @@ export const ErpDetailSplitSkeleton = ({ label = 'Loading report...' }) => (
     </Box>
 
     <Box
+      className="erp-kpi-strip"
       sx={{
         display: 'grid',
         gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
-        gap: 2,
       }}
     >
       {[0, 1, 2].map((idx) => (
-        <Box key={idx} className="erp-surface" sx={{ p: 2.25 }}>
+        <Box
+          key={idx}
+          sx={{
+            py: 2.25,
+            px: { xs: 0, md: 2.25 },
+            borderRight: { md: idx < 2 ? '1px solid var(--erp-border, var(--border-light))' : 'none' },
+            borderBottom: { xs: idx < 2 ? '1px solid var(--erp-border, var(--border-light))' : 'none', md: 'none' },
+          }}
+        >
           <AppSkeleton width="48%" height={13} sx={{ mb: 1.25 }} />
           <AppSkeleton width="62%" height={28} sx={{ mb: 0.75 }} />
           <AppSkeleton width="38%" height={12} />
@@ -265,7 +280,7 @@ export const ErpDetailSplitSkeleton = ({ label = 'Loading report...' }) => (
       ))}
     </Box>
 
-    <Box className="erp-surface" sx={{ p: 2.5 }}>
+    <Box className="erp-section" sx={{ py: 1 }}>
       <AppSkeleton width={200} height={18} sx={{ mb: 2 }} />
       <AppSkeleton height={220} />
     </Box>

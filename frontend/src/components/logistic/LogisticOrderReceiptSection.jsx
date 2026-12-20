@@ -37,30 +37,30 @@ const LogisticOrderReceiptSection = ({ order }) => {
       <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--erp-text-muted)', fontWeight: 600 }}>
         Order Receipt &amp; Payment Breakdown
       </div>
-      <div style={{ border: '1px solid var(--erp-border)', borderRadius: 6, overflow: 'hidden', fontSize: 12.5 }}>
-        <div style={{ padding: '9px 12px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+      <div style={{ borderTop: '1px solid var(--erp-border)', borderBottom: '1px solid var(--erp-border)', fontSize: 12.5 }}>
+        <div style={{ padding: '9px 0', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
           <span style={{ color: 'var(--erp-text-muted)' }}>Payment Method</span>
           <span style={{ fontWeight: 500, color: 'var(--erp-text)', textAlign: 'right' }}>{order.paymentMode || 'Standard Payment'}</span>
         </div>
-        <div style={{ padding: '9px 12px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '9px 0', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ color: 'var(--erp-text-muted)' }}>Items Subtotal</span>
           <span className="erp-tabular" style={{ fontWeight: 600, color: 'var(--erp-text)' }}>{formatPeso(itemsSubtotal)}</span>
         </div>
-        <div style={{ padding: '9px 12px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '9px 0', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ color: 'var(--erp-text-muted)' }}>{isPickup ? 'Store Pick-up Fee' : 'Truck Delivery Fee'}</span>
           <span className="erp-tabular" style={{ fontWeight: 600, color: isPickup ? 'var(--erp-success)' : 'var(--erp-text)' }}>
             {isPickup ? 'FREE (₱0.00)' : formatPeso(deliveryFee)}
           </span>
         </div>
-        <div style={{ padding: '9px 12px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '9px 0', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ color: 'var(--erp-text-muted)' }}>VATable Sales</span>
           <span className="erp-tabular" style={{ fontWeight: 600, color: 'var(--erp-text)' }}>{formatPeso(vatableSales)}</span>
         </div>
-        <div style={{ padding: '9px 12px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '9px 0', borderBottom: '1px solid var(--erp-border-strong)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ color: 'var(--erp-text-muted)' }}>VAT (12% Included)</span>
           <span className="erp-tabular" style={{ fontWeight: 600, color: 'var(--erp-text)' }}>{formatPeso(vatAmount)}</span>
         </div>
-        <div style={{ padding: '10px 12px', backgroundColor: 'var(--erp-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '11px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ fontWeight: 700, color: 'var(--erp-text)' }}>Total (VAT-Inclusive)</span>
           <span className="erp-tabular" style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--erp-text)' }}>
             {formatPeso(totalAmount)}
@@ -68,17 +68,17 @@ const LogisticOrderReceiptSection = ({ order }) => {
         </div>
         {isPending50Balance ? (
           <>
-            <div style={{ padding: '9px 12px', borderTop: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--erp-success)' }}>
+            <div style={{ padding: '9px 0', borderTop: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--erp-success)' }}>
               <span style={{ fontWeight: 600 }}>50% Downpayment (Paid)</span>
               <span className="erp-tabular" style={{ fontWeight: 700 }}>{formatPeso(amountPaid)}</span>
             </div>
-            <div style={{ padding: '9px 12px', borderTop: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--erp-warning)' }}>
+            <div style={{ padding: '9px 0', borderTop: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--erp-warning)' }}>
               <span style={{ fontWeight: 600 }}>{isPickup ? 'Balance on Pick-up (50%)' : 'Balance on Delivery (50%)'}</span>
               <span className="erp-tabular" style={{ fontWeight: 700 }}>{formatPeso(balanceRemaining)}</span>
             </div>
           </>
         ) : (
-          <div style={{ padding: '9px 12px', borderTop: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ padding: '9px 0', borderTop: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ color: 'var(--erp-text-muted)' }}>Payment Status</span>
             <span style={{ fontWeight: 700, color: isPaidFull ? 'var(--erp-success)' : 'var(--erp-warning)' }}>
               {isPaidFull ? 'Paid in Full (100%)' : (order.paymentStatus || 'Pending')}

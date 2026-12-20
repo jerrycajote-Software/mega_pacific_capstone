@@ -29,9 +29,7 @@ const StaffThreadListSidebar = ({
   return (
     <div
       style={{
-        background: 'var(--bg-secondary)',
-        border: '1px solid var(--border-light)',
-        borderRadius: 16,
+        background: 'transparent',
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -39,9 +37,9 @@ const StaffThreadListSidebar = ({
         maxHeight: '76vh'
       }}
     >
-      <div style={{ padding: '1rem', borderBottom: '1px solid var(--border-light)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ padding: '1rem 1rem 1rem 0', borderBottom: '1px solid var(--erp-border, var(--border-light))', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ position: 'relative' }}>
-          <SearchIcon sx={{ fontSize: 17, color: 'var(--text-muted)', position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }} />
+          <SearchIcon sx={{ fontSize: 17, color: 'var(--erp-text-muted, var(--text-muted))', position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }} />
           <input
             type="text"
             value={searchTerm}
@@ -49,11 +47,11 @@ const StaffThreadListSidebar = ({
             placeholder={isAdminView ? 'Search staff, subject, or message...' : 'Search conversations...'}
             style={{
               width: '100%',
-              background: 'var(--bg-primary)',
-              border: '1px solid var(--border-light)',
+              background: 'var(--erp-surface, var(--bg-primary))',
+              border: '1px solid var(--erp-border, var(--border-light))',
               borderRadius: 10,
               padding: '8px 12px 8px 34px',
-              color: 'var(--text-primary)',
+              color: 'var(--erp-text, var(--text-primary))',
               fontSize: '0.82rem',
               outline: 'none',
               boxSizing: 'border-box'
@@ -67,11 +65,11 @@ const StaffThreadListSidebar = ({
             value={statusFilter}
             onChange={(e) => onStatusFilterChange?.(e.target.value)}
             style={{
-              background: 'var(--bg-primary)',
-              border: '1px solid var(--border-light)',
+              background: 'var(--erp-surface, var(--bg-primary))',
+              border: '1px solid var(--erp-border, var(--border-light))',
               borderRadius: 8,
               padding: '6px 10px',
-              color: 'var(--text-primary)',
+              color: 'var(--erp-text, var(--text-primary))',
               fontSize: '0.78rem',
               fontWeight: 600
             }}
@@ -89,11 +87,11 @@ const StaffThreadListSidebar = ({
             value={categoryFilter}
             onChange={(e) => onCategoryFilterChange?.(e.target.value)}
             style={{
-              background: 'var(--bg-primary)',
-              border: '1px solid var(--border-light)',
+              background: 'var(--erp-surface, var(--bg-primary))',
+              border: '1px solid var(--erp-border, var(--border-light))',
               borderRadius: 8,
               padding: '6px 10px',
-              color: 'var(--text-primary)',
+              color: 'var(--erp-text, var(--text-primary))',
               fontSize: '0.78rem',
               fontWeight: 600
             }}
@@ -113,11 +111,11 @@ const StaffThreadListSidebar = ({
               onChange={(e) => onDepartmentFilterChange?.(e.target.value)}
               style={{
                 gridColumn: '1 / -1',
-                background: 'var(--bg-primary)',
-                border: '1px solid var(--border-light)',
+                background: 'var(--erp-surface, var(--bg-primary))',
+                border: '1px solid var(--erp-border, var(--border-light))',
                 borderRadius: 8,
                 padding: '6px 10px',
-                color: 'var(--text-primary)',
+                color: 'var(--erp-text, var(--text-primary))',
                 fontSize: '0.78rem',
                 fontWeight: 600
               }}
@@ -160,7 +158,7 @@ const StaffThreadListSidebar = ({
                   textAlign: 'left',
                   padding: '0.95rem 1.05rem',
                   border: 'none',
-                  borderBottom: '1px solid var(--border-light)',
+                  borderBottom: '1px solid var(--erp-border, var(--border-light))',
                   borderLeft: isSelected ? '3px solid #4f772d' : '3px solid transparent',
                   background: isSelected ? 'rgba(79, 119, 45, 0.12)' : 'transparent',
                   cursor: 'pointer',

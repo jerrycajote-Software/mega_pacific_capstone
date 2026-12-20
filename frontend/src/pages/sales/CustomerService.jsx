@@ -291,8 +291,8 @@ const CustomerService = () => {
   if (loading) {
     return (
       <div
-        className="erp-surface"
         style={{
+          borderTop: '1px solid var(--erp-border)',
           display: 'grid',
           gridTemplateColumns: 'minmax(240px, 320px) minmax(0, 1fr)',
           minHeight: '62vh',
@@ -340,11 +340,11 @@ const CustomerService = () => {
 
       {/* Split 2-Pane Support Inbox */}
       <Box
-        className="erp-surface"
         sx={{
           flexGrow: 1,
           minHeight: 0,
           overflow: 'hidden',
+          borderTop: '1px solid var(--erp-border)',
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: '340px 1fr' },
         }}
@@ -469,7 +469,7 @@ const CustomerService = () => {
         </div>
 
         {/* Right Conversation Canvas */}
-        <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', backgroundColor: 'var(--erp-surface)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', backgroundColor: 'transparent' }}>
           {selectedInquiry ? (
             <>
               {/* Thread Header */}
@@ -547,10 +547,8 @@ const CustomerService = () => {
               >
                 <div
                   style={{
-                    padding: '8px 12px',
-                    borderRadius: 6,
-                    backgroundColor: 'var(--erp-surface)',
-                    border: '1px solid var(--erp-border)',
+                    padding: '0 0 10px',
+                    borderBottom: '1px solid var(--erp-border)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
@@ -658,7 +656,7 @@ const CustomerService = () => {
                 style={{
                   padding: '12px 16px',
                   borderTop: '1px solid var(--erp-border)',
-                  backgroundColor: 'var(--erp-surface)',
+                  backgroundColor: 'transparent',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 8,

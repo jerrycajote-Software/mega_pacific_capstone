@@ -21,7 +21,12 @@ const {
 const getSalesDashboardStats = async (req, res) => {
   try {
     const pendingOrdersCount = await prisma.order.count({ where: { status: "pending" } });
-    const processingOrdersCount = await prisma.order.count({ where: { status: "processing" } });
+    // Count approved, verified, processing, and ready-for-pickup orders as active in-production work
+    const processingOrdersCount = await prisma.order.count({
+      where: {
+        status: { in: ["sales_approved", "finance_verified", "processing", "ready_for_pickup"] }
+      }
+    });
     const outForDeliveryCount = await prisma.order.count({ 
       where: { status: { in: ["shipped", "out_for_delivery"] } } 
     });

@@ -328,9 +328,9 @@ const SalesLayout = () => {
         </div>
 
         {/* Grouped Navigation Items */}
-        <nav style={{ flex: 1, padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <nav className="erp-rail-nav">
           {NAV_GROUPS.map((group) => (
-            <div key={group.groupLabel} style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+            <div key={group.groupLabel} className="erp-rail-group">
               <div className="erp-rail-group-label">{group.groupLabel}</div>
               {group.items.map((item) => {
                 const isTabActive = checkIsActive(item.path);
@@ -358,14 +358,15 @@ const SalesLayout = () => {
                         <span
                           className="erp-rail-hide-collapsed erp-tabular"
                           style={{
-                            minWidth: 20,
-                            height: 20,
-                            padding: '0 6px',
+                            minWidth: 18,
+                            height: 18,
+                            padding: '0 5px',
                             borderRadius: 4,
                             background: '#ef4444',
                             color: '#ffffff',
                             fontSize: '11px',
                             fontWeight: 700,
+                            flexShrink: 0,
                             display: 'inline-flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -383,7 +384,7 @@ const SalesLayout = () => {
         </nav>
 
         {/* Rail Footer: Theme Switch & Sign Out */}
-        <div style={{ padding: '10px', borderTop: '1px solid var(--erp-border)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        <div className="erp-rail-footer">
           <Tooltip
             title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             placement="right"

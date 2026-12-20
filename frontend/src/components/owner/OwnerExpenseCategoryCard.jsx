@@ -18,10 +18,10 @@ const OwnerExpenseCategoryCard = ({
   const safeCategories = Array.isArray(categories) ? categories : [];
 
   return (
-    <div className="erp-surface" style={{ overflow: 'hidden' }}>
+    <div className="erp-section">
       <div
         style={{
-          padding: '13px 18px',
+          padding: '0 0 12px',
           borderBottom: '1px solid var(--erp-border)',
           display: 'flex',
           justifyContent: 'space-between',
@@ -63,9 +63,9 @@ const OwnerExpenseCategoryCard = ({
         )}
       </div>
 
-      <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
         {safeCategories.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '24px 12px', color: 'var(--erp-text-muted)', fontSize: 13 }}>
+          <div style={{ textAlign: 'center', padding: '24px 12px', color: 'var(--erp-text-muted)', fontSize: 13, borderBottom: '1px solid var(--erp-border)' }}>
             No approved company expenses recorded for this period yet.
           </div>
         ) : (
@@ -95,12 +95,11 @@ const OwnerExpenseCategoryCard = ({
                     : undefined
                 }
                 style={{
-                  padding: '10px 12px',
-                  borderRadius: 6,
-                  background: isSelected ? 'var(--erp-danger-soft)' : 'var(--erp-canvas)',
-                  border: `1px solid ${isSelected ? 'var(--erp-danger)' : 'var(--erp-border)'}`,
+                  padding: '12px 8px',
+                  background: isSelected ? 'var(--erp-danger-soft)' : 'transparent',
+                  borderBottom: '1px solid var(--erp-border)',
                   cursor: onSelectCategory ? 'pointer' : 'default',
-                  transition: 'border-color 0.15s ease, background 0.15s ease',
+                  transition: 'background 0.15s ease',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 6 }}>

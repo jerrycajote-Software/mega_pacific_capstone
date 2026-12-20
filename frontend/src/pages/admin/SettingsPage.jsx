@@ -184,20 +184,27 @@ const SettingsPage = () => {
         </div>
       )}
 
-      {/* Two Column ERP Layout */}
+      {/* Open two-column settings layout separated by hairline dividers */}
       <Box
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', lg: '1.35fr 1fr' },
-          gap: 2.5,
           alignItems: 'start',
+          borderTop: '1px solid var(--erp-border)',
         }}
       >
         {/* Left Column: Editable Configuration */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            pr: { lg: 3.5 },
+            pt: 3,
+          }}
+        >
           {/* Device & Login Limits */}
-          <div className="erp-surface" style={{ overflow: 'hidden' }}>
-            <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--erp-border)' }}>
+          <section className="erp-section" style={{ paddingBottom: 24 }}>
+            <div style={{ paddingBottom: 14 }}>
               <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: 'var(--erp-text)' }}>
                 Device &amp; Login Limits
               </h2>
@@ -206,7 +213,7 @@ const SettingsPage = () => {
               </p>
             </div>
 
-            <div style={{ padding: 20 }}>
+            <div>
               {loading ? (
                 <InlineSettingsSkeleton rows={2} label="Loading device limit settings..." />
               ) : (
@@ -271,11 +278,11 @@ const SettingsPage = () => {
                 </form>
               )}
             </div>
-          </div>
+          </section>
 
           {/* PayPal Automated Checkout Gateway */}
-          <div className="erp-surface" style={{ overflow: 'hidden' }}>
-            <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--erp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <section className="erp-section" style={{ paddingTop: 24, paddingBottom: 24, borderTop: '1px solid var(--erp-border)' }}>
+            <div style={{ paddingBottom: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <div>
                 <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: 'var(--erp-text)' }}>
                   PayPal Automated Checkout Gateway
@@ -299,17 +306,15 @@ const SettingsPage = () => {
               </span>
             </div>
 
-            <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 16,
-                  padding: '14px 16px',
-                  borderRadius: 6,
-                  background: 'var(--erp-subtle)',
-                  border: '1px solid var(--erp-border)',
+                  padding: '12px 0',
+                  borderBottom: '1px solid var(--erp-border)',
                 }}
               >
                 <div>
@@ -374,10 +379,10 @@ const SettingsPage = () => {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 16,
-                  padding: '14px 16px',
-                  borderRadius: 6,
-                  background: defenseTestCheckoutEnabled ? 'var(--erp-warning-soft)' : 'var(--erp-subtle)',
-                  border: defenseTestCheckoutEnabled ? '1px solid rgba(180, 83, 9, 0.35)' : '1px solid var(--erp-border)',
+                  padding: defenseTestCheckoutEnabled ? '14px 16px' : '14px 0 0',
+                  borderRadius: defenseTestCheckoutEnabled ? 6 : 0,
+                  background: defenseTestCheckoutEnabled ? 'var(--erp-warning-soft)' : 'transparent',
+                  borderTop: defenseTestCheckoutEnabled ? 'none' : '1px solid var(--erp-border)',
                 }}
               >
                 <div>
@@ -426,11 +431,11 @@ const SettingsPage = () => {
                 </button>
               </div>
             </div>
-          </div>
+          </section>
 
           {/* Password Security Standards */}
-          <div className="erp-surface" style={{ overflow: 'hidden' }}>
-            <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--erp-border)' }}>
+          <section className="erp-section" style={{ paddingTop: 24, paddingBottom: 8, borderTop: '1px solid var(--erp-border)' }}>
+            <div style={{ paddingBottom: 14 }}>
               <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: 'var(--erp-text)' }}>
                 Password Rules &amp; Reset Protection
               </h2>
@@ -438,7 +443,7 @@ const SettingsPage = () => {
                 Enforced policy for all customer and staff accounts.
               </p>
             </div>
-            <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13 }}>
               {[
                 'Minimum 8 characters length standard',
                 'Mandatory uppercase, lowercase, and numeric digits',
@@ -451,13 +456,23 @@ const SettingsPage = () => {
                 </div>
               ))}
             </div>
-          </div>
-        </div>
+          </section>
+        </Box>
 
         {/* Right Column: Company Identity & Security Status */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <div className="erp-surface" style={{ overflow: 'hidden' }}>
-            <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--erp-border)' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            pl: { lg: 3.5 },
+            pt: 3,
+            mt: { xs: 3, lg: 0 },
+            borderLeft: { lg: '1px solid var(--erp-border)' },
+            borderTop: { xs: '1px solid var(--erp-border)', lg: 'none' },
+          }}
+        >
+          <section className="erp-section" style={{ paddingBottom: 24 }}>
+            <div style={{ paddingBottom: 10 }}>
               <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: 'var(--erp-text)' }}>
                 Company &amp; Plant Details
               </h2>
@@ -466,7 +481,7 @@ const SettingsPage = () => {
               </p>
             </div>
 
-            <div style={{ padding: '12px 20px', fontSize: 13 }}>
+            <div style={{ fontSize: 13 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--erp-border)', gap: 12 }}>
                 <span style={{ color: 'var(--erp-text-muted)' }}>Organization</span>
                 <strong style={{ color: 'var(--erp-text)', textAlign: 'right' }}>Mega Pacific Metal and Steel Corp</strong>
@@ -484,10 +499,10 @@ const SettingsPage = () => {
                 <strong style={{ color: 'var(--erp-accent-text)', textAlign: 'right' }}>Mon–Sat, 8:00 AM – 5:00 PM</strong>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="erp-surface" style={{ overflow: 'hidden' }}>
-            <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--erp-border)' }}>
+          <section className="erp-section" style={{ paddingTop: 24, paddingBottom: 8, borderTop: '1px solid var(--erp-border)' }}>
+            <div style={{ paddingBottom: 14 }}>
               <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: 'var(--erp-text)' }}>
                 System Security Status
               </h2>
@@ -496,7 +511,7 @@ const SettingsPage = () => {
               </p>
             </div>
 
-            <div style={{ padding: '12px 20px', display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--erp-text-muted)' }}>Two-Factor Auth (OTP)</span>
                 <span style={{ color: 'var(--erp-success)', fontWeight: 600, background: 'var(--erp-success-soft)', padding: '2px 8px', borderRadius: 4, fontSize: 11.5 }}>
@@ -518,8 +533,8 @@ const SettingsPage = () => {
                 <strong style={{ color: 'var(--erp-accent-text)' }}>Connected (Admin)</strong>
               </div>
             </div>
-          </div>
-        </div>
+          </section>
+        </Box>
       </Box>
     </Box>
   );
