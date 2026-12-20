@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
+import { PaymentModalSkeleton } from './common/CustomerSkeletons';
 import {
   Dialog,
   DialogContent,
@@ -373,8 +374,8 @@ const PaypalCheckoutModal = ({
           )}
 
           {loadingSdk && !capturing && (
-            <Box sx={{ py: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-              <CircularProgress size={36} sx={{ color: '#003087' }} />
+            <Box sx={{ py: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, width: '100%' }}>
+              <PaymentModalSkeleton variant="buttons" message="Loading PayPal payment options..." />
               <Typography variant="body2" fontWeight={600} color="#475569">
                 Loading PayPal payment options...
               </Typography>

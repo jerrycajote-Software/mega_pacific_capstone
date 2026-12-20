@@ -1,6 +1,7 @@
 // Table view for products archived to protect historical customer orders
 import React from 'react';
-import { Alert, CircularProgress } from '@mui/material';
+import { Alert } from '@mui/material';
+import { ErpTableRowsSkeleton } from '../common/AppSkeletons';
 import { CustomLayersIcon as LayersIcon } from '../icons';
 
 const formatCurrency = (amount) => {
@@ -44,9 +45,8 @@ const ArchivedProductsTable = ({
 
   if (loading) {
     return (
-      <div style={{ padding: '4rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-        <CircularProgress size={32} />
-        <div style={{ marginTop: 12, fontSize: '0.85rem' }}>Loading archived products...</div>
+      <div style={{ padding: '12px 20px' }}>
+        <ErpTableRowsSkeleton rows={5} columns={5} />
       </div>
     );
   }

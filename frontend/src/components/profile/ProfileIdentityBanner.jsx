@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { Avatar, Box, Button, Typography } from '@mui/material';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
-// Top identity header band rendered inside the unified profile sheet without a floating card wrapper
+// Top identity header row rendered directly on the open white profile page between hairline dividers
 const ProfileIdentityBanner = ({
   user,
   avatarUrl,
@@ -21,8 +21,9 @@ const ProfileIdentityBanner = ({
   return (
     <Box
       sx={{
-        px: { xs: 2.5, sm: 3.5 },
+        px: 0,
         py: { xs: 2.5, sm: 3 },
+        borderTop: `1px solid ${CUSTOMER_COLORS.border}`,
         borderBottom: `1px solid ${CUSTOMER_COLORS.border}`,
         display: 'flex',
         flexDirection: { xs: 'column', sm: 'row' },

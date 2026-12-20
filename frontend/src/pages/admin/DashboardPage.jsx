@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { Box, CircularProgress } from '@mui/material';
+import { Box } from '@mui/material';
+import { ErpDashboardSkeleton } from '../../components/common/AppSkeletons';
 import {
   CustomChevronRightIcon as ChevronRightIcon,
   CustomLocationOnIcon as LocationOnIcon
@@ -42,12 +43,7 @@ const DashboardPage = () => {
   }, []);
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '65vh', gap: 14 }}>
-        <CircularProgress size={32} sx={{ color: 'var(--erp-accent)' }} />
-        <span style={{ fontSize: 13, color: 'var(--erp-text-muted)' }}>Loading administrative metrics...</span>
-      </div>
-    );
+    return <ErpDashboardSkeleton label="Loading administrative metrics..." />;
   }
 
   const kpi = data?.kpi || {
@@ -199,7 +195,7 @@ const DashboardPage = () => {
                 cursor: 'pointer',
               }}
             >
-              <span style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              <span>
                 {kpi.unverifiedCustomers} pending OTP
               </span>
               <ChevronRightIcon sx={{ fontSize: 13 }} />
@@ -232,7 +228,7 @@ const DashboardPage = () => {
                 cursor: 'pointer',
               }}
             >
-              <span style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              <span>
                 {kpi.suspendedCustomers} suspended
               </span>
               <ChevronRightIcon sx={{ fontSize: 13 }} />
@@ -255,7 +251,7 @@ const DashboardPage = () => {
                 cursor: 'pointer',
               }}
             >
-              <span style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              <span>
                 {kpi.pendingDeletionRequests} deletion {kpi.pendingDeletionRequests === 1 ? 'request' : 'requests'}
               </span>
               <ChevronRightIcon sx={{ fontSize: 13 }} />

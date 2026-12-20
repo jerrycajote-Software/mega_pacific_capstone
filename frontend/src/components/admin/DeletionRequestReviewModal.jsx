@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import CircularProgress from '@mui/material/CircularProgress';
+import { InlineSettingsSkeleton } from '../common/AppSkeletons';
 import { fetchAdminDeletionRequestDetail } from '../../services/accountDeletionApi';
 
 const formatCurrencyPhp = (amount) =>
@@ -169,7 +169,7 @@ const DeletionRequestReviewModal = ({
             </div>
             <div>
               <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700 }}>Email Address</div>
-              <div style={{ fontSize: '0.84rem', fontFamily: 'monospace', color: 'var(--text-primary)', marginTop: 2 }}>{current?.customerEmail || 'N/A'}</div>
+              <div className="erp-mono" style={{ fontSize: '0.84rem', fontFamily: 'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)', color: 'var(--text-primary)', marginTop: 2 }}>{current?.customerEmail || 'N/A'}</div>
             </div>
             <div>
               <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700 }}>Requested On</div>
@@ -203,10 +203,7 @@ const DeletionRequestReviewModal = ({
             </div>
 
             {loadingDetail ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                <CircularProgress size={16} />
-                <span>Checking ongoing orders and pending refunds...</span>
-              </div>
+              <InlineSettingsSkeleton rows={2} label="Checking ongoing orders and pending refunds..." />
             ) : loadError ? (
               <div style={{ fontSize: '0.82rem', color: '#ef4444' }}>{loadError}</div>
             ) : eligibility?.eligible ? (

@@ -70,7 +70,7 @@ const OtpCodeInput = ({
         component="label"
         htmlFor={`${idPrefix}-0`}
         sx={{
-          fontFamily: '"Inter", sans-serif',
+          fontFamily: '"Roboto", sans-serif',
           fontWeight: 600,
           fontSize: '13px',
           lineHeight: '18px',
@@ -112,7 +112,7 @@ const OtpCodeInput = ({
               borderColor: digit ? '#1e3a8a' : '#cbd5e1',
               bgcolor: '#ffffff',
               textAlign: 'center',
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontSize: { xs: '1.25rem', sm: '1.375rem' },
               fontWeight: 800,
               fontVariantNumeric: 'tabular-nums',
@@ -133,7 +133,7 @@ const OtpCodeInput = ({
       {helperText && (
         <Typography
           sx={{
-            fontFamily: '"Inter", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontSize: '12px',
             lineHeight: '17px',
             color: '#64748b',

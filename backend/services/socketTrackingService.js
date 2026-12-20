@@ -45,6 +45,29 @@ class SocketTrackingService {
       connectedAt: data.connectedAt
     }));
   }
+
+  getUserRoleBySocketId(socketId) {
+    for (const data of this.activeUsers.values()) {
+      if (data.socketIds.has(socketId)) {
+        return data.user?.role || null;
+      }
+    }
+    return null;
+  }
+
+  // Compute live Sales consultant online presence from active Socket.IO connections
+  getSalesPresenceSummary() {
+    let onlineSalesCount = 0;
+    for (const data of this.activeUsers.values()) {
+      if (data.user?.role === "sales" && data.socketIds.size > 0) {
+        onlineSalesCount += 1;
+      }
+    }
+    return {
+      isSalesOnline: onlineSalesCount > 0,
+      onlineSalesCount
+    };
+  }
 }
 
 module.exports = new SocketTrackingService();

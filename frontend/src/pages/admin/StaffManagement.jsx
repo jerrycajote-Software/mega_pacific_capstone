@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Box, CircularProgress } from '@mui/material';
+import { ErpPageTableSkeleton } from '../../components/common/AppSkeletons';
 import {
   CustomSearchIcon as SearchIcon,
   CustomMailIcon as MailIcon,
@@ -119,12 +120,7 @@ const StaffManagement = () => {
   );
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '60vh', gap: 12, color: 'var(--erp-text-muted)' }}>
-        <CircularProgress size={30} sx={{ color: 'var(--erp-accent)' }} />
-        <span style={{ fontSize: 13 }}>Loading staff accounts...</span>
-      </div>
-    );
+    return <ErpPageTableSkeleton rows={6} columns={5} label="Loading staff accounts..." />;
   }
 
   return (

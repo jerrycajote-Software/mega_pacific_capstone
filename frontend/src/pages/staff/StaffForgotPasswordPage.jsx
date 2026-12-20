@@ -86,16 +86,7 @@ const StaffForgotPasswordPage = () => {
           >
             Reset business password
           </Typography>
-          <Typography
-            sx={{
-              fontFamily: '"Inter", sans-serif',
-              fontSize: '14px',
-              lineHeight: '21px',
-              color: '#475569',
-            }}
-          >
-            Enter the email address for your Sales, Finance, Logistic, Owner, or Admin account and we will send a 6-digit reset code.
-          </Typography>
+          
         </Box>
 
         {error && (
@@ -119,7 +110,7 @@ const StaffForgotPasswordPage = () => {
             onChange={handleEmailChange}
             error={emailError}
             placeholder="ex. finance.lead@megapacific.ph"
-            helperText="A 6-digit verification code valid for 10 minutes will be sent to this inbox."
+            
             slotProps={{
               htmlInput: {
                 autoComplete: 'email',

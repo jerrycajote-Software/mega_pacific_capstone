@@ -202,7 +202,8 @@ const CheckoutItemRow = ({
                 minWidth: 'auto',
                 lineHeight: 1.2,
                 color: CUSTOMER_COLORS.navy,
-                '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' },
+                textDecoration: 'none',
+                '&:hover': { bgcolor: 'transparent', color: CUSTOMER_COLORS.navyHover, textDecoration: 'none' },
               }}
             >
               Add Another Cut Length

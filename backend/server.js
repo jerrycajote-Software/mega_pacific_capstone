@@ -156,7 +156,13 @@ io.on("connection", (socket) => {
   if (socket.authUser?.id) {
     socketTrackingService.addUser(socket.id, socket.authUser);
     io.to("superadmin").emit("active_users_update", socketTrackingService.getActiveUsers());
+    if (socket.authUser.role === "sales") {
+      io.emit("sales_presence_updated", socketTrackingService.getSalesPresenceSummary());
+    }
   }
+
+  // Send immediate live Sales support availability snapshot to the newly connected client
+  socket.emit("sales_presence_updated", socketTrackingService.getSalesPresenceSummary());
 
   socket.on("join_room", async (room) => {
     try {
@@ -184,9 +190,13 @@ io.on("connection", (socket) => {
 
   socket.on("disconnect", () => {
     console.log("Client disconnected:", socket.id);
+    const disconnectedRole = socketTrackingService.getUserRoleBySocketId(socket.id);
     const removedUserId = socketTrackingService.removeUser(socket.id);
     if (removedUserId) {
       io.to("superadmin").emit("active_users_update", socketTrackingService.getActiveUsers());
+      if (disconnectedRole === "sales") {
+        io.emit("sales_presence_updated", socketTrackingService.getSalesPresenceSummary());
+      }
     }
   });
 });

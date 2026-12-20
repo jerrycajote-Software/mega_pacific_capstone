@@ -140,7 +140,7 @@ const ResetPasswordPage = () => {
           <Typography
             component="h1"
             sx={{
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 800,
               fontSize: { xs: '1.5rem', sm: '26px' },
               lineHeight: '34px',
@@ -152,7 +152,7 @@ const ResetPasswordPage = () => {
           </Typography>
           <Typography
             sx={{
-              fontFamily: '"Inter", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontSize: '14px',
               lineHeight: '21px',
               color: '#475569',
@@ -192,7 +192,7 @@ const ResetPasswordPage = () => {
               if (error) setError('');
             }}
             stripPrefix="RST"
-            helperText="Paste the code from your email (ex. 123456 or RST-123456) into the first box."
+            
           />
 
           <AuthTextField
@@ -262,9 +262,6 @@ const ResetPasswordPage = () => {
           </Button>
         </Box>
 
-        <Box sx={authNoticeBoxSx}>
-          Your new password takes effect right away and protects your saved 3D roof designs and order records.
-        </Box>
       </Box>
 
       <Dialog
@@ -304,7 +301,7 @@ const ResetPasswordPage = () => {
           <Typography
             component="h2"
             sx={{
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 800,
               fontSize: '1.25rem',
               color: '#0f172a',
@@ -315,7 +312,7 @@ const ResetPasswordPage = () => {
           </Typography>
           <Typography
             sx={{
-              fontFamily: '"Inter", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontSize: '14px',
               lineHeight: 1.65,
               color: '#475569',

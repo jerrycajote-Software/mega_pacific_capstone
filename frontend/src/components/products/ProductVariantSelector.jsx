@@ -15,24 +15,33 @@ const ProductVariantSelector = ({
   if (!options || options.length === 0) return null;
 
   return (
-    <Box sx={{ mb: 2.5 }}>
-      <Typography
-        sx={{
-          fontFamily: '"Inter", sans-serif',
-          fontWeight: 700,
-          fontSize: '13px',
-          color: '#0f172a',
-          mb: 1,
-        }}
-      >
-        Select Thickness
-      </Typography>
+    <Box sx={{ py: 2.25, borderBottom: '1px solid #e2e8f0' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.25 }}>
+        <Typography
+          sx={{
+            fontFamily: '"Roboto", sans-serif',
+            fontWeight: 700,
+            fontSize: '13px',
+            color: '#0f172a',
+          }}
+        >
+          Steel Thickness
+        </Typography>
+        {selectedOption?.name && (
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '12px', color: '#64748b' }}>
+            Selected:{' '}
+            <Box component="strong" sx={{ color: '#1e3a8a' }}>
+              {selectedOption.name}
+            </Box>
+          </Typography>
+        )}
+      </Box>
 
       <Box
         sx={{
           display: 'grid',
           gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-          gap: '10px',
+          gap: '8px',
         }}
       >
         {options.map((opt) => {
@@ -63,8 +72,8 @@ const ProductVariantSelector = ({
                   disabled={isOutOfStock}
                   sx={{
                     height: '100%',
-                    minHeight: 54,
-                    borderRadius: '8px',
+                    minHeight: 50,
+                    borderRadius: '6px',
                     textTransform: 'none',
                     display: 'flex',
                     justifyContent: 'space-between',
@@ -93,7 +102,7 @@ const ProductVariantSelector = ({
                   <Box sx={{ textAlign: 'left', minWidth: 0 }}>
                     <Typography
                       sx={{
-                        fontFamily: '"Montserrat", sans-serif',
+                        fontFamily: '"Roboto", sans-serif',
                         fontWeight: 700,
                         fontSize: '13.5px',
                         lineHeight: 1.25,
@@ -104,7 +113,7 @@ const ProductVariantSelector = ({
                     {isOutOfStock ? (
                       <Typography
                         sx={{
-                          fontFamily: '"Inter", sans-serif',
+                          fontFamily: '"Roboto", sans-serif',
                           color: '#b91c1c',
                           fontWeight: 600,
                           fontSize: '11px',
@@ -118,7 +127,7 @@ const ProductVariantSelector = ({
                       numLength !== 1 && (
                         <Typography
                           sx={{
-                            fontFamily: '"Inter", sans-serif',
+                            fontFamily: '"Roboto", sans-serif',
                             color: isSelected ? 'rgba(255,255,255,0.85)' : '#64748b',
                             fontSize: '11px',
                             fontVariantNumeric: 'tabular-nums',
@@ -133,7 +142,7 @@ const ProductVariantSelector = ({
 
                   <Typography
                     sx={{
-                      fontFamily: '"Montserrat", sans-serif',
+                      fontFamily: '"Roboto", sans-serif',
                       fontWeight: 800,
                       fontSize: '13.5px',
                       fontVariantNumeric: 'tabular-nums',

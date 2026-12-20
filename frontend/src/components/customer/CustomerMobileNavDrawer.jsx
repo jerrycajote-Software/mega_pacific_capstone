@@ -30,6 +30,7 @@ const CustomerMobileNavDrawer = ({
   user,
   navLinks,
   currentPathname,
+  isSalesOnline = false,
   onCloseDrawer,
   onSelectNavRoute,
   onOpenSupportDesk,
@@ -59,7 +60,7 @@ const CustomerMobileNavDrawer = ({
             sx={{
               display: 'flex',
               alignItems: 'center',
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 900,
               fontSize: '19px',
               letterSpacing: '0.8px',
@@ -75,7 +76,7 @@ const CustomerMobileNavDrawer = ({
           </Box>
           <Typography
             sx={{
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 700,
               fontSize: '8.5px',
               letterSpacing: '1.8px',
@@ -126,7 +127,7 @@ const CustomerMobileNavDrawer = ({
             height: 38,
             bgcolor: '#1e3a8a',
             color: '#ffffff',
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 700,
             fontSize: '0.8rem',
           }}
@@ -134,10 +135,10 @@ const CustomerMobileNavDrawer = ({
           {getInitials(user?.name)}
         </Avatar>
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 600, fontSize: '0.88rem' }} noWrap>
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 600, fontSize: '0.88rem' }} noWrap>
             {user?.name || 'Customer'}
           </Typography>
-          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '0.75rem', color: '#64748b' }} noWrap>
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '0.75rem', color: '#64748b' }} noWrap>
             {user?.email || 'Manage account profile'}
           </Typography>
         </Box>
@@ -176,7 +177,7 @@ const CustomerMobileNavDrawer = ({
                 <ListItemText
                   primary={link.label}
                   primaryTypographyProps={{
-                    fontFamily: '"Inter", sans-serif',
+                    fontFamily: '"Roboto", sans-serif',
                     fontWeight: isActive ? 600 : 500,
                     fontSize: '0.9rem',
                   }}
@@ -203,17 +204,17 @@ const CustomerMobileNavDrawer = ({
             <ListItemText
               primary={
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '0.88rem', fontWeight: 600 }}>
+                  <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '0.88rem', fontWeight: 600 }}>
                     Support Desk
                   </Typography>
                   <Chip
-                    label="Online"
+                    label={isSalesOnline ? 'Online' : 'Offline'}
                     size="small"
                     sx={{
                       height: 18,
                       fontSize: '0.64rem',
-                      bgcolor: '#dcfce7',
-                      color: '#15803d',
+                      bgcolor: isSalesOnline ? '#dcfce7' : '#f1f5f9',
+                      color: isSalesOnline ? '#15803d' : '#64748b',
                       fontWeight: 700,
                     }}
                   />

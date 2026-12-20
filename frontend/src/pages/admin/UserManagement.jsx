@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
-import { Box, CircularProgress } from '@mui/material';
+import { Box } from '@mui/material';
+import { ErpPageTableSkeleton } from '../../components/common/AppSkeletons';
 import DeletionRequestsTab from '../../components/admin/DeletionRequestsTab';
 import { fetchAdminDeletionRequests } from '../../services/accountDeletionApi';
 import {
@@ -182,12 +183,7 @@ const UserManagement = () => {
   }, [filteredUsers, safeCurrentPage, itemsPerPage]);
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '65vh', gap: 14 }}>
-        <CircularProgress size={32} sx={{ color: 'var(--erp-accent)' }} />
-        <span style={{ fontSize: 13, color: 'var(--erp-text-muted)' }}>Loading customer accounts...</span>
-      </div>
-    );
+    return <ErpPageTableSkeleton rows={7} columns={5} showKpis label="Loading customer accounts..." />;
   }
 
   return (

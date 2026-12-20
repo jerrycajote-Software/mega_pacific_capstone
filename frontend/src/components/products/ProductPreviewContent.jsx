@@ -91,7 +91,7 @@ export const ProductPreviewActions = ({
           flex: is3DSupported ? 1.35 : 1,
           borderRadius: '8px',
           py: 0.9,
-          fontFamily: '"Montserrat", sans-serif',
+          fontFamily: '"Roboto", sans-serif',
           fontWeight: 700,
           fontSize: '0.82rem',
           textTransform: 'none',
@@ -665,7 +665,7 @@ const ProductPreviewContentBody = ({ product, coilInventory = [] }) => {
               color: 'text.primary',
             },
             '& strong, & b': { color: 'text.primary', fontWeight: 700 },
-            '& a': { color: 'primary.main', textDecoration: 'underline' },
+            '& a': { color: 'primary.main', textDecoration: 'none' },
           }}
         />
       </Box>

@@ -45,7 +45,7 @@ const PolicySectionCard = ({ section }) => {
           <Typography
             variant="h6"
             sx={{
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 800,
               fontSize: { xs: '1.05rem', sm: '1.15rem' },
               color: 'text.primary',

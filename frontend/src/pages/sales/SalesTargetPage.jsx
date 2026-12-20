@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { CircularProgress } from '@mui/material';
+import { ErpDetailSplitSkeleton } from '../../components/common/AppSkeletons';
 import { createAppSocket } from '../../utils/socketClient';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -110,22 +110,7 @@ const SalesTargetPage = () => {
       </div>
 
       {loading ? (
-        <div
-          className="erp-surface"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            minHeight: '36vh',
-            gap: 12,
-          }}
-        >
-          <CircularProgress size={28} sx={{ color: 'var(--erp-accent)' }} />
-          <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--erp-text-muted)' }}>
-            Loading Business Sales Target...
-          </span>
-        </div>
+        <ErpDetailSplitSkeleton label="Loading Business Sales Target..." />
       ) : error ? (
         <div
           className="erp-surface"

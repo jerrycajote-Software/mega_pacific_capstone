@@ -1,5 +1,5 @@
 import React from 'react';
-import CircularProgress from '@mui/material/CircularProgress';
+import { ChatThreadListSkeleton } from '../common/AppSkeletons';
 import { CustomSearchIcon as SearchIcon } from '../icons';
 import {
   CATEGORY_OPTIONS,
@@ -135,10 +135,7 @@ const StaffThreadListSidebar = ({
 
       <div style={{ flex: 1, overflowY: 'auto' }}>
         {loading ? (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1rem', gap: 10 }}>
-            <CircularProgress size={26} sx={{ color: '#4f772d' }} />
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Loading conversations...</span>
-          </div>
+          <ChatThreadListSkeleton rows={6} />
         ) : threads.length === 0 ? (
           <div style={{ padding: '2.5rem 1.25rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.83rem', lineHeight: 1.55 }}>
             {isAdminView

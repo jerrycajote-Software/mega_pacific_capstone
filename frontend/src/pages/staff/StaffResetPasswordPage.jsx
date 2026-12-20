@@ -215,7 +215,7 @@ const StaffResetPasswordPage = () => {
             isTextVisible={showPassword}
             onToggleVisibility={() => setShowPassword((prev) => !prev)}
             placeholder="Create a strong password"
-            helperText="Your new password must be different from your previous password."
+            
             slotProps={{ htmlInput: { autoComplete: 'new-password' } }}
             sx={{ '& input::-ms-reveal, & input::-ms-clear': { display: 'none' } }}
           />
@@ -270,9 +270,6 @@ const StaffResetPasswordPage = () => {
           </Button>
         </Box>
 
-        <Box sx={authNoticeBoxSx}>
-          Your new password cannot be the same as your previous password. Saving a new password also signs out active sessions on all other devices for your protection.
-        </Box>
       </Box>
 
       <Dialog

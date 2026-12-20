@@ -103,7 +103,7 @@ const CustomerLoginPage = () => {
           <Typography
             component="h1"
             sx={{
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 800,
               fontSize: { xs: '1.5rem', sm: '26px' },
               lineHeight: '34px',
@@ -113,8 +113,8 @@ const CustomerLoginPage = () => {
           >
             Sign in to your account
           </Typography>
-          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '14px', lineHeight: '21px', color: '#475569' }}>
-            Access your account, browse available products, and check order status.
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '14px', lineHeight: '21px', color: '#475569' }}>
+            Access your account, browse products, and check order status.
           </Typography>
         </Box>
 
@@ -148,8 +148,8 @@ const CustomerLoginPage = () => {
               <Link
                 component={RouterLink}
                 to="/forgot-password"
-                underline="hover"
-                sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 600, fontSize: '13px', color: '#1e3a8a' }}
+                underline="none"
+                sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 600, fontSize: '13px', color: '#1e3a8a', '&:hover': { color: '#172554' } }}
               >
                 Forgot your password?
               </Link>

@@ -3,7 +3,6 @@ import {
   Box,
   Paper,
   Typography,
-  CircularProgress,
   useTheme
 } from '@mui/material';
 import {
@@ -20,6 +19,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { CustomChevronRightIcon } from '../../components/icons';
 import { usePreventBackToLogin } from '../../hooks/usePreventBackToLogin';
+import { ErpDashboardSkeleton } from '../../components/common/AppSkeletons';
 import { getStoredAuthToken } from '../../utils/authApiHelper';
 import { getColorHex } from '../../constants/roofingSpecs';
 import { createAppSocket } from '../../utils/socketClient';
@@ -150,14 +150,7 @@ const LogisticDashboardPage = () => {
   }, []);
 
   if (loading) {
-    return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '68vh', gap: 2 }}>
-        <CircularProgress size={34} thickness={4} sx={{ color: 'var(--erp-accent)' }} />
-        <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)', fontWeight: 500 }}>
-          Loading delivery and pick-up monitoring...
-        </Typography>
-      </Box>
-    );
+    return <ErpDashboardSkeleton label="Loading delivery and pick-up monitoring..." />;
   }
 
   const kpis = [

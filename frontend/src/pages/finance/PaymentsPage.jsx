@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
-import { Box, CircularProgress } from '@mui/material';
+import { Box } from '@mui/material';
+import { ErpTableRowsSkeleton } from '../../components/common/AppSkeletons';
 import { CustomSearchIcon as SearchIcon, CustomChevronRightIcon as ChevronRightIcon } from '../../components/icons';
 import CustomMessageDialog from '../../components/CustomMessageDialog';
 import { useCustomDialog } from '../../hooks/useCustomDialog';
@@ -268,11 +269,8 @@ const PaymentsPage = () => {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="6" style={{ textAlign: 'center', padding: '48px 16px', color: 'var(--erp-text-muted)' }}>
-                  <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-                    <CircularProgress size={28} sx={{ color: 'var(--erp-accent)' }} />
-                    <span style={{ fontSize: 13, fontWeight: 500 }}>Loading payment verification orders...</span>
-                  </div>
+                <td colSpan="6" style={{ padding: '8px 16px' }}>
+                  <ErpTableRowsSkeleton rows={6} columns={6} />
                 </td>
               </tr>
             ) : (

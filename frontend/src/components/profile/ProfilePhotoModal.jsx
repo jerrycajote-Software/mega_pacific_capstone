@@ -36,7 +36,7 @@ export const ProfilePhotoPreviewModal = ({
         },
       }}
     >
-      <DialogTitle sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '1.15rem', pb: 1, color: '#0f172a' }}>
+      <DialogTitle sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 800, fontSize: '1.15rem', pb: 1, color: '#0f172a' }}>
         Update Profile Photo
       </DialogTitle>
 
@@ -53,7 +53,7 @@ export const ProfilePhotoPreviewModal = ({
           />
         </Box>
 
-        <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', color: '#475569', maxWidth: 290, lineHeight: 1.55 }}>
+        <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13.5px', color: '#475569', maxWidth: 290, lineHeight: 1.55 }}>
           Preview of your new profile photo. It will appear on your profile card, header menu, and support chat.
         </Typography>
       </DialogContent>
@@ -76,7 +76,7 @@ export const ProfilePhotoPreviewModal = ({
             minHeight: 44,
             borderRadius: '8px',
             textTransform: 'none',
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 700,
             borderColor: '#cbd5e1',
             color: '#0f172a',
@@ -93,7 +93,7 @@ export const ProfilePhotoPreviewModal = ({
             minHeight: 44,
             borderRadius: '8px',
             textTransform: 'none',
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 700,
             background: 'none',
             bgcolor: '#1e3a8a',
@@ -132,12 +132,12 @@ export const RemovePhotoConfirmDialog = ({
         },
       }}
     >
-      <DialogTitle sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '1.15rem', color: '#0f172a' }}>
+      <DialogTitle sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 800, fontSize: '1.15rem', color: '#0f172a' }}>
         Remove Profile Photo?
       </DialogTitle>
 
       <DialogContent>
-        <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', color: '#475569', lineHeight: 1.6 }}>
+        <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13.5px', color: '#475569', lineHeight: 1.6 }}>
           Are you sure you want to remove your custom profile photo? Your account will revert to the default profile picture across all screens.
         </Typography>
       </DialogContent>
@@ -160,7 +160,7 @@ export const RemovePhotoConfirmDialog = ({
             minHeight: 44,
             borderRadius: '8px',
             textTransform: 'none',
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 700,
             borderColor: '#cbd5e1',
             color: '#0f172a',
@@ -178,7 +178,7 @@ export const RemovePhotoConfirmDialog = ({
             minHeight: 44,
             borderRadius: '8px',
             textTransform: 'none',
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 700,
             boxShadow: 'none',
           }}

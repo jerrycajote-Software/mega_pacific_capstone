@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import CircularProgress from '@mui/material/CircularProgress';
+import { ErpTableRowsSkeleton } from '../common/AppSkeletons';
 import {
   CustomSearchIcon as SearchIcon,
   CustomChevronRightIcon as ChevronRightIcon
@@ -188,9 +188,8 @@ const DeletionRequestsTab = ({ onRequestsChanged }) => {
 
       <div className="erp-surface" style={{ overflow: 'hidden' }}>
         {loading ? (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '48px 16px', gap: 12 }}>
-            <CircularProgress size={28} sx={{ color: 'var(--erp-accent)' }} />
-            <span style={{ fontSize: 13, color: 'var(--erp-text-muted)' }}>Loading deletion requests...</span>
+          <div style={{ padding: '12px 20px' }}>
+            <ErpTableRowsSkeleton rows={5} columns={5} />
           </div>
         ) : error ? (
           <div style={{ padding: 28, textAlign: 'center', color: 'var(--erp-danger)', fontSize: 13 }}>

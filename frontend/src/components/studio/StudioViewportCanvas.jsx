@@ -1,5 +1,6 @@
 import React, { useEffect, useState, Suspense } from 'react';
-import { Box, Typography, Paper, Button, CircularProgress } from '@mui/material';
+import { Box, Typography, Paper, Button } from '@mui/material';
+import { StudioLoadingSkeleton } from '../common/CustomerSkeletons';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, Environment, ContactShadows } from '@react-three/drei';
 import ConfigurableRoofModel from '../ConfigurableRoofModel';
@@ -379,7 +380,10 @@ const StudioViewportCanvas = ({
               maxWidth: 420,
             }}
           >
-            <CircularProgress size={40} sx={{ color: '#1e3a8a' }} />
+            <StudioLoadingSkeleton
+              dark={!studioTheme.isLight}
+              message={`Loading 3D Model: ${activeModel.shortLabel}`}
+            />
             <Typography
               variant="subtitle1"
               sx={{ fontFamily: CUSTOMER_FONTS.heading, fontWeight: 800, color: studioTheme.inkPrimary }}

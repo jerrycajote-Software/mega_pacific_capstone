@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import CircularProgress from '@mui/material/CircularProgress';
+import { ErpDetailSplitSkeleton } from '../../components/common/AppSkeletons';
 import { toast } from 'react-hot-toast';
 import { useAdminTheme } from '../../context/ThemeContext';
 import {
@@ -141,12 +141,7 @@ const OwnerExpensesPage = () => {
   ];
 
   if (loading && !reportData) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '55vh', gap: 12 }}>
-        <CircularProgress size={30} sx={{ color: 'var(--erp-accent)' }} />
-        <span style={{ fontSize: 13.5, color: 'var(--erp-text-muted)' }}>Loading profit breakdown and product sales...</span>
-      </div>
-    );
+    return <ErpDetailSplitSkeleton label="Loading profit breakdown and product sales..." />;
   }
 
   return (

@@ -154,13 +154,13 @@ const RegisterAddressStep = ({ form, loading, onBackToAccount, onCreateAccount }
             />
           }
           label={
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', lineHeight: '19px', color: '#475569' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13px', lineHeight: '19px', color: '#475569' }}>
               I have read and agree to the{' '}
-              <Link component="button" type="button" underline="hover" onClick={handleOpenPolicyModal('terms')} sx={policyLinkSx}>
+              <Link component="button" type="button" underline="none" onClick={handleOpenPolicyModal('terms')} sx={policyLinkSx}>
                 Terms &amp; Conditions
               </Link>{' '}
               and{' '}
-              <Link component="button" type="button" underline="hover" onClick={handleOpenPolicyModal('privacy')} sx={policyLinkSx}>
+              <Link component="button" type="button" underline="none" onClick={handleOpenPolicyModal('privacy')} sx={policyLinkSx}>
                 Privacy Policy
               </Link>
               .

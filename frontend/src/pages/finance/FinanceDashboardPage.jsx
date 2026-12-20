@@ -1,9 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
+import { ErpDashboardSkeleton } from '../../components/common/AppSkeletons';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { CustomChevronRightIcon } from '../../components/icons';
+import { useDashboardMockData } from '../../context/DashboardMockDataContext';
+import {
+  DashboardDataModeToggle,
+  SampleDataActiveBadge,
+  SampleDataNoticeBanner,
+} from '../../components/financial/DashboardDataModeToggle';
+import { buildMockFinanceDashboardData } from '../../utils/mockDashboardData';
 import DeliveryFleetRateControls from '../../components/finance/DeliveryFleetRateControls';
 import RevenueExpensesBarChart from '../../components/finance/RevenueExpensesBarChart';
 import PaymentDistributionCard from '../../components/finance/PaymentDistributionCard';
@@ -11,6 +19,7 @@ import { DEFAULT_VEHICLE_RULES } from '../../utils/deliveryFeeCalculator';
 
 const FinanceDashboardPage = () => {
   const navigate = useNavigate();
+  const { useMockData } = useDashboardMockData();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState({
     kpi: {},
@@ -18,6 +27,12 @@ const FinanceDashboardPage = () => {
     paymentBreakdown: [],
     expenseCategoryBreakdown: [],
   });
+
+  // Build simulated 6-month and daily financial data only while Sample Data preview is turned on
+  const sampleData = useMemo(
+    () => (useMockData ? buildMockFinanceDashboardData() : null),
+    [useMockData]
+  );
 
   const [deliverySettings, setDeliverySettings] = useState({
     dieselPrice: 105.00,
@@ -174,16 +189,12 @@ const FinanceDashboardPage = () => {
     };
   }, []);
 
-  if (loading) {
-    return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '68vh', gap: 2 }}>
-        <CircularProgress size={34} thickness={4} sx={{ color: 'var(--erp-accent)' }} />
-        <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)', fontWeight: 500 }}>
-          Loading financial overview...
-        </Typography>
-      </Box>
-    );
+  if (loading && !useMockData) {
+    return <ErpDashboardSkeleton label="Loading financial overview..." />;
   }
+
+  const activeData = (useMockData && sampleData) ? sampleData : data;
+  const activeKpi = activeData?.kpi || {};
 
   // Format peso totals consistently with two decimal places for ledger alignment
   const formatPesoAmount = (amount) =>
@@ -192,15 +203,15 @@ const FinanceDashboardPage = () => {
       maximumFractionDigits: 2,
     })}`;
 
-  const pendingPaymentsCount = Number(data.kpi.pendingPayments || 0);
-  const pendingBalanceAmount = Number(data.kpi.pendingBalanceTotal || 0);
+  const pendingPaymentsCount = Number(activeKpi.pendingPayments || 0);
+  const pendingBalanceAmount = Number(activeKpi.pendingBalanceTotal || 0);
   const hasPendingActions = pendingPaymentsCount > 0 || pendingBalanceAmount > 0;
 
   const kpis = [
     {
       label: 'Collected Revenue',
-      value: formatPesoAmount(data.kpi.totalRevenue),
-      badge: `${data.kpi.paidOrdersCount || 0} Paid Orders`,
+      value: formatPesoAmount(activeKpi.totalRevenue),
+      badge: `${activeKpi.paidOrdersCount || 0} Paid Orders`,
       badgeBg: 'var(--erp-success-soft)',
       badgeColor: 'var(--erp-success)',
       valueColor: 'var(--erp-text)',
@@ -218,13 +229,13 @@ const FinanceDashboardPage = () => {
       badgeColor: hasPendingActions ? 'var(--erp-warning)' : 'var(--erp-success)',
       valueColor: hasPendingActions ? 'var(--erp-warning)' : 'var(--erp-text)',
       subtext: hasPendingActions
-        ? `${data.kpi.pending50OrdersCount || pendingPaymentsCount} waiting on Logistics`
+        ? `${activeKpi.pending50OrdersCount || pendingPaymentsCount} waiting on Logistics`
         : 'No pending 50% balances',
     },
     {
       label: 'Operating Expenses',
-      value: formatPesoAmount(data.kpi.totalExpenses),
-      badge: `${data.expenseCategoryBreakdown?.length || 0} Categories`,
+      value: formatPesoAmount(activeKpi.totalExpenses),
+      badge: `${activeData?.expenseCategoryBreakdown?.length || 0} Categories`,
       badgeBg: 'var(--erp-danger-soft)',
       badgeColor: 'var(--erp-danger)',
       valueColor: 'var(--erp-text)',
@@ -232,13 +243,13 @@ const FinanceDashboardPage = () => {
     },
     {
       label: 'Net Operating Income',
-      value: formatPesoAmount(data.kpi.netProfit),
-      badge: `${data.kpi.profitMargin || 0}% Margin`,
+      value: formatPesoAmount(activeKpi.netProfit),
+      badge: `${activeKpi.profitMargin || 0}% Margin`,
       badgeBg: 'var(--erp-accent-soft)',
       badgeColor: 'var(--erp-accent-text)',
       valueColor: 'var(--erp-accent-text)',
-      subtext: Number(data.kpi.totalGatewayFees || 0) > 0
-        ? `After ${formatPesoAmount(data.kpi.totalGatewayFees)} PayPal fees`
+      subtext: Number(activeKpi.totalGatewayFees || 0) > 0
+        ? `After ${formatPesoAmount(activeKpi.totalGatewayFees)} PayPal fees`
         : 'Operating income after costs',
     },
   ];
@@ -268,22 +279,28 @@ const FinanceDashboardPage = () => {
             >
               Treasury &amp; Ledger
             </span>
+            <SampleDataActiveBadge />
           </div>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
             Summary of collected revenue, pending 50% balances, operating expenses, and delivery fleet fuel rates.
           </p>
         </div>
 
-        <button
-          type="button"
-          className="erp-btn-secondary"
-          onClick={() => navigate('/finance/reports?tab=breakdown')}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-        >
-          <span>View Profit &amp; Sales Breakdown</span>
-          <CustomChevronRightIcon sx={{ fontSize: 15 }} />
-        </button>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
+          <DashboardDataModeToggle />
+          <button
+            type="button"
+            className="erp-btn-secondary"
+            onClick={() => navigate('/finance/reports?tab=breakdown')}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+          >
+            <span>View Profit &amp; Sales Breakdown</span>
+            <CustomChevronRightIcon sx={{ fontSize: 15 }} />
+          </button>
+        </Box>
       </Box>
+
+      <SampleDataNoticeBanner />
 
       {/* Joined 4-column ERP metric strip */}
       <Box
@@ -362,11 +379,11 @@ const FinanceDashboardPage = () => {
           alignItems: 'stretch',
         }}
       >
-        <RevenueExpensesBarChart trendData={data.revenueVsExpensesTrend} />
+        <RevenueExpensesBarChart trendData={activeData?.revenueVsExpensesTrend ?? []} />
 
         <PaymentDistributionCard
-          paymentBreakdown={data.paymentBreakdown}
-          totalRevenue={data.kpi.totalRevenue}
+          paymentBreakdown={activeData?.paymentBreakdown ?? []}
+          totalRevenue={activeKpi.totalRevenue}
         />
       </Box>
     </Box>

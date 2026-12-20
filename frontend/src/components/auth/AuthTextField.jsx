@@ -5,7 +5,7 @@ const authInputSx = {
   '& .MuiOutlinedInput-root': {
     borderRadius: '8px',
     bgcolor: '#ffffff',
-    fontFamily: '"Inter", sans-serif',
+    fontFamily: '"Roboto", sans-serif',
     minHeight: 44,
     '& fieldset': { borderColor: '#cbd5e1' },
     '&:hover fieldset': { borderColor: '#94a3b8' },
@@ -25,7 +25,7 @@ const authInputSx = {
   '& .MuiFormHelperText-root': {
     mx: 0,
     mt: '6px',
-    fontFamily: '"Inter", sans-serif',
+    fontFamily: '"Roboto", sans-serif',
     fontSize: '11px',
     lineHeight: '16px',
   },
@@ -55,7 +55,7 @@ const AuthTextField = ({
         border: 'none',
         bgcolor: 'transparent',
         cursor: 'pointer',
-        fontFamily: '"Inter", sans-serif',
+        fontFamily: '"Roboto", sans-serif',
         fontWeight: 600,
         fontSize: '12px',
         color: '#64748b',
@@ -80,7 +80,7 @@ const AuthTextField = ({
         component="label"
         htmlFor={id}
         sx={{
-          fontFamily: '"Inter", sans-serif',
+          fontFamily: '"Roboto", sans-serif',
           fontWeight: 600,
           fontSize: '13px',
           lineHeight: '18px',

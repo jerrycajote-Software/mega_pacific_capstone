@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
-import { Box, CircularProgress } from '@mui/material';
+import { Box } from '@mui/material';
+import { ErpTableRowsSkeleton } from '../../components/common/AppSkeletons';
 import { getStoredAuthToken } from '../../utils/authApiHelper';
 import LogisticsPaymentProofModal from '../../components/LogisticsPaymentProofModal';
 import ProofImagePreviewModal from '../../components/ProofImagePreviewModal';
@@ -459,11 +460,8 @@ const DeliveriesPage = () => {
       {/* Main queue container */}
       <div className="erp-surface" style={{ overflow: 'hidden' }}>
         {loading ? (
-          <div style={{ padding: '48px 16px', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
-            <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-              <CircularProgress size={28} sx={{ color: 'var(--erp-accent)' }} />
-              <span style={{ fontSize: 13, fontWeight: 500 }}>Loading deliveries and pick-up orders...</span>
-            </div>
+          <div style={{ padding: '12px 20px' }}>
+            <ErpTableRowsSkeleton rows={6} columns={6} />
           </div>
         ) : (
           <>

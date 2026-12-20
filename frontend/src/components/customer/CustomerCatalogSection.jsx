@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, Button, CircularProgress, Paper, Typography } from '@mui/material';
+import { Alert, Box, Button, Paper, Typography } from '@mui/material';
+import { CatalogGridSkeleton } from '../common/CustomerSkeletons';
 import ProductCatalogCard from '../products/ProductCatalogCard';
 
 // Best-Selling Roofing & Accessories section (Home) or Full Product Catalog section (/products)
@@ -49,7 +50,7 @@ const CustomerCatalogSection = ({
             <Typography
               component={showHero ? 'h2' : 'h1'}
               sx={{
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 800,
                 fontSize: { xs: '1.45rem', sm: '1.65rem', md: '28px' },
                 lineHeight: { xs: 1.25, md: '36px' },
@@ -59,7 +60,7 @@ const CustomerCatalogSection = ({
             >
               {showHero ? 'Best-Selling Roofing & Accessories' : t('All Roofing & Steel Products')}
             </Typography>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 400, fontSize: '14px', lineHeight: '21px', color: '#475569' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 400, fontSize: '14px', lineHeight: '21px', color: '#475569' }}>
               {showHero
                 ? 'Pre-painted steel roofing cut to your exact length, plus matching ridge rolls, box gutters, and fasteners.'
                 : t('Browse our full catalog of custom-cut metal roofing profiles and construction accessories.')}
@@ -80,11 +81,12 @@ const CustomerCatalogSection = ({
                 border: 'none',
                 bgcolor: 'transparent',
                 cursor: 'pointer',
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 700,
                 fontSize: '14px',
                 color: '#1e3a8a',
-                '&:hover': { color: '#172554', textDecoration: 'underline' },
+                textDecoration: 'none',
+                '&:hover': { color: '#172554', textDecoration: 'none' },
               }}
             >
               View All Products
@@ -133,7 +135,7 @@ const CustomerCatalogSection = ({
                     border: isSelected ? '1px solid #e2e8f0' : '1px solid transparent',
                     bgcolor: isSelected ? '#ffffff' : 'transparent',
                     color: isSelected ? '#0f172a' : '#475569',
-                    fontFamily: '"Inter", sans-serif',
+                    fontFamily: '"Roboto", sans-serif',
                     fontWeight: isSelected ? 600 : 500,
                     fontSize: '13px',
                     cursor: 'pointer',
@@ -149,12 +151,7 @@ const CustomerCatalogSection = ({
         )}
 
         {loading ? (
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 10 }}>
-            <CircularProgress color="primary" size={44} sx={{ mb: 2 }} />
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', color: '#475569' }}>
-              {t('Loading catalog...')}
-            </Typography>
-          </Box>
+          <CatalogGridSkeleton count={8} />
         ) : error ? (
           <Alert severity="error" sx={{ borderRadius: '12px' }}>
             {error}
@@ -170,10 +167,10 @@ const CustomerCatalogSection = ({
               border: '1px solid #e2e8f0',
             }}
           >
-            <Typography variant="h6" sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, color: '#0f172a', mb: 1 }}>
+            <Typography variant="h6" sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, color: '#0f172a', mb: 1 }}>
               {showHero ? t('No best sellers selected yet') : t('No products found')}
             </Typography>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '14px', color: '#475569', mb: showHero ? 2.5 : 0 }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '14px', color: '#475569', mb: showHero ? 2.5 : 0 }}>
               {selectedCategory !== 'All'
                 ? t('Try selecting another category.')
                 : showHero
@@ -190,7 +187,7 @@ const CustomerCatalogSection = ({
                   borderRadius: '8px',
                   px: 3,
                   py: 1.1,
-                  fontFamily: '"Montserrat", sans-serif',
+                  fontFamily: '"Roboto", sans-serif',
                   fontWeight: 700,
                   fontSize: '13px',
                   textTransform: 'none',
@@ -230,7 +227,7 @@ const CustomerCatalogSection = ({
               ))}
             </Box>
 
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 400, fontSize: '12px', color: '#64748b' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 400, fontSize: '12px', color: '#64748b' }}>
               Quick preview: Hover over any product card on desktop (or press and hold on mobile) to check real-time coil color availability.
             </Typography>
           </>

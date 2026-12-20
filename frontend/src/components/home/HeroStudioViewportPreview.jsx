@@ -67,7 +67,7 @@ const HeroStudioViewportPreview = ({
       >
         <Typography
           sx={{
-            fontFamily: '"Inter", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 600,
             fontSize: '12px',
             color: '#ffffff',
@@ -77,7 +77,7 @@ const HeroStudioViewportPreview = ({
         </Typography>
         <Typography
           sx={{
-            fontFamily: '"Inter", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 500,
             fontSize: '12px',
             color: '#93c5fd',
@@ -114,7 +114,7 @@ const HeroStudioViewportPreview = ({
             position: 'absolute',
             left: '11.58%',
             top: '10.96%',
-            fontFamily: '"Inter", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 600,
             fontSize: { xs: '9.5px', sm: '11px' },
             color: '#e2e8f0',
@@ -129,7 +129,7 @@ const HeroStudioViewportPreview = ({
             position: 'absolute',
             left: '69.8%',
             top: '14.38%',
-            fontFamily: '"Inter", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 600,
             fontSize: { xs: '9.5px', sm: '11px' },
             color: '#bae6fd',
@@ -144,7 +144,7 @@ const HeroStudioViewportPreview = ({
             position: 'absolute',
             left: '31.1%',
             top: '88.35%',
-            fontFamily: '"Inter", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 600,
             fontSize: { xs: '9.5px', sm: '11px' },
             color: '#93c5fd',
@@ -159,7 +159,7 @@ const HeroStudioViewportPreview = ({
             position: 'absolute',
             left: '62.2%',
             top: '88.35%',
-            fontFamily: '"Inter", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 600,
             fontSize: { xs: '9.5px', sm: '11px' },
             color: '#93c5fd',
@@ -186,7 +186,7 @@ const HeroStudioViewportPreview = ({
           <Box key={metric.label} sx={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
             <Typography
               sx={{
-                fontFamily: '"Inter", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 500,
                 fontSize: '11px',
                 color: '#94a3b8',
@@ -196,7 +196,7 @@ const HeroStudioViewportPreview = ({
             </Typography>
             <Typography
               sx={{
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 700,
                 fontSize: '13px',
                 color: '#ffffff',

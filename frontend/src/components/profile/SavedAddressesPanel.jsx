@@ -7,7 +7,7 @@ import {
   customerTabularNumberSx,
 } from '../../config/customerThemeTokens';
 
-// Cardless hairline-divided settings list for viewing and managing jobsite delivery addresses
+// Open hairline-divided list for viewing and managing jobsite delivery addresses without a card box
 const SavedAddressesPanel = ({
   addresses = [],
   onOpenAddAddressModal,
@@ -19,7 +19,7 @@ const SavedAddressesPanel = ({
     <Box>
       <Box
         sx={{
-          px: { xs: 2.5, sm: 3.5 },
+          px: 0,
           py: 2.5,
           borderBottom: `1px solid ${CUSTOMER_COLORS.border}`,
           display: 'flex',
@@ -69,7 +69,7 @@ const SavedAddressesPanel = ({
       </Box>
 
       {addresses.length === 0 ? (
-        <Box sx={{ textAlign: 'center', py: { xs: 5, sm: 7 }, px: 3 }}>
+        <Box sx={{ textAlign: 'center', py: { xs: 5, sm: 7 }, px: 0 }}>
           <Typography
             sx={{
               fontFamily: CUSTOMER_FONTS.heading,
@@ -117,15 +117,13 @@ const SavedAddressesPanel = ({
               <Box
                 key={addr.id}
                 sx={{
-                  px: { xs: 2.5, sm: 3.5 },
+                  px: 0,
                   py: 2.5,
                   borderBottom: isLastRow ? 'none' : `1px solid ${CUSTOMER_COLORS.border}`,
                   display: 'grid',
                   gridTemplateColumns: { xs: '1fr', md: '220px minmax(0, 1fr) auto' },
                   gap: { xs: 1.5, md: 3 },
                   alignItems: { xs: 'flex-start', md: 'center' },
-                  transition: 'background-color 0.15s ease',
-                  '&:hover': { bgcolor: '#f8fafc' },
                 }}
               >
                 {/* Left column: location role and mobile contact */}
@@ -218,7 +216,8 @@ const SavedAddressesPanel = ({
                           fontWeight: 700,
                           fontSize: '0.8rem',
                           color: CUSTOMER_COLORS.navy,
-                          '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' },
+                          textDecoration: 'none',
+                          '&:hover': { bgcolor: 'transparent', color: CUSTOMER_COLORS.navyHover, textDecoration: 'none' },
                         }}
                       >
                         Set as Default
@@ -241,7 +240,8 @@ const SavedAddressesPanel = ({
                       fontWeight: 700,
                       fontSize: '0.8rem',
                       color: CUSTOMER_COLORS.inkBody,
-                      '&:hover': { bgcolor: 'transparent', color: CUSTOMER_COLORS.navy, textDecoration: 'underline' },
+                      textDecoration: 'none',
+                      '&:hover': { bgcolor: 'transparent', color: CUSTOMER_COLORS.navy, textDecoration: 'none' },
                     }}
                   >
                     Edit Address
@@ -264,7 +264,8 @@ const SavedAddressesPanel = ({
                           fontWeight: 700,
                           fontSize: '0.8rem',
                           color: CUSTOMER_COLORS.dangerText,
-                          '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' },
+                          textDecoration: 'none',
+                          '&:hover': { bgcolor: 'transparent', color: '#991b1b', textDecoration: 'none' },
                         }}
                       >
                         Remove Address

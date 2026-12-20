@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&family=Newsreader:ital,opsz,wght@0..1,6..72,400..800;1,6..72,400..700&family=Onest:wght@300..900&family=Overpass+Mono:wght@400..700&family=Overpass:ital,wght@0,400..900;1,400..700&family=Recursive:CASL,CRSV,MONO,slnt,wght@0..1,0..1,0..1,-15..0,300..1000&family=Roboto:wght@400;500;700;900&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..700&display=swap');
 @import "tailwindcss";
 
 /* Design Tokens */
@@ -18,6 +18,8 @@
 
   --border: #222222;
   --border-light: #2e2e2e;
+  --skeleton-base: #1e293b;
+  --skeleton-highlight: rgba(148, 163, 184, 0.16);
 
   --customer-bg-main: #f5f7fa;
   --customer-accent: #1e3a8a;
@@ -30,8 +32,9 @@
 
   /* Typography Tokens */
   --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Montserrat', 'Poppins', sans-serif;
+  --font-heading: 'Montserrat', sans-serif;
   --font-display: 'Bebas Neue', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   font-family: var(--font-body);
   background-color: var(--bg-primary);
@@ -50,11 +53,67 @@
 
   --border: #cbd5e1;
   --border-light: #e2e8f0;
+  --skeleton-base: #e2e8f0;
+  --skeleton-highlight: rgba(255, 255, 255, 0.65);
 
   --green: #16a34a;
   --green-dark: #14532d;
   --green-glow: rgba(22, 163, 74, 0.1);
   --green-border: rgba(22, 163, 74, 0.2);
+}
+
+/* Customer portal storefront typography (Roboto) */
+[data-portal-role="default"] {
+  --font-body: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+  --skeleton-base: #e2e8f0;
+  --skeleton-highlight: rgba(255, 255, 255, 0.65);
+  font-family: var(--font-body);
+}
+
+/* Role-tailored human-crafted typography across the 5 internal ERP portals */
+[data-portal-role="sales"] {
+  --font-body: 'Onest', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Bricolage Grotesque', 'Onest', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-body);
+}
+
+[data-portal-role="finance"] {
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-heading: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-body);
+}
+
+[data-portal-role="logistic"] {
+  --font-body: 'Overpass', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Overpass', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Overpass Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-body);
+}
+
+[data-portal-role="owner"] {
+  --font-body: 'Schibsted Grotesk', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Newsreader', Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-body);
+}
+
+[data-portal-role="admin"] {
+  --font-body: 'Recursive', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Recursive', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Recursive', ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-body);
+  font-variation-settings: 'MONO' 0, 'CASL' 0;
+}
+
+/* Switch Recursive's MONO axis on Admin technical traces, emails, and tabular code badges */
+[data-portal-role="admin"] .erp-mono,
+[data-portal-role="admin"] code,
+[data-portal-role="admin"] pre {
+  font-family: var(--font-mono);
+  font-variation-settings: 'MONO' 1, 'CASL' 0;
 }
 
 @theme {
@@ -78,6 +137,7 @@
   --font-sans: var(--font-body);
   --font-heading: var(--font-heading);
   --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
 }
 
 /* Global Typography Hierarchy */

@@ -129,7 +129,7 @@ const PolicyAgreementModalBody = ({
               boxShadow: 'none',
               '&:hover': { background: 'none', bgcolor: '#172554', boxShadow: 'none' },
               textTransform: 'none',
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 700,
               minHeight: 44,
               borderRadius: '8px'

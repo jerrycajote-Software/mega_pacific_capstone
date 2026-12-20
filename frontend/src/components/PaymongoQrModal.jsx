@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
+import { PaymentModalSkeleton } from './common/CustomerSkeletons';
 import {
   Dialog,
   DialogContent,
@@ -336,8 +337,8 @@ const PaymongoQrModal = ({
 
           {/* QR Code Display Area */}
           {loadingQr ? (
-            <Box sx={{ py: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-              <CircularProgress size={44} sx={{ color: '#005ce6' }} />
+            <Box sx={{ py: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+              <PaymentModalSkeleton variant="qr" message="Generating your dynamic PayMongo GCash QR code..." />
               <Typography variant="body2" fontWeight={600} color="#475569">
                 Generating your dynamic PayMongo GCash QR code...
               </Typography>
@@ -485,7 +486,7 @@ const PaymongoQrModal = ({
                 py: 1.35,
                 borderRadius: '8px',
                 bgcolor: '#1e3a8a',
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 700,
                 textTransform: 'none',
                 fontSize: '0.92rem',

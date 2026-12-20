@@ -11,7 +11,10 @@ const SupportHeader = ({
   onRefresh,
   loading = false,
   inquiryId = null,
+  isSalesOnline = false,
 }) => {
+  const statusDotColor = isSalesOnline ? '#22c55e' : '#94a3b8';
+  const statusTextColor = isSalesOnline ? '#15803d' : '#64748b';
   return (
     <Box
       sx={{
@@ -54,7 +57,7 @@ const SupportHeader = ({
                 width: 10,
                 height: 10,
                 borderRadius: '50%',
-                bgcolor: '#22c55e',
+                bgcolor: statusDotColor,
                 border: '2px solid #ffffff',
               }}
             />
@@ -200,7 +203,7 @@ const SupportHeader = ({
               fontFamily: CUSTOMER_FONTS.body,
               fontSize: '0.74rem',
               fontWeight: 700,
-              color: '#15803d',
+              color: statusTextColor,
             }}
           >
             <Box
@@ -209,11 +212,11 @@ const SupportHeader = ({
                 width: 7,
                 height: 7,
                 borderRadius: '50%',
-                bgcolor: '#22c55e',
+                bgcolor: statusDotColor,
                 display: 'inline-block',
               }}
             />
-            Consultants Online
+            {isSalesOnline ? 'Consultants Online' : 'Consultants Offline'}
           </Box>
 
           {inquiryId && (
@@ -243,7 +246,7 @@ const SupportHeader = ({
             fontWeight: 500,
           }}
         >
-          Typical reply within 15 mins
+          {isSalesOnline ? 'Typical reply within 15 mins' : "Leave a message — we'll reply once online"}
         </Typography>
       </Box>
     </Box>

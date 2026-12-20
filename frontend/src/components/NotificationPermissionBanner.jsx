@@ -77,7 +77,7 @@ const NotificationPermissionBanner = ({
           }}
         />
         <Box>
-          <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '0.88rem', color: '#0F172A' }}>
+          <Typography sx={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.88rem', color: '#0F172A' }}>
             {!supported
               ? 'Email Order Alerts Are Active'
               : permission === 'denied'
@@ -105,7 +105,7 @@ const NotificationPermissionBanner = ({
               background: 'none',
               bgcolor: '#1E3A8A',
               color: '#FFFFFF',
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: 'inherit',
               textTransform: 'none',
               fontWeight: 700,
               fontSize: '0.78rem',

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { Box, CircularProgress } from '@mui/material';
+import { Box } from '@mui/material';
+import { ErpDashboardSkeleton } from '../../components/common/AppSkeletons';
 import { useNavigate } from 'react-router-dom';
 import { CustomChevronRightIcon as ChevronRightIcon } from '../../components/icons';
 
@@ -65,14 +66,7 @@ const SalesDashboard = () => {
   };
 
   if (loading) {
-    return (
-      <div className="erp-surface" style={{ minHeight: '55vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-        <CircularProgress size={28} sx={{ color: 'var(--erp-accent)' }} />
-        <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--erp-text-muted)' }}>
-          Loading Sales Overview...
-        </span>
-      </div>
-    );
+    return <ErpDashboardSkeleton label="Loading Sales Overview..." />;
   }
 
   if (fetchError || !data) {

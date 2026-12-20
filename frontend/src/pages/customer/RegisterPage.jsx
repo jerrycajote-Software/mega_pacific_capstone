@@ -34,7 +34,7 @@ const RegisterPage = () => {
     const errors = form.validateAccountStep();
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      setError('Please fix the highlighted account details before continuing.');
+      setError('Please fill-up the highlighted account details before continuing.');
       return;
     }
     setFieldErrors({});
@@ -113,7 +113,7 @@ const RegisterPage = () => {
           <Typography
             component="h1"
             sx={{
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 800,
               fontSize: { xs: '1.45rem', sm: '26px' },
               lineHeight: '34px',
@@ -123,7 +123,7 @@ const RegisterPage = () => {
           >
             Create your customer account
           </Typography>
-          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '14px', lineHeight: '21px', color: '#475569' }}>
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '14px', lineHeight: '21px', color: '#475569' }}>
             {STEP_SUBTITLES[currentStep]}
           </Typography>
         </Box>
@@ -149,14 +149,14 @@ const RegisterPage = () => {
                 border: '1px solid #e2e8f0',
               }}
             >
-              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 500, fontSize: '12.5px', color: '#0f172a', minWidth: 0, overflowWrap: 'anywhere' }}>
+              <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 500, fontSize: '12.5px', color: '#0f172a', minWidth: 0, overflowWrap: 'anywhere' }}>
                 {`${values.firstName} ${values.lastName}`.trim()} · {values.email} · {values.contactNumber}
               </Typography>
               <Box
                 component="button"
                 type="button"
                 onClick={handleBackToAccountDetails}
-                sx={{ border: 'none', bgcolor: 'transparent', cursor: 'pointer', fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '12px', color: '#1e3a8a', flexShrink: 0, '&:hover': { textDecoration: 'underline' } }}
+                sx={{ border: 'none', bgcolor: 'transparent', cursor: 'pointer', fontFamily: '"Roboto", sans-serif', fontWeight: 700, fontSize: '12px', color: '#1e3a8a', flexShrink: 0, textDecoration: 'none', '&:hover': { color: '#172554', textDecoration: 'none' } }}
               >
                 Edit
               </Box>

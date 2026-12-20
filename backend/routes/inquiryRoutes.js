@@ -3,6 +3,7 @@ const router = express.Router();
 const inquiryController = require("../controllers/inquiryController");
 const { verifyToken } = require("../middleware/authMiddleware");
 
+router.get("/sales-status", inquiryController.getSalesSupportStatus);
 router.post("/", verifyToken, inquiryController.createInquiry);
 router.get("/customer", verifyToken, inquiryController.getCustomerInquiries);
 

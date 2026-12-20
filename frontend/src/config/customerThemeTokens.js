@@ -31,8 +31,8 @@ export const CUSTOMER_COLORS = {
 };
 
 export const CUSTOMER_FONTS = {
-  heading: '"Montserrat", sans-serif',
-  body: '"Inter", sans-serif',
+  heading: '"Roboto", -apple-system, BlinkMacSystemFont, sans-serif',
+  body: '"Roboto", -apple-system, BlinkMacSystemFont, sans-serif',
 };
 
 export const customerSurfaceCardSx = {

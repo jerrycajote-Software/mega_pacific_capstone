@@ -116,7 +116,7 @@ const VerifyEmailPage = () => {
           <Typography
             component="h1"
             sx={{
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 800,
               fontSize: { xs: '1.5rem', sm: '26px' },
               lineHeight: '34px',
@@ -128,7 +128,7 @@ const VerifyEmailPage = () => {
           </Typography>
           <Typography
             sx={{
-              fontFamily: '"Inter", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontSize: '14px',
               lineHeight: '21px',
               color: '#475569',

@@ -6,7 +6,7 @@ const VISIBLE_DURATION_MS = 3200;
 const REPEAT_INTERVAL_MS = 5000;
 
 // Floating speech bubble that pops up above the Live Support Desk every 5 seconds
-const SupportGreetingBubble = ({ isOpen = false, onOpenSupport }) => {
+const SupportGreetingBubble = ({ isOpen = false, isSalesOnline = false, onOpenSupport }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const showTimerRef = useRef(null);
@@ -139,8 +139,8 @@ const SupportGreetingBubble = ({ isOpen = false, onOpenSupport }) => {
           width: 8,
           height: 8,
           borderRadius: '50%',
-          bgcolor: '#22c55e',
-          boxShadow: '0 0 0 3px rgba(34, 197, 94, 0.2)',
+          bgcolor: isSalesOnline ? '#22c55e' : '#94a3b8',
+          boxShadow: isSalesOnline ? '0 0 0 3px rgba(34, 197, 94, 0.2)' : 'none',
           flexShrink: 0,
         }}
       />
@@ -154,7 +154,7 @@ const SupportGreetingBubble = ({ isOpen = false, onOpenSupport }) => {
           lineHeight: 1.25,
         }}
       >
-        How can I help you today?
+        {isSalesOnline ? 'How can I help you today?' : 'Need help? Leave a message'}
       </Typography>
     </Box>
   );

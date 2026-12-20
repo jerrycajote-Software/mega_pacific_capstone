@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { Box, CircularProgress } from '@mui/material';
+import { InlineSettingsSkeleton } from '../../components/common/AppSkeletons';
 import {
   CustomShieldIcon as ShieldIcon,
   CustomCheckCircleIcon as CheckCircleIcon
@@ -207,9 +208,7 @@ const SettingsPage = () => {
 
             <div style={{ padding: 20 }}>
               {loading ? (
-                <div style={{ display: 'flex', justifyContent: 'center', padding: 24 }}>
-                  <CircularProgress size={26} sx={{ color: 'var(--erp-accent)' }} />
-                </div>
+                <InlineSettingsSkeleton rows={2} label="Loading device limit settings..." />
               ) : (
                 <form onSubmit={handleUpdateDeviceLimit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                   <div>

@@ -28,7 +28,7 @@ const Product3DOriginBanner = ({ houseShortLabel = '' }) => {
           sx={{
             bgcolor: '#1e3a8a',
             color: '#ffffff',
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 700,
             fontSize: '11.5px',
             height: 24,
@@ -39,7 +39,7 @@ const Product3DOriginBanner = ({ houseShortLabel = '' }) => {
         {houseShortLabel && (
           <Typography
             sx={{
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 700,
               color: '#0f172a',
               fontSize: '13.5px',
@@ -52,7 +52,7 @@ const Product3DOriginBanner = ({ houseShortLabel = '' }) => {
 
       <Typography
         sx={{
-          fontFamily: '"Inter", sans-serif',
+          fontFamily: '"Roboto", sans-serif',
           fontSize: '12.5px',
           color: '#1e3a8a',
           fontWeight: 500,

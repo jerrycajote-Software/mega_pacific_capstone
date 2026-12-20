@@ -49,7 +49,7 @@ const StructureModelCard = ({ model, onCustomizeIn3D }) => {
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px', minHeight: { sm: 64 } }}>
           <Typography
             sx={{
-              fontFamily: '"Inter", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 600,
               fontSize: '12px',
               lineHeight: '16px',
@@ -62,7 +62,7 @@ const StructureModelCard = ({ model, onCustomizeIn3D }) => {
           <Typography
             component="h3"
             sx={{
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 700,
               fontSize: '16px',
               lineHeight: '22px',
@@ -77,28 +77,28 @@ const StructureModelCard = ({ model, onCustomizeIn3D }) => {
 
         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 500, fontSize: '11px', lineHeight: '15px', color: '#64748b' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 500, fontSize: '11px', lineHeight: '15px', color: '#64748b' }}>
               Floor Area
             </Typography>
-            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '13px', lineHeight: '18px', color: '#0f172a' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, fontSize: '13px', lineHeight: '18px', color: '#0f172a' }}>
               {floorAreaShort}
             </Typography>
           </Box>
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 500, fontSize: '11px', lineHeight: '15px', color: '#64748b' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 500, fontSize: '11px', lineHeight: '15px', color: '#64748b' }}>
               Roof Sheets
             </Typography>
-            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '13px', lineHeight: '18px', color: '#0f172a' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, fontSize: '13px', lineHeight: '18px', color: '#0f172a' }}>
               {model?.totalSheets} pcs
             </Typography>
           </Box>
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 500, fontSize: '11px', lineHeight: '15px', color: '#64748b' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 500, fontSize: '11px', lineHeight: '15px', color: '#64748b' }}>
               Cut Length
             </Typography>
-            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '13px', lineHeight: '18px', color: '#0f172a' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, fontSize: '13px', lineHeight: '18px', color: '#0f172a' }}>
               {model?.recommendedLength} m
             </Typography>
           </Box>
@@ -115,7 +115,7 @@ const StructureModelCard = ({ model, onCustomizeIn3D }) => {
             px: '18px',
             py: '10px',
             borderRadius: '8px',
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 700,
             fontSize: '13px',
             lineHeight: '19px',

@@ -1,29 +1,38 @@
 import React, { createContext, useState, useContext, useMemo, useEffect } from 'react';
 import { createTheme, ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 import { useLocation } from 'react-router-dom';
-import { ROLE_PORTAL_THEMES, getPortalRoleFromPathname } from '../config/roleThemeTokens';
+import { ROLE_PORTAL_THEMES, getPortalRoleFromPathname, getRoleTypographyTokens } from '../config/roleThemeTokens';
 
 const ThemeContext = createContext();
 
-const getTypography = () => {
-  const bodyFont = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-  const headingFont = '"Montserrat", "Poppins", sans-serif';
-  
+const getTypography = (isCustomerRoute = false, portalRole = null) => {
+  const roleTypography = !isCustomerRoute ? getRoleTypographyTokens(portalRole) : null;
+  const bodyFont = isCustomerRoute
+    ? '"Roboto", -apple-system, BlinkMacSystemFont, sans-serif'
+    : (roleTypography?.body || '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif');
+  const headingFont = isCustomerRoute
+    ? '"Roboto", -apple-system, BlinkMacSystemFont, sans-serif'
+    : (roleTypography?.heading || '"Montserrat", sans-serif');
+  const controlFont = isCustomerRoute
+    ? '"Roboto", -apple-system, BlinkMacSystemFont, sans-serif'
+    : (roleTypography?.control || headingFont);
+  const h1Weight = isCustomerRoute ? 800 : (roleTypography?.h1Weight || 800);
+
   return {
     fontFamily: bodyFont,
-    h1: { fontFamily: headingFont, fontWeight: 800, letterSpacing: '-0.025em' },
+    h1: { fontFamily: headingFont, fontWeight: h1Weight, letterSpacing: '-0.025em' },
     h2: { fontFamily: headingFont, fontWeight: 700, letterSpacing: '-0.02em' },
     h3: { fontFamily: headingFont, fontWeight: 700, letterSpacing: '-0.015em' },
     h4: { fontFamily: headingFont, fontWeight: 600, letterSpacing: '-0.01em' },
     h5: { fontFamily: headingFont, fontWeight: 600 },
     h6: { fontFamily: headingFont, fontWeight: 600 },
-    button: { fontFamily: headingFont, fontWeight: 600, textTransform: 'none' },
-    subtitle1: { fontFamily: headingFont, fontWeight: 600 },
-    subtitle2: { fontFamily: headingFont, fontWeight: 600 },
+    button: { fontFamily: controlFont, fontWeight: 600, textTransform: 'none' },
+    subtitle1: { fontFamily: controlFont, fontWeight: 600 },
+    subtitle2: { fontFamily: controlFont, fontWeight: 600 },
     body1: { fontFamily: bodyFont, lineHeight: 1.65 },
     body2: { fontFamily: bodyFont, lineHeight: 1.6 },
     caption: { fontFamily: bodyFont },
-    overline: { fontFamily: headingFont, fontWeight: 700, letterSpacing: '0.1em' },
+    overline: { fontFamily: controlFont, fontWeight: 700, letterSpacing: '0.1em' },
   };
 };
 
@@ -68,13 +77,13 @@ const buildTheme = (mode, isCustomerRoute, portalRole) => {
         };
 
   const primaryButtonGradient = isCustomerRoute
-    ? 'linear-gradient(135deg, #1e3a8a 0%, #172554 100%)'
+    ? '#1e3a8a'
     : roleModeTokens
       ? roleModeTokens.buttonGradient
       : 'linear-gradient(135deg, #4f772d 0%, #3d5c22 100%)';
 
   const primaryButtonGradientHover = isCustomerRoute
-    ? 'linear-gradient(135deg, #2548a8 0%, #1e3a8a 100%)'
+    ? '#172554'
     : roleModeTokens
       ? roleModeTokens.buttonGradientHover
       : 'linear-gradient(135deg, #5c8a35 0%, #4f772d 100%)';
@@ -122,7 +131,7 @@ const buildTheme = (mode, isCustomerRoute, portalRole) => {
       },
       divider: mode === 'dark' ? '#334155' : '#e0e7ef',
     },
-    typography: getTypography(isCustomerRoute),
+    typography: getTypography(isCustomerRoute, portalRole),
     shape: { borderRadius: 12 },
     components: {
       MuiButton: {

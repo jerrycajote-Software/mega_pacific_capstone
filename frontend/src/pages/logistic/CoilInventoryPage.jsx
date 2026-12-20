@@ -2,9 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
 import { getStoredAuthToken } from '../../utils/authApiHelper';
+import { ErpTableRowsSkeleton } from '../../components/common/AppSkeletons';
 import {
   Box,
-  CircularProgress,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -728,9 +728,8 @@ const CoilInventoryPage = () => {
           </div>
 
           {loading ? (
-            <div style={{ padding: '48px 16px', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
-              <CircularProgress size={28} sx={{ color: 'var(--erp-accent)' }} />
-              <div style={{ marginTop: 10, fontSize: 13 }}>Loading physical coil inventory...</div>
+            <div className="erp-surface" style={{ padding: '12px 20px' }}>
+              <ErpTableRowsSkeleton rows={6} columns={5} />
             </div>
           ) : filteredCoils.length === 0 ? (
             <div className="erp-surface" style={{ padding: '48px 16px', textAlign: 'center', color: 'var(--erp-text-muted)', fontSize: 13 }}>

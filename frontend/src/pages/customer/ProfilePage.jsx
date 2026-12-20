@@ -23,14 +23,13 @@ import {
 import {
   Alert,
   Box,
-  CircularProgress,
-  Paper,
   Snackbar,
   Tab,
   Tabs,
   Typography,
 } from '@mui/material';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
+import { ProfilePageSkeleton } from '../../components/common/CustomerSkeletons';
 
 const DEFAULT_PROFILE_PHOTO = '/default-profile.png';
 
@@ -369,14 +368,7 @@ const ProfilePage = () => {
   };
 
   if (loading) {
-    return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 15, gap: 2 }}>
-        <CircularProgress sx={{ color: CUSTOMER_COLORS.navy }} />
-        <Typography variant="body2" color="text.secondary">
-          Loading your profile...
-        </Typography>
-      </Box>
-    );
+    return <ProfilePageSkeleton />;
   }
 
   const defaultAddress = addresses.find((a) => a.isDefault) || addresses[0];
@@ -422,17 +414,8 @@ const ProfilePage = () => {
         </Typography>
       </Box>
 
-      {/* Single unified settings sheet separating identity, navigation tabs, and active workspace by hairlines */}
-      <Paper
-        elevation={0}
-        sx={{
-          bgcolor: '#ffffff',
-          border: `1px solid ${CUSTOMER_COLORS.border}`,
-          borderRadius: '10px',
-          overflow: 'hidden',
-          boxShadow: 'none',
-        }}
-      >
+      {/* Open card-free layout separating identity, navigation tabs, and active workspace by hairline dividers */}
+      <Box>
         <ProfileIdentityBanner
           user={user}
           avatarUrl={avatarUrl || DEFAULT_PROFILE_PHOTO}
@@ -443,7 +426,7 @@ const ProfilePage = () => {
           onOpenRemovePhotoDialog={() => setRemovePhotoOpen(true)}
         />
 
-        <Box sx={{ borderBottom: `1px solid ${CUSTOMER_COLORS.border}`, px: { xs: 2, sm: 3.5 }, bgcolor: '#fcfcfd' }}>
+        <Box sx={{ borderBottom: `1px solid ${CUSTOMER_COLORS.border}` }}>
           <Tabs
             value={activeTab}
             onChange={handleSelectProfileTab}
@@ -537,7 +520,7 @@ const ProfilePage = () => {
             onShowFeedback={(message, severity = 'success') => setToast({ open: true, message, severity })}
           />
         )}
-      </Paper>
+      </Box>
 
       <AddressFormModal
         open={isAddressModalOpen}

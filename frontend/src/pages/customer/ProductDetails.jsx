@@ -25,8 +25,6 @@ import {
   Alert,
   Box,
   Button,
-  Chip,
-  CircularProgress,
   Container,
   Dialog,
   DialogActions,
@@ -40,6 +38,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import { ProductDetailsSkeleton } from '../../components/common/CustomerSkeletons';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import {
   ROOFING_COLORS,
@@ -593,14 +592,7 @@ const ProductDetails = () => {
   };
 
   if (loading) {
-    return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 12 }}>
-        <CircularProgress size={36} sx={{ color: '#1e3a8a' }} />
-        <Typography sx={{ mt: 2, fontFamily: '"Inter", sans-serif', fontSize: '14px', color: '#475569' }}>
-          Loading product specifications...
-        </Typography>
-      </Box>
-    );
+    return <ProductDetailsSkeleton />;
   }
 
   if (error || !product) {
@@ -649,8 +641,8 @@ const ProductDetails = () => {
         <Link
           component={RouterLink}
           to="/dashboard"
-          underline="hover"
-          sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', fontWeight: 500, color: '#64748b' }}
+          underline="none"
+          sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13.5px', fontWeight: 500, color: '#64748b', '&:hover': { color: '#1e3a8a' } }}
         >
           Home
         </Link>
@@ -658,15 +650,15 @@ const ProductDetails = () => {
         <Link
           component={RouterLink}
           to="/products"
-          underline="hover"
-          sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', fontWeight: 500, color: '#64748b' }}
+          underline="none"
+          sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13.5px', fontWeight: 500, color: '#64748b', '&:hover': { color: '#1e3a8a' } }}
         >
           Products
         </Link>
         <ChevronRightIcon sx={{ fontSize: 16, color: '#94a3b8' }} />
         <Typography
           sx={{
-            fontFamily: '"Inter", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontSize: '13.5px',
             fontWeight: 600,
             color: '#0f172a',
@@ -705,10 +697,21 @@ const ProductDetails = () => {
           />
 
           <ProductAdditionalItemsCard
+            primaryItem={{
+              name: product?.name,
+              product,
+              thickness: currentThickness,
+              color: selectedColor || selectedOption?.color || product?.color || null,
+              customLength: isPerMeter ? numLength : null,
+              quantity,
+              total: totalCalculatedPrice,
+            }}
             additionalItems={additionalItems}
             totalCalculatedPrice={totalCalculatedPrice}
+            canCheckout={canBuy}
             onOpenAddProductModal={() => setIsAddProductModalOpen(true)}
             onRemoveAdditionalProduct={handleRemoveAdditionalProduct}
+            onProceedToCheckout={handleProceedToCheckout}
           />
         </Stack>
 
@@ -716,7 +719,7 @@ const ProductDetails = () => {
           <Typography
             component="h1"
             sx={{
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 800,
               fontSize: { xs: '1.5rem', sm: '1.95rem', md: '2.2rem' },
               lineHeight: 1.18,
@@ -735,14 +738,15 @@ const ProductDetails = () => {
               alignItems: 'center',
               flexWrap: 'wrap',
               gap: 1.25,
-              mb: 2,
+              pb: 2.25,
+              borderBottom: '1px solid #e2e8f0',
             }}
           >
             <Stack direction="row" spacing={1} alignItems="center">
               <Rating value={product.averageRating || 0} precision={0.1} readOnly size="small" />
               <Typography
                 sx={{
-                  fontFamily: '"Montserrat", sans-serif',
+                  fontFamily: '"Roboto", sans-serif',
                   fontWeight: 700,
                   fontSize: '13.5px',
                   fontVariantNumeric: 'tabular-nums',
@@ -751,40 +755,33 @@ const ProductDetails = () => {
               >
                 {product.averageRating ? Number(product.averageRating).toFixed(1) : '0.0'}
               </Typography>
-              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', color: '#64748b' }}>
+              <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13px', color: '#64748b' }}>
                 ({product.reviewCount || 0} reviews)
               </Typography>
             </Stack>
 
-            <Chip
-              label={isCurrentCoilInStock ? 'Available · Made to Order' : 'Out of Stock'}
-              size="small"
+            <Typography
               sx={{
-                bgcolor: isCurrentCoilInStock ? '#f0fdf4' : '#fef2f2',
-                color: isCurrentCoilInStock ? '#15803d' : '#b91c1c',
-                border: '1px solid',
-                borderColor: isCurrentCoilInStock ? '#bbf7d0' : '#fecaca',
-                fontFamily: '"Inter", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 700,
-                fontSize: '12px',
-                borderRadius: '6px',
+                fontSize: '12.5px',
+                color: isCurrentCoilInStock ? '#15803d' : '#b91c1c',
               }}
-            />
+            >
+              {isCurrentCoilInStock ? 'Available · Made to Order' : 'Out of Stock'}
+            </Typography>
           </Box>
 
           <Box
             sx={{
-              mb: 2.25,
-              p: 2,
-              borderRadius: '10px',
-              bgcolor: '#ffffff',
-              border: '1px solid #e2e8f0',
+              py: 2.25,
+              borderBottom: '1px solid #e2e8f0',
             }}
           >
             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.25, flexWrap: 'wrap' }}>
               <Typography
                 sx={{
-                  fontFamily: '"Montserrat", sans-serif',
+                  fontFamily: '"Roboto", sans-serif',
                   fontWeight: 900,
                   fontSize: { xs: '1.65rem', sm: '1.95rem' },
                   color: '#0f172a',
@@ -798,7 +795,7 @@ const ProductDetails = () => {
               {hasDiscount && (
                 <Typography
                   sx={{
-                    fontFamily: '"Inter", sans-serif',
+                    fontFamily: '"Roboto", sans-serif',
                     fontSize: '15px',
                     textDecoration: 'line-through',
                     color: '#94a3b8',
@@ -815,11 +812,11 @@ const ProductDetails = () => {
                   component="span"
                   sx={{
                     px: '8px',
-                    py: '3px',
-                    borderRadius: '6px',
+                    py: '2px',
+                    borderRadius: '4px',
                     bgcolor: '#b91c1c',
                     color: '#ffffff',
-                    fontFamily: '"Inter", sans-serif',
+                    fontFamily: '"Roboto", sans-serif',
                     fontWeight: 700,
                     fontSize: '11.5px',
                   }}
@@ -830,40 +827,40 @@ const ProductDetails = () => {
             </Box>
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mt: 0.75 }}>
-              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', fontWeight: 600, color: '#475569' }}>
+              <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13px', fontWeight: 600, color: '#475569' }}>
                 {selectedOption ? `${selectedOption.name}` : `Per ${isPerMeter ? `${numLength}m sheet` : product.unit || 'unit'}`}
                 {selectedOption && isPerMeter ? ` · ${numLength}m cut` : ''}
                 {selectedOption?.color ? ` · ${selectedOption.color}` : ''}
               </Typography>
 
               {isPerMeter && numLength !== 1 && (
-                <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12.5px', color: '#64748b', fontVariantNumeric: 'tabular-nums' }}>
+                <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '12.5px', color: '#64748b', fontVariantNumeric: 'tabular-nums' }}>
                   (₱{activePrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/m)
                 </Typography>
               )}
             </Box>
 
             {hasDiscount && (
-              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12.5px', color: '#1e3a8a', fontWeight: 600, mt: 0.5 }}>
+              <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '12.5px', color: '#1e3a8a', fontWeight: 600, mt: 0.5 }}>
                 You save ₱{displayedUnitSavings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} per {isPerMeter ? `${numLength}m sheet` : 'unit'}.
               </Typography>
             )}
-          </Box>
 
-          <Typography
-            onClick={() => longDescRef.current?.scrollIntoView({ behavior: 'smooth' })}
-            sx={{
-              fontFamily: '"Inter", sans-serif',
-              fontSize: '14px',
-              lineHeight: 1.6,
-              color: '#475569',
-              mb: 2.5,
-              cursor: 'pointer',
-              '&:hover': { color: '#1e3a8a' },
-            }}
-          >
-            {extractShortDescription(product.description)}
-          </Typography>
+            <Typography
+              onClick={() => longDescRef.current?.scrollIntoView({ behavior: 'smooth' })}
+              sx={{
+                fontFamily: '"Roboto", sans-serif',
+                fontSize: '14px',
+                lineHeight: 1.6,
+                color: '#475569',
+                mt: 1.5,
+                cursor: 'pointer',
+                '&:hover': { color: '#1e3a8a' },
+              }}
+            >
+              {extractShortDescription(product.description)}
+            </Typography>
+          </Box>
 
           <ProductVariantSelector
             options={productOptions}
@@ -875,15 +872,15 @@ const ProductDetails = () => {
             isPerMeter={isPerMeter}
           />
 
-          <Box sx={{ mb: 2.5 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 700, fontSize: '13px', color: '#0f172a' }}>
+          <Box sx={{ py: 2.25, borderBottom: '1px solid #e2e8f0' }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.25 }}>
+              <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, fontSize: '13px', color: '#0f172a' }}>
                 Color Finish:{' '}
                 <Box component="span" sx={{ color: '#1e3a8a' }}>
                   {selectedColor}
                 </Box>
               </Typography>
-              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12px', color: '#64748b' }}>
+              <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '12px', color: '#64748b' }}>
                 {availableColorsList.length} {availableColorsList.length === 1 ? 'color' : 'colors'}
               </Typography>
             </Box>
@@ -908,8 +905,8 @@ const ProductDetails = () => {
                         }
                       }}
                       sx={{
-                        width: 32,
-                        height: 32,
+                        width: 30,
+                        height: 30,
                         borderRadius: '50%',
                         bgcolor: hex,
                         border: isColorSelected ? '2.5px solid #1e3a8a' : '1.5px solid #cbd5e1',
@@ -962,27 +959,18 @@ const ProductDetails = () => {
           />
 
           {!isCurrentCoilInStock && (
-            <Alert severity="error" sx={{ mb: 2, borderRadius: '8px', fontWeight: 600 }}>
+            <Alert severity="error" sx={{ mt: 2, borderRadius: '6px', fontWeight: 600 }}>
               This color finish ({selectedColor}) is temporarily out of stock for {currentThickness}. Please choose another thickness or color.
             </Alert>
           )}
 
           {checkoutWarning && (
-            <Alert severity="warning" sx={{ mb: 2, borderRadius: '8px', fontWeight: 600 }}>
+            <Alert severity="warning" sx={{ mt: 2, borderRadius: '6px', fontWeight: 600 }}>
               {checkoutWarning}
             </Alert>
           )}
 
-          <Paper
-            elevation={0}
-            sx={{
-              p: 2.5,
-              borderRadius: '12px',
-              border: '1px solid #e2e8f0',
-              bgcolor: '#ffffff',
-              boxShadow: 'none',
-            }}
-          >
+          <Box sx={{ pt: 2.5 }}>
             <Box
               sx={{
                 display: 'flex',
@@ -994,12 +982,12 @@ const ProductDetails = () => {
               }}
             >
               <Box>
-                <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 700, fontSize: '13.5px', color: '#0f172a' }}>
+                <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, fontSize: '13.5px', color: '#0f172a' }}>
                   Subtotal ({isPerMeter ? `${numLength}m × ` : ''}{quantity}{' '}
                   {quantity === 1 ? (isPerMeter ? 'sheet' : 'piece') : isPerMeter ? 'sheets' : 'pieces'})
                 </Typography>
                 {hasDiscount && (
-                  <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12px', color: '#b91c1c', fontWeight: 600, mt: 0.25 }}>
+                  <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '12px', color: '#b91c1c', fontWeight: 600, mt: 0.25 }}>
                     You save ₱{totalSavings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({activeDiscountPct}% off)
                   </Typography>
                 )}
@@ -1007,7 +995,7 @@ const ProductDetails = () => {
 
               <Typography
                 sx={{
-                  fontFamily: '"Montserrat", sans-serif',
+                  fontFamily: '"Roboto", sans-serif',
                   fontWeight: 900,
                   fontSize: '1.75rem',
                   color: '#0f172a',
@@ -1018,6 +1006,34 @@ const ProductDetails = () => {
                 ₱{totalCalculatedPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Typography>
             </Box>
+
+            {additionalItems.length > 0 && (
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'baseline',
+                  mb: 2,
+                  pb: 1.5,
+                  borderBottom: '1px solid #f1f5f9',
+                }}
+              >
+                <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '12.5px', fontWeight: 600, color: '#475569' }}>
+                  Combined Order ({1 + additionalItems.length} items)
+                </Typography>
+                <Typography
+                  sx={{
+                    fontFamily: '"Roboto", sans-serif',
+                    fontWeight: 800,
+                    fontSize: '14.5px',
+                    color: '#1e3a8a',
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  ₱{(totalCalculatedPrice + additionalItems.reduce((acc, itm) => acc + (itm.total || 0), 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </Typography>
+              </Box>
+            )}
 
             <Box
               sx={{
@@ -1034,6 +1050,7 @@ const ProductDetails = () => {
                     onClick={handleOpen3DExperience}
                     sx={{
                       ...customerSecondaryButtonSx,
+                      borderRadius: '6px',
                       height: '100%',
                       borderColor: '#1e3a8a',
                       color: '#1e3a8a',
@@ -1054,67 +1071,93 @@ const ProductDetails = () => {
                 fullWidth
                 onClick={handleProceedToCheckout}
                 disabled={!canBuy}
-                sx={{ ...customerPrimaryButtonSx, height: '100%' }}
+                sx={{ ...customerPrimaryButtonSx, borderRadius: '6px', height: '100%' }}
               >
                 {additionalItems.length > 0
                   ? `Continue to Checkout (${1 + additionalItems.length} Items)`
                   : 'Continue to Checkout'}
               </Button>
             </Box>
-          </Paper>
+          </Box>
         </Box>
       </Box>
 
-      <Box ref={longDescRef} sx={{ mt: 6, scrollMarginTop: 100 }}>
-        <Paper
-          elevation={0}
+      {/* Card-free editorial product overview split */}
+      <Box
+        ref={longDescRef}
+        component="section"
+        aria-label="Product Overview and Specifications"
+        sx={{
+          mt: { xs: 5, md: 8 },
+          pt: { xs: 4, md: 6 },
+          borderTop: '1px solid #e2e8f0',
+          scrollMarginTop: 100,
+        }}
+      >
+        <Box
           sx={{
-            p: { xs: 2.5, sm: 4 },
-            borderRadius: '12px',
-            border: '1px solid #e2e8f0',
-            bgcolor: '#ffffff',
-            boxShadow: 'none',
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: '4fr 8fr' },
+            gap: { xs: 2.5, md: 6 },
+            alignItems: 'start',
           }}
         >
-          <Typography
-            component="h2"
-            sx={{
-              fontFamily: '"Montserrat", sans-serif',
-              fontWeight: 800,
-              fontSize: { xs: '1.2rem', sm: '1.35rem' },
-              color: '#0f172a',
-              mb: 2,
-            }}
-          >
-            Product Overview &amp; Specifications
-          </Typography>
-          <SafeProductDescription
-            html={product.description}
-            fallbackText="Detailed specifications and descriptions will appear here."
-            sx={{
-              fontFamily: '"Inter", sans-serif',
-              fontSize: '14.5px',
-              lineHeight: 1.75,
-              color: '#475569',
-              '& ul': { pl: 3.5, mb: 2, listStyleType: 'disc' },
-              '& ol': { pl: 3.5, mb: 2, listStyleType: 'decimal' },
-              '& h1, & h2, & h3, & h4': {
-                mt: 2.5,
-                mb: 1,
-                fontFamily: '"Montserrat", sans-serif',
+          <Box>
+            <Typography
+              component="h2"
+              sx={{
+                fontFamily: '"Roboto", sans-serif',
+                fontWeight: 800,
+                fontSize: { xs: '1.25rem', sm: '1.4rem' },
                 color: '#0f172a',
-                fontWeight: 700,
-              },
-              '& p': { mb: 1.5 },
-              '& a': { color: '#1e3a8a', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
-            }}
-          />
-        </Paper>
+                letterSpacing: '-0.02em',
+                mb: 1,
+              }}
+            >
+              Product Overview &amp; Specifications
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: '"Roboto", sans-serif',
+                fontSize: '13px',
+                color: '#64748b',
+                lineHeight: 1.55,
+              }}
+            >
+              Specifications, materials, and measurement details for this steel roofing profile.
+            </Typography>
+          </Box>
+
+          <Box>
+            <SafeProductDescription
+              html={product.description}
+              fallbackText="Detailed specifications and descriptions will appear here."
+              sx={{
+                fontFamily: '"Roboto", sans-serif',
+                fontSize: '14.5px',
+                lineHeight: 1.75,
+                color: '#475569',
+                '& ul': { pl: 3, mb: 2, listStyleType: 'disc' },
+                '& ol': { pl: 3, mb: 2, listStyleType: 'decimal' },
+                '& h1, & h2, & h3, & h4': {
+                  mt: 2.5,
+                  mb: 1,
+                  fontFamily: '"Roboto", sans-serif',
+                  color: '#0f172a',
+                  fontWeight: 700,
+                },
+                '& p': { mb: 1.5 },
+                '& a': { color: '#1e3a8a', textDecoration: 'none', '&:hover': { color: '#172554', textDecoration: 'none' } },
+              }}
+            />
+          </Box>
+        </Box>
       </Box>
 
       <ProductReviewsSection
         reviews={reviews}
         reviewCount={product.reviewCount}
+        averageRating={product.averageRating || 0}
         fetchingReviews={fetchingReviews}
         currentUser={user}
       />
@@ -1145,7 +1188,7 @@ const ProductDetails = () => {
         }}
       >
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 0.5 }}>
-          <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '1.05rem', color: '#0f172a' }}>
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 800, fontSize: '1.05rem', color: '#0f172a' }}>
             3D Model Not Available
           </Typography>
           <IconButton
@@ -1175,7 +1218,7 @@ const ProductDetails = () => {
           >
             <i className="fi fi-rr-box" style={{ fontSize: '24px' }} />
           </Box>
-          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '14px', color: '#475569', lineHeight: 1.6, mb: 1.5 }}>
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '14px', color: '#475569', lineHeight: 1.6, mb: 1.5 }}>
             There is currently no 3D model available for{' '}
             <Box component="span" sx={{ fontWeight: 700, color: '#0f172a' }}>
               {product?.name || 'this item'}
@@ -1188,7 +1231,7 @@ const ProductDetails = () => {
               p: 1.5,
               borderRadius: '8px',
               border: '1px solid #e2e8f0',
-              fontFamily: '"Inter", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontSize: '12px',
               color: '#475569',
               lineHeight: 1.5,

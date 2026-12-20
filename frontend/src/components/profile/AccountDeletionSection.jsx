@@ -13,6 +13,7 @@ import {
   Typography,
 } from '@mui/material';
 import AccountDeletionModal from './AccountDeletionModal';
+import { InlineSettingsSkeleton } from '../common/AppSkeletons';
 import {
   CUSTOMER_COLORS,
   CUSTOMER_FONTS,
@@ -180,7 +181,7 @@ const AccountDeletionSection = ({
         {/* Header row */}
         <Box
           sx={{
-            px: { xs: 2.5, sm: 3.5 },
+            px: 0,
             py: 2.5,
             borderBottom: `1px solid ${CUSTOMER_COLORS.border}`,
             display: 'flex',
@@ -227,14 +228,9 @@ const AccountDeletionSection = ({
           )}
         </Box>
 
-        <Box sx={{ px: { xs: 2.5, sm: 3.5 }, py: 3 }}>
+        <Box sx={{ px: 0, py: 3 }}>
           {loading ? (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 2 }}>
-              <CircularProgress size={20} sx={{ color: CUSTOMER_COLORS.navy }} />
-              <Typography variant="body2" color="text.secondary">
-                Checking your active orders and refunds...
-              </Typography>
-            </Box>
+            <InlineSettingsSkeleton rows={2} label="Checking your active orders and refunds..." />
           ) : loadError ? (
             <Alert
               severity="error"

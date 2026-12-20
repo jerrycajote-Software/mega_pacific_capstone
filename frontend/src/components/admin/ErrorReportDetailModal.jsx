@@ -184,10 +184,11 @@ const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
               Error Report #{report.id}
             </Typography>
             <Chip
+              className="erp-mono"
               label={report.traceId}
               size="small"
               sx={{
-                fontFamily: 'monospace',
+                fontFamily: 'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)',
                 fontWeight: 800,
                 bgcolor: 'rgba(239, 68, 68, 0.14)',
                 color: '#ef4444'
@@ -249,7 +250,7 @@ const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
             <Typography variant="body2" fontWeight={700} sx={{ textTransform: 'capitalize' }}>
               {report.portal} Portal
             </Typography>
-            <Typography variant="caption" sx={{ fontFamily: 'monospace', wordBreak: 'break-all' }}>
+            <Typography variant="caption" className="erp-mono" sx={{ fontFamily: 'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)', wordBreak: 'break-all' }}>
               {report.pageUrl}
             </Typography>
           </Box>
@@ -259,7 +260,7 @@ const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
               <Typography variant="caption" sx={{ color: 'var(--text-muted, #64748b)', display: 'block' }}>
                 Failed Backend Request
               </Typography>
-              <Typography variant="body2" sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#ef4444' }}>
+              <Typography variant="body2" className="erp-mono" sx={{ fontFamily: 'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)', fontWeight: 700, color: '#ef4444' }}>
                 {report.apiEndpoint} {report.httpStatus ? `(HTTP ${report.httpStatus})` : '(Network Error)'}
               </Typography>
             </Box>
@@ -270,7 +271,7 @@ const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
               <Typography variant="caption" sx={{ color: 'var(--text-muted, #64748b)', display: 'block' }}>
                 Problem Source File
               </Typography>
-              <Typography variant="body2" sx={{ fontFamily: 'monospace', fontWeight: 800, color: '#d97706' }}>
+              <Typography variant="body2" className="erp-mono" sx={{ fontFamily: 'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)', fontWeight: 800, color: '#d97706' }}>
                 {suspectedSourceFile}
               </Typography>
             </Box>
@@ -361,12 +362,13 @@ const ErrorReportDetailModal = ({ open, onClose, report, onUpdated }) => {
           </Box>
 
           <Box
+            className="erp-mono"
             sx={{
               p: 2,
               borderRadius: 2,
               bgcolor: '#0f172a',
               color: '#f8fafc',
-              fontFamily: 'monospace',
+              fontFamily: 'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)',
               fontSize: '0.76rem',
               overflowX: 'auto',
               maxHeight: 240,

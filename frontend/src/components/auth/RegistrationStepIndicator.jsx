@@ -21,7 +21,7 @@ const RegistrationStepIndicator = ({ currentStep }) => (
           <Box sx={{ height: 4, borderRadius: '2px', bgcolor: isReached ? '#1e3a8a' : '#e2e8f0' }} />
           <Typography
             sx={{
-              fontFamily: isCurrent ? '"Montserrat", sans-serif' : '"Inter", sans-serif',
+              fontFamily: isCurrent ? '"Roboto", sans-serif' : '"Roboto", sans-serif',
               fontWeight: isCurrent ? 700 : 600,
               fontSize: '12px',
               color: isReached ? (isCurrent ? '#0f172a' : '#1e3a8a') : '#64748b',

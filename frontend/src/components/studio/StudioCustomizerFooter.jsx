@@ -320,7 +320,7 @@ const StudioCustomizerFooter = ({
               Estimated Total ({currentQty} {currentQty === 1 ? 'sheet' : 'sheets'}
               {estimatedPriceData.isPerMeter ? ` × ${estimatedPriceData.cutLength}m` : ''})
             </Typography>
-            <Typography variant="subtitle1" sx={{ fontFamily: '"Montserrat", sans-serif', color: '#93c5fd', fontWeight: 800, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>
+            <Typography variant="subtitle1" sx={{ fontFamily: '"Roboto", sans-serif', color: '#93c5fd', fontWeight: 800, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>
               ₱{estimatedPriceData.totalEstimatedPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </Typography>
           </Box>
@@ -334,7 +334,7 @@ const StudioCustomizerFooter = ({
             sx={{
               background: 'none',
               bgcolor: '#1e3a8a',
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 700,
               borderRadius: '8px',
               px: 3,

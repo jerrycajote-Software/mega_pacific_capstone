@@ -6,6 +6,7 @@ import { createAppSocket } from '../../utils/socketClient';
 import { toast, Toaster } from 'react-hot-toast';
 import { usePreventBackToLogin } from '../../hooks/usePreventBackToLogin';
 import { validateRealisticEmail } from '../../utils/emailValidator';
+import { SuperadminDashboardSkeleton } from '../../components/common/AppSkeletons';
 import {
   CustomShieldIcon as Shield,
   CustomShieldIcon as ShieldCheck,
@@ -634,17 +635,7 @@ const SuperAdminDashboardPage = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#060913] flex flex-col items-center justify-center text-slate-300">
-        <div className="relative flex items-center justify-center mb-4">
-          <div className="w-14 h-14 rounded-full border-2 border-indigo-500/20 border-t-indigo-500 animate-spin" />
-          <Terminal className="w-6 h-6 text-indigo-400 absolute" />
-        </div>
-        <p className="text-xs font-mono tracking-widest text-slate-400 uppercase">
-          Initializing Mission Control HUD...
-        </p>
-      </div>
-    );
+    return <SuperadminDashboardSkeleton />;
   }
 
   return (

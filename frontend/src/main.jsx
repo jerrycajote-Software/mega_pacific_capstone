@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
+import { DashboardMockDataProvider } from './context/DashboardMockDataContext'
 import { ThemeProvider as AdminThemeProvider } from './context/ThemeContext'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -19,7 +20,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <CssBaseline />
         <ErrorBoundary>
           <AuthProvider>
-            <App />
+            <DashboardMockDataProvider>
+              <App />
+            </DashboardMockDataProvider>
           </AuthProvider>
         </ErrorBoundary>
       </AdminThemeProvider>

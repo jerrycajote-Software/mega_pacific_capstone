@@ -76,7 +76,7 @@ const CustomerBottomNav = () => {
             <Typography
               variant="caption"
               sx={{
-                fontFamily: isActive ? '"Montserrat", sans-serif' : '"Inter", sans-serif',
+                fontFamily: isActive ? '"Roboto", sans-serif' : '"Roboto", sans-serif',
                 fontSize: '0.68rem',
                 fontWeight: isActive ? 700 : 500,
                 lineHeight: 1,
