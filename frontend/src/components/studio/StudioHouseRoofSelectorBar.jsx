@@ -37,7 +37,7 @@ const StudioHouseRoofSelectorBar = ({
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', minWidth: 0 }}>
-          <Typography variant="subtitle1" fontWeight={800} sx={{ fontFamily: '"Montserrat", sans-serif', color: '#f8fafc', fontSize: { xs: '0.95rem', md: '1rem' } }}>
+          <Typography variant="subtitle1" fontWeight={800} sx={{ fontFamily: '"Roboto", sans-serif', color: '#f8fafc', fontSize: { xs: '0.95rem', md: '1rem' } }}>
             3D Customization
           </Typography>
           {activeModel && (
@@ -72,7 +72,7 @@ const StudioHouseRoofSelectorBar = ({
             borderRadius: '8px',
             px: 1.75,
             py: 0.45,
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontSize: '0.76rem',
             fontWeight: 700,
             textTransform: 'none',

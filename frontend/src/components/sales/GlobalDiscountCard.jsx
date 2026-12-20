@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { CircularProgress } from '@mui/material';
+import { InlineSettingsSkeleton } from '../common/AppSkeletons';
 
 const DISCOUNT_PRESETS = [0, 10, 15, 20, 25, 30, 40, 50];
 
@@ -156,10 +156,7 @@ const GlobalDiscountCard = ({ onGlobalDiscountApplied, refreshKey = 0 }) => {
       </div>
 
       {loading ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0.75rem 0', color: 'var(--text-muted)', fontSize: '0.82rem' }}>
-          <CircularProgress size={18} />
-          <span>Loading discount settings...</span>
-        </div>
+        <InlineSettingsSkeleton rows={2} label="Loading discount settings..." />
       ) : (
         <form onSubmit={handleApplyGlobalDiscount} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>

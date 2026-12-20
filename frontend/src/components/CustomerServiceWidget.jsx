@@ -4,6 +4,7 @@ import axios from 'axios';
 import { createAppSocket } from '../utils/socketClient';
 
 import { useAuth } from '../context/AuthContext';
+import { useSalesSupportPresence } from '../hooks/useSalesSupportPresence';
 import SupportHeader from './support/SupportHeader';
 import SupportMessageList from './support/SupportMessageList';
 import SupportComposer from './support/SupportComposer';
@@ -11,6 +12,7 @@ import SupportDockTab from './support/SupportDockTab';
 
 const CustomerServiceWidget = () => {
   const { user, token } = useAuth();
+  const { isSalesOnline } = useSalesSupportPresence();
   const [isOpen, setIsOpen] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -228,6 +230,7 @@ const CustomerServiceWidget = () => {
     <>
       <SupportDockTab
         isOpen={isOpen}
+        isSalesOnline={isSalesOnline}
         onOpenSupport={handleOpenSupportWorkspace}
       />
 
@@ -269,6 +272,7 @@ const CustomerServiceWidget = () => {
           onRefresh={fetchCustomerInquiries}
           loading={loading}
           inquiryId={inquiryId}
+          isSalesOnline={isSalesOnline}
         />
 
         <SupportMessageList

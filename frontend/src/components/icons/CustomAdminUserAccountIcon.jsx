@@ -1,12 +1,8 @@
 import React from 'react';
 import './customIcons.css';
 
-/**
- * CustomAdminUserAccountIcon
- * Represents verified customer profile accounts with emerald gradient badge and avatar.
- * Adheres to SOLID Single Responsibility Principle and strict code styling rules.
- */
-const CustomAdminUserAccountIcon = ({ size = 24, className = '', ...props }) => {
+// Based on Icons8 Flat Color Icons (flat-color-icons:businessman, MIT License)
+const CustomAdminUserAccountIcon = ({ size = 26, className = '', ...props }) => {
   return (
     <svg
       width={size}
@@ -14,77 +10,36 @@ const CustomAdminUserAccountIcon = ({ size = 24, className = '', ...props }) => 
       viewBox="0 0 48 48"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={`mpi-icon mpi-admin-user-acc-icon ${className}`}
+      className={`mpi-icon-base ${className}`}
+      role="img"
+      aria-label="Customer Account"
       {...props}
     >
-      <defs>
-        <linearGradient id="mpiAdminUserAccGrad" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#10b981" />
-          <stop offset="100%" stopColor="#059669" />
-        </linearGradient>
-        <linearGradient id="mpiAdminUserAccHead" x1="18" y1="12" x2="30" y2="24" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#d1fae5" />
-        </linearGradient>
-        <filter id="mpiAdminUserAccShadow" x="2" y="2" width="44" height="44" filterUnits="userSpaceOnUse">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#10b981" floodOpacity="0.25" />
-        </filter>
-      </defs>
-
-      {/* Background Outer Glow Disc */}
-      <circle
-        cx="24"
-        cy="24"
-        r="20"
-        fill="url(#mpiAdminUserAccGrad)"
-        fillOpacity="0.16"
-        stroke="#10b981"
-        strokeWidth="1.5"
-        strokeDasharray="3 3"
-        className="mpi-admin-acc-ring"
-      />
-
-      {/* Central Solid Disc */}
-      <circle
-        cx="24"
-        cy="24"
-        r="16"
-        fill="url(#mpiAdminUserAccGrad)"
-        filter="url(#mpiAdminUserAccShadow)"
-      />
-
-      {/* User Head */}
-      <circle
-        cx="24"
-        cy="19"
-        r="5.5"
-        fill="url(#mpiAdminUserAccHead)"
-        className="mpi-admin-acc-head"
-      />
-
-      {/* User Torso / Shoulders */}
+      <path fill="#FF9800" d="m24 37l-5-6v-6h10v6z" />
+      <g fill="#FFA726">
+        <circle cx="33" cy="19" r="2" />
+        <circle cx="15" cy="19" r="2" />
+      </g>
       <path
-        d="M16.5 33.5C16.5 29.5 19.8 26.5 24 26.5C28.2 26.5 31.5 29.5 31.5 33.5C31.5 34 31 34.5 30.5 34.5H17.5C17 34.5 16.5 34 16.5 33.5Z"
-        fill="#ffffff"
-        fillOpacity="0.95"
-        className="mpi-admin-acc-body"
-      />
-
-      {/* Verified Little Badge at lower right */}
-      <circle
-        cx="34"
-        cy="34"
-        r="5"
-        fill="#047857"
-        stroke="#ffffff"
-        strokeWidth="1.5"
+        fill="#FFB74D"
+        d="M33 13c0-7.6-18-5-18 0v7c0 5 4 9 9 9s9-4 9-9z"
       />
       <path
-        d="M32 34L33.5 35.5L36.5 32.5"
-        stroke="#ffffff"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        fill="#424242"
+        d="M24 4c-6.1 0-10 4.9-10 11v2.3l2 1.7v-5l12-4l4 4v5l2-1.7V15c0-4-1-8-6-9l-1-2z"
+      />
+      <g fill="#784719">
+        <circle cx="28" cy="19" r="1" />
+        <circle cx="20" cy="19" r="1" />
+      </g>
+      <path fill="#ffffff" d="m24 43l-5-12l5 1l5-1z" />
+      <path
+        fill="#D32F2F"
+        d="m23 35l-.7 4.5l1.7 4l1.7-4L25 35l1-1l-2-2l-2 2z"
+      />
+      <path
+        fill="#546E7A"
+        d="m29 31l-5 12l-5-12S8 33 8 44h32c0-11-11-13-11-13"
       />
     </svg>
   );

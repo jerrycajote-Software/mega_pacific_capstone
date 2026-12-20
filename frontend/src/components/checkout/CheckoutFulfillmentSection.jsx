@@ -4,37 +4,24 @@ import CheckoutSectionCard from './CheckoutSectionCard';
 import ShippingInfoWidget from '../ShippingInfoWidget';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
-// Radio dot matching Stripe-style hairline selector rows
-const RadioIndicator = ({ checked }) => (
-  <Box
-    component="span"
-    aria-hidden="true"
-    sx={{
-      width: 16,
-      height: 16,
-      borderRadius: '50%',
-      border: checked ? `5px solid ${CUSTOMER_COLORS.navy}` : '1.5px solid #94a3b8',
-      bgcolor: '#ffffff',
-      flexShrink: 0,
-      mt: 0.25,
-      transition: 'border 0.15s ease',
-    }}
-  />
-);
+const MAX_ORDER_NOTES_LENGTH = 300;
 
-// Section 2 inside the split checkout canvas: cardless radio list, typographic address strip, and notes
+// Section 1 inside the forms-first checkout canvas: 2-column fulfillment selector, saved-address strip, and notes
 const CheckoutFulfillmentSection = ({
   formData,
   onSelectFulfillmentType,
   onInputChange,
   shippingWidgetProps,
   embedded = true,
+  stepTitle = '1. Delivery or Pick-up',
+  notesError = '',
 }) => {
   const [isNotesFieldOpen, setIsNotesFieldOpen] = useState(Boolean(formData?.notes));
+  const currentNotesValue = formData?.notes || '';
+  const notesCount = currentNotesValue.length;
   const isDelivery = formData?.fulfillmentType === 'Delivery';
   const isPickup = formData?.fulfillmentType === 'Pickup';
   const hasProfile = Boolean(shippingWidgetProps?.hasProfile);
-  const isEditingAddress = Boolean(shippingWidgetProps?.isEditingAddress);
 
   const handleToggleNotesField = () => {
     setIsNotesFieldOpen((prev) => !prev);
@@ -47,43 +34,18 @@ const CheckoutFulfillmentSection = ({
     }
   };
 
-  const sectionAction =
-    isDelivery && hasProfile ? (
-      <Button
-        type="button"
-        size="small"
-        variant="text"
-        onClick={isEditingAddress ? shippingWidgetProps.onCancelEdit : shippingWidgetProps.onEdit}
-        sx={{
-          p: 0,
-          minWidth: 'auto',
-          textTransform: 'none',
-          fontFamily: CUSTOMER_FONTS.heading,
-          fontWeight: 700,
-          fontSize: '0.84rem',
-          color: CUSTOMER_COLORS.navy,
-          '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' },
-        }}
-      >
-        {isEditingAddress ? 'Cancel Changes' : 'Change Address'}
-      </Button>
-    ) : null;
-
   return (
-    <CheckoutSectionCard
-      embedded={embedded}
-      title="2. Delivery or Pick-up"
-      action={sectionAction}
-    >
-      {/* Unified hairline radio list (no stacked option cards) */}
+    <CheckoutSectionCard embedded={embedded} title={stepTitle}>
+      {/* Side-by-side 2-column delivery/pick-up selector */}
       <Box
         role="radiogroup"
         aria-label="Delivery or pick-up option"
         sx={{
-          border: `1px solid ${CUSTOMER_COLORS.border}`,
-          borderRadius: '8px',
-          overflow: 'hidden',
-          mb: 2.25,
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+          gap: 1.25,
+          alignItems: 'stretch',
+          mb: 1.75,
         }}
       >
         <Box
@@ -93,38 +55,34 @@ const CheckoutFulfillmentSection = ({
           onClick={() => onSelectFulfillmentType('Delivery')}
           onKeyDown={(e) => handleSelectFulfillmentKeyDown(e, 'Delivery')}
           sx={{
-            px: 2,
-            py: 1.5,
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            gap: 2,
+            px: 1.75,
+            py: 1.35,
+            borderRadius: '6px',
+            border: '1px solid',
+            borderColor: isDelivery ? CUSTOMER_COLORS.navy : CUSTOMER_COLORS.borderStrong,
+            bgcolor: isDelivery ? '#f0f5ff' : '#ffffff',
             cursor: 'pointer',
-            bgcolor: isDelivery ? '#f8fbff' : '#ffffff',
-            borderBottom: `1px solid ${CUSTOMER_COLORS.border}`,
-            transition: 'background-color 0.15s ease',
-            '&:hover': { bgcolor: '#f8fafc' },
+            transition: 'border-color 0.15s ease, background-color 0.15s ease',
+            '&:hover': {
+              borderColor: isDelivery ? CUSTOMER_COLORS.navy : CUSTOMER_COLORS.borderHover,
+              bgcolor: isDelivery ? '#f0f5ff' : '#f8fafc',
+            },
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-            <RadioIndicator checked={isDelivery} />
-            <Box>
-              <Typography
-                sx={{
-                  fontFamily: CUSTOMER_FONTS.heading,
-                  fontWeight: 700,
-                  fontSize: '0.9rem',
-                  color: CUSTOMER_COLORS.inkPrimary,
-                  lineHeight: 1.3,
-                }}
-              >
-                Deliver to My Address
-              </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
-                Truck delivery within CALABARZON
-              </Typography>
-            </Box>
-          </Box>
+          <Typography
+            sx={{
+              fontFamily: CUSTOMER_FONTS.heading,
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              color: CUSTOMER_COLORS.inkPrimary,
+              lineHeight: 1.3,
+            }}
+          >
+            Deliver to My Address
+          </Typography>
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.3 }}>
+            Truck delivery within CALABARZON
+          </Typography>
         </Box>
 
         <Box
@@ -134,49 +92,46 @@ const CheckoutFulfillmentSection = ({
           onClick={() => onSelectFulfillmentType('Pickup')}
           onKeyDown={(e) => handleSelectFulfillmentKeyDown(e, 'Pickup')}
           sx={{
-            px: 2,
-            py: 1.5,
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            gap: 2,
+            px: 1.75,
+            py: 1.35,
+            borderRadius: '6px',
+            border: '1px solid',
+            borderColor: isPickup ? CUSTOMER_COLORS.navy : CUSTOMER_COLORS.borderStrong,
+            bgcolor: isPickup ? '#f0f5ff' : '#ffffff',
             cursor: 'pointer',
-            bgcolor: isPickup ? '#f8fbff' : '#ffffff',
-            transition: 'background-color 0.15s ease',
-            '&:hover': { bgcolor: '#f8fafc' },
+            transition: 'border-color 0.15s ease, background-color 0.15s ease',
+            '&:hover': {
+              borderColor: isPickup ? CUSTOMER_COLORS.navy : CUSTOMER_COLORS.borderHover,
+              bgcolor: isPickup ? '#f0f5ff' : '#f8fafc',
+            },
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-            <RadioIndicator checked={isPickup} />
-            <Box>
-              <Typography
-                sx={{
-                  fontFamily: CUSTOMER_FONTS.heading,
-                  fontWeight: 700,
-                  fontSize: '0.9rem',
-                  color: CUSTOMER_COLORS.inkPrimary,
-                  lineHeight: 1.3,
-                }}
-              >
-                Pick Up at Our Store (Imus)
-              </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
-                Ready during store hours · No delivery fee
-              </Typography>
-            </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+            <Typography
+              sx={{
+                fontFamily: CUSTOMER_FONTS.heading,
+                fontWeight: 700,
+                fontSize: '0.88rem',
+                color: CUSTOMER_COLORS.inkPrimary,
+                lineHeight: 1.3,
+              }}
+            >
+              Pick Up at Our Store (Imus)
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: CUSTOMER_FONTS.heading,
+                fontSize: '0.78rem',
+                fontWeight: 800,
+                color: CUSTOMER_COLORS.success,
+                flexShrink: 0,
+              }}
+            >
+              Free
+            </Typography>
           </Box>
-
-          <Typography
-            sx={{
-              fontFamily: CUSTOMER_FONTS.heading,
-              fontSize: '0.78rem',
-              fontWeight: 800,
-              color: CUSTOMER_COLORS.success,
-              flexShrink: 0,
-              pt: 0.15,
-            }}
-          >
-            Free
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.3 }}>
+            Ready during store hours · No delivery fee
           </Typography>
         </Box>
       </Box>
@@ -185,18 +140,18 @@ const CheckoutFulfillmentSection = ({
         <Box
           sx={{
             mb: 1.5,
-            pl: 1.75,
-            borderLeft: `2px solid ${CUSTOMER_COLORS.borderStrong}`,
+            px: 1.75,
+            py: 1.25,
+            borderRadius: '6px',
+            bgcolor: '#f8fafc',
+            border: `1px solid ${CUSTOMER_COLORS.border}`,
           }}
         >
-          <Typography sx={{ fontSize: '0.86rem', color: CUSTOMER_COLORS.inkBody, lineHeight: 1.5 }}>
-            <Box component="span" sx={{ fontWeight: 700, color: CUSTOMER_COLORS.inkPrimary }}>
-              Mega Pacific Store (Imus City, Cavite)
-            </Box>
-            {' · Monday to Saturday, 8:00 AM - 5:00 PM'}
+          <Typography sx={{ fontSize: '0.84rem', color: CUSTOMER_COLORS.inkPrimary, fontWeight: 700, lineHeight: 1.4 }}>
+            Mega Pacific Store (Imus City, Cavite)
           </Typography>
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
-            We will email you as soon as your roofing order is ready for pick-up.
+            Monday to Saturday, 8:00 AM - 5:00 PM · We will email you when your order is ready for pick-up.
           </Typography>
         </Box>
       ) : (
@@ -222,13 +177,14 @@ const CheckoutFulfillmentSection = ({
             fontWeight: 700,
             fontSize: '0.82rem',
             color: CUSTOMER_COLORS.navy,
-            '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' },
+            textDecoration: 'none',
+            '&:hover': { bgcolor: 'transparent', color: CUSTOMER_COLORS.navyHover, textDecoration: 'none' },
           }}
         >
           {isPickup ? 'Add Pick-up Notes (Optional)' : 'Add Delivery Notes (Optional)'}
         </Button>
       ) : (
-        <Box sx={{ mt: 1.75 }}>
+        <Box sx={{ mt: 1.5 }}>
           <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 0.75 }}>
             {isPickup ? 'Pick-up Notes (Optional)' : 'Delivery Notes (Optional)'}
           </Typography>
@@ -236,9 +192,17 @@ const CheckoutFulfillmentSection = ({
             fullWidth
             name="notes"
             multiline
-            rows={3}
-            value={formData?.notes || ''}
+            minRows={3}
+            maxRows={5}
+            value={currentNotesValue}
             onChange={onInputChange}
+            error={Boolean(notesError)}
+            helperText={notesError || `${notesCount} / ${MAX_ORDER_NOTES_LENGTH} characters`}
+            slotProps={{
+              htmlInput: {
+                maxLength: MAX_ORDER_NOTES_LENGTH,
+              },
+            }}
             placeholder={
               isPickup
                 ? 'Provide driver details, plate number, or expected pick-up schedule...'

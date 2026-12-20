@@ -6,7 +6,7 @@ import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeToken
 // Top checkout header with catalog exit breadcrumb and page title
 const CheckoutPageHeader = ({ onRequestExitCheckout }) => {
   return (
-    <Box sx={{ mb: 3 }}>
+    <Box sx={{ mb: 2 }}>
       <Box
         component="nav"
         aria-label="Checkout breadcrumb"
@@ -25,7 +25,8 @@ const CheckoutPageHeader = ({ onRequestExitCheckout }) => {
             fontFamily: CUSTOMER_FONTS.body,
             fontWeight: 500,
             fontSize: '13.5px',
-            '&:hover': { color: CUSTOMER_COLORS.navy, textDecoration: 'underline' },
+            textDecoration: 'none',
+            '&:hover': { color: CUSTOMER_COLORS.navy, textDecoration: 'none' },
           }}
         >
           Products

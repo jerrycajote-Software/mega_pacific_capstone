@@ -52,7 +52,7 @@ const CheckoutSectionCard = ({ title, subtitle, action, embedded = false, childr
   );
 
   if (embedded) {
-    return <Box sx={{ p: { xs: 2.25, md: 3 } }}>{content}</Box>;
+    return <Box sx={{ p: { xs: 2, md: 2.5 } }}>{content}</Box>;
   }
 
   return (

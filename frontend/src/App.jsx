@@ -6,6 +6,8 @@ import axios from 'axios';
 import MaintenancePage from './pages/MaintenancePage';
 import { createAppSocket } from './utils/socketClient';
 import { getDashboardForRole, LOGIN_ROUTES } from './hooks/usePreventBackToLogin';
+import { RouteGuardSkeleton } from './components/common/AppSkeletons';
+import { StudioLoadingSkeleton } from './components/common/CustomerSkeletons';
 
 import AdminLayout from './layouts/AdminLayout';
 import CustomerLayout from './layouts/CustomerLayout';
@@ -73,11 +75,7 @@ const ProtectedRoute = ({ children, redirectTo = "/login", requiredRole }) => {
   const { token, user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"></div>
-      </div>
-    );
+    return <RouteGuardSkeleton dark={window.location.pathname.startsWith('/superadmin')} label="Checking access..." />;
   }
 
   if (!token) {
@@ -104,11 +102,7 @@ const GuestRoute = ({ children }) => {
   const { token, user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"></div>
-      </div>
-    );
+    return <RouteGuardSkeleton dark={window.location.pathname.startsWith('/superadmin')} label="Checking access..." />;
   }
 
   if (token) {
@@ -201,11 +195,7 @@ const App = () => {
   }, [token, user?.role, navigate]);
 
   if (authLoading || systemLoading) {
-    return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"></div>
-      </div>
-    );
+    return <RouteGuardSkeleton dark={window.location.pathname.startsWith('/superadmin')} label="Loading Mega Pacific..." />;
   }
 
   return (
@@ -236,9 +226,8 @@ const App = () => {
           <Route path="products" element={<CustomerDashboardPage showHero={false} />} />
           <Route path="3d-customization" element={
             <Suspense fallback={
-              <div className="fixed inset-0 z-[1300] bg-[#0b1120] flex flex-col items-center justify-center gap-3 text-slate-200">
-                <div className="w-11 h-11 border-4 border-green-500/20 border-t-green-500 rounded-full animate-spin"></div>
-                <p className="text-sm font-bold tracking-wide">Loading 3D Customization...</p>
+              <div className="fixed inset-0 z-[1300]">
+                <StudioLoadingSkeleton dark={false} message="Loading 3D Customization..." />
               </div>
             }>
               <RoofStudio3DPage />

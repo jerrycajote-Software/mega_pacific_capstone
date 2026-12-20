@@ -34,7 +34,8 @@ const DeliveryFeeBreakdown = ({ shippingCalculation }) => {
           fontWeight: 700,
           textTransform: 'none',
           color: 'primary.main',
-          '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' },
+          textDecoration: 'none',
+          '&:hover': { bgcolor: 'transparent', color: '#172554', textDecoration: 'none' },
         }}
       >
         How is this computed?

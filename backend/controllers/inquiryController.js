@@ -1,5 +1,6 @@
 const prisma = require("../config/db");
 const storageService = require("../services/storageService");
+const socketTrackingService = require("../services/socketTrackingService");
 
 const FAQ_KNOWLEDGE_BASE = {
   "can i preview my roof design before purchasing":
@@ -312,5 +313,22 @@ exports.updateInquiryStatus = async (req, res) => {
   } catch (error) {
     console.error("Error updating inquiry status:", error);
     res.status(500).json({ error: "Failed to update inquiry status" });
+  }
+};
+
+// Return live Sales consultant availability for the Customer Support status indicator
+exports.getSalesSupportStatus = async (req, res) => {
+  try {
+    const presence = socketTrackingService.getSalesPresenceSummary();
+    res.status(200).json({
+      success: true,
+      data: presence
+    });
+  } catch (error) {
+    console.error("Error fetching Sales support availability:", error);
+    res.status(500).json({
+      success: false,
+      message: "Unable to check consultant availability right now."
+    });
   }
 };

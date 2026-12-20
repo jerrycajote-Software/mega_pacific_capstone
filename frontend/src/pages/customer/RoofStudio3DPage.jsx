@@ -3,7 +3,8 @@ import axios from 'axios';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import { useGLTF } from '@react-three/drei';
-import { Box, Typography, Button, Paper, CircularProgress, Alert, Stack } from '@mui/material';
+import { Box, Typography, Button, Paper, Alert, Stack } from '@mui/material';
+import { StudioLoadingSkeleton } from '../../components/common/CustomerSkeletons';
 import * as THREE from 'three';
 import StudioTopBar from '../../components/studio/StudioTopBar';
 import StudioViewportCanvas from '../../components/studio/StudioViewportCanvas';
@@ -502,13 +503,13 @@ const RoofStudio3DPage = () => {
     return (
       <Box sx={{ ...shellSx, alignItems: 'center', justifyContent: 'center', p: 3 }}>
         <Paper elevation={0} sx={{ maxWidth: 480, p: 4, textAlign: 'center', borderRadius: '12px', bgcolor: studioTheme.panelBg, color: studioTheme.inkPrimary, border: `1px solid ${studioTheme.border}` }}>
-          <Typography variant="h6" fontWeight={800} sx={{ fontFamily: '"Montserrat", sans-serif' }} gutterBottom>
+          <Typography variant="h6" fontWeight={800} sx={{ fontFamily: '"Roboto", sans-serif' }} gutterBottom>
             3D Graphics Not Supported
           </Typography>
           <Typography variant="body2" sx={{ color: studioTheme.inkMuted, mb: 3 }}>
             Your browser does not support 3D graphics right now. Please turn on hardware acceleration in your browser settings or open this page on another device.
           </Typography>
-          <Button variant="contained" onClick={handleExitStudio} sx={{ background: 'none', bgcolor: '#1e3a8a', boxShadow: 'none', borderRadius: '8px', fontFamily: '"Montserrat", sans-serif', fontWeight: 700, textTransform: 'none' }}>
+          <Button variant="contained" onClick={handleExitStudio} sx={{ background: 'none', bgcolor: '#1e3a8a', boxShadow: 'none', borderRadius: '8px', fontFamily: '"Roboto", sans-serif', fontWeight: 700, textTransform: 'none' }}>
             Exit 3D Customization
           </Button>
         </Paper>
@@ -522,10 +523,10 @@ const RoofStudio3DPage = () => {
         <Paper elevation={0} sx={{ maxWidth: 520, p: 4, borderRadius: '12px', bgcolor: studioTheme.panelBg, color: studioTheme.inkPrimary, textAlign: 'center', border: `1px solid ${studioTheme.border}` }}>
           <Alert severity="error" sx={{ borderRadius: '8px', mb: 2.5, textAlign: 'left' }}>{error}</Alert>
           <Stack direction="row" spacing={1.5} justifyContent="center">
-            <Button variant="contained" onClick={() => { setError(''); setLoading(true); fetchStudioCatalog(); }} sx={{ background: 'none', bgcolor: '#1e3a8a', boxShadow: 'none', borderRadius: '8px', fontFamily: '"Montserrat", sans-serif', fontWeight: 700, textTransform: 'none' }}>
+            <Button variant="contained" onClick={() => { setError(''); setLoading(true); fetchStudioCatalog(); }} sx={{ background: 'none', bgcolor: '#1e3a8a', boxShadow: 'none', borderRadius: '8px', fontFamily: '"Roboto", sans-serif', fontWeight: 700, textTransform: 'none' }}>
               Retry Loading 3D Customization
             </Button>
-            <Button variant="outlined" onClick={handleExitStudio} sx={{ borderRadius: '8px', fontFamily: '"Montserrat", sans-serif', fontWeight: 700, textTransform: 'none', color: studioTheme.inkSecondary, borderColor: studioTheme.borderStrong }}>
+            <Button variant="outlined" onClick={handleExitStudio} sx={{ borderRadius: '8px', fontFamily: '"Roboto", sans-serif', fontWeight: 700, textTransform: 'none', color: studioTheme.inkSecondary, borderColor: studioTheme.borderStrong }}>
               Exit 3D Customization
             </Button>
           </Stack>
@@ -538,13 +539,13 @@ const RoofStudio3DPage = () => {
     return (
       <Box sx={{ ...shellSx, alignItems: 'center', justifyContent: 'center', p: 3 }}>
         <Paper elevation={0} sx={{ maxWidth: 560, p: 5, textAlign: 'center', borderRadius: '12px', bgcolor: studioTheme.panelBg, color: studioTheme.inkPrimary, border: `1px solid ${studioTheme.border}` }}>
-          <Typography variant="h5" fontWeight={800} sx={{ fontFamily: '"Montserrat", sans-serif' }} gutterBottom>
+          <Typography variant="h5" fontWeight={800} sx={{ fontFamily: '"Roboto", sans-serif' }} gutterBottom>
             No Supported 3D Roof Products Available
           </Typography>
           <Typography variant="body2" sx={{ color: studioTheme.inkMuted, mb: 3 }}>
             3D Customization displays Pico Rib 1220, Hermosa Tile, Agua Corr 1220, Mega Hi-Rib, Mega Twin Rib, Mega Six Ribs, and Mega S-Rib once those products are active in the catalog.
           </Typography>
-          <Button variant="contained" onClick={handleExitStudio} sx={{ background: 'none', bgcolor: '#1e3a8a', boxShadow: 'none', borderRadius: '8px', fontFamily: '"Montserrat", sans-serif', fontWeight: 700, textTransform: 'none' }}>
+          <Button variant="contained" onClick={handleExitStudio} sx={{ background: 'none', bgcolor: '#1e3a8a', boxShadow: 'none', borderRadius: '8px', fontFamily: '"Roboto", sans-serif', fontWeight: 700, textTransform: 'none' }}>
             Exit 3D Customization
           </Button>
         </Paper>
@@ -555,10 +556,7 @@ const RoofStudio3DPage = () => {
   if (loading || !preloadReady || !activeModel) {
     return (
       <Box sx={{ ...shellSx, alignItems: 'center', justifyContent: 'center', gap: 2, p: 3 }}>
-        <CircularProgress size={44} sx={{ color: '#1e3a8a' }} />
-        <Typography variant="subtitle1" fontWeight={800} sx={{ fontFamily: '"Montserrat", sans-serif', color: studioTheme.inkPrimary }}>
-          Preparing 3D Customization
-        </Typography>
+        <StudioLoadingSkeleton dark={studioThemeMode === 'dark'} message={preloadStatus || 'Preparing 3D Customization'} />
         <Typography variant="body2" sx={{ color: studioTheme.inkMuted }}>
           {preloadStatus}
         </Typography>
@@ -573,17 +571,17 @@ const RoofStudio3DPage = () => {
     return (
       <Box sx={{ ...shellSx, alignItems: 'center', justifyContent: 'center', p: 3 }}>
         <Paper elevation={0} sx={{ maxWidth: 420, p: 4, borderRadius: '12px', bgcolor: studioTheme.panelBg, color: studioTheme.inkPrimary, textAlign: 'center', border: `1px solid ${studioTheme.border}` }}>
-          <Typography variant="h6" fontWeight={800} sx={{ fontFamily: '"Montserrat", sans-serif' }} gutterBottom>
+          <Typography variant="h6" fontWeight={800} sx={{ fontFamily: '"Roboto", sans-serif' }} gutterBottom>
             Desktop Device Recommended
           </Typography>
           <Typography variant="body2" sx={{ color: studioTheme.inkMuted, mb: 3 }}>
             3D Customization works smoothest on a computer or tablet. Phones can still use it, though 3D movement may feel a little slower.
           </Typography>
           <Stack spacing={1.5}>
-            <Button variant="contained" fullWidth onClick={handleConfirmMobileStudioProceed} sx={{ background: 'none', bgcolor: '#1e3a8a', boxShadow: 'none', fontFamily: '"Montserrat", sans-serif', fontWeight: 700, borderRadius: '8px', textTransform: 'none' }}>
+            <Button variant="contained" fullWidth onClick={handleConfirmMobileStudioProceed} sx={{ background: 'none', bgcolor: '#1e3a8a', boxShadow: 'none', fontFamily: '"Roboto", sans-serif', fontWeight: 700, borderRadius: '8px', textTransform: 'none' }}>
               Continue to 3D Customization
             </Button>
-            <Button variant="outlined" fullWidth onClick={handleExitStudio} sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, borderRadius: '8px', color: studioTheme.inkSecondary, borderColor: studioTheme.borderStrong, textTransform: 'none' }}>
+            <Button variant="outlined" fullWidth onClick={handleExitStudio} sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, borderRadius: '8px', color: studioTheme.inkSecondary, borderColor: studioTheme.borderStrong, textTransform: 'none' }}>
               Exit 3D Customization
             </Button>
           </Stack>

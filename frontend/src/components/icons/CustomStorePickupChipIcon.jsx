@@ -1,16 +1,12 @@
 import React from 'react';
 
-/**
- * CustomStorePickupChipIcon
- * Compact Metal & Steel Hardware icon for Store Pick-up status chips.
- * Features a miniature steel warehouse depot with loading bay and staged package.
- */
+// Based on Icons8 Flat Color Icons (flat-color-icons:shop, MIT License)
 const CustomStorePickupChipIcon = ({ size = 15, className = '', ...props }) => {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 16 16"
+      viewBox="0 0 48 48"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
@@ -18,27 +14,33 @@ const CustomStorePickupChipIcon = ({ size = 15, className = '', ...props }) => {
       aria-label="Store Pick-up"
       {...props}
     >
-      <defs>
-        <linearGradient id="mpiChipPickRoof" x1="1" y1="2" x2="15" y2="7" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#8b5cf6" />
-          <stop offset="100%" stopColor="#6d28d9" />
-        </linearGradient>
-      </defs>
-
-      {/* Warehouse Gable Roof */}
-      <path d="M1.5 6L8 2L14.5 6H1.5Z" fill="url(#mpiChipPickRoof)" stroke="#7c3aed" strokeWidth="0.8" strokeLinejoin="round" />
-      {/* Wall Enclosure */}
-      <rect x="2.5" y="6" width="11" height="8" rx="0.8" fill="#ede9fe" stroke="#8b5cf6" strokeWidth="0.8" />
-      {/* Roll-up Shutter Bay Door */}
-      <rect x="4.5" y="7.5" width="7" height="6.5" rx="0.5" fill="#c4b5fd" stroke="#7c3aed" strokeWidth="0.6" />
-      {/* Shutter Slats */}
-      <line x1="4.5" y1="9.5" x2="11.5" y2="9.5" stroke="#6d28d9" strokeWidth="0.6" />
-      <line x1="4.5" y1="11.5" x2="11.5" y2="11.5" stroke="#6d28d9" strokeWidth="0.6" />
-      {/* Staged Steel Parcel */}
-      <rect x="6" y="11" width="4" height="2.5" rx="0.4" fill="#f59e0b" stroke="#b45309" strokeWidth="0.4" />
+      <path fill="#CFD8DC" d="M5 19h38v19H5z" />
+      <path fill="#B0BEC5" d="M5 38h38v4H5z" />
+      <path fill="#455A64" d="M27 24h12v18H27z" />
+      <path fill="#E3F2FD" d="M9 24h14v11H9z" />
+      <path fill="#1E88E5" d="M10 25h12v9H10z" />
+      <path fill="#90A4AE" d="M36.5 33.5c-.3 0-.5.2-.5.5v2c0 .3.2.5.5.5s.5-.2.5-.5v-2c0-.3-.2-.5-.5-.5" />
+      <g fill="#558B2F">
+        <circle cx="24" cy="19" r="3" />
+        <circle cx="36" cy="19" r="3" />
+        <circle cx="12" cy="19" r="3" />
+      </g>
+      <path
+        fill="#7CB342"
+        d="M40 6H8c-1.1 0-2 .9-2 2v3h36V8c0-1.1-.9-2-2-2m-19 5h6v8h-6zm16 0h-5l1 8h6zm-26 0h5l-1 8H9z"
+      />
+      <g fill="#FFA000">
+        <circle cx="30" cy="19" r="3" />
+        <path d="M45 19c0 1.7-1.3 3-3 3s-3-1.3-3-3s1.3-3 3-3z" />
+        <circle cx="18" cy="19" r="3" />
+        <path d="M3 19c0 1.7 1.3 3 3 3s3-1.3 3-3s-1.3-3-3-3z" />
+      </g>
+      <path
+        fill="#FFC107"
+        d="M32 11h-5v8h6zm10 0h-5l2 8h6zm-26 0h5v8h-6zM6 11h5l-2 8H3z"
+      />
     </svg>
   );
 };
 
 export default CustomStorePickupChipIcon;
-

@@ -79,7 +79,7 @@ const HeroSection = ({
             <Typography
               component="h1"
               sx={{
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 800,
                 fontSize: { xs: '1.9rem', sm: '2.35rem', md: '44px' },
                 lineHeight: { xs: 1.2, md: '52px' },
@@ -92,7 +92,7 @@ const HeroSection = ({
 
             <Typography
               sx={{
-                fontFamily: '"Inter", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 400,
                 fontSize: { xs: '0.95rem', md: '16px' },
                 lineHeight: '26px',
@@ -113,7 +113,7 @@ const HeroSection = ({
                 px: '26px',
                 py: '14px',
                 borderRadius: '8px',
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 700,
                 fontSize: '14px',
                 lineHeight: '20px',
@@ -139,7 +139,7 @@ const HeroSection = ({
                 px: '24px',
                 py: '14px',
                 borderRadius: '8px',
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 700,
                 fontSize: '14px',
                 lineHeight: '20px',
@@ -168,7 +168,7 @@ const HeroSection = ({
           >
             <Typography
               sx={{
-                fontFamily: '"Inter", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 500,
                 fontSize: '12px',
                 lineHeight: '16px',
@@ -218,11 +218,12 @@ const HeroSection = ({
                     bgcolor: 'transparent',
                     p: 0,
                     cursor: 'pointer',
-                    fontFamily: '"Inter", sans-serif',
+                    fontFamily: '"Roboto", sans-serif',
                     fontWeight: 600,
                     fontSize: '12px',
                     color: '#93c5fd',
-                    '&:hover': { textDecoration: 'underline' },
+                    textDecoration: 'none',
+                    '&:hover': { color: '#bfdbfe', textDecoration: 'none' },
                   }}
                 >
                   +{EXTRA_COIL_COUNT} more colors

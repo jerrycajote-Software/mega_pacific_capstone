@@ -169,7 +169,7 @@ const ProductSalesOrdersModal = ({ product, onClose, isDark = false }) => {
 
                   return (
                     <tr key={`${line.orderCode}-${idx}`} style={{ borderBottom: '1px solid var(--border-light)' }}>
-                      <td style={{ padding: '0.75rem 0.9rem', fontFamily: 'monospace', fontWeight: 700, color: amberColor, fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
+                      <td className="erp-mono" style={{ padding: '0.75rem 0.9rem', fontFamily: 'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)', fontWeight: 700, color: amberColor, fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
                         {line.orderCode}
                       </td>
                       <td style={{ padding: '0.75rem 0.9rem', fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>

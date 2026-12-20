@@ -1,10 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import CircularProgress from '@mui/material/CircularProgress';
+import { ErpDashboardSkeleton } from '../../components/common/AppSkeletons';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { useAdminTheme } from '../../context/ThemeContext';
+import { useDashboardMockData } from '../../context/DashboardMockDataContext';
 import { CustomChevronRightIcon as ChevronRightIcon } from '../../components/icons';
+import {
+  DashboardDataModeToggle,
+  SampleDataActiveBadge,
+  SampleDataNoticeBanner,
+} from '../../components/financial/DashboardDataModeToggle';
+import { buildMockOwnerDashboardData } from '../../utils/mockDashboardData';
 import { formatOwnerPeso } from '../../services/ownerFinanceApi';
 
 // Tooltip showing daily collected revenue, PayPal fees, approved operating expenses, and net profit
@@ -206,10 +213,17 @@ const tdStyle = (right = false) => ({
 const OwnerDashboardPage = () => {
   const navigate = useNavigate();
   const { mode } = useAdminTheme();
+  const { useMockData } = useDashboardMockData();
   const isDark = mode === 'dark';
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Build simulated daily transaction data only while Sample Data preview is turned on
+  const sampleData = useMemo(
+    () => (useMockData ? buildMockOwnerDashboardData() : null),
+    [useMockData]
+  );
 
   // Fetch all business metrics and chart data for the Owner dashboard
   const fetchDashboardData = async () => {
@@ -242,44 +256,45 @@ const OwnerDashboardPage = () => {
     };
   }, []);
 
-  if (loading && !data) {
+  if (loading && !data && !useMockData) {
+    return <ErpDashboardSkeleton label="Loading Executive Overview..." />;
+  }
+
+  if (error && !data && !useMockData) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '55vh', color: 'var(--erp-text-muted)', gap: 10 }}>
-        <CircularProgress size={22} sx={{ color: 'var(--erp-accent)' }} />
-        <span style={{ fontSize: 13.5, fontWeight: 600 }}>Loading Executive Overview...</span>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <DashboardDataModeToggle />
+        </div>
+        <div
+          className="erp-surface"
+          style={{
+            padding: '18px 20px',
+            borderColor: 'var(--erp-danger)',
+            background: 'var(--erp-danger-soft)',
+            color: 'var(--erp-danger)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
+          <span style={{ fontSize: 13.5, fontWeight: 600 }}>{error}</span>
+          <button type="button" className="erp-btn-secondary" onClick={fetchDashboardData}>
+            Reload Dashboard
+          </button>
+        </div>
       </div>
     );
   }
 
-  if (error && !data) {
-    return (
-      <div
-        className="erp-surface"
-        style={{
-          padding: '18px 20px',
-          borderColor: 'var(--erp-danger)',
-          background: 'var(--erp-danger-soft)',
-          color: 'var(--erp-danger)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-          flexWrap: 'wrap',
-        }}
-      >
-        <span style={{ fontSize: 13.5, fontWeight: 600 }}>{error}</span>
-        <button type="button" className="erp-btn-secondary" onClick={fetchDashboardData}>
-          Reload Dashboard
-        </button>
-      </div>
-    );
-  }
-
-  const { totals = {}, revenueChartData = [], recentOrders = [], topProducts = [] } = data || {};
-  const coilAlertCount = (data?.coilHealth?.criticalCount || 0) + (data?.coilHealth?.lowCount || 0);
+  const activeData = useMockData ? sampleData : data;
+  const { totals = {}, revenueChartData = [], recentOrders = [], topProducts = [] } = activeData || {};
+  const coilAlertCount = (activeData?.coilHealth?.criticalCount || 0) + (activeData?.coilHealth?.lowCount || 0);
   const coilStockBadge = coilAlertCount > 0
     ? `${coilAlertCount} Low Stock`
-    : `${data?.coilHealth?.uniqueColorCount || 14} Colors`;
+    : `${activeData?.coilHealth?.uniqueColorCount || 14} Colors`;
 
   const rawNetProfit = typeof totals.rawNetProfit === 'number'
     ? totals.rawNetProfit
@@ -296,23 +311,31 @@ const OwnerDashboardPage = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: 'var(--erp-text)', letterSpacing: '-0.02em' }}>
-            Business Overview
-          </h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: 'var(--erp-text)', letterSpacing: '-0.02em' }}>
+              Business Overview
+            </h1>
+            <SampleDataActiveBadge />
+          </div>
           <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--erp-text-muted)' }}>
             {new Date().toLocaleDateString('en-PH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </p>
         </div>
-        <button
-          type="button"
-          className="erp-btn-primary"
-          onClick={() => navigate('/owner/expenses?tab=breakdown')}
-        >
-          View Profit Breakdown
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <DashboardDataModeToggle />
+          <button
+            type="button"
+            className="erp-btn-primary"
+            onClick={() => navigate('/owner/expenses?tab=breakdown')}
+          >
+            View Profit Breakdown
+          </button>
+        </div>
       </div>
 
-      {error && (
+      <SampleDataNoticeBanner />
+
+      {error && !useMockData && (
         <div
           style={{
             padding: '12px 16px',
@@ -409,7 +432,7 @@ const OwnerDashboardPage = () => {
         >
           <MetricCell
             label="Raw Coil Stock"
-            value={totals.rawCoilMeters || `${data?.coilHealth?.totalCoils || 0} Coils`}
+            value={totals.rawCoilMeters || `${activeData?.coilHealth?.totalCoils || 0} Coils`}
             meta="Imus Warehouse Coils"
             chipText={coilStockBadge}
             chipTone={coilAlertCount > 0 ? 'warning' : 'success'}
@@ -518,18 +541,18 @@ const OwnerDashboardPage = () => {
                 color: 'var(--erp-success)',
               }}
             >
-              {(data?.coilHealth?.totalCoils || 0).toLocaleString()} rolls in stock
+              {(activeData?.coilHealth?.totalCoils || 0).toLocaleString()} rolls in stock
             </span>
           )}
         >
           <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ fontSize: 12, color: 'var(--erp-text-muted)' }}>
-              Steel coils tracked across {data?.coilHealth?.uniqueColorCount || 14} finishes
+              Steel coils tracked across {activeData?.coilHealth?.uniqueColorCount || 14} finishes
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', maxHeight: 240 }}>
-              {data?.coilHealth?.lowCoils && data.coilHealth.lowCoils.length > 0 ? (
-                data.coilHealth.lowCoils.map((c) => {
+              {activeData?.coilHealth?.lowCoils && activeData.coilHealth.lowCoils.length > 0 ? (
+                activeData.coilHealth.lowCoils.map((c) => {
                   const isEmpty = (c.availableMeters || 0) === 0;
                   return (
                     <div
@@ -572,7 +595,7 @@ const OwnerDashboardPage = () => {
               ) : (
                 <div style={{ textAlign: 'center', padding: '28px 12px', color: 'var(--erp-success)', fontSize: 13 }}>
                   <p style={{ margin: 0, fontWeight: 700 }}>
-                    All {data?.coilHealth?.totalCoils || 56} steel coil rolls are in optimal stock.
+                    All {activeData?.coilHealth?.totalCoils || 56} steel coil rolls are in optimal stock.
                   </p>
                   <span style={{ fontSize: 12, color: 'var(--erp-text-muted)' }}>
                     Raw materials ready for production.

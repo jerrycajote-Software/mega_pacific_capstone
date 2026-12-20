@@ -7,9 +7,9 @@ import {
   TextField,
   MenuItem,
   Button,
-  Alert,
-  CircularProgress
+  Alert
 } from '@mui/material';
+import { ErpTableRowsSkeleton } from '../../components/common/AppSkeletons';
 import {
   CustomSearchIcon,
   CustomChevronRightIcon
@@ -255,11 +255,8 @@ const ErrorReportsPage = () => {
       {/* Error Reports Table */}
       <div className="erp-surface" style={{ overflow: 'hidden' }}>
         {loading ? (
-          <Box sx={{ py: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-            <CircularProgress size={30} sx={{ color: 'var(--erp-accent)' }} />
-            <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)' }}>
-              Loading error reports...
-            </Typography>
+          <Box sx={{ px: 2.5, py: 1.5 }}>
+            <ErpTableRowsSkeleton rows={6} columns={5} />
           </Box>
         ) : reports.length === 0 ? (
           <Box sx={{ py: 8, px: 3, textAlign: 'center' }}>

@@ -530,7 +530,8 @@ const OrdersHistoryLedger = ({
                                   fontSize: '0.75rem',
                                   fontWeight: 700,
                                   color: allItemsReviewed ? '#15803d' : CUSTOMER_COLORS.navy,
-                                  '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' },
+                                  textDecoration: 'none',
+                                  '&:hover': { bgcolor: 'transparent', opacity: 0.8, textDecoration: 'none' },
                                 }}
                               >
                                 {allItemsReviewed ? 'View Submitted Reviews' : 'Write Item Review'}

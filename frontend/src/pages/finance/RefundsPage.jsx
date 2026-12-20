@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { ErpMuiTableRowsSkeleton } from '../../components/common/AppSkeletons';
 import {
   Box,
   Typography,
@@ -13,7 +14,6 @@ import {
   TextField,
   InputAdornment,
   Stack,
-  CircularProgress,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -372,11 +372,7 @@ const RefundsPage = () => {
           </TableHead>
           <TableBody sx={{ '& td': { borderBottom: '1px solid var(--erp-border)', py: 1.5, color: 'var(--erp-text)' } }}>
             {loading ? (
-              <TableRow>
-                <TableCell colSpan={8} align="center" sx={{ py: 6 }}>
-                  <CircularProgress size={28} sx={{ color: 'var(--erp-accent)' }} />
-                </TableCell>
-              </TableRow>
+              <ErpMuiTableRowsSkeleton rows={6} columns={8} />
             ) : filteredRefunds.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} align="center" sx={{ py: 6, color: 'var(--erp-text-muted)' }}>

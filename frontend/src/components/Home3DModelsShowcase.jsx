@@ -72,7 +72,7 @@ const Home3DModelsShowcase = ({ availableProducts = [], onCustomizeIn3D }) => {
             <Typography
               component="h2"
               sx={{
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 800,
                 fontSize: { xs: '1.45rem', sm: '1.65rem', md: '28px' },
                 lineHeight: { xs: 1.25, md: '36px' },
@@ -84,7 +84,7 @@ const Home3DModelsShowcase = ({ availableProducts = [], onCustomizeIn3D }) => {
             </Typography>
             <Typography
               sx={{
-                fontFamily: '"Inter", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 400,
                 fontSize: '14px',
                 lineHeight: '21px',
@@ -131,7 +131,7 @@ const Home3DModelsShowcase = ({ availableProducts = [], onCustomizeIn3D }) => {
                       border: isActive ? '1px solid #e2e8f0' : '1px solid transparent',
                       bgcolor: isActive ? '#ffffff' : 'transparent',
                       color: isActive ? '#0f172a' : '#475569',
-                      fontFamily: '"Inter", sans-serif',
+                      fontFamily: '"Roboto", sans-serif',
                       fontWeight: isActive ? 600 : 500,
                       fontSize: '13px',
                       lineHeight: 1.25,

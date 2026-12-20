@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Box,
@@ -29,6 +29,16 @@ import {
   getLocationsForProvince,
 } from '../../utils/locationService';
 
+// Build a normalized snapshot of address fields so edit mode can detect real changes
+const buildAddressSnapshot = (data) =>
+  JSON.stringify({
+    contactNumber: String(data?.contactNumber || '').trim(),
+    province: String(data?.province || 'Cavite').trim(),
+    city: String(data?.city || '').trim(),
+    zipCode: String(data?.zipCode || '').trim(),
+    address: String(data?.address || '').trim(),
+  });
+
 // Modal dialog for adding a new jobsite delivery address or editing an existing one
 const AddressFormModal = ({
   open,
@@ -41,6 +51,17 @@ const AddressFormModal = ({
   onInputChange,
   onContactNumberChange,
 }) => {
+  const [initialSnapshot, setInitialSnapshot] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setInitialSnapshot(buildAddressSnapshot(formData));
+    }
+  }, [open, editingAddressId]);
+
+  const isEditing = Boolean(editingAddressId);
+  const hasAddressChanges = !isEditing || buildAddressSnapshot(formData) !== initialSnapshot;
+  const isSaveDisabled = saving || (isEditing && !hasAddressChanges);
   return (
     <Modal
       open={open}
@@ -224,7 +245,7 @@ const AddressFormModal = ({
             <Button
               type="submit"
               variant="contained"
-              disabled={saving}
+              disabled={isSaveDisabled}
               sx={{ ...customerPrimaryButtonSx, minHeight: 44 }}
             >
               {saving ? (

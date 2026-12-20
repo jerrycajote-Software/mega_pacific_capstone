@@ -1,4 +1,25 @@
 import axios from 'axios';
+import { isCustomLengthProfile } from '../pages/customer/buildProductOptions';
+
+// Extract explicit panel length or eligible custom cut length for truck capacity checks
+const resolveItemCutLength = (item) => {
+  const directLength = parseFloat(item?.length);
+  if (Number.isFinite(directLength) && directLength > 0) {
+    return directLength;
+  }
+
+  const productType = item?.product?.type || item?.type;
+  const customLength = parseFloat(item?.customLength);
+  if (
+    Number.isFinite(customLength) &&
+    customLength > 0 &&
+    (!productType || isCustomLengthProfile(productType))
+  ) {
+    return customLength;
+  }
+
+  return undefined;
+};
 
 export const PLANT_ORIGIN = {
   name: 'Mega Pacific Imus Plant',
@@ -258,15 +279,17 @@ export const computeClientDeliveryFee = ({
   const roundTripKm = oneWayKm * 2;
   const tollFee = dest.toll || 0;
 
-  let longestPanelLength = 5.0;
+  // Start at 0 when items exist so explicit lengths under 5m are preserved accurately
+  let longestPanelLength = Array.isArray(items) && items.length > 0 ? 0 : 5.0;
   let totalWeightKg = 0;
 
   if (Array.isArray(items) && items.length > 0) {
     items.forEach(item => {
       const qty = parseInt(item.quantity) || 1;
       let itemLength = 5.0;
-      if (item.length && parseFloat(item.length) > 0) {
-        itemLength = parseFloat(item.length);
+      const explicitLength = resolveItemCutLength(item);
+      if (explicitLength) {
+        itemLength = explicitLength;
       } else {
         const text = `${item.variant?.name || item.variantName || ''} ${item.product?.name || item.name || ''}`;
         const match = text.match(/(\d+(?:\.\d+)?)\s*(?:m\b|meter|meters)/i);
@@ -287,10 +310,11 @@ export const computeClientDeliveryFee = ({
   const totalWeightMt = Math.max(0.1, totalWeightKg / 1000);
 
   const activeRules = Array.isArray(vehicleRules) && vehicleRules.length > 0 ? vehicleRules : DEFAULT_VEHICLE_RULES;
-  let chosenVehicle = activeRules[0];
-  let loadType = 'Bed Load';
-  let isBedLoad = true;
-  let tla = 0;
+  let chosenVehicle = activeRules[activeRules.length - 1];
+  let loadType = 'Heavy Rigging / Trailer';
+  let isBedLoad = false;
+  const fallbackTiers = chosenVehicle?.tlaTiers || [];
+  let tla = fallbackTiers.length > 0 ? (fallbackTiers[fallbackTiers.length - 1]?.tla ?? 8000) : 8000;
 
   for (const v of activeRules) {
     if (longestPanelLength <= v.maxBedLength && totalWeightMt <= v.maxBedWeight) {
@@ -347,15 +371,19 @@ export const fetchDeliveryFee = async ({ province, city, items = [] }) => {
     const res = await axios.post(`${API_URL}/api/customer/orders/calculate-shipping`, {
       province,
       city,
-      items: items.map(item => ({
-        productId: item.product?.id || item.productId,
-        variantId: item.variant?.id || item.variantId,
-        variantName: item.variant?.name || item.variantName,
-        name: item.product?.name || item.name,
-        quantity: item.quantity || 1,
-        length: item.length,
-        weight: item.weight
-      }))
+      items: items.map(item => {
+        const resolvedLength = resolveItemCutLength(item);
+        return {
+          productId: item.product?.id || item.productId,
+          variantId: item.variant?.id || item.variantId,
+          variantName: item.variant?.name || item.variantName,
+          name: item.product?.name || item.name,
+          quantity: item.quantity || 1,
+          length: resolvedLength,
+          customLength: resolvedLength,
+          weight: item.weight
+        };
+      })
     });
 
     if (res.data.success && res.data.data) {

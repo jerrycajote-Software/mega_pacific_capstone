@@ -5,13 +5,14 @@ import { useAuth } from '../../context/AuthContext';
 import { generateQuotationPDF } from '../../utils/documentGenerator';
 import { getZipCodeForLocation } from '../../utils/locationService';
 import CheckoutPageHeader from '../../components/checkout/CheckoutPageHeader';
-import CheckoutItemsSection from '../../components/checkout/CheckoutItemsSection';
+import CheckoutItemsDrawer from '../../components/checkout/CheckoutItemsDrawer';
 import CheckoutFulfillmentSection from '../../components/checkout/CheckoutFulfillmentSection';
 import CheckoutPaymentPlanSection from '../../components/checkout/CheckoutPaymentPlanSection';
 import CheckoutSummaryPanel from '../../components/checkout/CheckoutSummaryPanel';
 import AddProductToOrderModal from '../../components/AddProductToOrderModal';
 import PaypalCheckoutModal from '../../components/PaypalCheckoutModal';
 import {
+  CustomOrderSuccessIcon,
   CustomShoppingCartIcon,
   CustomWarningIcon
 } from '../../components/icons';
@@ -21,7 +22,6 @@ import {
   Typography,
   Button,
   Paper,
-  CircularProgress,
   Alert,
   Divider,
   Avatar,
@@ -29,6 +29,7 @@ import {
   DialogContent,
   DialogActions,
 } from '@mui/material';
+import { CheckoutPageSkeleton } from '../../components/common/CustomerSkeletons';
 import { CUSTOMER_COLORS } from '../../config/customerThemeTokens';
 import { fetchDeliveryFee, computeClientDeliveryFee } from '../../utils/deliveryFeeCalculator';
 import { validateRealisticEmail } from '../../utils/emailValidator';
@@ -79,6 +80,7 @@ const Checkout = () => {
   }
 
   const [orderItems, setOrderItems] = useState(initialOrderItems);
+  const [itemsDrawerOpen, setItemsDrawerOpen] = useState(false);
   const [addProductModalOpen, setAddProductModalOpen] = useState(false);
   const [modalInitialProductId, setModalInitialProductId] = useState(null);
   const submittingRef = useRef(false);
@@ -355,6 +357,11 @@ const Checkout = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+
+    // Keep the customer's account email locked during checkout
+    if (name === 'customerEmail' && user?.email) {
+      return;
+    }
     
     if (name === 'province') {
       setFormData(prev => ({ ...prev, province: value, city: '', zipCode: '' }));
@@ -380,6 +387,12 @@ const Checkout = () => {
       if (digits.length > 1 && !digits.startsWith('09')) return;
       setFormData(prev => ({ ...prev, contactNumber: digits.slice(0, 11) }));
       if (errors.contactNumber) setErrors(prev => ({ ...prev, contactNumber: '' }));
+      return;
+    }
+
+    if (name === 'notes') {
+      setFormData(prev => ({ ...prev, notes: String(value || '').slice(0, 300) }));
+      if (errors.notes) setErrors(prev => ({ ...prev, notes: '' }));
       return;
     }
 
@@ -409,6 +422,10 @@ const Checkout = () => {
       if (!formData.city?.trim()) newErrors.city = 'City is required';
       if (!formData.province?.trim()) newErrors.province = 'Province is required';
       if (!formData.zipCode?.trim()) newErrors.zipCode = 'Zip Code is required';
+    }
+
+    if (formData.notes && formData.notes.trim().length > 300) {
+      newErrors.notes = 'Delivery or pick-up notes must be 300 characters or fewer.';
     }
 
     if (
@@ -479,6 +496,12 @@ const Checkout = () => {
     setErrors({});
     if (selectedAddressId) {
       handleSelectAddress(selectedAddressId);
+    }
+  };
+
+  const handleApplyAddressEdit = () => {
+    if (validateForm()) {
+      setIsEditingAddress(false);
     }
   };
 
@@ -867,17 +890,12 @@ const Checkout = () => {
           }}
         >
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2.5 }}>
-            <Box
-              component="img"
-              src="/placed_order.png"
-              alt="Order Placed Successfully"
-              sx={{ width: 88, height: 88, objectFit: 'contain' }}
-            />
+            <CustomOrderSuccessIcon size={80} />
           </Box>
           <Typography
             component="h1"
             sx={{
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 800,
               fontSize: { xs: '1.5rem', sm: '1.75rem' },
               color: '#0f172a',
@@ -888,7 +906,7 @@ const Checkout = () => {
           </Typography>
           <Typography
             sx={{
-              fontFamily: '"Inter", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontSize: '14px',
               lineHeight: 1.65,
               color: '#475569',
@@ -906,7 +924,7 @@ const Checkout = () => {
               minHeight: 46,
               px: 3.5,
               borderRadius: '8px',
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 700,
               fontSize: '14px',
               textTransform: 'none',
@@ -940,10 +958,10 @@ const Checkout = () => {
           <Box sx={{ width: 64, height: 64, borderRadius: '12px', bgcolor: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 2 }}>
             <CustomShoppingCartIcon size={28} color="#64748b" />
           </Box>
-          <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '1.35rem', color: '#0f172a', mb: 1 }}>
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 800, fontSize: '1.35rem', color: '#0f172a', mb: 1 }}>
             Your Order is Empty
           </Typography>
-          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '14px', color: '#475569', mb: 3.5, lineHeight: 1.6 }}>
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '14px', color: '#475569', mb: 3.5, lineHeight: 1.6 }}>
             You currently have no items selected for checkout. Browse our roofing catalog to configure a product and start an order.
           </Typography>
           <Box sx={{ display: 'flex', justifyContent: 'center' }}>
@@ -956,7 +974,7 @@ const Checkout = () => {
                 minHeight: 46,
                 borderRadius: '8px',
                 textTransform: 'none',
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 700,
                 px: 3.5,
                 boxShadow: 'none',
@@ -972,16 +990,11 @@ const Checkout = () => {
   }
 
   if (isLoadingProfile) {
-    return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 15 }}>
-        <CircularProgress size={60} sx={{ mb: 3 }} />
-        <Typography color="text.secondary">Loading your secure checkout...</Typography>
-      </Box>
-    );
+    return <CheckoutPageSkeleton />;
   }
 
   return (
-    <Box sx={{ pb: 10 }}>
+    <Box sx={{ pb: 4 }}>
       <CheckoutPageHeader onRequestExitCheckout={() => setShowExitConfirm(true)} />
 
       {/* Seamless Stripe/Tailwind split-screen checkout sheet: white form left, slate billing rail right */}
@@ -1000,22 +1013,11 @@ const Checkout = () => {
       >
         <Box sx={{ bgcolor: '#ffffff', minWidth: 0 }}>
           <form id="checkout-form" onSubmit={handleConfirmCheckoutOrder}>
-            <CheckoutItemsSection
-              embedded
-              orderItems={orderItems}
-              computeItemUnitPrice={computeItemUnitPrice}
-              computeItemOriginalPrice={computeItemOriginalPrice}
-              getItemDiscountPercent={getItemDiscountPercent}
-              onUpdateItemQuantity={handleUpdateItemQuantity}
-              onRemoveItem={handleRemoveItem}
-              onOpenAddProductModal={handleOpenAddModal}
-            />
-
-            <Divider sx={{ borderColor: CUSTOMER_COLORS.border }} />
-
             <CheckoutFulfillmentSection
               embedded
+              stepTitle="1. Delivery or Pick-up"
               formData={formData}
+              notesError={errors.notes}
               onSelectFulfillmentType={handleSelectFulfillmentType}
               onInputChange={handleInputChange}
               shippingWidgetProps={{
@@ -1025,6 +1027,7 @@ const Checkout = () => {
                 isEditingAddress,
                 onEdit: () => setIsEditingAddress(true),
                 onCancelEdit: handleCancelAddressEdit,
+                onApplyAddress: handleApplyAddressEdit,
                 onInputChange: handleInputChange,
                 addresses,
                 selectedAddressId,
@@ -1036,6 +1039,7 @@ const Checkout = () => {
 
             <CheckoutPaymentPlanSection
               embedded
+              stepTitle="2. Payment Plan"
               paymentPlan={formData.paymentPlan}
               fulfillmentType={formData.fulfillmentType}
               grandTotal={grandTotal}
@@ -1066,7 +1070,6 @@ const Checkout = () => {
           >
             <CheckoutSummaryPanel
               orderItems={orderItems}
-              computeItemUnitPrice={computeItemUnitPrice}
               itemCount={orderItems.length}
               originalItemsTotal={originalItemsTotal}
               orderTotal={orderTotal}
@@ -1093,11 +1096,26 @@ const Checkout = () => {
               isOffline={isOffline}
               recoveringPendingPayment={recoveringPendingPayment}
               submitError={errors.submit}
+              onOpenItemsDrawer={() => setItemsDrawerOpen(true)}
+              onOpenAddProductModal={() => handleOpenAddModal(null)}
               onExportProjectQuotationPdf={handleExportProjectQuotationPdf}
             />
           </Box>
         </Box>
       </Paper>
+
+      <CheckoutItemsDrawer
+        open={itemsDrawerOpen}
+        onClose={() => setItemsDrawerOpen(false)}
+        orderItems={orderItems}
+        orderTotal={orderTotal}
+        computeItemUnitPrice={computeItemUnitPrice}
+        computeItemOriginalPrice={computeItemOriginalPrice}
+        getItemDiscountPercent={getItemDiscountPercent}
+        onUpdateItemQuantity={handleUpdateItemQuantity}
+        onRemoveItem={handleRemoveItem}
+        onOpenAddProductModal={handleOpenAddModal}
+      />
 
       <AddProductToOrderModal
         open={addProductModalOpen}
@@ -1158,10 +1176,10 @@ const Checkout = () => {
           >
             <CustomWarningIcon size={26} color="#d97706" />
           </Box>
-          <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '1.15rem', color: '#0f172a', mb: 1 }}>
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 800, fontSize: '1.15rem', color: '#0f172a', mb: 1 }}>
             Leave Checkout?
           </Typography>
-          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', color: '#475569', px: 1, lineHeight: 1.6 }}>
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13.5px', color: '#475569', px: 1, lineHeight: 1.6 }}>
             You have an active order in progress. If you leave now, your selected items and delivery details on this page will not be saved.
           </Typography>
         </DialogContent>
@@ -1185,7 +1203,7 @@ const Checkout = () => {
               border: '1px solid #fecaca',
               bgcolor: '#fef2f2',
               textTransform: 'none',
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 700,
               fontSize: '13px',
               boxShadow: 'none',
@@ -1201,7 +1219,7 @@ const Checkout = () => {
               minHeight: 44,
               borderRadius: '8px',
               textTransform: 'none',
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 700,
               fontSize: '13px',
               bgcolor: '#1e3a8a',

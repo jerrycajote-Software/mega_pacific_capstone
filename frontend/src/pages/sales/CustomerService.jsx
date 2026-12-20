@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import axios from 'axios';
 import { Avatar, Box, CircularProgress, Dialog } from '@mui/material';
+import { ChatThreadListSkeleton, ChatMessagesSkeleton } from '../../components/common/AppSkeletons';
 import {
   CustomSearchIcon as SearchIcon,
   CustomClearIcon as ClearIcon,
@@ -289,11 +290,19 @@ const CustomerService = () => {
 
   if (loading) {
     return (
-      <div className="erp-surface" style={{ minHeight: '55vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
-        <CircularProgress size={28} sx={{ color: 'var(--erp-accent)' }} />
-        <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--erp-text-muted)' }}>
-          Connecting to Customer Support Inbox...
-        </span>
+      <div
+        className="erp-surface"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(240px, 320px) minmax(0, 1fr)',
+          minHeight: '62vh',
+          overflow: 'hidden',
+        }}
+      >
+        <div style={{ borderRight: '1px solid var(--erp-border)' }}>
+          <ChatThreadListSkeleton rows={6} />
+        </div>
+        <ChatMessagesSkeleton />
       </div>
     );
   }

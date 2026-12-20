@@ -14,7 +14,7 @@ const AuthBrandWordmark = () => (
       sx={{
         display: 'flex',
         alignItems: 'center',
-        fontFamily: '"Montserrat", sans-serif',
+        fontFamily: '"Roboto", sans-serif',
         fontWeight: 900,
         fontSize: { xs: '19px', sm: '22px' },
         letterSpacing: '0.8px',
@@ -26,7 +26,7 @@ const AuthBrandWordmark = () => (
     </Box>
     <Typography
       sx={{
-        fontFamily: '"Montserrat", sans-serif',
+        fontFamily: '"Roboto", sans-serif',
         fontWeight: 700,
         fontSize: '9px',
         letterSpacing: '1.9px',
@@ -39,7 +39,7 @@ const AuthBrandWordmark = () => (
   </Box>
 );
 
-// Centered light page used by the Customer Login and Registration screens
+// Open white canvas layout shared by the Customer Login, Registration, and recovery screens
 const AuthPageShell = ({
   promptText,
   actionLabel,
@@ -47,7 +47,7 @@ const AuthPageShell = ({
   sheetMaxWidth = 460,
   children,
 }) => (
-  <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: '#f8fafc' }}>
+  <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: '#ffffff' }}>
     <Box
       component="header"
       sx={{
@@ -67,7 +67,7 @@ const AuthPageShell = ({
         <Typography
           sx={{
             display: { xs: 'none', sm: 'block' },
-            fontFamily: '"Inter", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontSize: '13px',
             color: '#475569',
           }}
@@ -82,11 +82,11 @@ const AuthPageShell = ({
             alignItems: 'center',
             gap: '4px',
             textDecoration: 'none',
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 700,
             fontSize: '13px',
             color: '#1e3a8a',
-            '&:hover': { textDecoration: 'underline' },
+            '&:hover': { color: '#172554', textDecoration: 'none' },
           }}
         >
           {actionLabel}
@@ -108,18 +108,14 @@ const AuthPageShell = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        px: { xs: 2, sm: 3 },
-        py: { xs: 3, sm: 5 },
+        px: { xs: 2.5, sm: 3 },
+        py: { xs: 4, sm: 6 },
       }}
     >
       <Box
         sx={{
           width: '100%',
           maxWidth: sheetMaxWidth,
-          bgcolor: '#ffffff',
-          border: '1px solid #e2e8f0',
-          borderRadius: '12px',
-          p: { xs: 3, sm: '40px' },
         }}
       >
         {children}
@@ -129,6 +125,7 @@ const AuthPageShell = ({
     <Box
       component="footer"
       sx={{
+        borderTop: '1px solid #e2e8f0',
         px: { xs: 2, sm: 4, lg: '80px' },
         pt: '18px',
         pb: '22px',
@@ -139,10 +136,10 @@ const AuthPageShell = ({
         gap: 1,
       }}
     >
-      <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12px', color: '#64748b' }}>
+      <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '12px', color: '#64748b' }}>
         © {new Date().getFullYear()} Mega Pacific Metal and Steel Corporation · Imus City, Cavite
       </Typography>
-      <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 500, fontSize: '12px', color: '#64748b' }}>
+      <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 500, fontSize: '12px', color: '#64748b' }}>
         Terms &amp; Conditions · Privacy Policy
       </Typography>
     </Box>

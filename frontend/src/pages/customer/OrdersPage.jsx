@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { Alert, Box, Button, CircularProgress, Paper, Typography } from '@mui/material';
+import { Alert, Box, Button, Paper, Typography } from '@mui/material';
+import { OrdersLedgerSkeleton } from '../../components/common/CustomerSkeletons';
 import { useAuth } from '../../context/AuthContext';
 import { generateReceiptPDF } from '../../utils/documentGenerator';
 import { formatOrderNumber } from '../../utils/orderNumberFormatter';
@@ -257,24 +258,7 @@ const OrdersPage = () => {
       )}
 
       {loading ? (
-        <Paper
-          elevation={0}
-          sx={{
-            border: `1px solid ${CUSTOMER_COLORS.border}`,
-            borderRadius: '10px',
-            bgcolor: '#ffffff',
-            py: 12,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 2,
-          }}
-        >
-          <CircularProgress sx={{ color: CUSTOMER_COLORS.navy }} />
-          <Typography variant="body2" color="text.secondary">
-            Loading your orders...
-          </Typography>
-        </Paper>
+        <OrdersLedgerSkeleton />
       ) : error ? (
         <Alert
           severity="error"

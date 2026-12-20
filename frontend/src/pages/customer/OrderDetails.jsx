@@ -3,6 +3,7 @@ import { Link as RouterLink, useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { formatOrderNumber } from '../../utils/orderNumberFormatter';
+import { OrderDetailsSkeleton } from '../../components/common/CustomerSkeletons';
 import { generateReceiptPDF } from '../../utils/documentGenerator';
 import {
   Box,
@@ -261,12 +262,7 @@ const OrderDetails = () => {
   }, [id, user, fetchOrder]);
 
   if (loading) {
-    return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 15, gap: 2 }}>
-        <CircularProgress sx={{ color: '#1e3a8a' }} />
-        <Typography variant="body2" color="text.secondary">Loading order details...</Typography>
-      </Box>
-    );
+    return <OrderDetailsSkeleton />;
   }
 
   if (error || !order) {
@@ -424,8 +420,8 @@ const OrderDetails = () => {
         <Link
           component={RouterLink}
           to="/dashboard"
-          underline="hover"
-          sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', fontWeight: 500, color: '#64748b' }}
+          underline="none"
+          sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13.5px', fontWeight: 500, color: '#64748b', '&:hover': { color: '#1e3a8a' } }}
         >
           Home
         </Link>
@@ -433,13 +429,13 @@ const OrderDetails = () => {
         <Link
           component={RouterLink}
           to="/orders"
-          underline="hover"
-          sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', fontWeight: 500, color: '#64748b' }}
+          underline="none"
+          sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13.5px', fontWeight: 500, color: '#64748b', '&:hover': { color: '#1e3a8a' } }}
         >
           My Orders
         </Link>
         <ChevronRightIcon sx={{ fontSize: 16, color: '#94a3b8' }} />
-        <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13.5px', fontWeight: 600, color: '#0f172a' }}>
+        <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13.5px', fontWeight: 600, color: '#0f172a' }}>
           {formattedOrderId}
         </Typography>
       </Box>
@@ -471,7 +467,7 @@ const OrderDetails = () => {
               <Typography
                 component="h1"
                 sx={{
-                  fontFamily: '"Montserrat", sans-serif',
+                  fontFamily: '"Roboto", sans-serif',
                   fontWeight: 800,
                   letterSpacing: '-0.025em',
                   fontSize: { xs: '1.4rem', sm: '1.75rem' },
@@ -570,7 +566,7 @@ const OrderDetails = () => {
               />
               <Typography
                 sx={{
-                  fontFamily: '"Montserrat", sans-serif',
+                  fontFamily: '"Roboto", sans-serif',
                   fontWeight: 700,
                   fontSize: '0.8rem',
                   color: statusMeta.badgeColor,
@@ -605,7 +601,7 @@ const OrderDetails = () => {
             <Box sx={{ py: 0.5 }}>
               <Typography
                 sx={{
-                  fontFamily: '"Montserrat", sans-serif',
+                  fontFamily: '"Roboto", sans-serif',
                   fontWeight: 700,
                   fontSize: '1rem',
                   color: order.paymentStatus === 'refunded' ? '#15803d' : order.paymentStatus === 'refund_pending' ? '#b45309' : '#b91c1c',
@@ -682,7 +678,7 @@ const OrderDetails = () => {
                     <Box key={step.key}>
                       <Typography
                         sx={{
-                          fontFamily: '"Inter", sans-serif',
+                          fontFamily: '"Roboto", sans-serif',
                           fontSize: { xs: '0.72rem', sm: '0.82rem' },
                           fontWeight: isCurrentActive || isStepCompleted ? 700 : 500,
                           color: isCurrentActive ? activeColor : isStepCompleted ? '#0f172a' : '#94a3b8',
@@ -726,7 +722,7 @@ const OrderDetails = () => {
             }}
           >
             <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '0.98rem', color: '#581c87' }}>
+              <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, fontSize: '0.98rem', color: '#581c87' }}>
                 Your order is ready for store pick-up
               </Typography>
               <Typography variant="body2" color="#475569" sx={{ mt: 0.4 }}>
@@ -976,7 +972,7 @@ const OrderDetails = () => {
                 <Button 
                   variant="outlined" 
                   onClick={() => setReviewModalOpen(false)}
-                  sx={{ minHeight: 44, borderRadius: '8px', textTransform: 'none', fontFamily: '"Montserrat", sans-serif', fontWeight: 700, borderColor: '#cbd5e1', color: '#0f172a' }}
+                  sx={{ minHeight: 44, borderRadius: '8px', textTransform: 'none', fontFamily: '"Roboto", sans-serif', fontWeight: 700, borderColor: '#cbd5e1', color: '#0f172a' }}
                 >
                   Cancel
                 </Button>
@@ -988,7 +984,7 @@ const OrderDetails = () => {
                     minHeight: 44,
                     borderRadius: '8px', 
                     textTransform: 'none', 
-                    fontFamily: '"Montserrat", sans-serif',
+                    fontFamily: '"Roboto", sans-serif',
                     fontWeight: 700, 
                     background: 'none',
                     bgcolor: '#1e3a8a',

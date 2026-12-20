@@ -4,24 +4,7 @@ import CheckoutSectionCard from './CheckoutSectionCard';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 import { formatPeso } from './formatPeso';
 
-const RadioIndicator = ({ checked }) => (
-  <Box
-    component="span"
-    aria-hidden="true"
-    sx={{
-      width: 16,
-      height: 16,
-      borderRadius: '50%',
-      border: checked ? `5px solid ${CUSTOMER_COLORS.navy}` : '1.5px solid #94a3b8',
-      bgcolor: '#ffffff',
-      flexShrink: 0,
-      mt: 0.25,
-      transition: 'border 0.15s ease',
-    }}
-  />
-);
-
-// Section 3 inside the split checkout canvas: cardless Stripe-style payment plan selector
+// Section 2 inside the forms-first checkout canvas: 2-column payment plan selector
 const CheckoutPaymentPlanSection = ({
   paymentPlan,
   fulfillmentType,
@@ -34,6 +17,7 @@ const CheckoutPaymentPlanSection = ({
   defenseTestCheckoutAmountPhp = 20,
   onInputChange,
   embedded = true,
+  stepTitle = '2. Payment Plan',
 }) => {
   const isPickup = fulfillmentType === 'Pickup';
   const isCodPlan = paymentPlan === 'COD_50';
@@ -54,14 +38,15 @@ const CheckoutPaymentPlanSection = ({
   };
 
   return (
-    <CheckoutSectionCard embedded={embedded} title="3. Payment Plan">
+    <CheckoutSectionCard embedded={embedded} title={stepTitle}>
       <Box
         role="radiogroup"
         aria-label="Payment plan"
         sx={{
-          border: `1px solid ${CUSTOMER_COLORS.border}`,
-          borderRadius: '8px',
-          overflow: 'hidden',
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+          gap: 1.25,
+          alignItems: 'stretch',
         }}
       >
         <Box
@@ -71,58 +56,56 @@ const CheckoutPaymentPlanSection = ({
           onClick={() => handleSelectPaymentPlan('COD_50')}
           onKeyDown={(e) => handlePaymentPlanKeyDown(e, 'COD_50')}
           sx={{
-            px: 2,
-            py: 1.5,
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            gap: 2,
+            px: 1.75,
+            py: 1.35,
+            borderRadius: '6px',
+            border: '1px solid',
+            borderColor: isCodPlan ? CUSTOMER_COLORS.navy : CUSTOMER_COLORS.borderStrong,
+            bgcolor: isCodPlan ? '#f0f5ff' : '#ffffff',
             cursor: 'pointer',
-            bgcolor: isCodPlan ? '#f8fbff' : '#ffffff',
-            borderBottom: `1px solid ${CUSTOMER_COLORS.border}`,
-            transition: 'background-color 0.15s ease',
-            '&:hover': { bgcolor: '#f8fafc' },
+            transition: 'border-color 0.15s ease, background-color 0.15s ease',
+            '&:hover': {
+              borderColor: isCodPlan ? CUSTOMER_COLORS.navy : CUSTOMER_COLORS.borderHover,
+              bgcolor: isCodPlan ? '#f0f5ff' : '#f8fafc',
+            },
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-            <RadioIndicator checked={isCodPlan} />
-            <Box>
-              <Typography
-                sx={{
-                  fontFamily: CUSTOMER_FONTS.heading,
-                  fontWeight: 700,
-                  fontSize: '0.9rem',
-                  color: CUSTOMER_COLORS.inkPrimary,
-                  lineHeight: 1.3,
-                }}
-              >
-                50% Downpayment Now
-              </Typography>
-              <Typography
-                variant="caption"
-                sx={{
-                  display: 'block',
-                  mt: 0.25,
-                  color: CUSTOMER_COLORS.inkMuted,
-                  fontVariantNumeric: 'tabular-nums',
-                }}
-              >
-                Remaining {formatPeso(balanceAmount)} {isPickup ? 'paid in cash at pick-up' : 'paid in cash on delivery'}
-              </Typography>
-            </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 1 }}>
+            <Typography
+              sx={{
+                fontFamily: CUSTOMER_FONTS.heading,
+                fontWeight: 700,
+                fontSize: '0.88rem',
+                color: CUSTOMER_COLORS.inkPrimary,
+                lineHeight: 1.3,
+              }}
+            >
+              50% Downpayment
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: CUSTOMER_FONTS.heading,
+                fontWeight: 800,
+                fontSize: '0.88rem',
+                color: isCodPlan ? CUSTOMER_COLORS.navy : CUSTOMER_COLORS.inkPrimary,
+                fontVariantNumeric: 'tabular-nums',
+                flexShrink: 0,
+              }}
+            >
+              {formatPeso(downpaymentAmount)}
+            </Typography>
           </Box>
-
           <Typography
+            variant="caption"
             sx={{
-              fontFamily: CUSTOMER_FONTS.heading,
-              fontWeight: 800,
-              fontSize: '0.9rem',
-              color: CUSTOMER_COLORS.inkPrimary,
+              display: 'block',
+              mt: 0.4,
+              color: CUSTOMER_COLORS.inkMuted,
               fontVariantNumeric: 'tabular-nums',
-              flexShrink: 0,
+              lineHeight: 1.4,
             }}
           >
-            {formatPeso(downpaymentAmount)}
+            Pay 50% now via PayPal, {formatPeso(balanceAmount)} on {isPickup ? 'pick-up' : 'delivery'}.
           </Typography>
         </Box>
 
@@ -133,63 +116,62 @@ const CheckoutPaymentPlanSection = ({
           onClick={() => handleSelectPaymentPlan('FULL_PAYMENT')}
           onKeyDown={(e) => handlePaymentPlanKeyDown(e, 'FULL_PAYMENT')}
           sx={{
-            px: 2,
-            py: 1.5,
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            gap: 2,
+            px: 1.75,
+            py: 1.35,
+            borderRadius: '6px',
+            border: '1px solid',
+            borderColor: isFullPlan ? CUSTOMER_COLORS.navy : CUSTOMER_COLORS.borderStrong,
+            bgcolor: isFullPlan ? '#f0f5ff' : '#ffffff',
             cursor: 'pointer',
-            bgcolor: isFullPlan ? '#f8fbff' : '#ffffff',
-            transition: 'background-color 0.15s ease',
-            '&:hover': { bgcolor: '#f8fafc' },
+            transition: 'border-color 0.15s ease, background-color 0.15s ease',
+            '&:hover': {
+              borderColor: isFullPlan ? CUSTOMER_COLORS.navy : CUSTOMER_COLORS.borderHover,
+              bgcolor: isFullPlan ? '#f0f5ff' : '#f8fafc',
+            },
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-            <RadioIndicator checked={isFullPlan} />
-            <Box>
-              <Typography
-                sx={{
-                  fontFamily: CUSTOMER_FONTS.heading,
-                  fontWeight: 700,
-                  fontSize: '0.9rem',
-                  color: CUSTOMER_COLORS.inkPrimary,
-                  lineHeight: 1.3,
-                }}
-              >
-                Pay in Full Now
-              </Typography>
-              <Typography
-                variant="caption"
-                sx={{
-                  display: 'block',
-                  mt: 0.25,
-                  color: CUSTOMER_COLORS.inkMuted,
-                }}
-              >
-                {isPickup ? 'Nothing left to pay on pick-up' : 'Nothing left to pay on delivery'}
-              </Typography>
-            </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 1 }}>
+            <Typography
+              sx={{
+                fontFamily: CUSTOMER_FONTS.heading,
+                fontWeight: 700,
+                fontSize: '0.88rem',
+                color: CUSTOMER_COLORS.inkPrimary,
+                lineHeight: 1.3,
+              }}
+            >
+              Pay in Full (100%)
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: CUSTOMER_FONTS.heading,
+                fontWeight: 800,
+                fontSize: '0.88rem',
+                color: isFullPlan ? CUSTOMER_COLORS.navy : CUSTOMER_COLORS.inkPrimary,
+                fontVariantNumeric: 'tabular-nums',
+                flexShrink: 0,
+              }}
+            >
+              {formatPeso(grandTotal)}
+            </Typography>
           </Box>
-
           <Typography
+            variant="caption"
             sx={{
-              fontFamily: CUSTOMER_FONTS.heading,
-              fontWeight: 800,
-              fontSize: '0.9rem',
-              color: CUSTOMER_COLORS.inkPrimary,
-              fontVariantNumeric: 'tabular-nums',
-              flexShrink: 0,
+              display: 'block',
+              mt: 0.4,
+              color: CUSTOMER_COLORS.inkMuted,
+              lineHeight: 1.4,
             }}
           >
-            {formatPeso(grandTotal)}
+            Settle the full VAT-inclusive total now via PayPal.
           </Typography>
         </Box>
       </Box>
 
       <Box
         sx={{
-          mt: 1.75,
+          mt: 1.5,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',

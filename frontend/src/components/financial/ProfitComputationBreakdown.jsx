@@ -111,7 +111,7 @@ const ProfitComputationBreakdown = ({ reportData, isDark = false }) => {
                       borderBottom: row.isBold ? '2px solid var(--border-light)' : '1px solid var(--border-light)'
                     }}
                   >
-                    <td style={{ padding: '0.85rem 1.25rem', fontWeight: 800, fontSize: '0.92rem', color: getRowAmountColor(row), fontFamily: 'monospace' }}>
+                    <td className="erp-mono" style={{ padding: '0.85rem 1.25rem', fontWeight: 800, fontSize: '0.92rem', color: getRowAmountColor(row), fontFamily: 'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)' }}>
                       {row.sign}
                     </td>
                     <td style={{ padding: '0.85rem 1.25rem', fontSize: '0.78rem', fontWeight: row.isBold ? 700 : 600, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>

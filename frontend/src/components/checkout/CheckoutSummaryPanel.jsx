@@ -8,9 +8,9 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import DeliveryFeeBreakdown from './DeliveryFeeBreakdown';
 import { formatPeso } from './formatPeso';
-import { isCustomLengthProfile } from '../../pages/customer/buildProductOptions';
 import { computeVatInclusiveBreakdown } from '../../utils/vatCalculator';
 import {
   CUSTOMER_COLORS,
@@ -19,10 +19,9 @@ import {
   customerSecondaryButtonSx,
 } from '../../config/customerThemeTokens';
 
-// Right-hand Tailwind/Stripe-style sticky order summary rail inside the split checkout canvas
+// Right-hand order summary rail with a compact item-count drawer trigger and clean financial breakdown
 const CheckoutSummaryPanel = ({
   orderItems = [],
-  computeItemUnitPrice,
   itemCount,
   originalItemsTotal,
   orderTotal,
@@ -46,11 +45,14 @@ const CheckoutSummaryPanel = ({
   isOffline,
   recoveringPendingPayment,
   submitError,
+  onOpenItemsDrawer,
+  onOpenAddProductModal,
   onExportProjectQuotationPdf,
 }) => {
   const isPickup = fulfillmentType === 'Pickup';
   const isCodPlan = paymentPlan === 'COD_50';
   const isBusy = Boolean(isSubmitting || isRefreshingPrices);
+  const totalSheetsCount = orderItems.reduce((sum, item) => sum + (Number(item?.quantity) || 1), 0);
 
   const destinationCaption = isPickup
     ? 'Pick-up at Imus Store'
@@ -73,99 +75,123 @@ const CheckoutSummaryPanel = ({
   return (
     <Box
       sx={{
-        p: { xs: 2.5, sm: 3, md: 3.5 },
-        maxHeight: { xs: 'none', md: 'calc(100vh - 88px)' },
-        overflowY: { xs: 'visible', md: 'auto' },
-        scrollbarWidth: 'thin',
+        p: { xs: 2.25, sm: 2.5, md: 2.75 },
       }}
     >
-      <Typography
-        component="h2"
+      <Box
         sx={{
-          fontFamily: CUSTOMER_FONTS.heading,
-          fontWeight: 800,
-          fontSize: '1.08rem',
-          color: CUSTOMER_COLORS.inkPrimary,
-          letterSpacing: '-0.015em',
-          mb: 2,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1.5,
+          mb: 1.5,
         }}
       >
-        Order Summary
-      </Typography>
-
-      {/* Hairline-divided line-item recap directly on the rail surface */}
-      {orderItems.length > 0 && (
-        <Box
-          component="ul"
+        <Typography
+          component="h2"
           sx={{
-            listStyle: 'none',
-            m: 0,
-            p: 0,
-            mb: 2,
-            borderTop: `1px solid ${CUSTOMER_COLORS.border}`,
-            maxHeight: 168,
-            overflowY: 'auto',
-            scrollbarWidth: 'thin',
+            fontFamily: CUSTOMER_FONTS.heading,
+            fontWeight: 800,
+            fontSize: '1.08rem',
+            color: CUSTOMER_COLORS.inkPrimary,
+            letterSpacing: '-0.015em',
           }}
         >
-          {orderItems.map((item, idx) => {
-            const quantity = item?.quantity || 1;
-            const unitPrice = typeof computeItemUnitPrice === 'function' ? computeItemUnitPrice(item) : 0;
-            const showLength = Boolean(
-              item?.customLength && isCustomLengthProfile(item?.product?.type || item?.type)
-            );
+          Order Summary
+        </Typography>
 
-            return (
-              <Box
-                component="li"
-                key={item?.orderItemId || idx}
-                sx={{
-                  py: 1.25,
-                  borderBottom: `1px solid ${CUSTOMER_COLORS.border}`,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'baseline',
-                  gap: 1.5,
-                }}
-              >
-                <Typography
-                  sx={{
-                    fontFamily: CUSTOMER_FONTS.body,
-                    fontSize: '0.82rem',
-                    color: CUSTOMER_COLORS.inkPrimary,
-                    minWidth: 0,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  <Box component="span" sx={{ fontWeight: 700 }}>
-                    {item?.product?.name || 'Roofing Item'}
-                  </Box>
-                  <Box component="span" sx={{ color: CUSTOMER_COLORS.inkMuted }}>
-                    {` × ${quantity}${showLength ? ` (${item.customLength}m Cut)` : ''}`}
-                  </Box>
-                </Typography>
+        {typeof onOpenItemsDrawer === 'function' && (
+          <Button
+            type="button"
+            size="small"
+            variant="text"
+            onClick={onOpenItemsDrawer}
+            sx={{
+              p: 0,
+              minWidth: 'auto',
+              textTransform: 'none',
+              fontFamily: CUSTOMER_FONTS.heading,
+              fontWeight: 700,
+              fontSize: '0.82rem',
+              color: CUSTOMER_COLORS.navy,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.25,
+              textDecoration: 'none',
+              '&:hover': { bgcolor: 'transparent', color: CUSTOMER_COLORS.navyHover, textDecoration: 'none' },
+            }}
+          >
+            <span>
+              View / Edit {itemCount} {itemCount === 1 ? 'Item' : 'Items'}
+            </span>
+            <ChevronRightIcon sx={{ fontSize: 16 }} />
+          </Button>
+        )}
+      </Box>
 
-                <Typography
-                  sx={{
-                    fontFamily: CUSTOMER_FONTS.heading,
-                    fontWeight: 700,
-                    fontSize: '0.82rem',
-                    color: CUSTOMER_COLORS.inkPrimary,
-                    fontVariantNumeric: 'tabular-nums',
-                    flexShrink: 0,
-                  }}
-                >
-                  {formatPeso(unitPrice * quantity)}
-                </Typography>
-              </Box>
-            );
-          })}
+      {/* Single compact items recap bar replacing the duplicate scrolling item box */}
+      <Box
+        sx={{
+          py: 1.15,
+          px: 1.5,
+          mb: 1.75,
+          borderRadius: '8px',
+          bgcolor: '#ffffff',
+          border: `1px solid ${CUSTOMER_COLORS.border}`,
+        }}
+      >
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+          <Typography
+            sx={{
+              fontFamily: CUSTOMER_FONTS.body,
+              fontSize: '0.82rem',
+              color: CUSTOMER_COLORS.inkPrimary,
+            }}
+          >
+            <Box component="strong">{itemCount}</Box> {itemCount === 1 ? 'product' : 'products'}{' '}
+            <Box component="span" sx={{ color: CUSTOMER_COLORS.inkMuted }}>
+              ({totalSheetsCount} {totalSheetsCount === 1 ? 'sheet' : 'sheets'})
+            </Box>
+          </Typography>
+          <Typography
+            sx={{
+              fontFamily: CUSTOMER_FONTS.heading,
+              fontWeight: 800,
+              fontSize: '0.85rem',
+              color: CUSTOMER_COLORS.inkPrimary,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {formatPeso(orderTotal)}
+          </Typography>
         </Box>
-      )}
 
-      <Stack spacing={1.25}>
+        {typeof onOpenAddProductModal === 'function' && (
+          <Box sx={{ mt: 0.75, pt: 0.75, borderTop: `1px solid ${CUSTOMER_COLORS.surfaceMuted}` }}>
+            <Button
+              type="button"
+              size="small"
+              variant="text"
+              onClick={onOpenAddProductModal}
+              sx={{
+                p: 0,
+                minWidth: 'auto',
+                textTransform: 'none',
+                fontFamily: CUSTOMER_FONTS.heading,
+                fontWeight: 700,
+                fontSize: '0.78rem',
+                color: CUSTOMER_COLORS.navy,
+                textDecoration: 'none',
+                '&:hover': { bgcolor: 'transparent', color: CUSTOMER_COLORS.navyHover, textDecoration: 'none' },
+              }}
+            >
+              Add Other Products
+            </Button>
+          </Box>
+        )}
+      </Box>
+
+      <Stack spacing={1}>
         {totalSavings > 0 ? (
           <>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -281,9 +307,9 @@ const CheckoutSummaryPanel = ({
         </Box>
       </Stack>
 
-      <Divider sx={{ my: 2, borderColor: CUSTOMER_COLORS.border }} />
+      <Divider sx={{ my: 1.5, borderColor: CUSTOMER_COLORS.border }} />
 
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: isCodPlan ? 1.75 : 2.5 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: isCodPlan ? 1.5 : 2 }}>
         <Box>
           <Typography
             sx={{
@@ -320,9 +346,9 @@ const CheckoutSummaryPanel = ({
       {isCodPlan && (
         <Box
           sx={{
-            pt: 1.5,
-            pb: 1.5,
-            mb: 2.25,
+            pt: 1.25,
+            pb: 1.25,
+            mb: 1.75,
             borderTop: `1px solid ${CUSTOMER_COLORS.border}`,
             borderBottom: `1px solid ${CUSTOMER_COLORS.border}`,
           }}
@@ -347,7 +373,7 @@ const CheckoutSummaryPanel = ({
       )}
 
       {defenseTestCheckoutEnabled && (
-        <Alert severity="info" sx={{ mb: 2, borderRadius: '8px', fontSize: '0.78rem' }}>
+        <Alert severity="info" sx={{ mb: 1.5, py: 0.6, borderRadius: '8px', fontSize: '0.78rem' }}>
           <strong>Payment Test Mode:</strong> Your official receipt keeps the real total ({formatPeso(grandTotal)}), while PayPal only charges{' '}
           <strong>{formatPeso(defenseTestCheckoutAmountPhp)}</strong> now.
         </Alert>
@@ -357,7 +383,7 @@ const CheckoutSummaryPanel = ({
         <Alert
           severity={priceUpdateNotice.direction === 'decreased' ? 'success' : 'info'}
           onClose={onDismissPriceUpdateNotice}
-          sx={{ mb: 2, borderRadius: '8px' }}
+          sx={{ mb: 1.5, borderRadius: '8px' }}
         >
           {priceUpdateNotice.direction === 'decreased' ? (
             <>
@@ -406,9 +432,9 @@ const CheckoutSummaryPanel = ({
         startIcon={isBusy ? <CircularProgress size={18} color="inherit" /> : undefined}
         sx={{
           ...customerPrimaryButtonSx,
-          minHeight: 46,
-          fontSize: '0.94rem',
-          mb: 1.25,
+          minHeight: 44,
+          fontSize: '0.92rem',
+          mb: 1,
           boxShadow: 'none',
           '&:hover': { bgcolor: CUSTOMER_COLORS.navyHover, boxShadow: 'none' },
         }}
@@ -423,7 +449,7 @@ const CheckoutSummaryPanel = ({
         onClick={onExportProjectQuotationPdf}
         sx={{
           ...customerSecondaryButtonSx,
-          minHeight: 42,
+          minHeight: 40,
           fontSize: '0.84rem',
           bgcolor: '#ffffff',
         }}

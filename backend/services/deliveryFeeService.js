@@ -346,16 +346,18 @@ async function getDeliveryConfig() {
 }
 
 function extractDimensionsAndWeight(items = []) {
-  let longestPanelLength = 5.0; 
+  // Start at 0 when items exist so explicit lengths under 5m are preserved accurately
+  let longestPanelLength = Array.isArray(items) && items.length > 0 ? 0 : 5.0;
   let totalWeightKg = 0;
 
   if (Array.isArray(items) && items.length > 0) {
     items.forEach(item => {
       const qty = parseInt(item.quantity) || 1;
-      let itemLength = 5.0; 
+      let itemLength = 5.0;
 
-      if (item.length && parseFloat(item.length) > 0) {
-        itemLength = parseFloat(item.length);
+      const explicitLength = parseFloat(item.length ?? item.customLength);
+      if (Number.isFinite(explicitLength) && explicitLength > 0) {
+        itemLength = explicitLength;
       } else if (item.variantName || item.name) {
         const text = `${item.variantName || ''} ${item.name || ''}`;
         
@@ -372,7 +374,7 @@ function extractDimensionsAndWeight(items = []) {
       if (item.weight && parseFloat(item.weight) > 0) {
         totalWeightKg += parseFloat(item.weight) * qty;
       } else {
-        
+        // Estimate sheet weight from resolved panel length when exact weight is not stored
         const weightPerUnitKg = itemLength * 4.0;
         totalWeightKg += weightPerUnitKg * qty;
       }

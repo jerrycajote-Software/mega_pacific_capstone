@@ -8,7 +8,6 @@ import {
   Stack,
   TextField,
   MenuItem,
-  CircularProgress,
   Table,
   TableBody,
   TableCell,
@@ -20,6 +19,7 @@ import {
   useTheme
 } from '@mui/material';
 import { toast } from 'react-hot-toast';
+import { ErpDetailSplitSkeleton } from '../../components/common/AppSkeletons';
 import {
   fetchProfitBreakdownReport,
   formatPesoCurrency,
@@ -253,12 +253,7 @@ const ReportsPage = () => {
       )}
 
       {loading ? (
-        <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '55vh', gap: 2 }}>
-          <CircularProgress size={32} thickness={4} sx={{ color: 'var(--erp-accent)' }} />
-          <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)' }}>
-            Compiling profit reconciliation and product sales...
-          </Typography>
-        </Box>
+        <ErpDetailSplitSkeleton label="Compiling profit reconciliation and product sales..." />
       ) : (
         <>
           {/* Joined 4-column report summary strip */}

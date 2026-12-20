@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import CircularProgress from '@mui/material/CircularProgress';
+import { ChatMessagesSkeleton } from '../common/AppSkeletons';
 import { compressChatImage } from '../../utils/chatImageHelper';
 import {
   STATUS_OPTIONS,
@@ -76,9 +77,8 @@ const StaffChatConversationPanel = ({
 
   if (loading) {
     return (
-      <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 16, minHeight: 540, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-        <CircularProgress size={30} sx={{ color: '#4f772d' }} />
-        <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>Loading conversation...</span>
+      <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-light)', borderRadius: 16, minHeight: 540, display: 'flex', flexDirection: 'column' }}>
+        <ChatMessagesSkeleton />
       </div>
     );
   }

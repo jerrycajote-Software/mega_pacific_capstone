@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ErpPageTableSkeleton } from '../../components/common/AppSkeletons';
 import {
   Box,
   Typography,
@@ -13,7 +14,6 @@ import {
   TextField,
   InputAdornment,
   Stack,
-  CircularProgress,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -121,14 +121,7 @@ const ExpensesPage = () => {
   );
 
   if (loading) {
-    return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '68vh', gap: 2 }}>
-        <CircularProgress size={32} sx={{ color: 'var(--erp-accent)' }} />
-        <Typography variant="body2" sx={{ color: 'var(--erp-text-muted)' }}>
-          Loading expense records...
-        </Typography>
-      </Box>
-    );
+    return <ErpPageTableSkeleton rows={6} columns={5} showKpis label="Loading expense records..." />;
   }
 
   return (

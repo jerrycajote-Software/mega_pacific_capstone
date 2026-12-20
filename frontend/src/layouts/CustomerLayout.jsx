@@ -27,6 +27,7 @@ const CustomerLayoutContent = () => {
     location.pathname === '/' ||
     location.pathname === '/dashboard' ||
     location.pathname === '/products';
+  const isWhiteCanvasCustomerRoute = location.pathname === '/profile';
   const [pickupNotification, setPickupNotification] = useState(null);
   const [refundNotification, setRefundNotification] = useState(null);
   const [liveOrderAlert, setLiveOrderAlert] = useState(null);
@@ -70,7 +71,7 @@ const CustomerLayoutContent = () => {
   }, [user?.id, triggerAccountDeletedNotice]);
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: isWhiteCanvasCustomerRoute ? '#ffffff' : 'background.default', display: 'flex', flexDirection: 'column' }}>
       <CustomerHeader />
 
       <Box

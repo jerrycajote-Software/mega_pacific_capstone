@@ -64,9 +64,9 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
         <Link
           component={RouterLink}
           to="/dashboard"
-          underline="hover"
+          underline="none"
           color="text.secondary"
-          sx={{ fontSize: '0.85rem', fontWeight: 500 }}
+          sx={{ fontSize: '0.85rem', fontWeight: 500, '&:hover': { color: '#1e3a8a' } }}
         >
           Home
         </Link>
@@ -92,7 +92,7 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
         <Typography
           variant="overline"
           sx={{
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 800,
             letterSpacing: '0.1em',
             color: (theme) => (theme.palette.mode === 'dark' ? '#93c5fd' : '#1e3a8a')
@@ -103,7 +103,7 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
         <Typography
           variant="h4"
           sx={{
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 800,
             fontSize: { xs: '1.6rem', sm: '2rem' },
             color: 'text.primary',
@@ -184,7 +184,7 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
           scrollButtons="auto"
           sx={{
             '& .MuiTab-root': {
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               textTransform: 'none',
               fontWeight: 700,
               fontSize: '0.92rem',
@@ -292,7 +292,7 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
               boxShadow: 'none'
             }}
           >
-            <Typography variant="h6" sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '1.08rem', color: 'text.primary', mb: 0.75 }}>
+            <Typography variant="h6" sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 800, fontSize: '1.08rem', color: 'text.primary', mb: 0.75 }}>
               Questions About Orders, Refunds, or Your Privacy?
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65, mb: 2 }}>
@@ -324,7 +324,7 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
                   boxShadow: 'none',
                   '&:hover': { background: 'none', bgcolor: '#172554', boxShadow: 'none' },
                   textTransform: 'none',
-                  fontFamily: '"Montserrat", sans-serif',
+                  fontFamily: '"Roboto", sans-serif',
                   fontWeight: 700,
                   borderRadius: '8px',
                   minHeight: 42,
@@ -338,7 +338,7 @@ const TermsAndConditionsPage = ({ defaultTab = 'terms' }) => {
                 onClick={handleNavigateToHome}
                 sx={{
                   textTransform: 'none',
-                  fontFamily: '"Montserrat", sans-serif',
+                  fontFamily: '"Roboto", sans-serif',
                   fontWeight: 700,
                   borderRadius: '8px',
                   borderColor: '#cbd5e1',

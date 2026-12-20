@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Box, Chip, IconButton, Modal, Paper, Stack, Typography } from '@mui/material';
+import { Box, Chip, IconButton, Modal, Stack, Typography } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
 const ZOOM_SCALE = 2.5;
@@ -56,44 +56,41 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
 
   if (!hasImages && !hasVideo) {
     return (
-      <Paper
-        elevation={0}
+      <Box
         sx={{
-          height: { xs: 280, sm: 380, md: 480 },
+          height: { xs: 280, sm: 380, md: 460 },
           width: '100%',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          borderRadius: '12px',
-          bgcolor: '#f8fafc',
-          border: '1px dashed #cbd5e1',
+          borderRadius: '6px',
+          bgcolor: '#f1f5f9',
           p: 3,
           textAlign: 'center',
-          boxShadow: 'none',
         }}
       >
         <Box
           sx={{
-            width: 60,
-            height: 60,
-            borderRadius: '12px',
+            width: 52,
+            height: 52,
+            borderRadius: '8px',
             bgcolor: '#e2e8f0',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            mb: 2,
+            mb: 1.75,
           }}
         >
-          <i className="fi fi-rr-picture" style={{ fontSize: '26px', color: '#475569' }} />
+          <i className="fi fi-rr-picture" style={{ fontSize: '22px', color: '#475569' }} />
         </Box>
-        <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '15px', color: '#0f172a' }}>
+        <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, fontSize: '15px', color: '#0f172a' }}>
           No Product Photo Available
         </Typography>
-        <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', color: '#64748b', maxWidth: 280, mt: 0.5 }}>
+        <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13px', color: '#64748b', maxWidth: 280, mt: 0.5 }}>
           Photos for this item will appear here once uploaded by our team.
         </Typography>
-      </Paper>
+      </Box>
     );
   }
 
@@ -113,7 +110,7 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
               color: '#0f172a',
               border: '1px solid #e2e8f0',
               borderRadius: '6px',
-              fontFamily: '"Inter", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 700,
               fontSize: '11.5px',
               height: 26,
@@ -122,21 +119,18 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
         )}
 
         {selectedMedia === 'video' && hasVideo ? (
-          <Paper
+          <Box
             ref={imageContainerRef}
-            elevation={0}
             sx={{
               position: 'relative',
               width: '100%',
-              height: { xs: 280, sm: 400, md: 480 },
-              borderRadius: '12px',
+              height: { xs: 280, sm: 400, md: 460 },
+              borderRadius: '6px',
               bgcolor: '#0b1528',
-              border: '1px solid #e2e8f0',
               overflow: 'hidden',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: 'none',
             }}
           >
             <Chip
@@ -150,10 +144,10 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
                 bgcolor: 'rgba(15, 23, 42, 0.85)',
                 color: '#ffffff',
                 border: '1px solid rgba(255,255,255,0.16)',
-                fontFamily: '"Inter", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 700,
                 fontSize: '11px',
-                borderRadius: '6px',
+                borderRadius: '4px',
               }}
             />
             {youtubeEmbedUrl ? (
@@ -175,11 +169,10 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
                 sx={{ width: '100%', height: '100%', objectFit: 'contain', bgcolor: '#0b1528' }}
               />
             )}
-          </Paper>
+          </Box>
         ) : (
-          <Paper
+          <Box
             ref={imageContainerRef}
-            elevation={0}
             onMouseMove={handleMouseMove}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
@@ -187,16 +180,14 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
             sx={{
               position: 'relative',
               width: '100%',
-              height: { xs: 280, sm: 400, md: 480 },
-              borderRadius: '12px',
-              bgcolor: '#ffffff',
-              border: '1px solid #e2e8f0',
+              height: { xs: 280, sm: 400, md: 460 },
+              borderRadius: '6px',
+              bgcolor: '#f8fafc',
               overflow: 'hidden',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'zoom-in',
-              boxShadow: 'none',
             }}
           >
             <Box
@@ -247,7 +238,7 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
                 borderRadius: '6px',
                 bgcolor: 'rgba(15, 23, 42, 0.72)',
                 color: '#ffffff',
-                fontFamily: '"Inter", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontSize: '11px',
                 fontWeight: 600,
                 opacity: isZooming ? 0 : 0.9,
@@ -257,7 +248,7 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
             >
               Click to enlarge
             </Box>
-          </Paper>
+          </Box>
         )}
       </Box>
 
@@ -284,7 +275,7 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
               }}
             >
               <i className="fi fi-rr-play" style={{ fontSize: '14px', color: '#ffffff' }} />
-              <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em' }}>
+              <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em' }}>
                 VIDEO
               </Typography>
             </Box>

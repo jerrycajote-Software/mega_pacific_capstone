@@ -147,7 +147,7 @@ const ProductCatalogCard = ({
               borderRadius: '6px',
               bgcolor: '#b91c1c',
               color: '#ffffff',
-              fontFamily: '"Inter", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 700,
               fontSize: '11px',
               lineHeight: '14px',
@@ -162,7 +162,7 @@ const ProductCatalogCard = ({
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <Typography
             sx={{
-              fontFamily: '"Inter", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 500,
               fontSize: '12px',
               lineHeight: '16px',
@@ -179,7 +179,7 @@ const ProductCatalogCard = ({
             component="h3"
             title={product?.name}
             sx={{
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 700,
               fontSize: { xs: '15px', sm: '17px' },
               lineHeight: '22px',
@@ -211,13 +211,13 @@ const ProductCatalogCard = ({
               />
             ))}
             {remainingColors > 0 && (
-              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 500, fontSize: '11px', color: '#64748b' }}>
+              <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 500, fontSize: '11px', color: '#64748b' }}>
                 +{remainingColors}
               </Typography>
             )}
           </Box>
 
-          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 600, fontSize: '12px', color: '#475569', flexShrink: 0 }}>
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 600, fontSize: '12px', color: '#475569', flexShrink: 0 }}>
             ★ {product?.averageRating ? Number(product.averageRating).toFixed(1) : '0.0'} ({product?.reviewCount || 0})
           </Typography>
         </Box>
@@ -227,16 +227,16 @@ const ProductCatalogCard = ({
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
           <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: '3px', flexWrap: 'wrap' }}>
-              <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: { xs: '16px', sm: '18px' }, lineHeight: '22px', color: '#0f172a' }}>
+              <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 800, fontSize: { xs: '16px', sm: '18px' }, lineHeight: '22px', color: '#0f172a' }}>
                 ₱{Number(displayPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Typography>
-              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 500, fontSize: '12px', color: '#64748b' }}>
+              <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 500, fontSize: '12px', color: '#64748b' }}>
                 {unitLabel}
               </Typography>
             </Box>
 
             {(hasDiscount || thicknessNote) && (
-              <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 400, fontSize: '11px', lineHeight: '15px', color: '#64748b' }}>
+              <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 400, fontSize: '11px', lineHeight: '15px', color: '#64748b' }}>
                 {hasDiscount && (
                   <Box component="span" sx={{ textDecoration: 'line-through' }}>
                     ₱{Number(displayOrigPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -258,7 +258,7 @@ const ProductCatalogCard = ({
               px: { xs: '12px', sm: '16px' },
               py: '9px',
               borderRadius: '8px',
-              fontFamily: '"Montserrat", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 700,
               fontSize: { xs: '12px', sm: '13px' },
               lineHeight: '18px',

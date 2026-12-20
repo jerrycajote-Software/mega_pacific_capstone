@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import axios from 'axios';
+import { ErpTableRowsSkeleton } from '../../components/common/AppSkeletons';
 import {
   Typography,
   Tooltip,
@@ -919,7 +920,7 @@ const PreOrderProductsPage = () => {
         px: { xs: 2, md: 3.5 },
         py: 3,
         color: 'var(--erp-text)',
-        fontFamily: "'Inter', system-ui, sans-serif",
+        fontFamily: 'var(--font-body)',
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 20 }}>
@@ -1169,9 +1170,8 @@ const PreOrderProductsPage = () => {
             onRequestRestore={handleOpenRestoreArchivedModal}
           />
         ) : loading ? (
-          <div style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--erp-text-muted)' }}>
-            <CircularProgress size={28} />
-            <div style={{ marginTop: 12, fontSize: 13 }}>Loading pre-order profiles...</div>
+          <div style={{ padding: '12px 20px' }}>
+            <ErpTableRowsSkeleton rows={6} columns={6} />
           </div>
         ) : filteredProducts.length === 0 ? (
           <div style={{ padding: '48px 24px', textAlign: 'center' }}>
@@ -1629,7 +1629,7 @@ const PreOrderProductsPage = () => {
                       Drag & drop images
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                      or <span style={{ color: 'var(--green)', textDecoration: 'underline' }}>browse files</span>
+                      or <span style={{ color: 'var(--green)', fontWeight: 600 }}>browse files</span>
                     </div>
                     <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: 6 }}>
                       PNG, JPG, WEBP · max 5 MB
@@ -1757,7 +1757,7 @@ const PreOrderProductsPage = () => {
                             Drag & drop product video
                           </div>
                           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 3 }}>
-                            or <span style={{ color: '#3b82f6', textDecoration: 'underline' }}>browse file</span>
+                            or <span style={{ color: '#3b82f6', fontWeight: 600 }}>browse file</span>
                           </div>
                           <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginTop: 5 }}>
                             MP4, WEBM, MOV · max 25 MB (1 video)
@@ -1775,7 +1775,6 @@ const PreOrderProductsPage = () => {
                               fontSize: '0.72rem',
                               fontWeight: 600,
                               cursor: 'pointer',
-                              textDecoration: 'underline'
                             }}
                           >
                             {showVideoUrlInput ? 'Cancel link input' : 'or paste video link (YouTube / CDN)'}

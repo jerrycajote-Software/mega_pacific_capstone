@@ -22,8 +22,27 @@ const {
 } = require("../../services/paypalVerificationService");
 
 const HARDCODED_SHIPPING_FEE = 100;
+const MAX_ORDER_NOTES_LENGTH = 300;
 
 const CUSTOM_LENGTH_PROFILE_TYPES = ['rib type', 'corrugated', 'tile profile'];
+
+// Validate optional delivery or pick-up notes against the 300-character limit
+const validateOrderNotes = (rawNotes) => {
+  if (rawNotes === undefined || rawNotes === null) {
+    return { isValid: true, value: null };
+  }
+  const normalizedNotes = String(rawNotes).trim();
+  if (!normalizedNotes) {
+    return { isValid: true, value: null };
+  }
+  if (normalizedNotes.length > MAX_ORDER_NOTES_LENGTH) {
+    return {
+      isValid: false,
+      error: `Delivery or pick-up notes must be ${MAX_ORDER_NOTES_LENGTH} characters or fewer.`,
+    };
+  }
+  return { isValid: true, value: normalizedNotes };
+};
 
 const isCustomLengthProfile = (type) => {
   if (!type || typeof type !== 'string') return false;
@@ -107,12 +126,18 @@ const computeBulkOrderPrecheck = async (items) => {
     const lengthMultiplier = (customLength && isPerMeterItem) ? customLength : 1;
 
     precheckItemsTotal += Math.round(unitPrice * lengthMultiplier * parsedQuantity * 100) / 100;
+    // Forward validated cut length so server-side truck selection matches checkout estimates
+    const resolvedLength = (Number.isFinite(customLength) && customLength > 0)
+      ? customLength
+      : (Number.isFinite(parseFloat(item.length)) && parseFloat(item.length) > 0 ? parseFloat(item.length) : undefined);
     shippingItems.push({
       productId: parsedProductId,
       variantId: parsedVariantId,
       variantName,
       name: product.name,
-      quantity: parsedQuantity
+      quantity: parsedQuantity,
+      length: resolvedLength,
+      customLength: Number.isFinite(customLength) && customLength > 0 ? customLength : undefined
     });
   }
 
@@ -245,6 +270,12 @@ const createOrder = async (req, res) => {
     }
   }
 
+  const notesCheck = validateOrderNotes(notes);
+  if (!notesCheck.isValid) {
+    return res.status(400).json({ success: false, error: notesCheck.error });
+  }
+  const sanitizedNotes = notesCheck.value;
+
   const resolvedUserId = req.user?.userId || req.user?.id || (userId ? parseInt(userId) : null);
   if (!resolvedUserId || isNaN(resolvedUserId)) {
     return res.status(401).json({ success: false, error: "User authentication required. Please log in again." });
@@ -362,6 +393,10 @@ const createOrder = async (req, res) => {
       });
     }
 
+    const resolvedSingleLength = (Number.isFinite(customLength) && customLength > 0)
+      ? customLength
+      : (Number.isFinite(parseFloat(req.body.length)) && parseFloat(req.body.length) > 0 ? parseFloat(req.body.length) : undefined);
+
     const shippingFee = await resolveServerShippingFee({
       fulfillmentType,
       shippingProvince,
@@ -372,7 +407,9 @@ const createOrder = async (req, res) => {
           variantId: parsedVariantId,
           variantName,
           name: product.name,
-          quantity: parsedQuantity
+          quantity: parsedQuantity,
+          length: resolvedSingleLength,
+          customLength: Number.isFinite(customLength) && customLength > 0 ? customLength : undefined
         }
       ],
       fallbackShippingFee: req.body.shippingFee
@@ -439,7 +476,7 @@ const createOrder = async (req, res) => {
           shippingCity,
           shippingProvince,
           shippingZipCode,
-          notes,
+          notes: sanitizedNotes,
           estimatedDeliveryDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
           items: {
             create: {
@@ -829,6 +866,12 @@ const createBulkOrder = async (req, res) => {
     }
   }
 
+  const notesCheck = validateOrderNotes(notes);
+  if (!notesCheck.isValid) {
+    return res.status(400).json({ success: false, error: notesCheck.error });
+  }
+  const sanitizedNotes = notesCheck.value;
+
   const resolvedUserId = req.user?.userId || req.user?.id || (userId ? parseInt(userId) : null);
   if (!resolvedUserId || isNaN(resolvedUserId)) {
     return res.status(401).json({ success: false, error: "User authentication required. Please log in again." });
@@ -1025,7 +1068,7 @@ const createBulkOrder = async (req, res) => {
           shippingCity,
           shippingProvince,
           shippingZipCode,
-          notes,
+          notes: sanitizedNotes,
           estimatedDeliveryDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
           items: {
             create: orderItemsData

@@ -19,7 +19,7 @@ const PasswordRule = ({ passed, label }) => (
     )}
     <Typography
       sx={{
-        fontFamily: '"Inter", sans-serif',
+        fontFamily: '"Roboto", sans-serif',
         fontWeight: passed ? 600 : 500,
         fontSize: '11.5px',
         color: passed ? '#0f172a' : '#64748b',
@@ -48,7 +48,7 @@ const PasswordStrengthPanel = ({ passwordChecks, strengthDetails, password, conf
       }}
     >
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-        <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 600, fontSize: '12px', color: '#475569' }}>
+        <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 600, fontSize: '12px', color: '#475569' }}>
           Password Strength:{' '}
           <Box component="span" sx={{ color: strengthDetails.color, fontWeight: 700 }}>
             {strengthDetails.label}
@@ -57,7 +57,7 @@ const PasswordStrengthPanel = ({ passwordChecks, strengthDetails, password, conf
         {confirmPassword && (
           <Typography
             sx={{
-              fontFamily: '"Inter", sans-serif',
+              fontFamily: '"Roboto", sans-serif',
               fontWeight: 600,
               fontSize: '12px',
               color: passwordsMatch ? '#1e3a8a' : '#b91c1c',

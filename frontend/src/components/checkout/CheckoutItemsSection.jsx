@@ -33,7 +33,8 @@ const CheckoutItemsSection = ({
             fontWeight: 700,
             fontSize: '0.84rem',
             color: CUSTOMER_COLORS.navy,
-            '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' },
+            textDecoration: 'none',
+            '&:hover': { bgcolor: 'transparent', color: CUSTOMER_COLORS.navyHover, textDecoration: 'none' },
           }}
         >
           Add Other Products

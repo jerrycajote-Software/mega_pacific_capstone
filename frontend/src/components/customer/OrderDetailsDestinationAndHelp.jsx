@@ -25,7 +25,7 @@ const OrderDetailsDestinationAndHelp = ({ order, isPickup = false }) => {
       <Box>
         <Typography
           component="h3"
-          sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '0.92rem', color: '#0f172a', mb: 1.25 }}
+          sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, fontSize: '0.92rem', color: '#0f172a', mb: 1.25 }}
         >
           {isPickup ? 'Store Pick-up Location' : 'Delivery Address'}
         </Typography>
@@ -88,29 +88,29 @@ const OrderDetailsDestinationAndHelp = ({ order, isPickup = false }) => {
       <Box>
         <Typography
           component="h3"
-          sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '0.92rem', color: '#0f172a', mb: 1.25 }}
+          sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, fontSize: '0.92rem', color: '#0f172a', mb: 1.25 }}
         >
           Need Help with This Order?
         </Typography>
 
-        <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', color: '#475569', lineHeight: 1.55, mb: 1.5 }}>
+        <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13px', color: '#475569', lineHeight: 1.55, mb: 1.5 }}>
           Call or message our team if you have questions about your order or delivery schedule.
         </Typography>
 
         <Stack spacing={0.65}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12.5px', color: '#64748b' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '12.5px', color: '#64748b' }}>
               Landline
             </Typography>
-            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontSize: '13px', fontWeight: 700, color: '#1e3a8a', fontVariantNumeric: 'tabular-nums' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13px', fontWeight: 700, color: '#1e3a8a', fontVariantNumeric: 'tabular-nums' }}>
               (046) 416 9217
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12.5px', color: '#64748b' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '12.5px', color: '#64748b' }}>
               Mobile
             </Typography>
-            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontSize: '13px', fontWeight: 700, color: '#1e3a8a', fontVariantNumeric: 'tabular-nums' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13px', fontWeight: 700, color: '#1e3a8a', fontVariantNumeric: 'tabular-nums' }}>
               0917 277 7727
             </Typography>
           </Box>

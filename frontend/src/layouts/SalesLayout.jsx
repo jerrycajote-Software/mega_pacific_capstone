@@ -242,7 +242,7 @@ const SalesLayout = () => {
                   borderRadius: 6,
                   backgroundColor: 'var(--erp-accent)',
                   color: '#ffffff',
-                  fontFamily: '"Montserrat", sans-serif',
+                  fontFamily: 'var(--font-heading)',
                   fontWeight: 900,
                   fontSize: '13px',
                   display: 'flex',
@@ -258,7 +258,7 @@ const SalesLayout = () => {
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    fontFamily: '"Montserrat", sans-serif',
+                    fontFamily: 'var(--font-heading)',
                     fontWeight: 900,
                     fontSize: '15px',
                     letterSpacing: '0.06em',

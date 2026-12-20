@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { Rating, Avatar, Tooltip, CircularProgress, Alert, Box } from '@mui/material';
+import { ErpPageTableSkeleton } from '../../components/common/AppSkeletons';
 import {
   CustomEmptyReviewsIcon,
   CustomSearchIcon as SearchIcon,
@@ -191,14 +192,7 @@ const ReviewManagement = () => {
   };
 
   if (loading) {
-    return (
-      <div className="erp-surface" style={{ minHeight: '55vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
-        <CircularProgress size={28} sx={{ color: 'var(--erp-accent)' }} />
-        <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--erp-text-muted)' }}>
-          Loading Product Reviews...
-        </span>
-      </div>
-    );
+    return <ErpPageTableSkeleton rows={5} columns={4} showKpis label="Loading Product Reviews..." />;
   }
 
   const replyingReview = reviews.find((r) => r.id === replyReviewId);

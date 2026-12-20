@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Avatar,
   Box,
-  CircularProgress,
   Dialog,
   Divider,
   IconButton,
@@ -13,6 +12,7 @@ import { ChevronRight, Headset, X } from 'lucide-react';
 import { parseMessageContent } from '../../utils/chatImageHelper';
 import { FAQ_QUESTIONS } from '../../utils/supportFaqData';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
+import { ChatMessagesSkeleton } from '../common/AppSkeletons';
 
 const formatMessageTime = (dateString) => {
   if (!dateString) return '';
@@ -37,14 +37,7 @@ const SupportMessageList = ({
   const [previewImage, setPreviewImage] = useState(null);
 
   if (loading) {
-    return (
-      <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', p: 4, gap: 1.5 }}>
-        <CircularProgress size={32} sx={{ color: CUSTOMER_COLORS.navy }} />
-        <Typography variant="body2" color="text.secondary">
-          Loading conversation history...
-        </Typography>
-      </Box>
-    );
+    return <ChatMessagesSkeleton />;
   }
 
   return (

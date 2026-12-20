@@ -54,7 +54,7 @@ const Footer = () => {
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
-                  fontFamily: '"Montserrat", sans-serif',
+                  fontFamily: '"Roboto", sans-serif',
                   fontWeight: 900,
                   fontSize: '22px',
                   letterSpacing: '0.8px',
@@ -74,7 +74,7 @@ const Footer = () => {
                   fontSize: '9px',
                   fontWeight: 700,
                   letterSpacing: '1.9px',
-                  fontFamily: '"Montserrat", sans-serif',
+                  fontFamily: '"Roboto", sans-serif',
                   lineHeight: 1,
                 }}
               >
@@ -84,7 +84,7 @@ const Footer = () => {
 
             <Typography
               sx={{
-                fontFamily: '"Inter", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontSize: '13px',
                 lineHeight: '21px',
                 color: '#cbd5e1',
@@ -99,7 +99,7 @@ const Footer = () => {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <Typography
               sx={{
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 700,
                 fontSize: '14px',
                 color: '#ffffff',
@@ -107,16 +107,16 @@ const Footer = () => {
             >
               Contact &amp; Store Pick-Up
             </Typography>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
               #379 Aguinaldo Highway, Anabu 1-C, Imus City, Cavite
             </Typography>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
               Landline: (046) 416 9217
             </Typography>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
               Mobile: 0917 277 7727
             </Typography>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
               Email: megapacificmetal@gmail.com
             </Typography>
           </Box>
@@ -125,7 +125,7 @@ const Footer = () => {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <Typography
               sx={{
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 700,
                 fontSize: '14px',
                 color: '#ffffff',
@@ -140,7 +140,7 @@ const Footer = () => {
                   component={RouterLink}
                   to={item.to}
                   sx={{
-                    fontFamily: '"Inter", sans-serif',
+                    fontFamily: '"Roboto", sans-serif',
                     fontSize: '13px',
                     lineHeight: '20px',
                     color: '#cbd5e1',
@@ -161,7 +161,7 @@ const Footer = () => {
                   bgcolor: 'transparent',
                   p: 0,
                   cursor: 'pointer',
-                  fontFamily: '"Inter", sans-serif',
+                  fontFamily: '"Roboto", sans-serif',
                   fontSize: '13px',
                   lineHeight: '20px',
                   color: '#cbd5e1',
@@ -178,7 +178,7 @@ const Footer = () => {
                   component={RouterLink}
                   to={item.to}
                   sx={{
-                    fontFamily: '"Inter", sans-serif',
+                    fontFamily: '"Roboto", sans-serif',
                     fontSize: '13px',
                     lineHeight: '20px',
                     color: '#cbd5e1',
@@ -197,7 +197,7 @@ const Footer = () => {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <Typography
               sx={{
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 700,
                 fontSize: '14px',
                 color: '#ffffff',
@@ -230,7 +230,7 @@ const Footer = () => {
               >
                 <Typography
                   sx={{
-                    fontFamily: '"Montserrat", sans-serif',
+                    fontFamily: '"Roboto", sans-serif',
                     fontWeight: 900,
                     fontSize: '11px',
                     lineHeight: 1.2,
@@ -242,7 +242,7 @@ const Footer = () => {
               </Box>
               <Typography
                 sx={{
-                  fontFamily: '"Inter", sans-serif',
+                  fontFamily: '"Roboto", sans-serif',
                   fontWeight: 600,
                   fontSize: '13px',
                   color: '#ffffff',
@@ -252,10 +252,10 @@ const Footer = () => {
               </Typography>
             </Box>
 
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
               Supports PayPal Wallet plus Visa &amp; Mastercard Debit or Credit Cards.
             </Typography>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '13px', lineHeight: '20px', color: '#cbd5e1' }}>
               50% downpayment option available for custom-cut roofing orders.
             </Typography>
           </Box>
@@ -273,10 +273,10 @@ const Footer = () => {
             gap: 1.5,
           }}
         >
-          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12px', color: '#94a3b8' }}>
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '12px', color: '#94a3b8' }}>
             © {new Date().getFullYear()} Mega Pacific Metal and Steel Corporation. All rights reserved.
           </Typography>
-          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 500, fontSize: '12px', color: '#94a3b8' }}>
+          <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 500, fontSize: '12px', color: '#94a3b8' }}>
             Anabu 1-C, Imus City, Cavite
           </Typography>
         </Box>

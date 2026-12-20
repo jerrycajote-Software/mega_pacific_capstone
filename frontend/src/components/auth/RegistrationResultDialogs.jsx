@@ -9,10 +9,10 @@ const ResultDialog = ({ open, icon, title, message, onContinue }) => (
   <Dialog open={open} maxWidth="xs" fullWidth PaperProps={{ sx: dialogPaperSx }}>
     <DialogContent sx={{ textAlign: 'center', pt: 4, pb: 2 }}>
       <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2.5 }}>{icon}</Box>
-      <Typography component="h2" sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '1.3rem', mb: 1, color: '#0f172a' }}>
+      <Typography component="h2" sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 800, fontSize: '1.3rem', mb: 1, color: '#0f172a' }}>
         {title}
       </Typography>
-      <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '14px', lineHeight: 1.7, color: '#475569' }}>
+      <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '14px', lineHeight: 1.7, color: '#475569' }}>
         {message}
       </Typography>
     </DialogContent>

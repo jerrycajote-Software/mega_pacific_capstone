@@ -3,173 +3,125 @@ import { Link as RouterLink } from 'react-router-dom';
 import { Box, Typography } from '@mui/material';
 
 
-// Compact Bento dual-pane layout shared by the unified Business Portal login and password recovery pages
-const StaffAuthShell = ({ cardMaxWidth = 920, children }) => (
+// Open white canvas layout shared by the Business Portal login and password recovery pages
+const StaffAuthShell = ({ cardMaxWidth = 460, children }) => (
   <Box
     sx={{
       minHeight: '100vh',
       display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      bgcolor: '#e8edf5',
-      px: { xs: 2, sm: 3, md: 4 },
-      py: { xs: 3, sm: 5 },
+      flexDirection: 'column',
+      bgcolor: '#ffffff',
     }}
   >
+    {/* Minimal top header with brand wordmark and portal label */}
     <Box
+      component="header"
       sx={{
-        width: '100%',
-        maxWidth: cardMaxWidth,
         bgcolor: '#ffffff',
-        border: '1px solid #e2e8f0',
-        borderRadius: '16px',
-        boxShadow: '0 24px 60px -15px rgba(15, 23, 42, 0.14)',
-        overflow: 'hidden',
-        display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: '5fr 7fr' },
+        borderBottom: '1px solid #e2e8f0',
+        px: { xs: 2, sm: 4, lg: '80px' },
+        py: '16px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 2,
       }}
     >
-      {/* Left architectural brand and operations pane */}
       <Box
+        component={RouterLink}
+        to="/staff/login"
+        aria-label="Mega Pacific Metal and Steel Corp"
         sx={{
-          position: 'relative',
-          bgcolor: '#0f172a',
-          color: '#ffffff',
-          p: { xs: 3, sm: 4, md: '38px' },
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'space-between',
-          gap: { xs: 2, md: 4 },
-          overflow: 'hidden',
+          gap: '2px',
+          textDecoration: 'none',
         }}
       >
         <Box
-          component="svg"
-          aria-hidden="true"
-          preserveAspectRatio="none"
-          viewBox="0 0 400 600"
           sx={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            pointerEvents: 'none',
-            opacity: 0.07,
+            display: 'flex',
+            alignItems: 'center',
+            fontFamily: '"Montserrat", sans-serif',
+            fontWeight: 900,
+            fontSize: { xs: '19px', sm: '22px' },
+            letterSpacing: '0.8px',
+            lineHeight: 1,
           }}
         >
-          <defs>
-            <pattern id="staff-bento-steel-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M0 40 L20 0 L40 40" fill="none" stroke="#93c5fd" strokeWidth="1.2" />
-            </pattern>
-          </defs>
-          <rect width="400" height="600" fill="url(#staff-bento-steel-grid)" />
+          <Box component="span" sx={{ color: '#1e3a8a' }}>MEGA</Box>
+          <Box component="span" sx={{ color: '#0f172a' }}>PACIFIC</Box>
         </Box>
-
-        <Box
-          component={RouterLink}
-          to="/staff/login"
-          aria-label="Mega Pacific Metal and Steel Corp"
+        <Typography
           sx={{
-            position: 'relative',
-            zIndex: 1,
-            display: 'inline-flex',
-            flexDirection: 'column',
-            gap: '4px',
-            textDecoration: 'none',
-            width: 'fit-content',
+            fontFamily: '"Montserrat", sans-serif',
+            fontWeight: 700,
+            fontSize: '9px',
+            letterSpacing: '1.9px',
+            color: '#64748b',
+            lineHeight: 1,
           }}
         >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              fontFamily: '"Montserrat", sans-serif',
-              fontWeight: 900,
-              fontSize: { xs: '19px', sm: '21px' },
-              letterSpacing: '0.8px',
-              lineHeight: 1,
-            }}
-          >
-            <Box component="span" sx={{ color: '#60a5fa' }}>MEGA</Box>
-            <Box component="span" sx={{ color: '#ffffff' }}>PACIFIC</Box>
-          </Box>
-          <Typography
-            sx={{
-              fontFamily: '"Montserrat", sans-serif',
-              fontWeight: 700,
-              fontSize: '9.5px',
-              letterSpacing: '2px',
-              color: '#cbd5e1',
-              lineHeight: 1,
-            }}
-          >
-            METAL AND STEEL CORP
-          </Typography>
-        </Box>
-
-        <Box
-          sx={{
-            position: 'relative',
-            zIndex: 1,
-            display: { xs: 'none', md: 'flex' },
-            flexDirection: 'column',
-            gap: '16px',
-            my: 'auto',
-          }}
-        >
-          <Typography
-            component="h2"
-            sx={{
-              fontFamily: '"Montserrat", sans-serif',
-              fontWeight: 700,
-              fontSize: '20px',
-              lineHeight: 1.35,
-              color: '#ffffff',
-            }}
-          >
-            Mega Pacific Business Operations
-          </Typography>
-          <Typography
-            sx={{
-              fontFamily: '"Inter", sans-serif',
-              fontSize: '13px',
-              lineHeight: 1.6,
-              color: '#cbd5e1',
-            }}
-          >
-            for Sales, Finance, Logistic, Owner, and Admin account.
-          </Typography>
-
-        </Box>
-
-        <Box
-          sx={{
-            position: 'relative',
-            zIndex: 1,
-            display: { xs: 'none', md: 'block' },
-            pt: '16px',
-            borderTop: '1px solid #1e293b',
-          }}
-        >
-          <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12px', color: '#94a3b8' }}>
-            Imus City, Cavite · Operations Plant
-          </Typography>
-        </Box>
+          METAL AND STEEL CORP
+        </Typography>
       </Box>
 
-      {/* Right light form pane */}
-      <Box
-        component="main"
+      <Typography
         sx={{
-          bgcolor: '#ffffff',
-          p: { xs: 3, sm: 4.5, md: '44px 48px' },
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
+          fontFamily: '"Inter", sans-serif',
+          fontWeight: 600,
+          fontSize: '13px',
+          color: '#475569',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        Business Portal
+      </Typography>
+    </Box>
+
+    {/* Centered open form column with no card container */}
+    <Box
+      component="main"
+      sx={{
+        flex: 1,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        px: { xs: 2.5, sm: 3 },
+        py: { xs: 4, sm: 6 },
+      }}
+    >
+      <Box
+        sx={{
+          width: '100%',
+          maxWidth: cardMaxWidth,
         }}
       >
         {children}
       </Box>
+    </Box>
+
+    {/* Minimal bottom footer separated by a hairline divider */}
+    <Box
+      component="footer"
+      sx={{
+        borderTop: '1px solid #e2e8f0',
+        px: { xs: 2, sm: 4, lg: '80px' },
+        pt: '18px',
+        pb: '22px',
+        display: 'flex',
+        flexDirection: { xs: 'column', sm: 'row' },
+        alignItems: { xs: 'flex-start', sm: 'center' },
+        justifyContent: 'space-between',
+        gap: 1,
+      }}
+    >
+      <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12px', color: '#64748b' }}>
+        © {new Date().getFullYear()} Mega Pacific Metal and Steel Corporation
+      </Typography>
+      <Typography sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 500, fontSize: '12px', color: '#64748b' }}>
+        Imus City, Cavite · Operations Plant
+      </Typography>
     </Box>
   </Box>
 );

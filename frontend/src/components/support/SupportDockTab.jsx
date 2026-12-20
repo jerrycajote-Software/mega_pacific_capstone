@@ -5,7 +5,7 @@ import SupportGreetingBubble from './SupportGreetingBubble';
 import { CUSTOMER_COLORS, CUSTOMER_FONTS } from '../../config/customerThemeTokens';
 
 // Floating bottom-right launcher tab matching the Support Desk Headset identity
-const SupportDockTab = ({ onOpenSupport, isOpen = false }) => {
+const SupportDockTab = ({ onOpenSupport, isOpen = false, isSalesOnline = false }) => {
   if (isOpen) return null;
 
   return (
@@ -22,7 +22,7 @@ const SupportDockTab = ({ onOpenSupport, isOpen = false }) => {
         pointerEvents: 'none',
       }}
     >
-      <SupportGreetingBubble isOpen={isOpen} onOpenSupport={onOpenSupport} />
+      <SupportGreetingBubble isOpen={isOpen} isSalesOnline={isSalesOnline} onOpenSupport={onOpenSupport} />
 
       <Box
         component="button"
@@ -62,8 +62,8 @@ const SupportDockTab = ({ onOpenSupport, isOpen = false }) => {
             width: 8,
             height: 8,
             borderRadius: '50%',
-            bgcolor: '#22c55e',
-            boxShadow: '0 0 0 2px rgba(34, 197, 94, 0.25)',
+            bgcolor: isSalesOnline ? '#22c55e' : '#94a3b8',
+            boxShadow: isSalesOnline ? '0 0 0 2px rgba(34, 197, 94, 0.25)' : 'none',
             flexShrink: 0,
           }}
         />

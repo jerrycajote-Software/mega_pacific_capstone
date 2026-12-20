@@ -29,7 +29,7 @@ const OrderDetailsProductsCard = ({
         <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.25 }}>
           <Typography
             component="h2"
-            sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '1rem', color: '#0f172a' }}
+            sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, fontSize: '1rem', color: '#0f172a' }}
           >
             Ordered Products
           </Typography>
@@ -180,11 +180,12 @@ const OrderDetailsProductsCard = ({
                             p: 0,
                             minWidth: 'auto',
                             textTransform: 'none',
-                            fontFamily: '"Inter", sans-serif',
+                            fontFamily: '"Roboto", sans-serif',
                             fontWeight: 600,
                             fontSize: '0.78rem',
                             color: '#1e3a8a',
-                            '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' },
+                            textDecoration: 'none',
+                            '&:hover': { bgcolor: 'transparent', color: '#172554', textDecoration: 'none' },
                           }}
                         >
                           {item?.isReviewed ? 'View Review' : 'Write Review'}
@@ -235,7 +236,7 @@ const OrderDetailsProductsCard = ({
         </Typography>
         <Typography
           sx={{
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 700,
             fontSize: '1rem',
             color: '#0f172a',

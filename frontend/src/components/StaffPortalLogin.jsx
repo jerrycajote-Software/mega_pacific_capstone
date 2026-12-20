@@ -205,12 +205,13 @@ const StaffPortalLogin = () => {
                     component={RouterLink}
                     to="/staff/forgot-password"
                     state={email.trim() ? { email: email.trim() } : undefined}
-                    underline="hover"
+                    underline="none"
                     sx={{
                       fontFamily: '"Inter", sans-serif',
                       fontWeight: 600,
                       fontSize: '13px',
                       color: '#1e3a8a',
+                      '&:hover': { color: '#172554' },
                     }}
                   >
                     Forgot your password?

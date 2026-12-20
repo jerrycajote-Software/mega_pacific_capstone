@@ -13,13 +13,13 @@ import {
   InputAdornment,
   Chip,
   Stack,
-  CircularProgress,
   Alert,
   Tooltip,
   Paper,
   useTheme,
   useMediaQuery,
 } from '@mui/material';
+import { CatalogGridSkeleton } from './common/CustomerSkeletons';
 import {
   ROOFING_COLORS,
   getColorHex,
@@ -286,10 +286,10 @@ const AddProductToOrderModal = ({
       <DialogTitle sx={{ p: { xs: 2, sm: 2.5 }, pb: 1.5, bgcolor: '#ffffff', borderBottom: '1px solid #e2e8f0' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Box sx={{ pr: 2 }}>
-            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.05rem', sm: '1.2rem' } }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.05rem', sm: '1.2rem' } }}>
               Add Items to Your Order
             </Typography>
-            <Typography sx={{ fontFamily: '"Inter", sans-serif', fontSize: '12.5px', color: '#64748b', display: 'block', mt: 0.25 }}>
+            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '12.5px', color: '#64748b', display: 'block', mt: 0.25 }}>
               Choose complementary roofing profiles, gutters, or custom cut lengths before checkout.
             </Typography>
           </Box>
@@ -308,7 +308,7 @@ const AddProductToOrderModal = ({
               onClick={() => setMobileTab('catalog')}
               sx={{
                 borderRadius: '6px',
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 700,
                 fontSize: '0.78rem',
                 textTransform: 'none',
@@ -328,7 +328,7 @@ const AddProductToOrderModal = ({
               disabled={!selectedProduct}
               sx={{
                 borderRadius: '6px',
-                fontFamily: '"Montserrat", sans-serif',
+                fontFamily: '"Roboto", sans-serif',
                 fontWeight: 700,
                 fontSize: '0.78rem',
                 textTransform: 'none',
@@ -347,9 +347,8 @@ const AddProductToOrderModal = ({
 
       <DialogContent sx={{ p: { xs: 2, sm: 3 }, py: { xs: 2, sm: 2.5 }, flexGrow: 1, overflowY: 'auto', overflowX: 'hidden' }}>
         {loading ? (
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 10 }}>
-            <CircularProgress size={44} color="primary" sx={{ mb: 2 }} />
-            <Typography variant="body2" color="text.secondary">Loading catalog products...</Typography>
+          <Box sx={{ py: 2 }}>
+            <CatalogGridSkeleton count={6} columns={{ xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' }} />
           </Box>
         ) : error ? (
           <Alert severity="error" sx={{ my: 3, borderRadius: 2 }}>{error}</Alert>
@@ -472,13 +471,13 @@ const AddProductToOrderModal = ({
                           </Box>
 
                           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                            <Typography noWrap sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '13.5px', color: isSelected ? '#1e3a8a' : '#0f172a' }}>
+                            <Typography noWrap sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, fontSize: '13.5px', color: isSelected ? '#1e3a8a' : '#0f172a' }}>
                               {prod.name}
                             </Typography>
-                            <Typography noWrap sx={{ fontFamily: '"Inter", sans-serif', fontSize: '11.5px', color: '#64748b', display: 'block' }}>
+                            <Typography noWrap sx={{ fontFamily: '"Roboto", sans-serif', fontSize: '11.5px', color: '#64748b', display: 'block' }}>
                               {prod.type} {prod.unit ? `· ${prod.unit}` : ''}
                             </Typography>
-                            <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 800, fontSize: '12.5px', fontVariantNumeric: 'tabular-nums', color: '#0f172a' }}>
+                            <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 800, fontSize: '12.5px', fontVariantNumeric: 'tabular-nums', color: '#0f172a' }}>
                               ₱{startingPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                               {prod.unit === 'per meter' ? '/m' : ''}
                             </Typography>
@@ -490,7 +489,7 @@ const AddProductToOrderModal = ({
                                 size="small"
                                 sx={{
                                   borderRadius: '6px',
-                                  fontFamily: '"Montserrat", sans-serif',
+                                  fontFamily: '"Roboto", sans-serif',
                                   fontSize: '0.72rem',
                                   py: 0.35,
                                   px: 1.1,
@@ -548,7 +547,7 @@ const AddProductToOrderModal = ({
                       sx={{
                         alignSelf: 'flex-start',
                         textTransform: 'none',
-                        fontFamily: '"Inter", sans-serif',
+                        fontFamily: '"Roboto", sans-serif',
                         fontWeight: 700,
                         fontSize: '0.8rem',
                         color: '#1e3a8a',
@@ -654,7 +653,7 @@ const AddProductToOrderModal = ({
                                     px: { xs: 1.5, sm: 2 },
                                     py: 0.75,
                                     textTransform: 'none',
-                                    fontFamily: '"Inter", sans-serif',
+                                    fontFamily: '"Roboto", sans-serif',
                                     fontSize: '0.8rem',
                                     fontWeight: 700,
                                     border: '1px solid',
@@ -1004,7 +1003,7 @@ const AddProductToOrderModal = ({
                       <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                         Line Total:
                       </Typography>
-                      <Typography sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 900, fontSize: '1.25rem', color: '#0f172a', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em' }}>
+                      <Typography sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 900, fontSize: '1.25rem', color: '#0f172a', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em' }}>
                         ₱{calculatedLineTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </Typography>
                       {calculatedSavings > 0 && hasActiveDiscount && (
@@ -1038,7 +1037,7 @@ const AddProductToOrderModal = ({
                             py: 1.5,
                             minHeight: 46,
                             borderRadius: '8px',
-                            fontFamily: '"Montserrat", sans-serif',
+                            fontFamily: '"Roboto", sans-serif',
                             fontWeight: 700,
                             fontSize: '0.95rem',
                             textTransform: 'none',
@@ -1087,7 +1086,7 @@ const AddProductToOrderModal = ({
           sx={{
             borderRadius: '8px',
             textTransform: 'none',
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 700,
             px: { xs: 2.5, sm: 3.5 },
             py: 1,

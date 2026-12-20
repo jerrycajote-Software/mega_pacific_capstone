@@ -93,7 +93,7 @@ const OrderDetailsPaymentSummaryCard = ({
       >
         <Typography
           component="h2"
-          sx={{ fontFamily: '"Montserrat", sans-serif', fontWeight: 700, fontSize: '1rem', color: '#0f172a' }}
+          sx={{ fontFamily: '"Roboto", sans-serif', fontWeight: 700, fontSize: '1rem', color: '#0f172a' }}
         >
           Payment Summary
         </Typography>
@@ -152,7 +152,7 @@ const OrderDetailsPaymentSummaryCard = ({
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 1.5, mb: 2 }}>
         <Typography
           sx={{
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 700,
             fontSize: '0.88rem',
             color: '#0f172a',
@@ -163,7 +163,7 @@ const OrderDetailsPaymentSummaryCard = ({
         </Typography>
         <Typography
           sx={{
-            fontFamily: '"Montserrat", sans-serif',
+            fontFamily: '"Roboto", sans-serif',
             fontWeight: 800,
             fontSize: '1.35rem',
             color: '#0f172a',
@@ -303,7 +303,7 @@ const OrderDetailsPaymentSummaryCard = ({
           minHeight: 44,
           borderRadius: '8px',
           textTransform: 'none',
-          fontFamily: '"Montserrat", sans-serif',
+          fontFamily: '"Roboto", sans-serif',
           fontWeight: 700,
           py: 1.15,
           background: 'none',

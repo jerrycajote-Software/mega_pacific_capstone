@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import CircularProgress from '@mui/material/CircularProgress';
+import { ErpDetailSplitSkeleton } from '../../components/common/AppSkeletons';
 import { getStoredAuthToken } from '../../utils/authApiHelper';
 import { CustomChevronRightIcon as ChevronRightIcon } from '../../components/icons';
 import OwnerSalesQuotaWidget from '../../components/owner/OwnerSalesQuotaWidget';
@@ -149,22 +149,7 @@ const OwnerSalesQuotaPage = () => {
       )}
 
       {loading ? (
-        <div
-          className="erp-surface"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            minHeight: '36vh',
-            gap: 12,
-          }}
-        >
-          <CircularProgress size={30} sx={{ color: 'var(--erp-accent)' }} />
-          <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--erp-text-muted)' }}>
-            Loading Business Sales Quota...
-          </span>
-        </div>
+        <ErpDetailSplitSkeleton label="Loading Business Sales Quota..." />
       ) : error ? (
         <div
           className="erp-surface"

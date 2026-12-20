@@ -4,6 +4,14 @@ export const ROLE_PORTAL_THEMES = {
     id: 'sales',
     label: 'Sales Operations',
     colorName: 'Bright Royal Blue',
+    typography: {
+      label: 'Bricolage Grotesque + Onest',
+      body: '"Onest", system-ui, -apple-system, sans-serif',
+      heading: '"Bricolage Grotesque", "Onest", sans-serif',
+      control: '"Onest", system-ui, -apple-system, sans-serif',
+      mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+      h1Weight: 800,
+    },
     light: {
       primaryMain: '#2563eb',
       primaryDark: '#1d4ed8',
@@ -44,6 +52,14 @@ export const ROLE_PORTAL_THEMES = {
     id: 'finance',
     label: 'Finance Operations',
     colorName: 'Deep Midnight Navy',
+    typography: {
+      label: 'IBM Plex Sans + IBM Plex Mono',
+      body: '"IBM Plex Sans", system-ui, -apple-system, sans-serif',
+      heading: '"IBM Plex Sans", system-ui, -apple-system, sans-serif',
+      control: '"IBM Plex Sans", system-ui, -apple-system, sans-serif',
+      mono: '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+      h1Weight: 700,
+    },
     light: {
       primaryMain: '#1e3a8a',
       primaryDark: '#172554',
@@ -84,6 +100,14 @@ export const ROLE_PORTAL_THEMES = {
     id: 'logistic',
     label: 'Logistics Operations',
     colorName: 'Ocean Steel Blue',
+    typography: {
+      label: 'Overpass + Overpass Mono',
+      body: '"Overpass", system-ui, -apple-system, sans-serif',
+      heading: '"Overpass", system-ui, -apple-system, sans-serif',
+      control: '"Overpass", system-ui, -apple-system, sans-serif',
+      mono: '"Overpass Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+      h1Weight: 800,
+    },
     light: {
       primaryMain: '#0369a1',
       primaryDark: '#075985',
@@ -124,6 +148,14 @@ export const ROLE_PORTAL_THEMES = {
     id: 'admin',
     label: 'System Administration',
     colorName: 'Deep Indigo',
+    typography: {
+      label: 'Recursive (Sans + Mono)',
+      body: '"Recursive", system-ui, -apple-system, sans-serif',
+      heading: '"Recursive", system-ui, -apple-system, sans-serif',
+      control: '"Recursive", system-ui, -apple-system, sans-serif',
+      mono: '"Recursive", ui-monospace, SFMono-Regular, monospace',
+      h1Weight: 800,
+    },
     light: {
       primaryMain: '#4338ca',
       primaryDark: '#3730a3',
@@ -164,6 +196,14 @@ export const ROLE_PORTAL_THEMES = {
     id: 'owner',
     label: 'Executive Overview',
     colorName: 'Executive Gold',
+    typography: {
+      label: 'Newsreader + Schibsted Grotesk',
+      body: '"Schibsted Grotesk", system-ui, -apple-system, sans-serif',
+      heading: '"Newsreader", Georgia, serif',
+      control: '"Schibsted Grotesk", system-ui, -apple-system, sans-serif',
+      mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+      h1Weight: 700,
+    },
     light: {
       primaryMain: '#b45309',
       primaryDark: '#92400e',
@@ -211,4 +251,9 @@ export const getPortalRoleFromPathname = (pathname = '') => {
   if (path.startsWith('/admin') || path.startsWith('/admin-1megapacific')) return 'admin';
   if (path.startsWith('/owner') || path.startsWith('/owner-1megapacific')) return 'owner';
   return null;
+};
+
+// Retrieve role-tailored font stacks for MUI and layout consumers
+export const getRoleTypographyTokens = (portalRole) => {
+  return ROLE_PORTAL_THEMES[portalRole]?.typography || null;
 };

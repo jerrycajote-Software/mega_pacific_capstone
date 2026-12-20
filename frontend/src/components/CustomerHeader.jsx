@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AppBar, Box, Button, IconButton, Toolbar, Typography } from '@mui/material';
 import { Headset, Menu as MenuIcon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useSalesSupportPresence } from '../hooks/useSalesSupportPresence';
 import { openCustomerSupport } from '../utils/supportEvents';
 import {
   CustomCustomerHomeIcon,
@@ -24,6 +25,7 @@ const NAV_LINKS = [
 // Top navigation bar using Option B: Centered Segmented Capsule + Compact Right Utility
 const CustomerHeader = () => {
   const { user, logout } = useAuth();
+  const { isSalesOnline } = useSalesSupportPresence();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -234,7 +236,7 @@ const CustomerHeader = () => {
                   width: 7,
                   height: 7,
                   borderRadius: '50%',
-                  bgcolor: '#22c55e',
+                  bgcolor: isSalesOnline ? '#22c55e' : '#94a3b8',
                   flexShrink: 0,
                 }}
               />
@@ -254,6 +256,7 @@ const CustomerHeader = () => {
         user={user}
         navLinks={NAV_LINKS}
         currentPathname={location.pathname}
+        isSalesOnline={isSalesOnline}
         onCloseDrawer={handleCloseMobileMenu}
         onSelectNavRoute={handleSelectMobileRoute}
         onOpenSupportDesk={handleOpenSupportDesk}
