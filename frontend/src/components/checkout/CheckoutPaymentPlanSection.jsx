@@ -11,10 +11,6 @@ const CheckoutPaymentPlanSection = ({
   grandTotal,
   downpaymentAmount,
   balanceAmount,
-  paypalMode,
-  paypalConfigured,
-  defenseTestCheckoutEnabled = false,
-  defenseTestCheckoutAmountPhp = 20,
   onInputChange,
   embedded = true,
   stepTitle = '2. Payment Plan',
@@ -22,7 +18,6 @@ const CheckoutPaymentPlanSection = ({
   const isPickup = fulfillmentType === 'Pickup';
   const isCodPlan = paymentPlan === 'COD_50';
   const isFullPlan = paymentPlan === 'FULL_PAYMENT';
-  const isTestMode = Boolean(paypalConfigured && String(paypalMode).toLowerCase() !== 'live');
 
   const handleSelectPaymentPlan = (planValue) => {
     if (!onInputChange) return;
@@ -169,31 +164,10 @@ const CheckoutPaymentPlanSection = ({
         </Box>
       </Box>
 
-      <Box
-        sx={{
-          mt: 1.5,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 1,
-        }}
-      >
+      <Box sx={{ mt: 1.5 }}>
         <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.45 }}>
-          {defenseTestCheckoutEnabled
-            ? `Payment test mode active: Your receipt keeps the real order total, while PayPal charges ${formatPeso(defenseTestCheckoutAmountPhp)} at checkout.`
-            : 'Pay securely through PayPal or debit/credit card. A PayPal window opens when you click Pay.'}
+          Pay securely through PayPal or debit/credit card.
         </Typography>
-
-        {defenseTestCheckoutEnabled ? (
-          <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#b45309' }}>
-            Payment Test: {formatPeso(defenseTestCheckoutAmountPhp)}
-          </Typography>
-        ) : isTestMode && (
-          <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: CUSTOMER_COLORS.navy }}>
-            PayPal Test Mode
-          </Typography>
-        )}
       </Box>
     </CheckoutSectionCard>
   );

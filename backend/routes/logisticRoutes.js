@@ -12,7 +12,9 @@ const {
   restockCoil,
   bulkRestockCoils,
   getCoilLogs,
-  addCoil
+  addCoil,
+  archiveCoil,
+  restoreCoil
 } = require('../controllers/logistic/coilController');
 
 router.get('/dashboard', verifyLogistic, getDashboardData);
@@ -27,6 +29,8 @@ router.post('/coils/deduct', verifyLogistic, deductCoil);
 router.post('/coils/restock/bulk', verifyLogistic, bulkRestockCoils);
 router.post('/coils/restock', verifyLogistic, restockCoil);
 router.get('/coils/logs', verifyStaff, getCoilLogs);
+router.patch('/coils/:id/archive', verifyLogistic, archiveCoil);
+router.patch('/coils/:id/restore', verifyLogistic, restoreCoil);
 
 router.get('/deliveries', verifyLogistic, getLogisticDeliveries);
 

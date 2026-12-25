@@ -118,7 +118,8 @@ const createPreOrderProduct = async (req, res) => {
 
     const coilsInInventory = await prisma.coilInventory.findMany({
       where: {
-        thickness: { equals: normBaseThickness, mode: "insensitive" }
+        thickness: { equals: normBaseThickness, mode: "insensitive" },
+        isArchived: false
       }
     });
 
@@ -174,7 +175,8 @@ const createPreOrderProduct = async (req, res) => {
 
         const variantCoils = await prisma.coilInventory.findMany({
           where: {
-            thickness: { equals: vThick, mode: "insensitive" }
+            thickness: { equals: vThick, mode: "insensitive" },
+            isArchived: false
           }
         });
         const hasVariantStock = variantCoils.some(c => (c.coilCount ?? 0) > 0);
@@ -319,7 +321,8 @@ const updatePreOrderProduct = async (req, res) => {
     if (colors !== undefined || thickness !== undefined) {
       const coilsInInventory = await prisma.coilInventory.findMany({
         where: {
-          thickness: { equals: normBaseThickness, mode: "insensitive" }
+          thickness: { equals: normBaseThickness, mode: "insensitive" },
+          isArchived: false
         }
       });
 
@@ -442,7 +445,7 @@ const updatePreOrderProduct = async (req, res) => {
         const vSelling = Math.round(vOrig * (1 - discountPct / 100) * 100) / 100;
         const vNorm = normalizeThickness(v.thickness || "");
         const variantCoils = await prisma.coilInventory.findMany({
-          where: { thickness: { equals: vNorm, mode: "insensitive" } }
+          where: { thickness: { equals: vNorm, mode: "insensitive" }, isArchived: false }
         });
         const hasVariantStock = variantCoils.some(c => (c.coilCount ?? 0) > 0);
         const resolvedVariantStatus = hasVariantStock ? (v.status || "available") : "out_of_stock";
@@ -604,7 +607,8 @@ const addVariant = async (req, res) => {
 
     const variantCoils = await prisma.coilInventory.findMany({
       where: {
-        thickness: { equals: vThick, mode: "insensitive" }
+        thickness: { equals: vThick, mode: "insensitive" },
+        isArchived: false
       }
     });
     const hasVariantStock = variantCoils.some(c => (c.coilCount ?? 0) > 0);

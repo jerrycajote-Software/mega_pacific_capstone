@@ -131,14 +131,23 @@ const RegisterAddressStep = ({ form, loading, onBackToAccount, onCreateAccount }
 
       <AuthTextField
         id="register-street-address"
-        label="Complete Address (Landmark)"
+        label="House / Unit No. & Street"
         required
         value={values.address}
         onChange={(event) => setFieldValue('address', event.target.value)}
         error={fieldErrors.address}
-        placeholder="ex. Blk 4 Lot 12, 123 Aguinaldo St., near Brgy. Hall or Blue Gate"
-        helperText="Include house or unit no., street or subdivision, and a nearby landmark."
+        placeholder="ex. Blk 4 Lot 12, 123 Aguinaldo St."
+        helperText="Enter your house, unit, or lot number and street or subdivision name."
         slotProps={{ htmlInput: { autoComplete: 'street-address' } }}
+      />
+
+      <AuthTextField
+        id="register-landmark"
+        label="Landmark (Optional)"
+        value={values.landmark}
+        onChange={(event) => setFieldValue('landmark', event.target.value)}
+        placeholder="ex. Near Brgy. Hall or Blue Gate"
+        helperText="Optional clue to help our delivery driver find your location."
       />
 
       <FormControl error={Boolean(fieldErrors.acceptedTerms)} component="fieldset" variant="standard">

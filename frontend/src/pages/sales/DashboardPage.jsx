@@ -4,6 +4,7 @@ import { Box } from '@mui/material';
 import { ErpDashboardSkeleton } from '../../components/common/AppSkeletons';
 import { useNavigate } from 'react-router-dom';
 import { CustomChevronRightIcon as ChevronRightIcon } from '../../components/icons';
+import RecentTransactionsList from '../../components/financial/RecentTransactionsList';
 
 // Sales Operations Overview structured as an Industrial ERP workspace
 const SalesDashboard = () => {
@@ -100,6 +101,7 @@ const SalesDashboard = () => {
     dailyActivity = {},
     totals = {},
     topProducts = [],
+    recentOrders = [],
     salesTrend = [],
     customerService = {},
     salesQuota = null
@@ -109,6 +111,18 @@ const SalesDashboard = () => {
   const maxWeeklyOrders = Math.max(...(salesTrend.map((s) => s.orders || 0)), 1);
   const peakSlot = salesTrend.reduce((best, slot) => ((slot.orders || 0) >= (best?.orders || 0) ? slot : best), salesTrend[0] || null);
   const hoveredSlot = hoveredBarIndex !== null ? salesTrend[hoveredBarIndex] : null;
+
+  const salesTransactionItems = recentOrders.slice(0, 8).map((order) => ({
+    key: `sales-${order.rawId || order.id}`,
+    reference: order.id,
+    date: order.date,
+    party: order.customer || 'Customer',
+    detail: `${order.itemCount || 1} ${(order.itemCount || 1) === 1 ? 'item' : 'items'} · ${order.paymentMode || 'PayPal'}`,
+    status: order.status || 'pending',
+    amount: order.total || `₱${Number(order.rawTotal || 0).toLocaleString()}`,
+    amountTone: 'inflow',
+    onClick: () => navigate('/sales/orders'),
+  }));
 
   const criticalCoils = Number(coilSummary?.criticalCount || 0);
   const lowCoils = Number(coilSummary?.lowCount || 0);
@@ -637,6 +651,18 @@ const SalesDashboard = () => {
           </div>
         </div>
       </Box>
+
+      <RecentTransactionsList
+        title="Recent Transactions"
+        subtitle="Latest 8 customer orders across the sales pipeline"
+        actionLabel="View All Orders"
+        onAction={() => navigate('/sales/orders')}
+        items={salesTransactionItems}
+        partyHeader="Customer"
+        detailHeader="Items & Payment"
+        amountHeader="Order Total"
+        emptyMessage="No customer orders have been placed yet."
+      />
     </div>
   );
 };

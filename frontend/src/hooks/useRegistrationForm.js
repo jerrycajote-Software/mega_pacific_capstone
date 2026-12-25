@@ -32,6 +32,7 @@ const buildInitialValues = () => ({
   barangay: '',
   zipCode: '',
   address: '',
+  landmark: '',
   acceptedTerms: false,
 });
 
@@ -126,7 +127,7 @@ export const useRegistrationForm = () => {
     if (!values.province) errors.province = 'Please select a province.';
     if (!values.city) errors.city = 'Please select a city or municipality.';
     if (!values.barangay) errors.barangay = 'Please select a barangay.';
-    if (!values.address.trim()) errors.address = 'Please enter your complete address and a nearby landmark.';
+    if (!values.address.trim()) errors.address = 'Please enter your house or unit no. and street.';
     if (!values.acceptedTerms) {
       errors.acceptedTerms = 'Please read and agree to the Terms & Conditions and Privacy Policy to continue.';
     }

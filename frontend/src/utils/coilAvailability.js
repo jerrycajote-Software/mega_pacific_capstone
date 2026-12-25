@@ -23,7 +23,7 @@ export const isCoilInStock = (coils, thickness, color) => {
            normalizeColor(c.color) === targetColor;
   });
 
-  if (!matched) return false;
+  if (!matched || matched.isArchived) return false;
   const hasRolls = Number(matched.coilCount) > 0;
   const hasMeters = matched.availableMeters == null ? true : Number(matched.availableMeters) > 0;
   return hasRolls && hasMeters && String(matched.status || '').toLowerCase() !== 'out of stock';
@@ -51,7 +51,8 @@ export const getAvailableColorsForThickness = (coils, thickness) => {
   if (!coils || !Array.isArray(coils) || coils.length === 0 || !thickness) return new Set();
   const targetThickness = normalizeThickness(thickness);
   const matching = coils.filter((c) => {
-    return normalizeThickness(c.thickness) === targetThickness &&
+    return !c.isArchived &&
+           normalizeThickness(c.thickness) === targetThickness &&
            Number(c.coilCount) > 0 &&
            String(c.status || '').toLowerCase() !== 'out of stock';
   });
@@ -62,7 +63,8 @@ export const hasCoilStockForThickness = (coils, thickness) => {
   if (!coils || !Array.isArray(coils) || coils.length === 0 || !thickness) return false;
   const targetThickness = normalizeThickness(thickness);
   return coils.some((c) => {
-    return normalizeThickness(c.thickness) === targetThickness &&
+    return !c.isArchived &&
+           normalizeThickness(c.thickness) === targetThickness &&
            Number(c.coilCount) > 0 &&
            String(c.status || '').toLowerCase() !== 'out of stock';
   });

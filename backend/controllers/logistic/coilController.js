@@ -12,6 +12,10 @@ const {
   getCoilStockStatus,
   restockCoilRecordInTx
 } = require("../../services/coilInventoryService");
+const {
+  archiveCoilInTx,
+  restoreCoilInTx
+} = require("../../services/coilArchiveService");
 const { formatOrderNumber } = require("../../utils/orderNumberFormatter");
 const {
   STAFF_INVENTORY_ROLES,
@@ -45,8 +49,10 @@ const getCoilStatus = (coil) => {
 
 const getCoils = async (req, res) => {
   try {
-    const { thickness, color, status } = req.query;
+    const { thickness, color, status, archived } = req.query;
     const where = {};
+    if (archived === "true") where.isArchived = true;
+    else if (archived !== "all") where.isArchived = false;
     if (thickness && thickness !== "all" && thickness !== "ALL") where.thickness = thickness;
     if (color && color !== "all" && color !== "ALL") where.color = { contains: color, mode: "insensitive" };
 
@@ -61,14 +67,15 @@ const getCoils = async (req, res) => {
     const enriched = coils.map((c) => {
       const linearMeters = resolveCoilAvailableMeters(c);
       const count = computeRollCountFromMeters(linearMeters);
-      const coilStatus = getCoilStockStatus({ ...c, availableMeters: linearMeters, coilCount: count });
+      const stockStatus = getCoilStockStatus({ ...c, availableMeters: linearMeters, coilCount: count });
       return {
         ...c,
         coilCount: count,
         availableMeters: linearMeters,
         linearMeters,
         metersPerRoll: METERS_PER_COIL_ROLL,
-        status: coilStatus
+        stockStatus,
+        status: c.isArchived ? "Archived" : stockStatus
       };
     });
 
@@ -86,7 +93,10 @@ const getCoils = async (req, res) => {
 
 const getCoilSummary = async (req, res) => {
   try {
-    const coils = await prisma.coilInventory.findMany();
+    const [coils, archivedCount] = await Promise.all([
+      prisma.coilInventory.findMany({ where: { isArchived: false } }),
+      prisma.coilInventory.count({ where: { isArchived: true } })
+    ]);
     let totalRolls = 0;
     let totalMeters = 0;
     let optimalCount = 0;
@@ -121,6 +131,7 @@ const getCoilSummary = async (req, res) => {
         totalMeters: Math.round(totalMeters),
         metersPerRoll: METERS_PER_COIL_ROLL,
         totalVariants: coils.length,
+        archivedCount,
         thicknessCounts,
         optimalCount,
         lowCount,
@@ -155,6 +166,14 @@ const deductCoil = async (req, res) => {
         const notFoundErr = new Error("Coil inventory record not found");
         notFoundErr.statusCode = 404;
         throw notFoundErr;
+      }
+
+      if (lockedCoil.isArchived) {
+        const archivedErr = new Error(
+          `Coil material ${lockedCoil.thickness} ${lockedCoil.color} is archived. Restore it before deducting stock.`
+        );
+        archivedErr.statusCode = 400;
+        throw archivedErr;
       }
 
       const previousMeters = resolveCoilAvailableMeters(lockedCoil);
@@ -486,13 +505,18 @@ const addCoil = async (req, res) => {
     });
 
     const existingColorNames = existingCoils.map(ec => ec.color);
+    const archivedExistingNames = existingCoils.filter(ec => ec.isArchived).map(ec => ec.color);
     const colorsToCreate = validColors.filter(vc => !existingColorNames.includes(vc));
 
     if (colorsToCreate.length === 0) {
+      const archivedHint = archivedExistingNames.length > 0
+        ? ` Archived coil(s): ${archivedExistingNames.join(", ")} — restore them from the Archived Coils tab instead of adding duplicates.`
+        : "";
       return res.status(409).json({
         success: false,
-        error: `All selected colors for thickness ${normalizedThickness} already exist in inventory (${existingColorNames.join(", ")}).`,
-        alreadyExisted: existingColorNames
+        error: `All selected colors for thickness ${normalizedThickness} already exist in inventory (${existingColorNames.join(", ")}).${archivedHint}`,
+        alreadyExisted: existingColorNames,
+        archivedExisting: archivedExistingNames
       });
     }
 
@@ -560,6 +584,110 @@ const addCoil = async (req, res) => {
   }
 };
 
+const archiveCoil = async (req, res) => {
+  const staffId = req.user?.userId || req.user?.id || null;
+  const reason = typeof req.body?.reason === "string" ? req.body.reason : "";
+
+  try {
+    const result = await prisma.$transaction(async (tx) =>
+      archiveCoilInTx(tx, {
+        coilId: req.params.id,
+        staffId,
+        reason
+      })
+    );
+
+    const io = req.app?.get ? req.app.get("io") : null;
+    if (io) {
+      emitToAuthenticatedRoles(io, STAFF_INVENTORY_ROLES, "coil_inventory_updated", {
+        type: "coil_archived",
+        coilId: result.updatedCoil.id,
+        thickness: result.updatedCoil.thickness,
+        color: result.updatedCoil.color,
+        isArchived: true
+      });
+      io.emit("product_catalog_updated", {
+        action: "coil_archived",
+        thickness: result.updatedCoil.thickness,
+        color: result.updatedCoil.color
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `${result.updatedCoil.thickness} ${result.updatedCoil.color} has been archived and can no longer be used by Sales or ordered by customers.`,
+      data: {
+        ...result.updatedCoil,
+        coilCount: result.currentRolls,
+        availableMeters: result.currentMeters,
+        status: "Archived"
+      }
+    });
+  } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ success: false, error: error.message });
+    }
+    console.error("Failed to archive coil:", error);
+    res.status(500).json({ success: false, error: "Failed to archive coil material. Please try again." });
+  }
+};
+
+const restoreCoil = async (req, res) => {
+  const staffId = req.user?.userId || req.user?.id || null;
+  const reason = typeof req.body?.reason === "string" ? req.body.reason : "";
+
+  try {
+    const result = await prisma.$transaction(async (tx) =>
+      restoreCoilInTx(tx, {
+        coilId: req.params.id,
+        staffId,
+        reason
+      })
+    );
+
+    const restoredStockStatus = getCoilStockStatus({
+      ...result.updatedCoil,
+      availableMeters: result.currentMeters,
+      coilCount: result.currentRolls
+    });
+
+    const io = req.app?.get ? req.app.get("io") : null;
+    if (io) {
+      emitToAuthenticatedRoles(io, STAFF_INVENTORY_ROLES, "coil_inventory_updated", {
+        type: "coil_restored",
+        coilId: result.updatedCoil.id,
+        thickness: result.updatedCoil.thickness,
+        color: result.updatedCoil.color,
+        isArchived: false,
+        status: restoredStockStatus
+      });
+      io.emit("product_catalog_updated", {
+        action: "coil_restored",
+        thickness: result.updatedCoil.thickness,
+        color: result.updatedCoil.color
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `${result.updatedCoil.thickness} ${result.updatedCoil.color} has been restored to active Coil Inventory.`,
+      data: {
+        ...result.updatedCoil,
+        coilCount: result.currentRolls,
+        availableMeters: result.currentMeters,
+        stockStatus: restoredStockStatus,
+        status: restoredStockStatus
+      }
+    });
+  } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ success: false, error: error.message });
+    }
+    console.error("Failed to restore coil:", error);
+    res.status(500).json({ success: false, error: "Failed to restore archived coil material. Please try again." });
+  }
+};
+
 module.exports = {
   METERS_PER_COIL_ROLL,
   getCoils,
@@ -569,6 +697,8 @@ module.exports = {
   bulkRestockCoils,
   getCoilLogs,
   addCoil,
+  archiveCoil,
+  restoreCoil,
   OFFICIAL_COIL_COLORS
 };
 

@@ -28,6 +28,10 @@ import {
   getAvailableProvinces,
   getLocationsForProvince,
 } from '../../utils/locationService';
+import {
+  composeDeliveryAddress,
+  parseDeliveryAddress,
+} from '../../utils/addressLineFormatter';
 
 // Build a normalized snapshot of address fields so edit mode can detect real changes
 const buildAddressSnapshot = (data) =>
@@ -53,14 +57,41 @@ const AddressFormModal = ({
 }) => {
   const [prevDialogState, setPrevDialogState] = useState({ open: false, editingAddressId: null });
   const [initialSnapshot, setInitialSnapshot] = useState('');
+  const [streetInput, setStreetInput] = useState('');
+  const [landmarkInput, setLandmarkInput] = useState('');
 
-  // Capture a baseline snapshot whenever the modal opens or switches address
+  // Capture a baseline snapshot and split street/landmark whenever the modal opens or switches address
   if (open !== prevDialogState.open || editingAddressId !== prevDialogState.editingAddressId) {
     setPrevDialogState({ open, editingAddressId });
     if (open) {
       setInitialSnapshot(buildAddressSnapshot(formData));
+      const parsed = parseDeliveryAddress(formData.address);
+      setStreetInput(parsed.street);
+      setLandmarkInput(parsed.landmark);
     }
   }
+
+  const handleStreetChange = (event) => {
+    const nextStreet = event.target.value;
+    setStreetInput(nextStreet);
+    onInputChange({
+      target: {
+        name: 'address',
+        value: composeDeliveryAddress({ street: nextStreet, landmark: landmarkInput }),
+      },
+    });
+  };
+
+  const handleLandmarkChange = (event) => {
+    const nextLandmark = event.target.value;
+    setLandmarkInput(nextLandmark);
+    onInputChange({
+      target: {
+        name: 'address',
+        value: composeDeliveryAddress({ street: streetInput, landmark: nextLandmark }),
+      },
+    });
+  };
 
   const isEditing = Boolean(editingAddressId);
   const hasAddressChanges = !isEditing || buildAddressSnapshot(formData) !== initialSnapshot;
@@ -214,15 +245,25 @@ const AddressFormModal = ({
 
             <TextField
               fullWidth
-              multiline
-              rows={3}
-              label="Complete Street Address & Landmarks"
-              name="address"
-              value={formData.address}
-              onChange={onInputChange}
-              placeholder="ex. Lot 12 Blk 4 Emerald Hills Subd., Brgy. San Agustin (Near Water Tower)"
+              label="House / Unit No., Street & Barangay"
+              name="street"
+              value={streetInput}
+              onChange={handleStreetChange}
+              placeholder="ex. Lot 12 Blk 4, 123 Aguinaldo St., Brgy. San Agustin"
+              helperText="Include house or unit no., street or subdivision, and barangay."
               sx={customerInputSx}
               required
+            />
+
+            <TextField
+              fullWidth
+              label="Landmark (Optional)"
+              name="landmark"
+              value={landmarkInput}
+              onChange={handleLandmarkChange}
+              placeholder="ex. Near Water Tower or Blue Gate"
+              helperText="Optional clue to help our delivery driver find your location."
+              sx={customerInputSx}
             />
           </Stack>
 

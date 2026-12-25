@@ -213,6 +213,7 @@ const DashboardPage = ({ showHero = true }) => {
                 thickness: config?.selectedThickness || config?.thickness,
                 length: config?.selectedLength || config?.length,
                 quantity: config?.selectedQuantity || config?.quantity,
+                designPreview: config?.designPreview || null,
               });
               navigate(targetUrl || fallbackNav.to, { state: config || fallbackNav.state });
             }}

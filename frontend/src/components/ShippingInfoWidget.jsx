@@ -18,6 +18,10 @@ import {
   getLocationsForProvince,
 } from '../utils/locationService';
 import {
+  composeDeliveryAddress,
+  parseDeliveryAddress,
+} from '../utils/addressLineFormatter';
+import {
   CustomAccountCircleIcon,
   CustomLocationOnIcon,
   CustomMailIcon,
@@ -32,8 +36,43 @@ import {
   customerSecondaryButtonSx,
 } from '../config/customerThemeTokens';
 
-// Shared 7-field delivery address form reused both inline (new customer) and inside the Change Address pop-up
-const AddressFormFields = ({ formData, errors, onInputChange }) => (
+// Shared delivery address form reused both inline (new customer) and inside the Change Address pop-up
+const AddressFormFields = ({ formData, errors, onInputChange, resetKey }) => {
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+  const [streetInput, setStreetInput] = useState(() => parseDeliveryAddress(formData.address).street);
+  const [landmarkInput, setLandmarkInput] = useState(() => parseDeliveryAddress(formData.address).landmark);
+
+  // Re-seed local inputs when opening the dialog or switching saved addresses so typing spaces is never stripped
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey);
+    const parsed = parseDeliveryAddress(formData.address);
+    setStreetInput(parsed.street);
+    setLandmarkInput(parsed.landmark);
+  }
+
+  const handleStreetChange = (event) => {
+    const nextStreet = event.target.value;
+    setStreetInput(nextStreet);
+    onInputChange({
+      target: {
+        name: 'address',
+        value: composeDeliveryAddress({ street: nextStreet, landmark: landmarkInput }),
+      },
+    });
+  };
+
+  const handleLandmarkChange = (event) => {
+    const nextLandmark = event.target.value;
+    setLandmarkInput(nextLandmark);
+    onInputChange({
+      target: {
+        name: 'address',
+        value: composeDeliveryAddress({ street: streetInput, landmark: nextLandmark }),
+      },
+    });
+  };
+
+  return (
   <Grid container spacing={2}>
     <Grid size={{ xs: 12, sm: 6 }}>
       <TextField
@@ -167,14 +206,14 @@ const AddressFormFields = ({ formData, errors, onInputChange }) => (
     <Grid size={{ xs: 12 }}>
       <TextField
         fullWidth
-        label="Complete Address (Street, Building, Barangay)"
-        name="address"
+        label="House / Unit No., Street & Barangay"
+        name="street"
         required
         placeholder="ex. Unit 4B, 123 Emerald St., Brgy. San Isidro"
-        value={formData.address}
-        onChange={onInputChange}
+        value={streetInput}
+        onChange={handleStreetChange}
         error={!!errors.address}
-        helperText={errors.address}
+        helperText={errors.address || 'Include house or unit no., street or subdivision, and barangay.'}
         slotProps={{
           input: {
             startAdornment: (
@@ -184,8 +223,20 @@ const AddressFormFields = ({ formData, errors, onInputChange }) => (
         }}
       />
     </Grid>
+    <Grid size={{ xs: 12 }}>
+      <TextField
+        fullWidth
+        label="Landmark (Optional)"
+        name="landmark"
+        placeholder="ex. Near Brgy. Hall or Blue Gate"
+        value={landmarkInput}
+        onChange={handleLandmarkChange}
+        helperText="Optional clue to help our delivery driver find your location."
+      />
+    </Grid>
   </Grid>
-);
+  );
+};
 
 // Build a normalized snapshot of checkout delivery fields to disable Apply when nothing changed
 const buildCheckoutAddressSnapshot = (data) =>
@@ -268,7 +319,12 @@ const ShippingInfoWidget = ({
       )}
 
       {showInlineForm ? (
-        <AddressFormFields formData={formData} errors={errors} onInputChange={onInputChange} />
+        <AddressFormFields
+          formData={formData}
+          errors={errors}
+          onInputChange={onInputChange}
+          resetKey={`inline-${selectedAddressId || 'new'}`}
+        />
       ) : (
         <Box>
           {addresses.length > 1 && (
@@ -459,7 +515,12 @@ const ShippingInfoWidget = ({
         </DialogTitle>
 
         <DialogContent sx={{ px: { xs: 2.5, sm: 3 }, pt: '20px !important', pb: 2.5 }}>
-          <AddressFormFields formData={formData} errors={errors} onInputChange={onInputChange} />
+          <AddressFormFields
+            formData={formData}
+            errors={errors}
+            onInputChange={onInputChange}
+            resetKey={`dialog-${isAddressDialogOpen ? 'open' : 'closed'}-${selectedAddressId || 'new'}`}
+          />
         </DialogContent>
 
         <DialogActions

@@ -399,10 +399,13 @@ const createOrder = async (req, res) => {
         }
       });
 
-      if (!coil || coil.coilCount <= 0) {
+      if (!coil || coil.isArchived || coil.coilCount <= 0) {
+        const errorMsg = coil?.isArchived
+          ? `The material ${cleanThick} with color finish "${color}" has been archived and is no longer available for ordering.`
+          : `The material ${cleanThick} with color finish "${color}" is not available in Coil Inventory.`;
         return res.status(409).json({
           success: false,
-          error: `The material ${cleanThick} with color finish "${color}" is not available in Coil Inventory.`,
+          error: errorMsg,
           details: { type: 'STOCK_ERROR', itemName: `${product.name} (${cleanThick} • ${color})`, available: 0, requested: parsedQuantity }
         });
       }
