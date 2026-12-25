@@ -35,8 +35,6 @@ const CheckoutSummaryPanel = ({
   grandTotal,
   downpaymentAmount,
   balanceAmount,
-  defenseTestCheckoutEnabled = false,
-  defenseTestCheckoutAmountPhp = 20,
   isSubmitting,
   isRefreshingPrices,
   priceUpdateNotice,
@@ -66,11 +64,9 @@ const CheckoutSummaryPanel = ({
 
   const primaryButtonLabel = isSubmitting
     ? 'Processing Order...'
-    : defenseTestCheckoutEnabled
-      ? `Pay ${formatPeso(defenseTestCheckoutAmountPhp)} via PayPal (Payment Test)`
-      : isCodPlan
-        ? `Pay ${formatPeso(downpaymentAmount)} Downpayment`
-        : `Pay ${formatPeso(grandTotal)} in Full`;
+    : isCodPlan
+      ? `Pay ${formatPeso(downpaymentAmount)} Downpayment`
+      : `Pay ${formatPeso(grandTotal)} in Full`;
 
   return (
     <Box
@@ -370,13 +366,6 @@ const CheckoutSummaryPanel = ({
             </Typography>
           </Box>
         </Box>
-      )}
-
-      {defenseTestCheckoutEnabled && (
-        <Alert severity="info" sx={{ mb: 1.5, py: 0.6, borderRadius: '8px', fontSize: '0.78rem' }}>
-          <strong>Payment Test Mode:</strong> Your official receipt keeps the real total ({formatPeso(grandTotal)}), while PayPal only charges{' '}
-          <strong>{formatPeso(defenseTestCheckoutAmountPhp)}</strong> now.
-        </Alert>
       )}
 
       {priceUpdateNotice && (

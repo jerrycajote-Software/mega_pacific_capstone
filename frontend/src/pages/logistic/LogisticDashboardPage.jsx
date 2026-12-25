@@ -23,6 +23,7 @@ import { ErpDashboardSkeleton } from '../../components/common/AppSkeletons';
 import { getStoredAuthToken } from '../../utils/authApiHelper';
 import { getColorHex } from '../../constants/roofingSpecs';
 import { createAppSocket } from '../../utils/socketClient';
+import RecentTransactionsList from '../../components/financial/RecentTransactionsList';
 
 const CustomLogisticTooltip = ({ active, payload, label }) => {
   if (!active || !payload || !payload.length) return null;
@@ -68,6 +69,7 @@ const LogisticDashboardPage = () => {
   const [data, setData] = useState({
     kpi: {},
     fulfillmentTrend: [],
+    recentDeliveries: [],
   });
   const [coilAlerts, setCoilAlerts] = useState([]);
   const [coilSummary, setCoilSummary] = useState(null);
@@ -477,6 +479,35 @@ const LogisticDashboardPage = () => {
           </Box>
         </Box>
       </Box>
+
+      <RecentTransactionsList
+        title="Recent Transactions"
+        subtitle="Latest 8 truck delivery and store pick-up orders"
+        actionLabel="View All Deliveries"
+        onAction={() => navigate('/logistic/deliveries')}
+        items={(data?.recentDeliveries ?? []).slice(0, 8).map((entry) => {
+          const isPickup = entry.fulfillmentType === 'Pickup';
+          const orderTotal = Number(entry.total || 0);
+          return {
+            key: `log-${entry.rawId || entry.id}`,
+            reference: entry.id,
+            date: entry.date,
+            party: entry.customer || 'Customer',
+            typeLabel: isPickup ? 'Pick-up' : 'Delivery',
+            typeTone: isPickup ? 'pickup' : 'delivery',
+            detail: entry.address || (isPickup ? 'Plant Store Pick-up' : 'Jobsite Delivery'),
+            status: entry.status || 'processing',
+            amount: orderTotal > 0 ? `₱${orderTotal.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—',
+            onClick: () => navigate('/logistic/deliveries'),
+          };
+        })}
+        partyHeader="Customer"
+        detailHeader="Destination"
+        amountHeader="Order Total"
+        showTypeColumn
+        typeHeader="Method"
+        emptyMessage="No recent delivery or store pick-up orders yet."
+      />
     </Box>
   );
 };

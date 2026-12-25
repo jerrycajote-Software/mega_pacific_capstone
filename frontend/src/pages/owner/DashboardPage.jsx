@@ -13,6 +13,7 @@ import {
 } from '../../components/financial/DashboardDataModeToggle';
 import { buildMockOwnerDashboardData } from '../../utils/mockDashboardData';
 import { formatOwnerPeso } from '../../services/ownerFinanceApi';
+import RecentTransactionsList from '../../components/financial/RecentTransactionsList';
 
 // Tooltip showing daily collected revenue, PayPal fees, approved operating expenses, and net profit
 const OwnerProfitTooltip = ({ active, payload, label }) => {
@@ -175,20 +176,6 @@ const MetricCell = ({ label, value, meta, chipText, chipTone = 'neutral', valueC
   );
 };
 
-const getOrderChipStyle = (status) => {
-  const s = String(status || '').toLowerCase();
-  if (s === 'completed' || s === 'delivered') {
-    return { bg: 'var(--erp-success-soft)', color: 'var(--erp-success)' };
-  }
-  if (s === 'pending' || s === 'for verification') {
-    return { bg: 'var(--erp-warning-soft)', color: 'var(--erp-warning)' };
-  }
-  if (s === 'cancelled' || s === 'rejected') {
-    return { bg: 'var(--erp-danger-soft)', color: 'var(--erp-danger)' };
-  }
-  return { bg: 'var(--erp-accent-soft)', color: 'var(--erp-accent-text)' };
-};
-
 const thStyle = {
   padding: '10px 12px',
   fontSize: 11,
@@ -290,7 +277,24 @@ const OwnerDashboardPage = () => {
   }
 
   const activeData = useMockData ? sampleData : data;
-  const { totals = {}, revenueChartData = [], recentOrders = [], topProducts = [] } = activeData || {};
+  const { totals = {}, revenueChartData = [], recentTransactions = [], topProducts = [] } = activeData || {};
+  const ownerTransactionItems = recentTransactions.slice(0, 8).map((entry, idx) => {
+    const isExpense = entry.type === 'expense' || entry.isOutflow;
+    const formattedAmount = formatOwnerPeso(entry.amount);
+    return {
+      key: `owner-${entry.type || 'tx'}-${entry.rawId || entry.id}-${idx}`,
+      reference: entry.id,
+      date: entry.date,
+      party: entry.party || (isExpense ? 'Operations' : 'Customer'),
+      typeLabel: isExpense ? 'Expense' : 'Order',
+      typeTone: isExpense ? 'expense' : 'order',
+      detail: entry.detail || (isExpense ? 'Company expense' : 'PayPal'),
+      status: entry.status || 'pending',
+      amount: isExpense ? `-${formattedAmount}` : formattedAmount,
+      amountTone: isExpense ? 'outflow' : 'inflow',
+      onClick: isExpense ? () => navigate('/owner/expenses') : undefined,
+    };
+  });
   const coilAlertCount = (activeData?.coilHealth?.criticalCount || 0) + (activeData?.coilHealth?.lowCount || 0);
   const coilStockBadge = coilAlertCount > 0
     ? `${coilAlertCount} Low Stock`
@@ -603,58 +607,19 @@ const OwnerDashboardPage = () => {
         </SurfaceSection>
       </div>
 
-      {/* Recent Actionable Orders */}
-      <SurfaceSection title="Recent Actionable Orders">
-        <div className="erp-ledger">
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <th style={{ ...thStyle, paddingLeft: 0 }}>Order ID</th>
-                <th style={thStyle}>Customer</th>
-                <th style={thStyle}>Status</th>
-                <th style={{ ...thStyle, textAlign: 'right', paddingRight: 0 }}>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recentOrders.length === 0 ? (
-                <tr>
-                  <td colSpan={4} style={{ padding: 28, textAlign: 'center', color: 'var(--erp-text-muted)', fontSize: 13 }}>
-                    No pending actionable orders right now.
-                  </td>
-                </tr>
-              ) : (
-                recentOrders.map((o) => {
-                  const chipStyle = getOrderChipStyle(o.status);
-                  return (
-                    <tr key={o.id}>
-                      <td style={{ ...tdStyle(), paddingLeft: 0, color: 'var(--erp-accent-text)', fontWeight: 700 }} className="erp-mono">
-                        {o.id}
-                      </td>
-                      <td style={{ ...tdStyle(), fontWeight: 600 }}>{o.customer}</td>
-                      <td style={tdStyle()}>
-                        <span
-                          style={{
-                            display: 'inline-block',
-                            padding: '2px 8px',
-                            borderRadius: 4,
-                            fontSize: 11.5,
-                            fontWeight: 700,
-                            background: chipStyle.bg,
-                            color: chipStyle.color,
-                          }}
-                        >
-                          {o.status}
-                        </span>
-                      </td>
-                      <td style={{ ...tdStyle(true), paddingRight: 0, fontWeight: 700 }} className="erp-tabular">{o.total}</td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </SurfaceSection>
+      <RecentTransactionsList
+        title="Recent Transactions"
+        subtitle="Latest 8 customer orders and approved company expenses"
+        badge={useMockData ? <SampleDataActiveBadge /> : null}
+        actionLabel="View Expenses"
+        onAction={() => navigate('/owner/expenses')}
+        items={ownerTransactionItems}
+        partyHeader="Customer / Category"
+        detailHeader="Payment / Description"
+        amountHeader="Amount"
+        showTypeColumn
+        emptyMessage="No recent orders or expenses recorded yet."
+      />
     </div>
   );
 };

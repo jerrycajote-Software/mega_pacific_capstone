@@ -1,6 +1,8 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Box, Chip, IconButton, Modal, Stack, Typography } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import ProductDesignPreviewBar from './ProductDesignPreviewBar';
+import { buildDesignPreviewSummaryText } from '../../utils/capture3DDesignPreview';
 
 const ZOOM_SCALE = 2.5;
 
@@ -11,12 +13,38 @@ const getYouTubeEmbedUrl = (url) => {
 };
 
 
-const ProductImageGallery = ({ images, productName, videoUrl, productType }) => {
-  const imgs = useMemo(() => {
-    if (!images) return [];
-    const list = Array.isArray(images) ? images : [images];
-    return list.filter((img) => typeof img === 'string' && img.trim().length > 0);
-  }, [images]);
+const ProductImageGallery = ({
+  images,
+  productName,
+  videoUrl,
+  productType,
+  designPreview = null,
+  previewMatch = { matches: true, changedFields: [] },
+  refreshActionHint = 'Return to 3D Customization',
+}) => {
+  const galleryItems = useMemo(() => {
+    const items = [];
+    if (designPreview?.imageUrl) {
+      items.push({
+        url: designPreview.imageUrl,
+        isDesignPreview: true,
+        alt: `${productName} finished 3D design preview`,
+      });
+    }
+    if (images) {
+      const list = Array.isArray(images) ? images : [images];
+      list
+        .filter((img) => typeof img === 'string' && img.trim().length > 0)
+        .forEach((url, index) => {
+          items.push({
+            url,
+            isDesignPreview: false,
+            alt: `${productName} image ${index + 1}`,
+          });
+        });
+    }
+    return items;
+  }, [images, designPreview, productName]);
 
   const hasVideo = Boolean(videoUrl && typeof videoUrl === 'string' && videoUrl.trim());
   const youtubeEmbedUrl = useMemo(() => (hasVideo ? getYouTubeEmbedUrl(videoUrl) : null), [hasVideo, videoUrl]);
@@ -25,21 +53,46 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [isZooming, setIsZooming] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
-  const [imageError, setImageError] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState(() => (imgs.length === 0 && hasVideo ? 'video' : 'image'));
+  const [brokenIndices, setBrokenIndices] = useState({});
+  const [selectedMedia, setSelectedMedia] = useState(() => (galleryItems.length === 0 && hasVideo ? 'video' : 'image'));
   const imageContainerRef = useRef(null);
 
-  const hasImages = imgs.length > 0 && !imageError;
-  const currentImg = imgs[activeIndex] || imgs[0] || null;
+  const validItems = useMemo(
+    () => galleryItems.filter((_, idx) => !brokenIndices[idx]),
+    [galleryItems, brokenIndices]
+  );
+  const hasImages = validItems.length > 0;
+  const firstValidIndex = galleryItems.findIndex((_, idx) => !brokenIndices[idx]);
+  const safeActiveIndex =
+    galleryItems[activeIndex] && !brokenIndices[activeIndex]
+      ? activeIndex
+      : firstValidIndex >= 0
+      ? firstValidIndex
+      : 0;
+  const currentItem = galleryItems[safeActiveIndex] && !brokenIndices[safeActiveIndex]
+    ? galleryItems[safeActiveIndex]
+    : null;
+  const currentImg = currentItem?.url || null;
+  const isViewingDesignSlide = selectedMedia === 'image' && Boolean(currentItem?.isDesignPreview);
+  const designPreviewSummary = useMemo(
+    () => buildDesignPreviewSummaryText(designPreview),
+    [designPreview]
+  );
 
   const handleNextImage = (event) => {
     event?.stopPropagation();
-    setActiveIndex((prev) => (prev + 1) % imgs.length);
+    if (galleryItems.length === 0) return;
+    setActiveIndex((prev) => (prev + 1) % galleryItems.length);
   };
 
   const handlePreviousImage = (event) => {
     event?.stopPropagation();
-    setActiveIndex((prev) => (prev - 1 + imgs.length) % imgs.length);
+    if (galleryItems.length === 0) return;
+    setActiveIndex((prev) => (prev - 1 + galleryItems.length) % galleryItems.length);
+  };
+
+  const handleImageError = (failedIndex) => {
+    setBrokenIndices((prev) => ({ ...prev, [failedIndex]: true }));
   };
 
   const handleMouseMove = useCallback((event) => {
@@ -97,18 +150,17 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
   return (
     <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
       <Box sx={{ position: 'relative', width: '100%' }}>
-        {productType && (
+        {isViewingDesignSlide ? (
           <Chip
-            label={productType}
+            label="Your 3D Design"
             size="small"
             sx={{
               position: 'absolute',
               top: 14,
               left: 14,
               zIndex: 3,
-              bgcolor: '#ffffff',
-              color: '#0f172a',
-              border: '1px solid #e2e8f0',
+              bgcolor: '#1e3a8a',
+              color: '#ffffff',
               borderRadius: '6px',
               fontFamily: '"Roboto", sans-serif',
               fontWeight: 700,
@@ -116,6 +168,27 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
               height: 26,
             }}
           />
+        ) : (
+          productType && (
+            <Chip
+              label={productType}
+              size="small"
+              sx={{
+                position: 'absolute',
+                top: 14,
+                left: 14,
+                zIndex: 3,
+                bgcolor: '#ffffff',
+                color: '#0f172a',
+                border: '1px solid #e2e8f0',
+                borderRadius: '6px',
+                fontFamily: '"Roboto", sans-serif',
+                fontWeight: 700,
+                fontSize: '11.5px',
+                height: 26,
+              }}
+            />
+          )
         )}
 
         {selectedMedia === 'video' && hasVideo ? (
@@ -193,8 +266,8 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
             <Box
               component="img"
               src={currentImg}
-              alt={`${productName} image ${activeIndex + 1}`}
-              onError={() => setImageError(true)}
+              alt={currentItem?.alt || `${productName} image ${safeActiveIndex + 1}`}
+              onError={() => handleImageError(safeActiveIndex)}
               draggable={false}
               sx={{
                 position: 'absolute',
@@ -216,7 +289,7 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
               sx={{
                 position: 'absolute',
                 inset: 0,
-                backgroundImage: `url(${currentImg})`,
+                backgroundImage: currentImg ? `url("${currentImg}")` : 'none',
                 backgroundRepeat: 'no-repeat',
                 backgroundSize: `${ZOOM_SCALE * 100}%`,
                 backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
@@ -252,7 +325,7 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
         )}
       </Box>
 
-      {(imgs.length > 1 || (hasVideo && imgs.length >= 1)) && (
+      {(galleryItems.length > 1 || (hasVideo && galleryItems.length >= 1)) && (
         <Stack direction="row" spacing={1} sx={{ mt: 1.5, overflowX: 'auto', pb: 0.5 }}>
           {hasVideo && (
             <Box
@@ -281,23 +354,25 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
             </Box>
           )}
 
-          {imgs.map((url, index) => {
-            const isSelected = selectedMedia === 'image' && index === activeIndex;
+          {galleryItems.map((item, index) => {
+            if (brokenIndices[index]) return null;
+            const isSelected = selectedMedia === 'image' && index === safeActiveIndex;
             return (
               <Box
-                key={index}
+                key={`${item.isDesignPreview ? '3d-preview' : 'photo'}-${index}`}
                 onClick={() => {
                   setSelectedMedia('image');
                   setActiveIndex(index);
                 }}
                 sx={{
+                  position: 'relative',
                   width: 76,
                   height: 76,
                   flexShrink: 0,
                   borderRadius: '8px',
                   border: '2px solid',
                   borderColor: isSelected ? '#1e3a8a' : '#e2e8f0',
-                  bgcolor: '#ffffff',
+                  bgcolor: item.isDesignPreview ? '#f8fafc' : '#ffffff',
                   overflow: 'hidden',
                   cursor: 'pointer',
                   opacity: isSelected ? 1 : 0.72,
@@ -307,14 +382,44 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
               >
                 <Box
                   component="img"
-                  src={url}
-                  alt={`Thumbnail ${index + 1}`}
+                  src={item.url}
+                  alt={item.isDesignPreview ? 'Your 3D Design thumbnail' : `Thumbnail ${index + 1}`}
+                  onError={() => handleImageError(index)}
                   sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
+                {item.isDesignPreview && (
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      bottom: 4,
+                      left: 4,
+                      px: 0.6,
+                      py: 0.15,
+                      borderRadius: '4px',
+                      bgcolor: 'rgba(15, 23, 42, 0.85)',
+                      color: '#ffffff',
+                      fontFamily: '"Roboto", sans-serif',
+                      fontSize: '9px',
+                      fontWeight: 700,
+                      lineHeight: 1.2,
+                    }}
+                  >
+                    3D
+                  </Box>
+                )}
               </Box>
             );
           })}
         </Stack>
+      )}
+
+      {designPreview?.imageUrl && (
+        <ProductDesignPreviewBar
+          designPreview={designPreview}
+          previewMatch={previewMatch}
+          isViewingDesignSlide={isViewingDesignSlide}
+          refreshActionHint={refreshActionHint}
+        />
       )}
 
       <Modal
@@ -333,6 +438,26 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
             justifyContent: 'center',
           }}
         >
+          {currentItem?.isDesignPreview && (
+            <Chip
+              label="Your 3D Design"
+              size="small"
+              sx={{
+                position: 'absolute',
+                top: 16,
+                left: 16,
+                zIndex: 3,
+                bgcolor: '#1e3a8a',
+                color: '#ffffff',
+                borderRadius: '6px',
+                fontFamily: '"Roboto", sans-serif',
+                fontWeight: 700,
+                fontSize: '12px',
+                height: 28,
+              }}
+            />
+          )}
+
           <IconButton
             onClick={() => setLightboxOpen(false)}
             aria-label="Close photo preview"
@@ -353,12 +478,35 @@ const ProductImageGallery = ({ images, productName, videoUrl, productType }) => 
 
           <Box
             component="img"
-            src={imgs[activeIndex]}
-            alt={`${productName} full size`}
+            src={currentImg}
+            alt={currentItem?.isDesignPreview ? `${productName} finished 3D design full size` : `${productName} full size`}
             sx={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', borderRadius: '8px' }}
           />
 
-          {imgs.length > 1 && (
+          {currentItem?.isDesignPreview && designPreviewSummary && (
+            <Box
+              sx={{
+                position: 'absolute',
+                bottom: 16,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                px: 2,
+                py: 0.75,
+                borderRadius: '6px',
+                bgcolor: 'rgba(15, 23, 42, 0.82)',
+                color: '#f8fafc',
+                fontFamily: '"Roboto", sans-serif',
+                fontSize: '12.5px',
+                fontWeight: 600,
+                textAlign: 'center',
+                maxWidth: '88%',
+              }}
+            >
+              {designPreviewSummary}
+            </Box>
+          )}
+
+          {galleryItems.length > 1 && (
             <>
               <IconButton
                 onClick={handlePreviousImage}

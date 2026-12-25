@@ -61,6 +61,7 @@ const getSalesDashboardStats = async (req, res) => {
     const pending50OrdersCount = completedOrders.filter(isPartial50Order).length;
 
     const coils = await prisma.coilInventory.findMany({
+      where: { isArchived: false },
       orderBy: [{ thickness: "asc" }, { color: "asc" }]
     });
 
@@ -118,7 +119,7 @@ const getSalesDashboardStats = async (req, res) => {
     }));
 
     const recentOrdersData = await prisma.order.findMany({
-      take: 6,
+      take: 8,
       orderBy: { createdAt: "desc" },
       include: {
         user: {

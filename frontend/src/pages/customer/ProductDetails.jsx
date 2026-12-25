@@ -20,7 +20,10 @@ import {
   readProduct3DFallbackState,
   buildStudioReturnNavigation,
   matchStudioHouseByLength,
+  saveAppliedProductDesignPreview,
+  readAppliedProductDesignPreview,
 } from '../../utils/roof3DNavigation';
+import { doesDesignPreviewMatchSelection } from '../../utils/capture3DDesignPreview';
 import {
   Alert,
   Box,
@@ -316,6 +319,7 @@ const ProductDetails = () => {
   const [isAddProductModalOpen, setIsAddProductModalOpen] = useState(false);
   const [is3DViewerModalOpen, setIs3DViewerModalOpen] = useState(false);
   const [is3DUnavailableDialogOpen, setIs3DUnavailableDialogOpen] = useState(false);
+  const [appliedDesignPreview, setAppliedDesignPreview] = useState(null);
 
   const viewer3DContext = useMemo(
     () =>
@@ -399,6 +403,43 @@ const ProductDetails = () => {
       : 0;
   const maxOrderQuantity = 99999;
 
+  const currentThickness = selectedOption?.thickness || selectedOption?.name || product?.thickness || '0.35mm';
+
+  // Pick the newest saved 3D design snapshot for this product across state and refresh fallback
+  const activeDesignPreview = useMemo(() => {
+    const stateApplied =
+      appliedDesignPreview &&
+      String(appliedDesignPreview.productId) === String(id) &&
+      appliedDesignPreview.preview?.imageUrl
+        ? appliedDesignPreview.preview
+        : null;
+    const storedApplied = readAppliedProductDesignPreview(id);
+    const incomingPreview = incoming3DState?.designPreview?.imageUrl
+      ? incoming3DState.designPreview
+      : null;
+
+    const candidates = [stateApplied, storedApplied, incomingPreview].filter(Boolean);
+    if (candidates.length === 0) return null;
+    return candidates.reduce((latest, item) =>
+      (item.capturedAt || 0) >= (latest.capturedAt || 0) ? item : latest
+    );
+  }, [appliedDesignPreview, id, incoming3DState]);
+
+  const designPreviewMatch = useMemo(
+    () =>
+      doesDesignPreviewMatchSelection({
+        preview: activeDesignPreview,
+        currentColor: selectedColor,
+        currentThickness,
+        currentQuantity: quantity,
+        currentLength: numLength,
+        isPerMeter,
+      }),
+    [activeDesignPreview, selectedColor, currentThickness, quantity, numLength, isPerMeter]
+  );
+
+  const previewRefreshHint = viewer3DContext.buttonLabel || 'View in 3D';
+
   const handleReturnTo3DCustomization = () => {
     const isReturningFromStudio = viewer3DContext.origin === VIEWER_ORIGINS.STUDIO;
     const targetHouseId =
@@ -448,7 +489,13 @@ const ProductDetails = () => {
     navigate('/products');
   };
 
-  const handleApply3DChanges = ({ quantity: newQty, color: newColor, length: newLen, thickness: newThick }) => {
+  const handleApply3DChanges = ({
+    quantity: newQty,
+    color: newColor,
+    length: newLen,
+    thickness: newThick,
+    designPreview = null,
+  }) => {
     if (newQty && !Number.isNaN(Number(newQty))) setQuantity(Math.max(1, parseInt(newQty, 10)));
     if (newColor) setSelectedColor(newColor);
     if (newLen && isPerMeter && !Number.isNaN(Number(newLen))) setCustomLength(parseFloat(newLen));
@@ -459,6 +506,10 @@ const ProductDetails = () => {
           (o.name && o.name.toLowerCase().includes(newThick.toLowerCase().trim()))
       );
       if (matchOpt) setSelectedOption(matchOpt);
+    }
+    if (designPreview?.imageUrl) {
+      setAppliedDesignPreview({ productId: String(id), preview: designPreview });
+      saveAppliedProductDesignPreview(id, designPreview);
     }
   };
 
@@ -628,7 +679,6 @@ const ProductDetails = () => {
     );
   }
 
-  const currentThickness = selectedOption?.thickness || selectedOption?.name || product?.thickness || '0.35mm';
   const isCurrentCoilInStock = isCoilInStock(coilInventory, currentThickness, selectedColor);
   const canBuy = isCurrentCoilInStock && (!hasOptions || selectedOption !== null);
 
@@ -692,11 +742,14 @@ const ProductDetails = () => {
       >
         <Stack spacing={2.25} sx={{ width: '100%', minWidth: 0 }}>
           <ProductImageGallery
-            key={`${product.id}-${productImages.join('|')}-${Boolean(product.videoUrl)}`}
+            key={`${product.id}-${productImages.join('|')}-${Boolean(product.videoUrl)}-${activeDesignPreview?.capturedAt || ''}`}
             images={productImages}
             productName={product.name}
             videoUrl={product.videoUrl}
             productType={product.type}
+            designPreview={activeDesignPreview}
+            previewMatch={designPreviewMatch}
+            refreshActionHint={previewRefreshHint}
           />
 
           <ProductDimensionsCard

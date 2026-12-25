@@ -15,6 +15,7 @@ export const VIEWER_ORIGINS = {
 };
 
 const PRODUCT_CONTEXT_STORAGE_KEY = 'mega_pacific_3d_product_context';
+const APPLIED_PREVIEW_STORAGE_KEY = 'mega_pacific_3d_applied_preview';
 const STUDIO_RETURN_STORAGE_KEY = 'mega_pacific_3d_studio_return';
 const STUDIO_MOBILE_CONFIRMED_KEY = 'mega_pacific_3d_mobile_confirmed';
 
@@ -29,13 +30,53 @@ const readSessionJson = (key) => {
   }
 };
 
-// Safely persist JSON data in sessionStorage
+// Safely persist JSON data in sessionStorage and report whether the write succeeded
 const writeSessionJson = (key, payload) => {
-  if (typeof window === 'undefined' || !window.sessionStorage) return;
+  if (typeof window === 'undefined' || !window.sessionStorage) return false;
   try {
     window.sessionStorage.setItem(key, JSON.stringify(payload));
+    return true;
   } catch {
-    // Ignore storage quota or restricted context errors
+    return false;
+  }
+};
+
+// Persist product 3D context with fallback so quota limits never drop order selections
+const writeProductContextWithPreviewFallback = (record) => {
+  const wroteFull = writeSessionJson(PRODUCT_CONTEXT_STORAGE_KEY, record);
+  if (!wroteFull && record?.designPreview) {
+    const fallbackRecord = { ...record, designPreview: null };
+    writeSessionJson(PRODUCT_CONTEXT_STORAGE_KEY, fallbackRecord);
+  }
+};
+
+// Save the latest in-modal 3D design snapshot so it stays visible after a page refresh
+export const saveAppliedProductDesignPreview = (productId, designPreview) => {
+  if (!productId || !designPreview?.imageUrl) return;
+  writeSessionJson(APPLIED_PREVIEW_STORAGE_KEY, {
+    productId: String(productId),
+    designPreview,
+  });
+};
+
+// Read a saved in-modal 3D design snapshot for the active product
+export const readAppliedProductDesignPreview = (productId) => {
+  if (!productId) return null;
+  const saved = readSessionJson(APPLIED_PREVIEW_STORAGE_KEY);
+  if (!saved || String(saved.productId) !== String(productId)) return null;
+  return saved.designPreview?.imageUrl ? saved.designPreview : null;
+};
+
+// Clear any stale in-modal snapshot when a newer navigation arrives from a 3D view
+const clearAppliedProductDesignPreview = (productId) => {
+  if (typeof window === 'undefined' || !window.sessionStorage) return;
+  try {
+    const saved = readSessionJson(APPLIED_PREVIEW_STORAGE_KEY);
+    if (saved && String(saved.productId) === String(productId)) {
+      window.sessionStorage.removeItem(APPLIED_PREVIEW_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage access errors in restricted browsing contexts
   }
 };
 
@@ -94,6 +135,7 @@ export const buildProductNavigationFromStudio = ({
   length,
   quantity,
   viewFullRoof = true,
+  designPreview = null,
 }) => {
   const validHouse = getStudioHouseById(houseId) || STUDIO_HOUSE_ARCHITECTURES[0];
   const validRoof = getStudioRoofProfileById(roofId);
@@ -114,9 +156,11 @@ export const buildProductNavigationFromStudio = ({
     thickness,
     length,
     quantity,
+    designPreview: designPreview?.imageUrl ? designPreview : null,
   };
 
-  writeSessionJson(PRODUCT_CONTEXT_STORAGE_KEY, {
+  clearAppliedProductDesignPreview(productId);
+  writeProductContextWithPreviewFallback({
     productId: String(productId),
     ...statePayload,
   });
@@ -135,6 +179,7 @@ export const buildProductNavigationFromFixed3D = ({
   thickness,
   length,
   quantity,
+  designPreview = null,
 }) => {
   const params = new URLSearchParams();
   params.set('from', VIEWER_ORIGINS.FIXED);
@@ -153,9 +198,11 @@ export const buildProductNavigationFromFixed3D = ({
     thickness,
     length,
     quantity,
+    designPreview: designPreview?.imageUrl ? designPreview : null,
   };
 
-  writeSessionJson(PRODUCT_CONTEXT_STORAGE_KEY, {
+  clearAppliedProductDesignPreview(productId);
+  writeProductContextWithPreviewFallback({
     productId: String(productId),
     ...statePayload,
   });

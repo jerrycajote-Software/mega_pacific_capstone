@@ -46,6 +46,7 @@ const Product3DViewerModal = ({
   const navigate = useNavigate();
   const isMobile = useIsMobileBrowser();
   const orbitControlsRef = useRef(null);
+  const snapshotCaptureRef = useRef(null);
 
   const [studioThemeMode, setStudioThemeMode] = useState(readStoredStudioTheme);
   const studioTheme = useMemo(() => getStudioThemeTokens(studioThemeMode === 'light'), [studioThemeMode]);
@@ -385,18 +386,21 @@ const Product3DViewerModal = ({
   };
 
   const handleApplyChangesToOrder = () => {
+    const designPreview = snapshotCaptureRef.current ? snapshotCaptureRef.current() : null;
     if (onApplyChanges) {
       onApplyChanges({
         quantity: effectiveSheetQty,
         color: currentColor,
         length: currentLength,
         thickness: currentThickness,
+        designPreview,
       });
     }
     onClose();
   };
 
   const handleNavigateToProductPage = () => {
+    const designPreview = snapshotCaptureRef.current ? snapshotCaptureRef.current() : null;
     const fixedNavigation = buildProductNavigationFromFixed3D({
       productId: product?.id,
       fixedModelId: matchedModel?.id || null,
@@ -404,6 +408,7 @@ const Product3DViewerModal = ({
       thickness: currentThickness,
       length: currentLength,
       quantity: effectiveSheetQty,
+      designPreview,
     });
 
     if (onNavigateToProduct) {
@@ -530,6 +535,9 @@ const Product3DViewerModal = ({
             onZoomIn={handleZoomIn}
             onZoomOut={handleZoomOut}
             onExitStudio={onClose}
+            snapshotCaptureRef={snapshotCaptureRef}
+            snapshotLength={currentLength}
+            snapshotSource="fixed-3d"
           />
 
           {sidebarOpen && (

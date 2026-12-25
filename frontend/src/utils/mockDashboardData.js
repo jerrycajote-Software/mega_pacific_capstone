@@ -387,6 +387,34 @@ export const buildMockOwnerDashboardData = (anchorDate = new Date()) => {
     },
     revenueChartData,
     recentOrders: pendingOrders,
+    recentTransactions: [
+      ...orders.slice(-8).map((order) => ({
+        id: formatSampleOrderId(order.id),
+        rawId: order.id,
+        type: 'order',
+        party: order.customer,
+        detail: order.paymentMode,
+        status: order.isPartial50 ? 'processing' : 'completed',
+        date: order.date.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }),
+        amount: roundCurrency(order.total),
+        isOutflow: false,
+        timestamp: order.date.getTime(),
+      })),
+      ...expenses.slice(-8).map((expense) => ({
+        id: expense.reference,
+        rawId: expense.id,
+        type: 'expense',
+        party: expense.category,
+        detail: expense.description,
+        status: expense.status || 'Approved',
+        date: expense.date.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }),
+        amount: roundCurrency(expense.amount),
+        isOutflow: true,
+        timestamp: expense.date.getTime(),
+      })),
+    ]
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, 8),
     topProducts,
   };
 };
@@ -490,5 +518,31 @@ export const buildMockFinanceDashboardData = (anchorDate = new Date()) => {
     revenueVsExpensesTrend,
     paymentBreakdown,
     expenseCategoryBreakdown,
+    recentActivity: [
+      ...orders.slice(-8).map((order) => ({
+        id: formatSampleOrderId(order.id),
+        date: order.dateKey,
+        amount: order.isPartial50
+          ? `₱${order.collectedAmount.toLocaleString()} / ₱${order.total.toLocaleString()}`
+          : `₱${order.total.toLocaleString()}`,
+        method: order.paymentMode,
+        status: order.isPartial50 ? 'pending 50% payment' : 'verified',
+        by: order.customer,
+        type: 'order',
+        timestamp: order.date.getTime(),
+      })),
+      ...expenses.slice(-8).map((expense) => ({
+        id: expense.reference,
+        date: expense.dateKey,
+        amount: `₱${expense.amount.toLocaleString()}`,
+        method: 'Expense',
+        status: String(expense.status || 'Approved').toLowerCase(),
+        by: expense.category,
+        type: 'expense',
+        timestamp: expense.date.getTime(),
+      })),
+    ]
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, 8),
   };
 };

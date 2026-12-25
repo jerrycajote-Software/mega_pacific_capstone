@@ -124,6 +124,63 @@ const getOwnerDashboardStats = async (req, res) => {
       total: `₱${o.total.toLocaleString()}`
     }));
 
+    // Build combined latest 8 orders and approved operating expenses for the Owner overview
+    const latestAllOrders = await prisma.order.findMany({
+      take: 8,
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        createdAt: true,
+        customerName: true,
+        shippingName: true,
+        status: true,
+        paymentMode: true,
+        paymentStatus: true,
+        total: true,
+        user: { select: { email: true } }
+      }
+    });
+
+    const recentTransactions = [
+      ...latestAllOrders.map((order) => ({
+        id: formatOrderNumber(order.id),
+        rawId: order.id,
+        type: "order",
+        party:
+          order.customerName ||
+          order.shippingName ||
+          (order.user ? order.user.email.split("@")[0] : "Customer"),
+        detail: order.paymentMode || "PayPal",
+        status: order.status || "pending",
+        date: new Date(order.createdAt).toLocaleDateString("en-PH", {
+          month: "short",
+          day: "numeric",
+          year: "numeric"
+        }),
+        amount: roundCurrency(order.total),
+        isOutflow: false,
+        timestamp: new Date(order.createdAt).getTime()
+      })),
+      ...operatingExpenses.slice(0, 8).map((expense) => ({
+        id: expense.reference || `EXP-${expense.id}`,
+        rawId: expense.id,
+        type: "expense",
+        party: expense.category || "Operations",
+        detail: expense.description || "Company expense",
+        status: expense.status || "Approved",
+        date: new Date(expense.date || expense.createdAt).toLocaleDateString("en-PH", {
+          month: "short",
+          day: "numeric",
+          year: "numeric"
+        }),
+        amount: roundCurrency(expense.amount),
+        isOutflow: true,
+        timestamp: new Date(expense.date || expense.createdAt).getTime()
+      }))
+    ]
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, 8);
+
     
     const topProducts = buildTopProductsSummary(completedOrders, gatewayFeeMap, 5);
 
@@ -222,6 +279,7 @@ const getOwnerDashboardStats = async (req, res) => {
         salesQuota,
         revenueChartData,
         recentOrders,
+        recentTransactions,
         stockAlerts,
         topProducts
       }

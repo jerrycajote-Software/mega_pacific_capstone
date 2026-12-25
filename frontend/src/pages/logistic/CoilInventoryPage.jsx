@@ -27,11 +27,19 @@ import {
   getColorHex
 } from '../../constants/roofingSpecs';
 import BulkRestockCoilsModal from '../../components/logistic/BulkRestockCoilsModal';
+import ArchivedCoilsTable from '../../components/logistic/ArchivedCoilsTable';
+import CoilArchiveActionModal from '../../components/logistic/CoilArchiveActionModal';
+import {
+  fetchArchivedCoils,
+  archiveCoilMaterial,
+  restoreArchivedCoilMaterial,
+} from '../../services/coilArchiveApi';
 
 const METERS_PER_ROLL = 4100;
 
 const CoilInventoryPage = () => {
   const [coils, setCoils] = useState([]);
+  const [archivedCoils, setArchivedCoils] = useState([]);
   const [summary, setSummary] = useState(null);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -65,6 +73,15 @@ const CoilInventoryPage = () => {
   const [addError, setAddError] = useState('');
   const [addSuccessMsg, setAddSuccessMsg] = useState('');
 
+  const [archiveModalState, setArchiveModalState] = useState({
+    open: false,
+    mode: 'archive',
+    coil: null,
+    reason: '',
+    submitting: false,
+    error: '',
+  });
+
   const API_URL = import.meta.env.VITE_API_URL || '';
   const isFetchingRef = useRef(false);
 
@@ -75,8 +92,9 @@ const CoilInventoryPage = () => {
       if (showLoadingSpinner) setLoading(true);
       const token = getStoredAuthToken();
       if (!token) return;
-      const [coilsRes, summaryRes, logsRes] = await Promise.all([
+      const [coilsRes, archivedList, summaryRes, logsRes] = await Promise.all([
         axios.get(`${API_URL}/api/logistic/coils`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetchArchivedCoils(token).catch(() => []),
         axios.get(`${API_URL}/api/logistic/coils/summary`, { headers: { Authorization: `Bearer ${token}` } }),
         axios.get(`${API_URL}/api/logistic/coils/logs?limit=50`, { headers: { Authorization: `Bearer ${token}` } }),
       ]);
@@ -88,6 +106,10 @@ const CoilInventoryPage = () => {
           return next;
         });
       }
+      setArchivedCoils((prev) => {
+        if (JSON.stringify(prev) === JSON.stringify(archivedList)) return prev;
+        return archivedList;
+      });
       if (summaryRes.data?.success) {
         setSummary((prev) => {
           const next = summaryRes.data.data;
@@ -231,10 +253,84 @@ const CoilInventoryPage = () => {
 
   const existingColorsForAddThickness = React.useMemo(() => {
     if (!normalizedAddThickness) return [];
-    return coils
+    return [...coils, ...archivedCoils]
       .filter((c) => c.thickness.toLowerCase() === normalizedAddThickness.toLowerCase())
       .map((c) => c.color);
-  }, [coils, normalizedAddThickness]);
+  }, [coils, archivedCoils, normalizedAddThickness]);
+
+  const archivedColorsForAddThickness = React.useMemo(() => {
+    if (!normalizedAddThickness) return [];
+    return archivedCoils
+      .filter((c) => c.thickness.toLowerCase() === normalizedAddThickness.toLowerCase())
+      .map((c) => c.color);
+  }, [archivedCoils, normalizedAddThickness]);
+
+  const openArchiveModal = (coil) => {
+    setArchiveModalState({
+      open: true,
+      mode: 'archive',
+      coil,
+      reason: '',
+      submitting: false,
+      error: '',
+    });
+  };
+
+  const openRestoreModal = (coil) => {
+    setArchiveModalState({
+      open: true,
+      mode: 'restore',
+      coil,
+      reason: '',
+      submitting: false,
+      error: '',
+    });
+  };
+
+  const handleCloseArchiveModal = () => {
+    setArchiveModalState((prev) => ({
+      ...prev,
+      open: false,
+      coil: null,
+      reason: '',
+      error: '',
+    }));
+  };
+
+  const handleConfirmArchiveAction = async (event) => {
+    event.preventDefault();
+    const { coil, mode, reason } = archiveModalState;
+    if (!coil?.id) return;
+
+    setArchiveModalState((prev) => ({ ...prev, submitting: true, error: '' }));
+    try {
+      const token = getStoredAuthToken();
+      const response =
+        mode === 'restore'
+          ? await restoreArchivedCoilMaterial(coil.id, reason, token)
+          : await archiveCoilMaterial(coil.id, reason, token);
+
+      setSelectedRestockCoilIds((prev) => prev.filter((id) => id !== coil.id));
+      handleCloseArchiveModal();
+      setBulkSuccessBanner(
+        response?.message ||
+          (mode === 'restore'
+            ? `${coil.thickness} ${coil.color} restored to active inventory.`
+            : `${coil.thickness} ${coil.color} archived successfully.`)
+      );
+      await fetchCoilData();
+      setTimeout(() => setBulkSuccessBanner(''), 5000);
+    } catch (err) {
+      setArchiveModalState((prev) => ({
+        ...prev,
+        submitting: false,
+        error:
+          err.response?.data?.error ||
+          err.response?.data?.message ||
+          `Failed to ${mode === 'restore' ? 'restore' : 'archive'} coil material.`,
+      }));
+    }
+  };
 
   const openAddModal = (presetThickness = '') => {
     setAddThickness(presetThickness);
@@ -525,6 +621,23 @@ const CoilInventoryPage = () => {
           }}
         >
           Coil Rolls by Gauge ({coils.length} Finishes)
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('archived')}
+          style={{
+            padding: '10px 14px',
+            background: 'none',
+            border: 'none',
+            fontSize: 13,
+            fontWeight: activeTab === 'archived' ? 600 : 500,
+            color: activeTab === 'archived' ? 'var(--erp-accent-text)' : 'var(--erp-text-muted)',
+            borderBottom: activeTab === 'archived' ? '2px solid var(--erp-accent)' : '2px solid transparent',
+            cursor: 'pointer',
+            marginBottom: -1,
+          }}
+        >
+          Archived Coils ({summary?.archivedCount ?? archivedCoils.length})
         </button>
         <button
           type="button"
@@ -861,24 +974,34 @@ const CoilInventoryPage = () => {
                               </div>
                             </div>
 
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, paddingTop: 4 }}>
-                              <button
-                                type="button"
-                                onClick={() => openDeductModal(coil)}
-                                disabled={count <= 0}
-                                className="erp-btn-secondary"
-                                style={{ height: 32, fontSize: 12, color: count <= 0 ? 'var(--erp-text-muted)' : 'var(--erp-danger)' }}
-                              >
-                                Deduct
-                              </button>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 4 }}>
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                                <button
+                                  type="button"
+                                  onClick={() => openDeductModal(coil)}
+                                  disabled={count <= 0}
+                                  className="erp-btn-secondary"
+                                  style={{ height: 32, fontSize: 12, color: count <= 0 ? 'var(--erp-text-muted)' : 'var(--erp-danger)' }}
+                                >
+                                  Deduct
+                                </button>
 
+                                <button
+                                  type="button"
+                                  onClick={() => openRestockModal(coil)}
+                                  className="erp-btn-primary"
+                                  style={{ height: 32, fontSize: 12 }}
+                                >
+                                  Restock
+                                </button>
+                              </div>
                               <button
                                 type="button"
-                                onClick={() => openRestockModal(coil)}
-                                className="erp-btn-primary"
-                                style={{ height: 32, fontSize: 12 }}
+                                onClick={() => openArchiveModal(coil)}
+                                className="erp-btn-secondary"
+                                style={{ height: 30, fontSize: 11.5, width: '100%' }}
                               >
-                                Restock
+                                Archive Coil
                               </button>
                             </div>
                           </div>
@@ -986,6 +1109,15 @@ const CoilInventoryPage = () => {
                             >
                               Restock
                             </button>
+
+                            <button
+                              type="button"
+                              onClick={() => openArchiveModal(coil)}
+                              className="erp-btn-secondary"
+                              style={{ height: 32, padding: '0 10px', fontSize: 12 }}
+                            >
+                              Archive
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -995,6 +1127,21 @@ const CoilInventoryPage = () => {
               </table>
             </div>
           )}
+        </>
+      )}
+
+      {activeTab === 'archived' && (
+        <>
+          {bulkSuccessBanner && (
+            <div style={{ padding: '10px 14px', borderRadius: 6, background: 'var(--erp-success-soft)', color: 'var(--erp-success)', fontSize: 13, fontWeight: 600 }}>
+              {bulkSuccessBanner}
+            </div>
+          )}
+          <ArchivedCoilsTable
+            archivedCoils={archivedCoils}
+            loading={loading}
+            onRequestRestoreCoil={openRestoreModal}
+          />
         </>
       )}
 
@@ -1020,6 +1167,9 @@ const CoilInventoryPage = () => {
                 <tbody>
                   {logs.map((log) => {
                     const isDeduction = log.actionType === 'deduction';
+                    const isArchive = log.actionType === 'archive';
+                    const isRestore = log.actionType === 'restore';
+                    const isStatusChange = isArchive || isRestore;
                     const rollDelta = Math.abs(Number(log.coilsDeducted) || 0);
                     const meterDelta = Math.abs(Number(log.metersDeducted) || 0);
                     const isMeterOnlyChange = meterDelta > 0 && rollDelta === 0;
@@ -1029,6 +1179,27 @@ const CoilInventoryPage = () => {
                       log.remainingMeters != null && Number(log.remainingMeters) >= 0
                         ? Number(log.remainingMeters)
                         : remainingRolls * METERS_PER_ROLL;
+                    const badgeLabel = isArchive
+                      ? 'Archived'
+                      : isRestore
+                        ? 'Restored'
+                        : isDeduction
+                          ? 'Deduction'
+                          : 'Restock';
+                    const badgeBg = isArchive
+                      ? 'var(--erp-warning-soft)'
+                      : isRestore
+                        ? 'var(--erp-accent-soft)'
+                        : isDeduction
+                          ? 'var(--erp-danger-soft)'
+                          : 'var(--erp-success-soft)';
+                    const badgeColor = isArchive
+                      ? 'var(--erp-warning)'
+                      : isRestore
+                        ? 'var(--erp-accent-text)'
+                        : isDeduction
+                          ? 'var(--erp-danger)'
+                          : 'var(--erp-success)';
 
                     return (
                       <tr key={log.id} style={{ borderBottom: '1px solid var(--erp-border)' }}>
@@ -1045,15 +1216,19 @@ const CoilInventoryPage = () => {
                               borderRadius: 4,
                               fontSize: 11.5,
                               fontWeight: 600,
-                              background: isDeduction ? 'var(--erp-danger-soft)' : 'var(--erp-success-soft)',
-                              color: isDeduction ? 'var(--erp-danger)' : 'var(--erp-success)',
+                              background: badgeBg,
+                              color: badgeColor,
                             }}
                           >
-                            {isDeduction ? 'Deduction' : 'Restock'}
+                            {badgeLabel}
                           </span>
                         </td>
-                        <td className="erp-tabular" style={{ padding: '12px 14px', fontWeight: 700, color: isDeduction ? 'var(--erp-danger)' : 'var(--erp-success)' }}>
-                          {isMeterOnlyChange ? (
+                        <td className="erp-tabular" style={{ padding: '12px 14px', fontWeight: 700, color: isStatusChange ? 'var(--erp-text-muted)' : isDeduction ? 'var(--erp-danger)' : 'var(--erp-success)' }}>
+                          {isStatusChange ? (
+                            <div style={{ fontWeight: 500, fontSize: 12 }}>
+                              {isArchive ? 'Stock frozen' : 'Stock restored'}
+                            </div>
+                          ) : isMeterOnlyChange ? (
                             <div>{isDeduction ? '-' : '+'}{displayMeters.toLocaleString(undefined, { maximumFractionDigits: 2 })} m</div>
                           ) : (
                             <>
@@ -1535,6 +1710,9 @@ const CoilInventoryPage = () => {
                     const alreadyExists = existingColorsForAddThickness.some(
                       (c) => c.toLowerCase() === colorItem.name.toLowerCase()
                     );
+                    const isArchivedMatch = archivedColorsForAddThickness.some(
+                      (c) => c.toLowerCase() === colorItem.name.toLowerCase()
+                    );
                     const isSelected = selectedColorsToAdd.includes(colorItem.name);
 
                     return (
@@ -1552,7 +1730,13 @@ const CoilInventoryPage = () => {
                           cursor: alreadyExists ? 'not-allowed' : 'pointer',
                           opacity: alreadyExists ? 0.48 : 1,
                         }}
-                        title={alreadyExists ? `${colorItem.name} is already registered for ${normalizedAddThickness}` : colorItem.name}
+                        title={
+                          isArchivedMatch
+                            ? `${colorItem.name} is archived for ${normalizedAddThickness}. Restore it from the Archived Coils tab.`
+                            : alreadyExists
+                              ? `${colorItem.name} is already registered for ${normalizedAddThickness}`
+                              : colorItem.name
+                        }
                       >
                         <div
                           style={{
@@ -1569,7 +1753,11 @@ const CoilInventoryPage = () => {
                             {colorItem.name}
                           </div>
                           <div style={{ fontSize: 11, color: alreadyExists ? 'var(--erp-warning)' : 'var(--erp-text-muted)' }}>
-                            {alreadyExists ? 'Already in stock' : (isSelected ? 'Selected' : 'Click to select')}
+                            {isArchivedMatch
+                              ? 'Archived (restore)'
+                              : alreadyExists
+                                ? 'Already in stock'
+                                : (isSelected ? 'Selected' : 'Click to select')}
                           </div>
                         </div>
                         {isSelected && (
@@ -1657,6 +1845,18 @@ const CoilInventoryPage = () => {
           </form>
         </Dialog>
       )}
+
+      <CoilArchiveActionModal
+        open={archiveModalState.open}
+        mode={archiveModalState.mode}
+        coil={archiveModalState.coil}
+        reason={archiveModalState.reason}
+        submitting={archiveModalState.submitting}
+        error={archiveModalState.error}
+        onChangeReason={(val) => setArchiveModalState((prev) => ({ ...prev, reason: val }))}
+        onClose={handleCloseArchiveModal}
+        onConfirmAction={handleConfirmArchiveAction}
+      />
     </Box>
   );
 };

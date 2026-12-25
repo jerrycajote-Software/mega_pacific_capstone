@@ -66,7 +66,10 @@ const getDashboardData = async (req, res) => {
         fulfillmentType: true,
         customerName: true,
         shippingAddress: true,
-        shippingName: true
+        shippingName: true,
+        total: true,
+        paymentMode: true,
+        paymentStatus: true
       }
     });
 
@@ -77,6 +80,9 @@ const getDashboardData = async (req, res) => {
       address: o.fulfillmentType === 'Pickup' ? 'Plant Store Pick-up' : (o.shippingAddress || 'Jobsite Delivery'),
       fulfillmentType: o.fulfillmentType || 'Delivery',
       status: o.status,
+      total: Number(o.total || 0),
+      paymentMode: o.paymentMode || 'PayPal',
+      paymentStatus: o.paymentStatus || 'unpaid',
       date: (o.statusUpdatedAt || o.createdAt).toISOString().split('T')[0]
     }));
 

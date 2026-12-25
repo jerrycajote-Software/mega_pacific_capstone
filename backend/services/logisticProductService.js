@@ -270,6 +270,7 @@ const getLogisticProductsOverview = async (filters = {}) => {
       }
     }),
     prisma.coilInventory.findMany({
+      where: { isArchived: false },
       select: {
         thickness: true,
         color: true,

@@ -25,6 +25,7 @@ const getProductById = async (req, res) => {
     }
 
     const coilInventory = await prisma.coilInventory.findMany({
+      where: { isArchived: false },
       select: {
         id: true,
         thickness: true,
@@ -139,6 +140,7 @@ const getProducts = async (req, res) => {
 const getCoilAvailability = async (req, res) => {
   try {
     const coils = await prisma.coilInventory.findMany({
+      where: { isArchived: false },
       select: {
         id: true,
         thickness: true,

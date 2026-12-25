@@ -418,7 +418,7 @@ const Checkout = () => {
       } else if (!/^09[0-9]{9}$/.test(formData.contactNumber.trim())) {
         newErrors.contactNumber = 'Must be an 11-digit Philippine mobile number starting with 09 (ex. 09171234567)';
       }
-      if (!formData.address?.trim()) newErrors.address = 'Complete Address is required';
+      if (!formData.address?.trim()) newErrors.address = 'House / Unit No., Street & Barangay is required';
       if (!formData.city?.trim()) newErrors.city = 'City is required';
       if (!formData.province?.trim()) newErrors.province = 'Province is required';
       if (!formData.zipCode?.trim()) newErrors.zipCode = 'Zip Code is required';
@@ -1052,10 +1052,6 @@ const Checkout = () => {
               grandTotal={grandTotal}
               downpaymentAmount={downpaymentAmount}
               balanceAmount={balanceUponDeliveryAmount}
-              paypalMode={paypalConfig.mode}
-              paypalConfigured={paypalConfig.configured}
-              defenseTestCheckoutEnabled={paypalConfig.defenseTestCheckoutEnabled}
-              defenseTestCheckoutAmountPhp={paypalConfig.defenseTestCheckoutAmountPhp}
               onInputChange={handleInputChange}
             />
           </form>
@@ -1090,8 +1086,6 @@ const Checkout = () => {
               grandTotal={grandTotal}
               downpaymentAmount={downpaymentAmount}
               balanceAmount={balanceUponDeliveryAmount}
-              defenseTestCheckoutEnabled={paypalConfig.defenseTestCheckoutEnabled}
-              defenseTestCheckoutAmountPhp={paypalConfig.defenseTestCheckoutAmountPhp}
               isSubmitting={isSubmitting}
               isRefreshingPrices={isRefreshingPrices}
               priceUpdateNotice={priceUpdateNotice}

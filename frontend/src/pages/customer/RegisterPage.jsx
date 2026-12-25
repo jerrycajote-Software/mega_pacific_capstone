@@ -8,6 +8,7 @@ import RegistrationStepIndicator from '../../components/auth/RegistrationStepInd
 import RegisterAccountStep from '../../components/auth/RegisterAccountStep';
 import RegisterAddressStep from '../../components/auth/RegisterAddressStep';
 import RegistrationResultDialogs from '../../components/auth/RegistrationResultDialogs';
+import { composeDeliveryAddress } from '../../utils/addressLineFormatter';
 
 const STEP_SUBTITLES = {
   1: 'Set up your personal details and password first, then add your delivery address.',
@@ -59,9 +60,11 @@ const RegisterPage = () => {
     setFieldErrors({});
     setLoading(true);
     const fullName = `${values.firstName} ${values.lastName}`.trim();
-    const fullAddress = values.barangay
-      ? `${values.address.trim()}, Brgy. ${values.barangay}`
-      : values.address.trim();
+    const fullAddress = composeDeliveryAddress({
+      street: values.address,
+      barangay: values.barangay,
+      landmark: values.landmark,
+    });
 
     const result = await register(
       fullName,

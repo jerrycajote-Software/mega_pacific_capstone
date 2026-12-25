@@ -18,8 +18,6 @@ const parseThicknessMm = (thicknessStr) => {
 
 /**
  * Universal Configurable Roof Model Component
- * Supports both custom modular GLB exports (ex. Pico_Rib_1220_House.glb, Starter_House_6x6.glb)
- * and legacy models (ex. Hermosa_Tile_build.glb).
  *
  * Powers interactive 3D Internal Roof Structure Visualization:
  * - Individual structural layer visibility & isolation
@@ -46,7 +44,7 @@ const ConfigurableRoofModel = ({
   const modelRef = useRef();
   const [hoveredMeshName, setHoveredMeshName] = useState(null);
 
-  // Clone cached GLTF scene so unmounting or switching between viewers never disposes or mutates shared cache
+  // Clone cached GLTF scene
   const scene = useMemo(() => {
     if (!rawScene) return null;
     const copy = rawScene.clone(true);
@@ -185,8 +183,8 @@ const ConfigurableRoofModel = ({
     });
   });
 
-  // Apply real-time steel sheet thickness scaling to the underside shell vertices
-  // while keeping the top 28mm rib profile crest locked at its exact height.
+  // Apply real-time steel sheet thickness scaling to the underside shell
+  
   useEffect(() => {
     if (!scene) return;
 

@@ -15,6 +15,7 @@ import { buildMockFinanceDashboardData } from '../../utils/mockDashboardData';
 import DeliveryFleetRateControls from '../../components/finance/DeliveryFleetRateControls';
 import RevenueExpensesBarChart from '../../components/finance/RevenueExpensesBarChart';
 import PaymentDistributionCard from '../../components/finance/PaymentDistributionCard';
+import RecentTransactionsList from '../../components/financial/RecentTransactionsList';
 import { DEFAULT_VEHICLE_RULES } from '../../utils/deliveryFeeCalculator';
 
 const FinanceDashboardPage = () => {
@@ -26,6 +27,7 @@ const FinanceDashboardPage = () => {
     revenueVsExpensesTrend: [],
     paymentBreakdown: [],
     expenseCategoryBreakdown: [],
+    recentActivity: [],
   });
 
   // Build simulated 6-month and daily financial data only while Sample Data preview is turned on
@@ -195,6 +197,22 @@ const FinanceDashboardPage = () => {
 
   const activeData = (useMockData && sampleData) ? sampleData : data;
   const activeKpi = activeData?.kpi || {};
+  const financeTransactionItems = (activeData?.recentActivity ?? []).slice(0, 8).map((entry, idx) => {
+    const isExpense = entry.type === 'expense';
+    return {
+      key: `fin-${entry.type || 'tx'}-${entry.id}-${idx}`,
+      reference: entry.id,
+      date: entry.date,
+      party: entry.by || (isExpense ? 'Expense' : 'Customer'),
+      typeLabel: isExpense ? 'Expense' : 'Order',
+      typeTone: isExpense ? 'expense' : 'order',
+      detail: entry.method || (isExpense ? 'Company Expense' : 'PayPal'),
+      status: entry.status || 'pending',
+      amount: isExpense ? `-${entry.amount}` : entry.amount,
+      amountTone: isExpense ? 'outflow' : 'inflow',
+      onClick: () => navigate(isExpense ? '/finance/expenses' : '/finance/payments'),
+    };
+  });
 
   // Format peso totals consistently with two decimal places for ledger alignment
   const formatPesoAmount = (amount) =>
@@ -395,6 +413,20 @@ const FinanceDashboardPage = () => {
           totalRevenue={activeKpi.totalRevenue}
         />
       </Box>
+
+      <RecentTransactionsList
+        title="Recent Transactions"
+        subtitle="Latest 8 customer payments and company expenses"
+        badge={useMockData ? <SampleDataActiveBadge /> : null}
+        actionLabel="View All Payments"
+        onAction={() => navigate('/finance/payments')}
+        items={financeTransactionItems}
+        partyHeader="Customer / Category"
+        detailHeader="Payment Method"
+        amountHeader="Amount"
+        showTypeColumn
+        emptyMessage="No recent payments or expenses recorded yet."
+      />
     </Box>
   );
 };

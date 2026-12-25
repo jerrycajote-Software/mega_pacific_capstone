@@ -49,6 +49,7 @@ const RoofStudio3DPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const isMobile = useIsMobileBrowser();
   const orbitControlsRef = useRef(null);
+  const snapshotCaptureRef = useRef(null);
   const lastFramedHouseRef = useRef('');
 
   const initialSelectionRef = useRef(null);
@@ -471,6 +472,7 @@ const RoofStudio3DPage = () => {
 
   const handleNavigateToSelectedRoofProduct = () => {
     if (!activeRoofProduct?.id || !activeModel) return;
+    const designPreview = snapshotCaptureRef.current ? snapshotCaptureRef.current() : null;
     const productNavigation = buildProductNavigationFromStudio({
       productId: activeRoofProduct.id,
       houseId: selectedHouseId,
@@ -480,6 +482,7 @@ const RoofStudio3DPage = () => {
       length: activeModel.recommendedLength,
       quantity: effectiveSheetQty,
       viewFullRoof,
+      designPreview,
     });
     navigate(productNavigation.to, { state: productNavigation.state });
   };
@@ -643,6 +646,9 @@ const RoofStudio3DPage = () => {
           onZoomIn={handleZoomIn}
           onZoomOut={handleZoomOut}
           onExitStudio={handleExitStudio}
+          snapshotCaptureRef={snapshotCaptureRef}
+          snapshotLength={activeModel.recommendedLength}
+          snapshotSource="3d-customization"
         />
 
         {sidebarOpen && (

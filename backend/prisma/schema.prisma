@@ -397,11 +397,14 @@ model CoilInventory {
   minAlertCount   Int                @default(1) // Alert threshold for low stock (default 1 roll)
   availableMeters Float              @default(0) // Legacy / reference linear meters
   minAlertMeters  Float              @default(200) // Legacy alert threshold
+  isArchived      Boolean            @default(false) // Soft-archive flag blocking sales and customer ordering
+  archivedAt      DateTime?          // Timestamp when the coil was archived
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
   logs            CoilInventoryLog[]
 
   @@unique([thickness, color])
+  @@index([isArchived])
 }
 
 model CoilInventoryLog {

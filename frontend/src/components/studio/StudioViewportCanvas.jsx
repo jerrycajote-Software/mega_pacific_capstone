@@ -8,6 +8,7 @@ import FloatingStructuralMemberInspector from '../FloatingStructuralMemberInspec
 import GuideHiddenObjectsAssistant from '../GuideHiddenObjectsAssistant';
 import StudioCameraDock from './StudioCameraDock';
 import { CUSTOMER_FONTS } from '../../config/customerThemeTokens';
+import { captureExteriorDesignSnapshot } from '../../utils/capture3DDesignPreview';
 
 // Local error boundary isolating WebGL or GLTF loading failures from crashing the entire app
 class Studio3DErrorBoundary extends React.Component {
@@ -133,6 +134,45 @@ const ModelReadyNotifier = ({ modelPath, onReady }) => {
   return null;
 };
 
+// Exposes an on-demand exterior snapshot capture function to parent 3D screens
+const StudioSnapshotBridge = ({
+  captureRef,
+  activeModel,
+  sheetQty,
+  currentColor,
+  currentThickness,
+  currentLength,
+  source,
+  disabled,
+}) => {
+  const { gl, scene, camera } = useThree();
+
+  useEffect(() => {
+    if (!captureRef) return undefined;
+
+    captureRef.current = () => {
+      if (disabled || !activeModel) return null;
+      return captureExteriorDesignSnapshot({
+        gl,
+        scene,
+        camera,
+        activeModel,
+        sheetQty,
+        colorName: currentColor,
+        thickness: currentThickness,
+        length: currentLength ?? activeModel.recommendedLength,
+        source,
+      });
+    };
+
+    return () => {
+      captureRef.current = null;
+    };
+  }, [captureRef, gl, scene, camera, activeModel, sheetQty, currentColor, currentThickness, currentLength, source, disabled]);
+
+  return null;
+};
+
 const StudioTouchpadHandler = ({ orbitControlsRef, enabled = true }) => {
   const { gl, camera } = useThree();
 
@@ -217,6 +257,9 @@ const StudioViewportCanvas = ({
   onZoomIn,
   onZoomOut,
   onExitStudio,
+  snapshotCaptureRef = null,
+  snapshotLength = null,
+  snapshotSource = '3d-customization',
 }) => {
   const [contextLost, setContextLost] = useState(false);
   const [renderErrorModelPath, setRenderErrorModelPath] = useState(null);
@@ -291,8 +334,8 @@ const StudioViewportCanvas = ({
             }}
           >
             <color attach="background" args={[studioTheme.canvasBg]} />
-            <ambientLight intensity={studioTheme.ambientIntensity} />
-            <hemisphereLight args={studioTheme.hemisphereArgs} />
+            <ambientLight name="studio_ambient_light" intensity={studioTheme.ambientIntensity} />
+            <hemisphereLight name="studio_hemi_light" args={studioTheme.hemisphereArgs} />
             <directionalLight
               position={[12, 18, 12]}
               intensity={1.45}
@@ -318,22 +361,35 @@ const StudioViewportCanvas = ({
             />
 
             <Suspense fallback={null}>
-              <ConfigurableRoofModel
-                key={activeModel.modelPath}
-                modelPath={activeModel.modelPath}
-                sheetQty={effectiveSheetQty}
-                roofColorHex={colorHex}
-                thickness={currentThickness}
-                showSubstructure={showSubstructure}
-                showSheets={true}
-                layerVisibility={layerVisibility}
-                explodeFactor={explodeFactor}
-                xraySheets={xraySheets}
-                selectedMeshName={selectedMeshName}
-                onSelectMesh={onSelectMeshPart}
-              />
+              <group name="roof_preview_root">
+                <ConfigurableRoofModel
+                  key={activeModel.modelPath}
+                  modelPath={activeModel.modelPath}
+                  sheetQty={effectiveSheetQty}
+                  roofColorHex={colorHex}
+                  thickness={currentThickness}
+                  showSubstructure={showSubstructure}
+                  showSheets={true}
+                  layerVisibility={layerVisibility}
+                  explodeFactor={explodeFactor}
+                  xraySheets={xraySheets}
+                  selectedMeshName={selectedMeshName}
+                  onSelectMesh={onSelectMeshPart}
+                />
+              </group>
               <ModelReadyNotifier modelPath={activeModel.modelPath} onReady={onModelLoaded} />
             </Suspense>
+
+            <StudioSnapshotBridge
+              captureRef={snapshotCaptureRef}
+              activeModel={activeModel}
+              sheetQty={effectiveSheetQty}
+              currentColor={currentColor}
+              currentThickness={currentThickness}
+              currentLength={snapshotLength ?? activeModel.recommendedLength}
+              source={snapshotSource}
+              disabled={isModelLoading || contextLost || hasRenderError}
+            />
 
             <OrbitControls
               ref={orbitControlsRef}

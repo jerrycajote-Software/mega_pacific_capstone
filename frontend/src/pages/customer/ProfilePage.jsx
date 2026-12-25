@@ -244,7 +244,7 @@ const ProfilePage = () => {
   };
 
   const validateAddressForm = () => {
-    if (!formData.contactNumber || !formData.address || !formData.city || !formData.province || !formData.zipCode) {
+    if (!formData.contactNumber || !formData.address?.trim() || !formData.city || !formData.province || !formData.zipCode) {
       setFormError('Please fill in all required address fields.');
       return false;
     }

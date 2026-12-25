@@ -126,14 +126,17 @@ const deductCoilsForOrderInTx = async (tx, { orderId, userId, items = [] }) => {
     const previousCount = coil ? (coil.coilCount ?? computeRollCountFromMeters(previousMeters)) : 0;
     const itemLabel = `${Array.from(demand.productNames).join(", ") || "Roofing Sheet"} (${demand.thickness} • ${demand.color})`;
 
-    if (!coil || previousMeters <= 0) {
+    if (!coil || coil.isArchived || previousMeters <= 0) {
+      const stockMessage = coil?.isArchived
+        ? `The color finish "${demand.color}" in ${demand.thickness} thickness has been archived and is no longer available for ordering.`
+        : `The color finish "${demand.color}" in ${demand.thickness} thickness is currently out of stock in Coil Inventory.`;
       throw {
         type: "STOCK_ERROR",
         unit: "meters",
         itemName: itemLabel,
         available: 0,
         requested: demand.metersNeeded,
-        message: `The color finish "${demand.color}" in ${demand.thickness} thickness is currently out of stock in Coil Inventory.`
+        message: stockMessage
       };
     }
 
@@ -272,6 +275,14 @@ const restockCoilRecordInTx = async (tx, { coilId, coilsAdded, staffId = null, r
     const notFoundErr = new Error(`Coil inventory record #${coilId} not found.`);
     notFoundErr.statusCode = 404;
     throw notFoundErr;
+  }
+
+  if (lockedCoil.isArchived) {
+    const archivedErr = new Error(
+      `Coil material ${lockedCoil.thickness} ${lockedCoil.color} is archived. Restore it before restocking.`
+    );
+    archivedErr.statusCode = 400;
+    throw archivedErr;
   }
 
   const previousMeters = resolveCoilAvailableMeters(lockedCoil);
